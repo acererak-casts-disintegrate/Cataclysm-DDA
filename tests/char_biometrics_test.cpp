@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <memory>
@@ -7,6 +8,7 @@
 #include <vector>
 
 #include "avatar.h"
+#include "bodypart.h"
 #include "calendar.h"
 #include "cata_catch.h"
 #include "character.h"
@@ -30,6 +32,7 @@ static const mtype_id mon_pig( "mon_pig" );
 static const trait_id trait_HUGE( "HUGE" );
 static const trait_id trait_LARGE( "LARGE" );
 static const trait_id trait_SMALL( "SMALL" );
+static const trait_id trait_FLIMSY3( "FLIMSY3" );
 static const trait_id trait_SMALL2( "SMALL2" );
 
 // BMI is split into muscle, fat and other. Other is always 10 and muscle is 1:1 strength stat.
@@ -659,4 +662,47 @@ TEST_CASE( "body_mass_effect_on_speed", "[bmi][speed]" )
     CHECK( kcal_speed_penalty_at_bmi( dummy, 20.0f ) == 0 );
     CHECK( kcal_speed_penalty_at_bmi( dummy, 21.0f ) == 0 );
     CHECK( kcal_speed_penalty_at_bmi( dummy, 22.0f ) == 0 );
+}
+
+TEST_CASE( "max_hp_multiplier_has_a_floor", "[character][hp][enchantments]" )
+{
+    avatar &dummy = get_avatar();
+    clear_avatar();
+    dummy.str_max = 8;
+    dummy.recalc_hp();
+
+    const int base_hp = dummy.get_part_hp_max( body_part_torso );
+    REQUIRE( base_hp > 0 );
+    // Integer conversion matches Character::calc_all_parts_hp.
+    const int floored_from_base = std::max( 1, static_cast<int>( base_hp * 0.25f ) );
+
+    dummy.set_mutation( trait_FLIMSY3 );
+    REQUIRE( dummy.has_trait( trait_FLIMSY3 ) );
+    const int flimsy3_hp = dummy.get_part_hp_max( body_part_torso );
+    // Fragile alone is a 75% cut, i.e. 25% of base, and must be unchanged.
+    CHECK( flimsy3_hp == floored_from_base );
+
+    clear_avatar();
+    dummy.str_max = 8;
+    dummy.set_mutation( trait_FLIMSY3 );
+    dummy.set_mutation( trait_SMALL2 );
+    REQUIRE( dummy.has_trait( trait_FLIMSY3 ) );
+    REQUIRE( dummy.has_trait( trait_SMALL2 ) );
+    // SMALL2 changes body size, which would otherwise leave stored kcal far
+    // above healthy and inflate fat_to_hp.  Normalize so we compare the
+    // multiplier floor, not a size-driven BMI spike.
+    dummy.set_stored_kcal( dummy.get_healthy_kcal() );
+    dummy.recalc_hp();
+    const int stacked_hp = dummy.get_part_hp_max( body_part_torso );
+    // FLIMSY3 (-0.75) + SMALL2 (-0.30) sums to -1.05, which used to clamp every
+    // part to 1 HP.  The floor keeps the combined multiplier at 0.25, the same
+    // as Fragile alone.
+    CHECK( stacked_hp == flimsy3_hp );
+    CHECK( stacked_hp == floored_from_base );
+    CHECK( stacked_hp > 1 );
+
+    // All standard parts should share the floored max (no Glass Jaw here).
+    for( const bodypart_id &bp : dummy.get_all_body_parts() ) {
+        CHECK( dummy.get_part_hp_max( bp ) == stacked_hp );
+    }
 }

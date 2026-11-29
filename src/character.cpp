@@ -2592,10 +2592,20 @@ void Character::process_turn()
     effect_on_conditions::process_effect_on_conditions( *this );
 }
 
+// Floor on the combined MAX_HP "multiply" factor (1 + sum of multipliers).
+// Upstream PR #75537 clamped resulting max HP to 1 after GOBLIN_BUILD (-0.25) +
+// FLIMSY3 (-0.75) summed to -1 and instantly killed the character.  1 HP on
+// every part is still effectively dead, so keep stacked percentage cuts from
+// going below the Fragile (FLIMSY3) level of 25% of base.  Positive stacks and
+// the flat MAX_HP "add" (applied to the base before this factor) are unchanged.
+// calc_all_parts_hp still clamps each part to a minimum of 1 HP.
+static constexpr float max_hp_mult_floor = 0.25f;
+
 void Character::recalc_hp()
 {
     // Mutated toughness stacks with starting, by design.
     float hp_mod = 1.0f + enchantment_cache->get_value_multiply( enchant_vals::mod::MAX_HP );
+    hp_mod = std::max( hp_mod, max_hp_mult_floor );
     float hp_adjustment = enchantment_cache->get_value_add( enchant_vals::mod::MAX_HP );
     calc_all_parts_hp( hp_mod, hp_adjustment, get_str_base(), get_dex_base(), get_per_base(),
                        get_int_base(), get_lifestyle(), get_fat_to_hp() );
@@ -6265,10 +6275,12 @@ namespace
 {
 float _hp_modified_rate( Character const &who, float rate )
 {
-    float const primary_hp_mod = who.enchantment_cache->get_value_multiply( enchant_vals::mod::MAX_HP );
-    if( primary_hp_mod < 0.0f ) {
-        cata_assert( primary_hp_mod >= -1.0f );
-        return rate * ( 1.0f + primary_hp_mod );
+    // Same floor as Character::recalc_hp so stacked MAX_HP cuts cannot zero
+    // healing (or trip the old >= -1.0 assert) after GOBLIN_BUILD + FLIMSY3.
+    float hp_mod = 1.0f + who.enchantment_cache->get_value_multiply( enchant_vals::mod::MAX_HP );
+    hp_mod = std::max( hp_mod, max_hp_mult_floor );
+    if( hp_mod < 1.0f ) {
+        return rate * hp_mod;
     }
 
     return rate;
