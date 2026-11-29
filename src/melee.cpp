@@ -1631,7 +1631,8 @@ bool Character::valid_aoe_technique( Creature const &t, const ma_technique &tech
         // contains a possible target.
         tripoint_bub_ms left = t_pos + tripoint_rel_ms( offset_a[lookup], offset_b[lookup], 0 );
         tripoint_bub_ms target_pos = t_pos + ( t.pos_bub() - pos_bub() );
-        tripoint_bub_ms right = t_pos + tripoint_rel_ms( offset_b[lookup], -offset_b[lookup], 0 );
+        // Same offset table as wide: (offset_b, -offset_a).  Using -offset_b was a typo.
+        tripoint_bub_ms right = t_pos + tripoint_rel_ms( offset_b[lookup], -offset_a[lookup], 0 );
 
         monster *const mon_l = creatures.creature_at<monster>( left );
         monster *const mon_t = creatures.creature_at<monster>( target_pos );
@@ -1925,22 +1926,29 @@ void Character::perform_technique( const ma_technique &technique, Creature &t,
 
         valid_aoe_technique( t, technique, targets );
 
-        //hit only one valid target (pierce through doesn't spread out)
-        if( technique.aoe == "impale" ) {
-            // TODO: what if targets is empty
+        // Hit only one valid target (pierce through doesn't spread out)
+        if( technique.aoe == "impale" && !targets.empty() ) {
             Creature *const v = random_entry( targets );
             targets.clear();
             targets.push_back( v );
         }
 
-        //hit the targets in the lists (all candidates if wide or burst, or just the unlucky sod if deep)
+        // Hit the targets in the lists (all candidates if wide or spin, or just the unlucky sod if impale).
+        // Use melee_attack_abstract so impale can reach a creature two tiles behind the primary
+        // target; melee_attack rejects anything that is not adjacent.
         int count_hit = 0;
         for( Creature *const c : targets ) {
-            melee_attack( *c, false );
+            if( c == nullptr ) {
+                continue;
+            }
+            melee_attack_abstract( *c, false, tec_none );
+            ++count_hit;
         }
 
-        t.add_msg_if_player( m_good, n_gettext( "%d enemy hit!", "%d enemies hit!", count_hit ),
-                             count_hit );
+        if( count_hit > 0 ) {
+            add_msg_if_player( m_good, n_gettext( "%d enemy hit!", "%d enemies hit!", count_hit ),
+                               count_hit );
+        }
         // Extra attacks are free of charge (otherwise AoE attacks would SUCK)
         moves = temp_moves;
         set_stamina( temp_stamina );
