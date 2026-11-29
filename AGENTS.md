@@ -27,7 +27,10 @@ This repo is huge; uncontrolled searches and unfiltered logs burn enormous token
    - Build output directories (`build/`, `obj/`, `tests/obj/`)
 2. **Always scope searches** to narrow paths (`src/`, `tests/`, `data/json/items/`, or a specific `data/mods/<Mod>/`).
 3. **Never read mega-files in full** (`src/item.cpp`, `src/game.cpp`, `src/character.cpp`, `src/map.cpp`, `src/activity_actor.cpp`, `src/iuse.cpp`, `src/npctalk.cpp`, `src/vehicle.cpp`). Locate symbols with targeted grep or `clangd` LSP first, then read only the needed line range.
-4. **Delegate bulk exploration and full test runs** to subagents (`codebase-explorer` on Haiku, `test-runner` on Sonnet) so verbose output stays out of the main conversation.
+4. **Delegate bulk exploration, grunt work, and full test runs to faster/cheaper subagents** so verbose output stays out of the main conversation and flagship reasoning models aren't burned on mechanical steps:
+   - **Claude Code:** delegate to `codebase-explorer` (Haiku) and `test-runner` (Sonnet) under `.claude/agents/`; reserve Opus/Fable for complex C++ architecture or tricky debugging.
+   - **Google Antigravity (Gemini 4):** delegate searches, log triage, and routine test/build grunt work down a tier (`research` or `flash` / `flash_lite` subagents — e.g. Gemini 4 Neon delegating grunt work to Gemini 4 Hydrogen, or Gemini 4 Carbon delegating to Hydrogen or Neon).
+   - **Grok Build:** use targeted `explore` subagents for scoped lookups and avoid wide parallel subagent swarms on routine searches/builds (every child session draws from the same usage pool).
 5. **Keep command output bounded.** Prefer targeted Catch2 test tags while iterating; redirect full build/test logs to `/tmp/` and inspect only failures.
 
 ## Build & Test Workflow
