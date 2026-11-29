@@ -1,0 +1,31 @@
+{
+  "effortLevel": "high",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_CODE_GOAL_CHECKIN_MINUTES": "0"
+  },
+  "permissions": {
+    "deny": [
+      "Read(./lang/po/**/*)",
+      "Read(./src/third-party/**/*)",
+      "Read(./gfx/**/*)",
+      "Read(./doxygen_doc/**/*)",
+      "Read(./build/**/*)",
+      "Read(./obj/**/*)",
+      "Read(./tests/obj/**/*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/filter-build-output.py"
+          }
+        ]
+      }
+    ]
+  }
+}
