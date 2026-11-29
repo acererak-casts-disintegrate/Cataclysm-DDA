@@ -265,6 +265,10 @@ TEST_CASE( "player_morale_ranged_kill_of_unaware_hostile_bandit", "[player_moral
 {
     map &here = get_map();
 
+    // The map isn't reset between tests and the bandit is placed on a tile 2 east of the player.
+    // If that tile happens to be blocked (e.g. a tree), the bandit is spawned on a different tile
+    // and the shots below never reach it, so start from a clean map.
+    clear_map();
     clear_avatar();
     avatar &player = get_avatar();
     // Set the time to midnight to ensure the bandit doesn't notice the player.
@@ -274,6 +278,14 @@ TEST_CASE( "player_morale_ranged_kill_of_unaware_hostile_bandit", "[player_moral
     player_morale &m = *player.morale;
     const tripoint_bub_ms bandit_pos = player.pos_bub() + ( point::east * 2 );
     npc &badguy = spawn_npc( bandit_pos.xy(), "thug" );
+    // spawn_npc rolls random traits for the NPC. With Magiclysm loaded it can roll a goblin or elf,
+    // whose traits give night vision and, for goblins, leave every body part with only 1 max HP.
+    // The "1 HP" below is then full health, so the thug keeps working eyes and night vision and can
+    // see the player in the dark. Strip the random traits and refresh max HP so that the thug is a
+    // plain human whose near-zero eye HP (and so poor night vision) is deterministic.
+    badguy.clear_mutations();
+    badguy.recalculate_enchantment_cache();
+    badguy.recalc_hp();
     badguy.set_all_parts_hp_cur( 1 );
     CHECK( m.get_total_positive_value() == 0 );
     CHECK( m.get_total_negative_value() == 0 );
