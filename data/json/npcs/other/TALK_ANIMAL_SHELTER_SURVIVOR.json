@@ -4,6 +4,11 @@
     "id": "sold_pet"
   },
   {
+    "type": "effect_on_condition",
+    "id": "EOC_ANIMAL_SHELTER_SOLD_PET",
+    "effect": [ { "npc_add_effect": "sold_pet", "duration": "24 hours" } ]
+  },
+  {
     "type": "talk_topic",
     "id": "TALK_NPC_ANIMAL_SHELTER_SURVIVOR",
     "dynamic_line": {
@@ -116,19 +121,13 @@
       {
         "text": "I'll have a dog.",
         "condition": { "not": { "npc_has_effect": "sold_pet" } },
-        "effect": [
-          { "u_buy_monster": "mon_dog", "cost": 5000, "pacified": true },
-          { "npc_add_effect": "sold_pet", "duration": "24 hours" }
-        ],
+        "effect": [ { "u_buy_monster": "mon_dog", "cost": 5000, "pacified": true, "true_eocs": "EOC_ANIMAL_SHELTER_SOLD_PET" } ],
         "topic": "TALK_DONE"
       },
       {
         "text": "I'll have a cat.",
         "condition": { "not": { "npc_has_effect": "sold_pet" } },
-        "effect": [
-          { "u_buy_monster": "mon_cat", "cost": 2500, "pacified": true },
-          { "npc_add_effect": "sold_pet", "duration": "24 hours" }
-        ],
+        "effect": [ { "u_buy_monster": "mon_cat", "cost": 2500, "pacified": true, "true_eocs": "EOC_ANIMAL_SHELTER_SOLD_PET" } ],
         "topic": "TALK_DONE"
       },
       { "text": "<end_talking_leave>", "topic": "TALK_DONE" }
