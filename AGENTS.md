@@ -1,0 +1,83 @@
+# Agent Instructions — Cataclysm-DDA (`0.I-custom`)
+
+This repository is an **unofficial fork of Cataclysm: Dark Days Ahead 0.I-1** on branch `0.I-custom`.
+Do not assume upstream `0.J`/experimental data formats or file upstream issues/PRs. See `CHANGES.md` for the full list of fork divergences.
+
+## Repository Map
+
+| Path | Contents |
+| --- | --- |
+| `src/` | Core C++17 engine (~665k LOC; several files exceed 8k–16k lines) |
+| `tests/` | Catch2 test suite (`tests/cata_test`) |
+| `data/json/` | Core game JSON (~48 MB) |
+| `data/mods/` | In-repo mods (~49 MB); active fork mods: `Aftershock` (Earth setting, coilguns), `Cataclysm++`, `Arcana`, `3D_Printing` (plus `Magiclysm`, `MindOverMatter`, `Xedra_Evolved`, `package_bionic_professions`) |
+| `lang/en_GB/` | British English generator (`spelling.tsv`, `vocabulary.tsv`, `keep.txt`, `make_en_GB_po.py`) |
+| `tools/` | Formatters (`tools/format/json_formatter.cgi`) and JSON validators (`tools/json_tools/`, `tools/dialogue_validator.py`) |
+| `build-scripts/` | CI scripts (`gha_compile_only.sh`, `gha_test_only.sh`, `validate_json.py`, `get_all_mods.py`) |
+| `.github/workflows/` | CI matrix, `astyle.yml`, `json.yml`, `en_GB.yml`, `release.yml` |
+
+## Context & Token Discipline (Read First)
+
+This repo is huge; uncontrolled searches and unfiltered logs burn enormous token budgets.
+
+1. **Never search or read checked-in bulk directories:**
+   - `lang/po/` (695 MB of `.po` translations — never grep or read; `lang/po/en_GB.po` is regenerated via `lang/update_en_GB.sh`, never hand-edited)
+   - `src/third-party/` (vendored ImGui, FlatBuffers, zstd, etc.)
+   - `gfx/` (tilesets/sprites) and `doxygen_doc/`
+   - Build output directories (`build/`, `obj/`, `tests/obj/`)
+2. **Always scope searches** to narrow paths (`src/`, `tests/`, `data/json/items/`, or a specific `data/mods/<Mod>/`).
+3. **Never read mega-files in full** (`src/item.cpp`, `src/game.cpp`, `src/character.cpp`, `src/map.cpp`, `src/activity_actor.cpp`, `src/iuse.cpp`, `src/npctalk.cpp`, `src/vehicle.cpp`). Locate symbols with targeted grep or `clangd` LSP first, then read only the needed line range.
+4. **Delegate bulk exploration, grunt work, and full test runs to faster/cheaper subagents** so verbose output stays out of the main conversation and flagship reasoning models aren't burned on mechanical steps:
+   - **Claude Code:** delegate to `codebase-explorer` (Haiku) and `test-runner` (Sonnet) under `.claude/agents/`; reserve Opus/Fable for complex C++ architecture or tricky debugging.
+   - **Google Antigravity (Gemini 4):** delegate searches, log triage, and routine test/build grunt work down a tier (`research` or `flash` / `flash_lite` subagents — e.g. Gemini 4 Neon delegating grunt work to Gemini 4 Hydrogen, or Gemini 4 Carbon delegating to Hydrogen or Neon).
+   - **Grok Build:** use targeted `explore` subagents for scoped lookups and avoid wide parallel subagent swarms on routine searches/builds (every child session draws from the same usage pool).
+5. **Keep command output bounded.** Prefer targeted Catch2 test tags while iterating; redirect full build/test logs to `/tmp/` and inspect only failures.
+
+## Build & Test Workflow
+
+Check for an existing build directory or `ccache` before compiling from scratch. For full CI-mirroring commands, mod sets, and known flakes, load the `build-and-test` skill.
+
+- **Fast curses test build (Linux):**
+  ```bash
+  make -j"$(nproc)" tests RELEASE=1 TILES=0 SOUND=0 LOCALIZE=0 CCACHE=1
+  ```
+- **Targeted Catch2 iteration (always start here):**
+  ```bash
+  ./tests/cata_test "[tag]"
+  ./tests/cata_test "exact_test_case_name"
+  ./tests/cata_test --mods=aftershock "[tag]"
+  ```
+- **Formatting & validation before committing:**
+  - C++: `make astyle-diff` (or `astyle --options=.astylerc -n <files>`) and `make astyle-check`
+  - JSON: `tools/format/json_formatter.cgi <files>` and `python3 build-scripts/validate_json.py`
+  - Player-facing English text changed: regenerate British English with `lang/update_en_GB.sh` (see `en-gb-localization` skill)
+
+## C++17 & Portability Rules
+
+CI builds and tests on Linux (Clang/GCC), Windows (MSVC), macOS, and FreeBSD/OpenBSD/NetBSD:
+
+- Cast `char` to `unsigned char` before `<cctype>` calls (`std::isspace`, `std::isdigit`, etc.) to avoid UB on UTF-8 bytes.
+- Qualify math functions (`std::abs`, `std::sqrt`, `std::erf`, `std::erfc`).
+- Bind range-`for` variables by `const auto &` for non-trivial types (avoid accidental container copies).
+- Follow `.astylerc` formatting (4-space indent, spaces inside parens, etc.).
+
+## Fork-Specific Content Guardrails
+
+- **No natural portal storms** and **Exodii reduced to rare crashed-pod sites** — do not reintroduce Exodii bases/NPCs or portal-storm scenarios.
+- **0.I data format** — do not copy `0.J`/experimental JSON fields without verifying `src/` parses them; check Generic Guns compatibility when adding ammo/guns (see `cdda-json` skill).
+- Update `CHANGES.md` when adding user-visible features or notable fork changes.
+
+## Git & Attribution
+
+- Agents should work on a feature branch off `0.I-custom` (do not push directly to `0.I-custom` unless explicitly asked).
+- `Co-authored-by:` is fine for verified official AI accounts only:
+  - Claude: `Co-authored-by: Claude <noreply@anthropic.com>`
+  - Google Antigravity: `Co-authored-by: Antigravity <334007313+antigravity-for-github[bot]@users.noreply.github.com>`
+- **Never** invent or guess `@users.noreply.github.com` addresses for agents without an official GitHub account (e.g., never `grok@users.noreply.github.com` or `antigravity@users.noreply.github.com`); use plain text like `Assisted-by: <Agent>` with no email address instead.
+
+## Compact instructions
+
+When compacting conversation history, preserve:
+- Modified file paths and a concise summary of each change and its rationale.
+- Exact build flags, Catch2 test commands, RNG seeds, and pass/fail results.
+- Open follow-ups (formatting, `CHANGES.md`, `lang/po/en_GB.po` regeneration, remaining test groups).
