@@ -15,6 +15,7 @@
     "ammo_type": "afs_25mm",
     "range": 110,
     "damage": { "damage_type": "bullet", "amount": 80, "armor_penetration": 30 },
-    "dispersion": 15
+    "dispersion": 15,
+    "projectile_count": 1
   }
 ]

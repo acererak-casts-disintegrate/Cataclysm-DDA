@@ -53,8 +53,8 @@
     "morale": 100,
     "aggro_character": false,
     "melee_skill": 10,
-    "melee_dice": 3,
-    "melee_dice_sides": 12,
+    "melee_dice": 16,
+    "melee_dice_sides": 2,
     "melee_damage": [ { "damage_type": "cut", "amount": 6 } ],
     "path_settings": { "max_dist": 5 },
     "revert_to_itype": "bot_tripod",
@@ -81,7 +81,8 @@
     "death_drops": { "groups": [ [ "robots", 4 ], [ "tripod", 1 ] ] },
     "death_function": { "corpse_type": "BROKEN" },
     "flags": [ "SEES", "HEARS", "GOODHEARING", "BASHES", "NO_BREATHE", "ELECTRONIC", "CLIMBS", "PRIORITIZE_TARGETS", "FIREPROOF" ],
-    "armor": { "bash": 12, "cut": 8, "bullet": 6 }
+    "armor": { "bash": 30, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 },
+    "melee_dice_ap": 6
   },
   {
     "id": "afs_mon_sentinel_lx",
@@ -101,8 +102,8 @@
     "aggression": 50,
     "morale": 100,
     "melee_skill": 6,
-    "melee_dice": 3,
-    "melee_dice_sides": 4,
+    "melee_dice": 4,
+    "melee_dice_sides": 5,
     "melee_damage": [ { "damage_type": "cut", "amount": 5 } ],
     "dodge": 8,
     "vision_day": 6,
@@ -133,7 +134,9 @@
       "PATH_AVOID_DANGER",
       "HIT_AND_RUN"
     ],
-    "armor": { "bash": 10, "cut": 20, "bullet": 16 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 },
+    "melee_dice_ap": 4,
+    "//": "Much lower armor than usual since this is a player allied robot only."
   },
   {
     "id": "mon_bloodhound_drone",
@@ -147,8 +150,8 @@
     "color": "light_gray",
     "scents_tracked": [ "sc_human" ],
     "melee_skill": 2,
-    "melee_dice": 1,
-    "melee_dice_sides": 4,
+    "melee_dice": 4,
+    "melee_dice_sides": 3,
     "dodge": 3,
     "special_attacks": [ [ "SEARCHLIGHT", 1 ] ],
     "luminance": 60,
@@ -158,7 +161,7 @@
     "death_function": { "corpse_type": "BROKEN" },
     "extend": { "flags": [ "HIT_AND_RUN", "SMELLS" ] },
     "delete": { "flags": [ "PACIFIST" ] },
-    "armor": { "bash": 2, "cut": 8, "bullet": 6 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 }
   },
   {
     "id": "mon_utilibot",
@@ -170,7 +173,7 @@
     "species": [ "ROBOT" ],
     "volume": "62500 ml",
     "weight": "81500 g",
-    "hp": 120,
+    "hp": 150,
     "speed": 70,
     "material": [ "steel" ],
     "symbol": "R",
@@ -182,14 +185,18 @@
     "death_function": { "corpse_type": "BROKEN" },
     "death_drops": { "groups": [ [ "broken_robots", 3 ] ] },
     "flags": [ "SEES", "HEARS", "ELECTRONIC", "NO_BREATHE", "PRIORITIZE_TARGETS", "PATH_AVOID_DANGER" ],
-    "armor": { "bash": 8, "cut": 8, "acid": 6, "heat": 4 }
+    "armor": { "bash": 15, "cut": 20, "bullet": 30, "afs_laser": 10 },
+    "melee_dice": 4,
+    "melee_dice_sides": 5
   },
   {
     "id": "mon_hazmatbot",
     "type": "MONSTER",
     "copy-from": "mon_utilibot",
     "name": "Rivtech Likvidator",
-    "description": "An old industrial robot line first made by Rivtech, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armored bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster."
+    "description": "An old industrial robot line first made by Rivtech, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armored bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster.",
+    "hp": 250,
+    "armor": { "bash": 15, "cut": 20, "bullet": 30, "afs_laser": 10 }
   },
   {
     "id": "mon_utilibot_butler",
@@ -209,7 +216,7 @@
     "luminance": 10,
     "melee_skill": 2,
     "melee_dice": 4,
-    "melee_dice_sides": 6,
+    "melee_dice_sides": 5,
     "melee_damage": [ { "damage_type": "cut", "amount": 1 } ],
     "starting_ammo": { "nail": 1000 },
     "special_attacks": [
@@ -223,12 +230,16 @@
         "cooldown": 1
       }
     ],
-    "extend": { "flags": [ "DROPS_AMMO" ] }
+    "extend": { "flags": [ "DROPS_AMMO" ] },
+    "hp": 400,
+    "armor": { "bash": 12, "cut": 20, "bullet": 12, "acid": 80, "heat": 20 },
+    "speed": 80,
+    "melee_dice_ap": 4
   },
   {
     "id": "mon_utilibot_fire",
     "type": "MONSTER",
-    "copy-from": "mon_utilibot",
+    "copy-from": "mon_utilibot_const",
     "name": "Rivtech Brandspojt",
     "description": "An old and decidedly uncommon firefighter robot of Soviet design.  Crab-like in form, its back mounts a squat water tank beneath a turreted water cannon.  While effective for its original function, the design lacks the flexibility of others from the Rivtech, and most Brandspojt units still in existence are museum pieces.",
     "color": "yellow",
@@ -249,7 +260,8 @@
         "cooldown": 1
       }
     ],
-    "extend": { "flags": [ "FIREPROOF", "BASHES" ] }
+    "extend": { "flags": [ "FIREPROOF", "BASHES" ] },
+    "melee_dice_ap": 4
   },
   {
     "id": "mon_medibot",
@@ -267,9 +279,8 @@
     "symbol": "R",
     "color": "white",
     "morale": 100,
-    "melee_skill": 8,
-    "melee_dice": 1,
-    "melee_dice_sides": 2,
+    "melee_dice": 4,
+    "melee_dice_sides": 3,
     "melee_damage": [ { "damage_type": "cut", "amount": 5 } ],
     "attack_effs": [ { "id": "bleed", "chance": 20, "duration": 3 } ],
     "vision_day": 50,
@@ -278,7 +289,7 @@
     "death_function": { "corpse_type": "BROKEN" },
     "death_drops": { "groups": [ [ "broken_robots", 3 ] ] },
     "flags": [ "SEES", "HEARS", "ELECTRONIC", "NO_BREATHE", "PRIORITIZE_TARGETS", "PATH_AVOID_DANGER" ],
-    "armor": { "bash": 6, "cut": 6, "acid": 6, "heat": 2 }
+    "armor": { "bash": 15, "cut": 20, "bullet": 30, "afs_laser": 10 }
   },
   {
     "id": "mon_skitterbot_rat",
@@ -297,10 +308,11 @@
     "revert_to_itype": "bot_skitterbot_rat",
     "melee_skill": 3,
     "melee_dice": 2,
-    "melee_dice_sides": 2,
+    "melee_dice_sides": 3,
     "special_attacks": [ { "type": "leap", "cooldown": 2, "move_cost": 0, "max_range": 2, "min_consider_range": 3 }, [ "TAZER", 10 ] ],
     "extend": { "flags": [ "CLIMBS", "HIT_AND_RUN", "SMELLS" ] },
-    "armor": { "bullet": 10, "electric": 5, "bash": 4, "cut": 4 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 },
+    "melee_dice_ap": 2
   },
   {
     "id": "mon_skitterbot_grab",
@@ -316,13 +328,14 @@
     "vision_day": 20,
     "revert_to_itype": "bot_skitterbot_grab",
     "melee_skill": 3,
-    "melee_dice": 4,
-    "melee_dice_sides": 2,
+    "melee_dice": 2,
+    "melee_dice_sides": 3,
     "attack_effs": [ { "id": "downed", "chance": 20, "duration": 5 } ],
     "grab_strength": 50,
     "special_attacks": [ { "id": "grab", "cooldown": 2 } ],
     "extend": { "flags": [ "SWARMS", "GRABS", "GROUP_BASH", "SMELLS" ] },
-    "armor": { "bullet": 10, "electric": 5, "bash": 8, "cut": 8 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 },
+    "melee_dice_ap": 2
   },
   {
     "id": "mon_skitterbot_hunter",
@@ -351,7 +364,9 @@
         "ranges": [ [ 0, 10, "DEFAULT" ] ]
       }
     ],
-    "armor": { "bullet": 10, "electric": 5, "bash": 8, "cut": 8 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 },
+    "melee_dice": 1,
+    "melee_dice_sides": 5
   },
   {
     "id": "mon_defbot_shot",
@@ -375,7 +390,9 @@
         "ranges": [ [ 0, 8, "DEFAULT" ] ]
       }
     ],
-    "extend": { "flags": [ "DROPS_AMMO" ] }
+    "extend": { "flags": [ "DROPS_AMMO" ] },
+    "armor": { "bash": 15, "cut": 20, "bullet": 30, "afs_laser": 10 },
+    "//": "Medium instead of heavy armor, since this is a 'non-military' robot."
   },
   {
     "id": "mon_milbot_556",
@@ -406,12 +423,16 @@
         "targeting_volume": 10
       }
     ],
-    "extend": { "flags": [ "DROPS_AMMO" ] }
+    "extend": { "flags": [ "DROPS_AMMO" ] },
+    "hp": 600,
+    "armor": { "bash": 37, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 },
+    "speed": 95,
+    "melee_skill": 6
   },
   {
     "id": "mon_milbot_needle",
     "type": "MONSTER",
-    "copy-from": "mon_milbot_base",
+    "copy-from": "mon_milbot_556",
     "name": "Northrop Hashashiyyin",
     "description": "The Hashashiyyin is unorthodox in its design as a military humaniform.  While it keeps the strength of most Northrop humaniforms, it also prioritizes stealth.  It comes equipped with an integrated 5x50mm flechette gun.",
     "diff": 15,
@@ -437,7 +458,8 @@
         "targeting_volume": 10
       }
     ],
-    "extend": { "flags": [ "DROPS_AMMO" ] }
+    "extend": { "flags": [ "DROPS_AMMO" ] },
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 }
   },
   {
     "id": "mon_milbot_40mm",
@@ -469,7 +491,8 @@
         "targeting_volume": 10
       }
     ],
-    "extend": { "flags": [ "DROPS_AMMO" ] }
+    "extend": { "flags": [ "DROPS_AMMO" ] },
+    "armor": { "bash": 50, "cut": 70, "bullet": 90, "afs_laser": 70, "afs_plasma": 50, "electric": 25 }
   },
   {
     "id": "mon_advbot_laser",
@@ -496,7 +519,11 @@
         "targeting_sound": "\"Hostile Detected.\"",
         "targeting_volume": 20
       }
-    ]
+    ],
+    "armor": { "bash": 30, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 },
+    "melee_dice": 4,
+    "melee_dice_sides": 5,
+    "melee_dice_ap": 4
   },
   {
     "id": "mon_wraitheon_irradiant",
@@ -532,7 +559,10 @@
       },
       { "type": "leap", "cooldown": 10, "max_range": 8 }
     ],
-    "armor": { "stab": 6, "acid": 12, "bash": 20, "cut": 30, "heat": 15, "bullet": 35 }
+    "armor": { "bash": 30, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 },
+    "melee_dice": 4,
+    "melee_dice_sides": 5,
+    "melee_dice_ap": 4
   },
   {
     "id": "mon_wraitheon_isohypsa",
@@ -556,7 +586,7 @@
         "monster_message": "The Isohypsa emits a rapid sequence of sibilant tones!"
       }
     ],
-    "armor": { "stab": 6, "acid": 12, "bash": 20, "cut": 30, "heat": 15, "bullet": 35 }
+    "armor": { "bash": 15, "cut": 20, "bullet": 30, "afs_laser": 10 }
   },
   {
     "id": "mon_wraitheon_kaburaya",
@@ -570,8 +600,7 @@
     "color": "green",
     "revert_to_itype": "bot_wraitheon_kaburaya",
     "starting_ammo": { "afs_kaburaya_bomb": 1 },
-    "special_attacks": [ [ "KAMIKAZE", 0 ] ],
-    "armor": { "cut": 4, "bullet": 3 }
+    "special_attacks": [ [ "KAMIKAZE", 0 ] ]
   },
   {
     "id": "mon_advbot_emp",
@@ -598,7 +627,11 @@
         "targeting_sound": "\"Hostile Detected.\"",
         "targeting_volume": 10
       }
-    ]
+    ],
+    "armor": { "bash": 30, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 },
+    "melee_dice": 4,
+    "melee_dice_sides": 5,
+    "melee_dice_ap": 4
   },
   {
     "id": "mon_mech_horse",
@@ -619,8 +652,8 @@
     "aggression": -50,
     "morale": 100,
     "melee_skill": 2,
-    "melee_dice": 2,
-    "melee_dice_sides": 4,
+    "melee_dice": 4,
+    "melee_dice_sides": 3,
     "melee_damage": [ { "damage_type": "bash", "amount": 20 } ],
     "vision_night": 100,
     "death_function": { "corpse_type": "BROKEN" },
@@ -645,7 +678,7 @@
       "PATH_AVOID_FIRE",
       "STUN_IMMUNE"
     ],
-    "armor": { "bash": 10, "cut": 15, "bullet": 10 }
+    "armor": { "bash": 30, "cut": 50, "bullet": 60, "afs_laser": 30, "afs_plasma": 20, "electric": 10 }
   },
   {
     "type": "ITEM",
