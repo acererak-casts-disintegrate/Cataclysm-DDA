@@ -30,9 +30,18 @@
       "afs_coil_overdrive",
       "afs_coil_regulator",
       "afs_coil_pulse_shaper",
+      "afs_coil_power_selector",
+      "afs_coil_power_selector_boost",
       "afs_coil_heatsink",
+      "afs_coil_phase_sleeve",
       "afs_coil_liquid_loop",
-      "afs_coil_choke"
+      "afs_coil_choke",
+      "afs_coil_spin_stabilizer",
+      "afs_coil_flash_heater",
+      "afs_coil_optical_timing",
+      "afs_coil_feed_assist",
+      "afs_coil_hyperburst_driver",
+      "afs_coil_auto_driver"
     ]
   }
 ]

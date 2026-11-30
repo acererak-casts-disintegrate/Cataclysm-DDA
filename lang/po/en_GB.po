@@ -21566,8 +21566,19 @@ msgstr "Northrop Armories' premier electrolaser personal defence weapon.  The W3
 msgid "A jacket of copper and aluminum fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
 msgstr "A jacket of copper and aluminium fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
 
+msgid "A thin aluminum sleeve packed with wax clamped around a coilgun's coils.  Melting the wax absorbs a large burst of heat before the thermal cutoff trips, without drawing power or adding much bulk, though the gun cools more slowly once saturated."
+msgstr "A thin aluminium sleeve packed with wax clamped around a coilgun's coils.  Melting the wax absorbs a large burst of heat before the thermal cutoff trips, without drawing power or adding much bulk, though the gun cools more slowly once saturated."
+
 msgid "A short coil wound around the last few centimeters of a scattercoiler's bore, pulsed just after the main stack fires.  Its field squeezes the shot cloud inward as it leaves, the way a shotgun's choke does, for a tighter pattern at range.  Holding the field costs the gun a little more power per shot."
 msgstr "A short coil wound around the last few centimetres of a scattercoiler's bore, pulsed just after the main stack fires.  Its field squeezes the shot cloud inward as it leaves, the way a shotgun's choke does, for a tighter pattern at range.  Holding the field costs the gun a little more power per shot."
+
+msgid "coilgun magnetic spin-stabilizer coil"
+msgid_plural "coilgun magnetic spin-stabilizer coils"
+msgstr[0] "coilgun magnetic spin-stabiliser coil"
+msgstr[1] "coilgun magnetic spin-stabiliser coils"
+
+msgid "A helical coil mounted at the muzzle of a smoothbore coilgun that gives steel nails and slugs a centering kick as they leave the barrel, acting like rifling without touching the projectile.  It tightens accuracy and extends range for a modest bump in power and heat."
+msgstr "A helical coil mounted at the muzzle of a smoothbore coilgun that gives steel nails and slugs a centring kick as they leave the barrel, acting like rifling without touching the projectile.  It tightens accuracy and extends range for a modest bump in power and heat."
 
 msgid "A standardized 30-round magazine compatible with most US Army issue rifles."
 msgstr "A standardised 30-round magazine compatible with most US Army issue rifles."
