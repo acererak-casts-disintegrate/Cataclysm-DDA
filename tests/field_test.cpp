@@ -111,6 +111,12 @@ static void fire_duration( const std::string &terrain_type, const time_duration 
     CAPTURE( to_string( minimum ) );
     CAPTURE( to_string( maximum ) );
 
+    // Isolate from earlier tests: fire processing reads wind, and this helper
+    // used to leave calendar::turn advanced by up to several hours.
+    const time_point saved_turn = calendar::turn;
+    scoped_weather_override weather_clear( WEATHER_CLEAR );
+    weather_clear.with_windspeed( 0 );
+
     clear_map();
     const tripoint_bub_ms fire_loc{ 33, 33, 0 };
     map &m = get_map();
@@ -141,12 +147,24 @@ static void fire_duration( const std::string &terrain_type, const time_duration 
         field_alive = this_field && this_field->is_field_alive();
     }
     CHECK( !field_alive );
+    calendar::turn = saved_turn;
 }
 
 TEST_CASE( "firebugs", "[field]" )
 {
     fire_duration( "t_grass", 5_minutes, 30_minutes );
-    fire_duration( "t_shrub_raspberry", 60_minutes, 120_minutes );
+    // Raspberry bushes are FLAMMABLE_ASH. A lone fire grows to intensity 2
+    // after a deterministic 20 minutes, then has a 1/100 chance each second
+    // to bash the shrub to dirt. Until that happens the bush keeps feeding
+    // the fire (age drops by 2 s/s), so a late bash adds 3 seconds of total
+    // duration per second of delay. After the bush is gone, two dice-decay
+    // steps take ~33 more minutes. The old 120-minute cap sat in the tail of
+    // that geometric wait (5/4500 trials over 120 minutes, longest 137;
+    // theoretical P(T>120 min) ~ 0.07%). 3 hours covers a 30-minute bash
+    // delay (P ~ 1.5e-8) without hiding a never-ending fire: if the shrub
+    // is never consumed the fire is still burning at the cap and the test
+    // fails.
+    fire_duration( "t_shrub_raspberry", 60_minutes, 3_hours );
 }
 
 // helper method that stores a global variable used to remember calendar::turn value before the test
