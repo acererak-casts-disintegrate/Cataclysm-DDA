@@ -21566,6 +21566,9 @@ msgstr "Northrop Armories' premier electrolaser personal defence weapon.  The W3
 msgid "A jacket of copper and aluminum fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
 msgstr "A jacket of copper and aluminium fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
 
+msgid "A short coil wound around the last few centimeters of a scattercoiler's bore, pulsed just after the main stack fires.  Its field squeezes the shot cloud inward as it leaves, the way a shotgun's choke does, for a tighter pattern at range.  Holding the field costs the gun a little more power per shot."
+msgstr "A short coil wound around the last few centimetres of a scattercoiler's bore, pulsed just after the main stack fires.  Its field squeezes the shot cloud inward as it leaves, the way a shotgun's choke does, for a tighter pattern at range.  Holding the field costs the gun a little more power per shot."
+
 msgid "A standardized 30-round magazine compatible with most US Army issue rifles."
 msgstr "A standardised 30-round magazine compatible with most US Army issue rifles."
 

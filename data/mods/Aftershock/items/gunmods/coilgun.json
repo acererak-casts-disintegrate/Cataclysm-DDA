@@ -158,5 +158,26 @@
     "heat_per_shot_multiplier": 0.8,
     "cooling_value_multiplier": 2.0,
     "energy_drain_multiplier": 1.15
+  },
+  {
+    "id": "afs_coil_choke",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "name": { "str": "scattercoiler field-shaping choke coil" },
+    "description": "A short coil wound around the last few centimeters of a scattercoiler's bore, pulsed just after the main stack fires.  Its field squeezes the shot cloud inward as it leaves, the way a shotgun's choke does, for a tighter pattern at range.  Holding the field costs the gun a little more power per shot.",
+    "weight": "250 g",
+    "volume": "200 ml",
+    "integral_volume": "100 ml",
+    "price": "300 USD",
+    "price_postapoc": "20 USD",
+    "install_time": "15 m",
+    "material": [ "copper", "plastic" ],
+    "symbol": ":",
+    "color": "light_gray",
+    "location": "choke coil",
+    "mod_targets": [ "afs_scattercoiler", "afs_scattercoiler_auto" ],
+    "min_skills": [ [ "weapon", 2 ], [ "electronics", 3 ] ],
+    "shot_spread_multiplier_modifier": -0.3,
+    "energy_drain_multiplier": 1.1
   }
 ]

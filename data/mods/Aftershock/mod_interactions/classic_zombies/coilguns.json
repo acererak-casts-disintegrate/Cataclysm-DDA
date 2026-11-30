@@ -31,7 +31,8 @@
       "afs_coil_regulator",
       "afs_coil_pulse_shaper",
       "afs_coil_heatsink",
-      "afs_coil_liquid_loop"
+      "afs_coil_liquid_loop",
+      "afs_coil_choke"
     ]
   }
 ]
