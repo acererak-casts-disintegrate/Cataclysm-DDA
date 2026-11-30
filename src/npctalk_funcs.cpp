@@ -235,8 +235,10 @@ void spawn_animal( npc &p, const mtype_id &mon )
         mon_ptr->friendly = -1;
         mon_ptr->add_effect( effect_pet, 1_turns, true );
     } else {
-        // TODO: handle this gracefully (return the money, proper in-character message from npc)
+        // Legacy buy_chicken/buy_horse/buy_cow effects do not take payment
+        // themselves.  Paid purchases go through u_buy_monster, which refunds.
         add_msg_debug( debugmode::DF_NPC, "No space to spawn purchased pet" );
+        p.say( _( "I'd give it to you, but there isn't any room here." ) );
     }
 }
 

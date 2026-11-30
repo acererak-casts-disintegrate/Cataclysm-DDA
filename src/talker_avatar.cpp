@@ -75,30 +75,60 @@ bool talker_avatar::buy_monster( talker &seller, const mtype_id &mtype, int cost
         popup( _( "%s can't sell you any %s" ), seller.disp_name(), mtype.obj().nname( 2 ) );
         return false;
     }
-    if( cost > 0 && !npc_trading::pay_npc( *seller_guy, cost ) ) {
+
+    // Credit-only purchases are charged after a successful placement so a
+    // failed spawn never takes the money.  If the player must open the trade
+    // UI, charge first and refund the price as credit if placement fails.
+    const bool pay_first = cost > 0 && seller_guy->op_of_u.owed < cost;
+    if( pay_first && !npc_trading::pay_npc( *seller_guy, cost ) ) {
         popup( _( "You can't afford it!" ) );
         return false;
     }
 
+    std::vector<monster *> placed;
+    if( count > 0 ) {
+        placed.reserve( count );
+    }
     for( int i = 0; i < count; i++ ) {
         monster *const mon_ptr = g->place_critter_around( mtype, me_chr->pos_bub(), 3 );
         if( !mon_ptr ) {
-            add_msg_debug( debugmode::DF_TALKER, "Cannot place u_buy_monster, no valid placement locations." );
             break;
         }
-        monster &tmp = *mon_ptr;
-        // Our monster is always a pet.
-        tmp.friendly = -1;
-        tmp.add_effect( effect_pet, 1_turns, true );
-
+        mon_ptr->friendly = -1;
+        mon_ptr->add_effect( effect_pet, 1_turns, true );
         if( pacified ) {
-            tmp.add_effect( effect_pacified, 1_turns, true );
+            mon_ptr->add_effect( effect_pacified, 1_turns, true );
         }
-
         if( !name.empty() ) {
-            tmp.unique_name = name.translated();
+            mon_ptr->unique_name = name.translated();
         }
+        placed.push_back( mon_ptr );
+    }
 
+    if( static_cast<int>( placed.size() ) != count ) {
+        for( monster *const mon : placed ) {
+            g->remove_zombie( *mon );
+        }
+        if( pay_first ) {
+            // Trade may have taken items rather than credit; restore the
+            // purchase price as credit so the player is not out of pocket.
+            seller_guy->op_of_u.owed += cost;
+        }
+        add_msg_debug( debugmode::DF_TALKER,
+                       "Cannot place u_buy_monster, no valid placement locations." );
+        //~ %1$s is the NPC name, %2$s is a monster name (already pluralized)
+        popup( _( "%1$s says there isn't enough room here for the %2$s." ),
+               seller_guy->get_name(), mtype.obj().nname( count ) );
+        return false;
+    }
+
+    if( cost > 0 && !pay_first && !npc_trading::pay_npc( *seller_guy, cost ) ) {
+        // Should be unreachable: we already know credit covers the cost.
+        for( monster *const mon : placed ) {
+            g->remove_zombie( *mon );
+        }
+        popup( _( "You can't afford it!" ) );
+        return false;
     }
 
     if( name.empty() ) {
