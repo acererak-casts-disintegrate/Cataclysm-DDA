@@ -5,6 +5,12 @@ on:
     branches:
     - 0.I-custom
     paths-ignore:
+    - '**.md'
+    - '.agents/**'
+    - '.claude/**'
+    - '.gitignore'
+    - '.github/workflows/**'
+    - '!.github/workflows/msvc-full-features.yml'
     - 'android/**'
     - 'build-data/osx/**'
     - 'doc/**'
@@ -19,6 +25,12 @@ on:
     branches:
     - 0.I-custom
     paths-ignore:
+    - '**.md'
+    - '.agents/**'
+    - '.claude/**'
+    - '.gitignore'
+    - '.github/workflows/**'
+    - '!.github/workflows/msvc-full-features.yml'
     - 'android/**'
     - 'build-data/osx/**'
     - 'doc/**'

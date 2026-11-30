@@ -71,6 +71,7 @@ CI builds and tests on Linux (Clang/GCC), Windows (MSVC), macOS, and FreeBSD/Ope
 ## Git & Attribution
 
 - Agents should work on a feature branch off `0.I-custom` (do not push directly to `0.I-custom` unless explicitly asked).
+- Include `[skip ci]` in the commit message for changes that do not affect game code, tests, or game data (e.g., docs, `AGENTS.md`, `CHANGES.md`, `.claude/` / `.agents/` config) so CI runners are not spun up unnecessarily.
 - `Co-authored-by:` is fine for verified official AI accounts only:
   - Claude: `Co-authored-by: Claude <noreply@anthropic.com>`
   - Google Antigravity: `Co-authored-by: Antigravity <334007313+antigravity-for-github[bot]@users.noreply.github.com>`

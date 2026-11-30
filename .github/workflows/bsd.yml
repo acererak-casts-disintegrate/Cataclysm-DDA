@@ -9,6 +9,24 @@ on:
   push:
     branches:
       - 0.I-custom
+    paths-ignore:
+      - '**.md'
+      - '.agents/**'
+      - '.claude/**'
+      - '.gitignore'
+      - '.github/workflows/**'
+      - '!.github/workflows/bsd.yml'
+      - '!.github/workflows/vm-build-test.yml'
+      - 'android/**'
+      - 'build-data/osx/**'
+      - 'doc/**'
+      - 'doxygen_doc/**'
+      - 'gfx/**'
+      - 'lgtm/**'
+      - 'msvc-**'
+      - 'object_creator/**'
+      - 'tools/**'
+      - 'utilities/**'
   workflow_dispatch:
 
 # Only the newest commit matters; a newer push cancels a run still in progress.

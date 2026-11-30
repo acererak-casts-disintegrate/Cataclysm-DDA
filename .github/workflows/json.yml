@@ -4,7 +4,19 @@ on:
   push:
     branches:
       - 0.I-custom
+    paths:
+      - 'data/*.json'
+      - 'data/**/*.json'
+      - 'tools/format/**'
+      - 'Makefile'
+      - '.github/workflows/json.yml'
   pull_request:
+    paths:
+      - 'data/*.json'
+      - 'data/**/*.json'
+      - 'tools/format/**'
+      - 'Makefile'
+      - '.github/workflows/json.yml'
 
 jobs:
   skip-duplicates:
@@ -18,7 +30,7 @@ jobs:
       uses: fkirc/skip-duplicate-actions@master
       with:
         cancel_others: 'true'
-        paths: '["**.json", ".github/workflows/json.yml"]'
+        paths: '["data/*.json", "data/**/*.json", "tools/format/**", "Makefile", ".github/workflows/json.yml"]'
   style-json:
     name: JSON style check
 

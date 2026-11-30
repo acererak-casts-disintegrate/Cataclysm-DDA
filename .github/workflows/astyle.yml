@@ -4,7 +4,21 @@ on:
   push:
     branches:
       - 0.I-custom
+    paths:
+      - '.github/workflows/astyle.yml'
+      - 'Makefile'
+      - '.astylerc'
+      - '**.cpp'
+      - '**.h'
+      - '**.c'
   pull_request:
+    paths:
+      - '.github/workflows/astyle.yml'
+      - 'Makefile'
+      - '.astylerc'
+      - '**.cpp'
+      - '**.h'
+      - '**.c'
 
 jobs:
   skip-duplicates:

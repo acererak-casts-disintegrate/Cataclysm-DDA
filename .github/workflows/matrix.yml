@@ -4,9 +4,39 @@ on:
   push:
     branches:
     - 0.I-custom
+    paths-ignore:
+    - '**.md'
+    - '.agents/**'
+    - '.claude/**'
+    - '.gitignore'
+    - '.github/workflows/**'
+    - '!.github/workflows/matrix.yml'
+    - 'android/**'
+    - 'build-data/osx/**'
+    - 'doc/**'
+    - 'doxygen_doc/**'
+    - 'lgtm/**'
+    - 'msvc-**'
+    - 'object_creator/**'
+    - 'utilities/**'
   pull_request:
     branches:
     - 0.I-custom
+    paths-ignore:
+    - '**.md'
+    - '.agents/**'
+    - '.claude/**'
+    - '.gitignore'
+    - '.github/workflows/**'
+    - '!.github/workflows/matrix.yml'
+    - 'android/**'
+    - 'build-data/osx/**'
+    - 'doc/**'
+    - 'doxygen_doc/**'
+    - 'lgtm/**'
+    - 'msvc-**'
+    - 'object_creator/**'
+    - 'utilities/**'
     types: [opened, reopened, synchronize, ready_for_review]
 
 # We only care about the latest revision of a PR, so cancel all previous instances.
