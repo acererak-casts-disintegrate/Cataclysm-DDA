@@ -21,14 +21,14 @@
     "symbol": "=",
     "color": "pink",
     "ammo_type": "afs_30mm_buckdart",
-    "range": 14,
-    "damage": { "damage_type": "bullet", "amount": 50, "armor_penetration": 2 },
-    "shot_damage": { "damage_type": "bullet", "amount": 10, "armor_penetration": 4 },
+    "range": 22,
+    "damage": { "damage_type": "bullet", "amount": 60, "armor_penetration": 15 },
+    "shot_damage": { "damage_type": "bullet", "amount": 16, "armor_penetration": 15 },
     "projectile_count": 6,
     "shot_spread": 45,
     "dispersion": 0,
     "recoil": 150,
-    "critical_multiplier": 1.0,
-    "effects": [ "COOKOFF", "SHOT" ]
+    "critical_multiplier": 4,
+    "effects": [ "COOKOFF", "SHOT", "NEVER_MISFIRES" ]
   }
 ]

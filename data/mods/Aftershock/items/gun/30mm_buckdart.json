@@ -31,7 +31,7 @@
         "default_magazine": "afs_m30_buckdart_mag"
       }
     ],
-    "flags": [ "USE_UPS", "MUNDANE", "WONT_TRAIN_MARKSMANSHIP" ],
+    "flags": [ "USE_UPS", "NEVER_JAMS", "MUNDANE", "WONT_TRAIN_MARKSMANSHIP" ],
     "passive_effects": [ { "id": "ench_afs_buckdart_guidance" } ],
     "melee_damage": { "bash": 10 }
   }

@@ -142,6 +142,7 @@
       [ "cooling", 1 ],
       [ "feed", 1 ]
     ],
+    "extend": { "flags": [ "MUNDANE" ] },
     "passive_effects": [ { "id": "ench_afs_coilgun_aim_assist" } ]
   },
   {
@@ -526,7 +527,7 @@
     "pocket_data": [
       { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_xm730s_mag_10" ], "default_magazine": "afs_xm730s_mag_10" }
     ],
-    "extend": { "flags": [ "WONT_TRAIN_MARKSMANSHIP" ] },
+    "extend": { "flags": [ "WONT_TRAIN_MARKSMANSHIP", "MUNDANE" ] },
     "passive_effects": [ { "id": "ench_afs_xm730s_guidance" } ]
   }
 ]
