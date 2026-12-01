@@ -5541,7 +5541,7 @@
     "overheat_threshold": 10,
     "heat_per_shot": 5,
     "cooling_value": 1,
-    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
+    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS", "NEVER_JAMS" ],
     "faults": [ { "fault": "test_fault_overheat_melting" } ],
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "nail": 10 } } ]
   },
@@ -5564,7 +5564,7 @@
     "overheat_threshold": 10,
     "heat_per_shot": 5,
     "cooling_value": 1,
-    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
+    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS", "NEVER_JAMS" ],
     "faults": [ { "fault": "fault_overheat_melting" } ],
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "nail": 10 } } ]
   }
