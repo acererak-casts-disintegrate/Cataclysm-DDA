@@ -504,7 +504,7 @@
     "type": "ITEM",
     "subtypes": [ "GUN", "ARTIFACT" ],
     "name": { "str": "XM730-S Whisper" },
-    "description": "A military smart carbine developed from the XM730 for quiet precision work.  Its coils stay off until the targeting computer and the loaded dart complete a telemetry handshake.  It takes only its own magazine of subsonic 7x30mm guided darts and runs off a UPS.",
+    "description": "A military smart carbine developed from the XM730 for quiet precision work.  A ballistic computer highlights targets and supplies aiming data to subsonic 7x30mm guided darts, which cooled electromagnetic coils launch below the speed of sound.  It takes only its own magazine of guided darts and runs off a UPS.",
     "weight": "3350 g",
     "price": "36 kUSD",
     "price_postapoc": "400 USD",
@@ -513,7 +513,7 @@
     "energy_drain": "10 kJ",
     "modes": [ [ "DEFAULT", "semi-auto", 1 ] ],
     "heat_per_shot": 5,
-    "built_in_mods": [ "afs_xm730s_targeting_computer" ],
+    "built_in_mods": [ "afs_smart_scope" ],
     "valid_mod_locations": [
       [ "grip", 1 ],
       [ "rail", 1 ],
@@ -528,6 +528,6 @@
       { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_xm730s_mag_10" ], "default_magazine": "afs_xm730s_mag_10" }
     ],
     "extend": { "flags": [ "WONT_TRAIN_MARKSMANSHIP", "MUNDANE" ] },
-    "passive_effects": [ { "id": "ench_afs_xm730s_guidance" } ]
+    "passive_effects": [ { "id": "ench_smart_gun" } ]
   }
 ]

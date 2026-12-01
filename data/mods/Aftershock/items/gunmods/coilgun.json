@@ -23,7 +23,8 @@
       "afs_coilgun_marksman",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
     "damage_modifier": { "damage_type": "bullet", "amount": 2, "armor_penetration": 2 },
@@ -58,7 +59,8 @@
       "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
     "damage_modifier": { "damage_type": "bullet", "amount": -1 },
@@ -92,7 +94,8 @@
       "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
     "damage_modifier": { "damage_type": "bullet", "amount": -1 },
@@ -123,7 +126,8 @@
       "afs_coilgun_marksman",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
     "damage_modifier": { "damage_type": "bullet", "amount": -2 },
@@ -185,7 +189,8 @@
       "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 1 ], [ "fabrication", 2 ] ],
     "overheat_threshold_multiplier": 1.25,
@@ -217,7 +222,8 @@
       "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 1 ], [ "fabrication", 2 ] ],
     "overheat_threshold_multiplier": 1.6,
@@ -249,7 +255,8 @@
       "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
-      "afs_xm730_pistol"
+      "afs_xm730_pistol",
+      "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "mechanics", 2 ], [ "electronics", 3 ] ],
     "heat_per_shot_multiplier": 0.8,

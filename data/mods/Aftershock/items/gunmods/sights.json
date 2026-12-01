@@ -84,17 +84,5 @@
     "sight_dispersion": 20,
     "field_of_view": 900,
     "aim_speed_modifier": 25
-  },
-  {
-    "id": "afs_xm730s_targeting_computer",
-    "copy-from": "afs_smart_scope",
-    "type": "ITEM",
-    "subtypes": [ "GUNMOD" ],
-    "name": { "str": "Whisper targeting computer" },
-    "description": "The XM730-S's integrated sight highlights the target and supplies aiming data to its guided darts.",
-    "mod_targets": [ "afs_xm730s_whisper" ],
-    "sight_dispersion": 10,
-    "field_of_view": 1500,
-    "aim_speed_modifier": 100
   }
 ]
