@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <memory>
 #include <set>
@@ -644,55 +645,85 @@ TEST_CASE( "Chance_of_bad_mutations_vs_instability", "[mutations][instability]" 
         }
     }
 
-    const int tries = 10000;
-    int trogBads = 0;
-    int alphaBads = 0;
-
-    clear_avatar();
-    dummy.set_mutation( trait_STR_UP_2 );
-    REQUIRE( dummy.get_instability_per_category( mutation_category_ALPHA ) == 2 );
-    REQUIRE( dummy.get_instability_per_category( mutation_category_TROGLOBITE ) == 2 );
-
-    // 10k trials, compare the number of successes of bad mutations.
-    // As of 3/4/2024, Alpha has 21 non-bad mutations and Trog has 28.
-    // Given that effective instability is currently 2, Alpha should see avg. 475 badmuts and trog 357 avg.
-    // The odds of Trog rolling well enough to "win" are effectively zero if roll_bad_mutation() works correctly.
-    // roll_bad_mutation does not actually give a bad mutation; it is called by the primary mutate function.
-    for( int i = 0; i < tries; i++ ) {
-        if( dummy.roll_bad_mutation( mutation_category_ALPHA ) ) {
-            alphaBads++;
-        }
-        if( dummy.roll_bad_mutation( mutation_category_TROGLOBITE ) ) {
-            trogBads++;
-        }
-    }
-
     WHEN( "Alpha and Troglobite both have the same level of instability" ) {
+        dummy.set_mutation( trait_STR_UP_2 );
+        const int insta = dummy.get_instability_per_category( mutation_category_ALPHA );
+        REQUIRE( insta == 2 );
+        REQUIRE( dummy.get_instability_per_category( mutation_category_TROGLOBITE ) == insta );
+
+        const int alpha_muts = dummy.get_total_in_category( mutation_category_ALPHA,
+                               mut_count_type::POSITIVE );
+        const int trog_muts = dummy.get_total_in_category( mutation_category_TROGLOBITE,
+                              mut_count_type::POSITIVE );
+        CAPTURE( alpha_muts, trog_muts );
+        REQUIRE( alpha_muts > 0 );
+        REQUIRE( alpha_muts < trog_muts );
+
+        // Size the trial count for >= 6 sigma separation using the loaded category sizes.
+        // Mods (e.g. Magiclysm) can add positive mutations to Alpha, narrowing the gap
+        // vs. Troglobite enough that 10k trials flakes (~1 in 392 in Magiclysm).
+        // roll_bad_mutation does not actually give a bad mutation; it is called by the primary mutate function.
+        constexpr double target_z = 6.0;
+        const double p_alpha = std::min( 0.5 * insta / alpha_muts, 0.67 );
+        const double p_trog = std::min( 0.5 * insta / trog_muts, 0.67 );
+        REQUIRE( p_alpha > p_trog );
+        const double diff = p_alpha - p_trog;
+        const double var_sum = p_alpha * ( 1.0 - p_alpha ) + p_trog * ( 1.0 - p_trog );
+        const int tries = std::max( 10000,
+                                    static_cast<int>( std::ceil( target_z * target_z * var_sum / ( diff * diff ) ) ) );
+
+        int alphaBads = 0;
+        int trogBads = 0;
+        for( int i = 0; i < tries; i++ ) {
+            if( dummy.roll_bad_mutation( mutation_category_ALPHA ) ) {
+                alphaBads++;
+            }
+            if( dummy.roll_bad_mutation( mutation_category_TROGLOBITE ) ) {
+                trogBads++;
+            }
+        }
+
         THEN( "Alpha has fewer total mutations, so its odds of a bad mutation are higher than Trog's" ) {
+            CAPTURE( tries );
             CHECK( alphaBads > trogBads );
         }
     }
 
-    // Then, increase our instability and try again.
-    dummy.set_mutation( trait_FELINE_EARS );
-    dummy.set_mutation( trait_EAGLEEYED );
-    dummy.set_mutation( trait_GOURMAND );
-    REQUIRE( dummy.get_instability_per_category( mutation_category_ALPHA ) == 8 );
-    REQUIRE( dummy.get_instability_per_category( mutation_category_TROGLOBITE ) == 8 );
-
-    int trogBads2 = 0;
-    int alphaBads2 = 0;
-
-    for( int i = 0; i < tries; i++ ) {
-        if( dummy.roll_bad_mutation( mutation_category_ALPHA ) ) {
-            alphaBads2++;
-        }
-        if( dummy.roll_bad_mutation( mutation_category_TROGLOBITE ) ) {
-            trogBads2++;
-        }
-    }
-
     WHEN( "The player has more mutation instability than before" ) {
+        const int tries = 10000;
+        dummy.set_mutation( trait_STR_UP_2 );
+        REQUIRE( dummy.get_instability_per_category( mutation_category_ALPHA ) == 2 );
+        REQUIRE( dummy.get_instability_per_category( mutation_category_TROGLOBITE ) == 2 );
+
+        int alphaBads = 0;
+        int trogBads = 0;
+        for( int i = 0; i < tries; i++ ) {
+            if( dummy.roll_bad_mutation( mutation_category_ALPHA ) ) {
+                alphaBads++;
+            }
+            if( dummy.roll_bad_mutation( mutation_category_TROGLOBITE ) ) {
+                trogBads++;
+            }
+        }
+
+        // Then, increase our instability and try again.
+        dummy.set_mutation( trait_FELINE_EARS );
+        dummy.set_mutation( trait_EAGLEEYED );
+        dummy.set_mutation( trait_GOURMAND );
+        REQUIRE( dummy.get_instability_per_category( mutation_category_ALPHA ) == 8 );
+        REQUIRE( dummy.get_instability_per_category( mutation_category_TROGLOBITE ) == 8 );
+
+        int alphaBads2 = 0;
+        int trogBads2 = 0;
+        for( int i = 0; i < tries; i++ ) {
+            if( dummy.roll_bad_mutation( mutation_category_ALPHA ) ) {
+                alphaBads2++;
+            }
+            if( dummy.roll_bad_mutation( mutation_category_TROGLOBITE ) ) {
+                trogBads2++;
+            }
+        }
+
         THEN( "They have a higher chance of getting bad mutations than before" ) {
             CHECK( alphaBads2 > alphaBads );
             CHECK( trogBads2 > trogBads );
