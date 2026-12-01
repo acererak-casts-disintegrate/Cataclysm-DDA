@@ -4,8 +4,8 @@
     "type": "ITEM",
     "subtypes": [ "GUN" ],
     "copy-from": "sw629",
-    "name": { "str": "MarSec. T72" },
-    "description": "A massive, unwieldy revolver, using combined magnetic and chemical propulsion to fire 7.50mm rounds at energies that rival a sniping platform.  It additionally features a secondary barrel for a single 00 shot shell.\n\nThe T72 was a boutique prototype marketed to private security firms expecting to face heavily augmented targets.  Its perhaps most notable for its use in action films than for any sort of actual combat effectiveness.",
+    "name": { "str": "Rivtech T72" },
+    "description": "A massive, unwieldy revolver, using combined magnetic and chemical propulsion to fire 7.50mm rounds at energies that rival a sniping platform.  It additionally features a secondary barrel for a single 00 shot shell.\n\nThe T72 was a boutique prototype marketed to private security firms expecting to face heavily augmented targets.  It's perhaps more notable for its use in action films than for any sort of actual combat effectiveness.",
     "weight": "2204 g",
     "volume": "1250 ml",
     "longest_side": "25 cm",
@@ -64,7 +64,7 @@
       {
         "id": "branded",
         "name": { "str": "Gibson-77 Sentinel" },
-        "description": "A rare version of the m90-UASTA PDW built to its original private market specifications, featuring an ergonomic bullpup design and a large magazine capacity underneath a sleek white and chromed finish.  Actual combat performance is slightly improved over the more common military model, due to the use of higher-quality materials within the barrel and ETC ignition system.",
+        "description": "A rare version of the US Army M90 PDW built to its original private market specifications, featuring an ergonomic bullpup design and a large magazine capacity underneath a sleek white and chromed finish.  Actual combat performance is slightly improved over the more common military model, due to the use of higher-quality materials within the barrel and ETC ignition system.",
         "weight": 0
       }
     ],
@@ -112,7 +112,7 @@
     "looks_like": "modular_ar15",
     "type": "ITEM",
     "subtypes": [ "ARTIFACT", "GUN" ],
-    "name": { "str": "Wraitheon Vahagn 10XR" },
+    "name": { "str": "Northrop Vahagn 10XR" },
     "description": "The legendary apex of smartgun technology, believed to be an urban legend by most.  Bleeding-edge targeting systems allow it to track up 10 distinct targets simultaneously, with every trigger pull delivering a burst of two 7.5mm microjet darts to each target with a precision that is best described as supernatural.  One needs only to point the weapon in the general direction of the enemy, and the Vahagn will do the rest.\n\nProhibitive cost and complexity kept this weapon from ever seeing the light of day, and only a handful of prototypes are believed to exist within the black market.  Finding one here can only mean that someone with very deep pockets came looking for something in this town.",
     "weight": "3800 g",
     "volume": "4300 ml",

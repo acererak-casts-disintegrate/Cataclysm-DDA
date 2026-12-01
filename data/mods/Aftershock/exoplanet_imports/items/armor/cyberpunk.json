@@ -275,7 +275,7 @@
       {
         "id": "military",
         "name": { "str": "enforcer's bolero" },
-        "description": "It's black and cut in a style that vaguely resembles the armor of Wraitheon's capital assurance teams.",
+        "description": "It's black and cut in a style that vaguely resembles the armor of Northrop's corporate security teams.",
         "color": "dark_gray",
         "weight": 5,
         "append": true

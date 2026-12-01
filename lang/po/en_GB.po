@@ -21071,8 +21071,8 @@ msgstr "High precision 7.50mm microjet darts for use in smart weaponry.  These l
 msgid "Gibson Gear Splinter flechettes are made with magnetic ceramics that shatter upon impact and dig deeply into flesh, as a consequence of this change these rounds lose almost all of their armor piercing."
 msgstr "Gibson Gear Splinter flechettes are made with magnetic ceramics that shatter upon impact and dig deeply into flesh, as a consequence of this change these rounds lose almost all of their armour piercing."
 
-msgid "Gibson Gear Fang flechettes loading a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralize the heavily augmented, they are effective against most organic targets."
-msgstr "Gibson Gear Fang flechettes loading a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralise the heavily augmented, they are effective against most organic targets."
+msgid "Gibson Gear Fang flechettes pack a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralize the heavily augmented, they are effective against most organic targets."
+msgstr "Gibson Gear Fang flechettes pack a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralise the heavily augmented, they are effective against most organic targets."
 
 msgid "A brightly colored, standard-fab pattern environmental suit for use in industrial and medical settings.  Offers good protection from chemical and radioactive hazards, but is not insulated against heat or cold.  Requires a gasmask or sealed helmet for full protection."
 msgstr "A brightly coloured, standard-fab pattern environmental suit for use in industrial and medical settings.  Offers good protection from chemical and radioactive hazards, but is not insulated against heat or cold.  Requires a gasmask or sealed helmet for full protection."
@@ -21086,8 +21086,8 @@ msgstr "A cream coloured jacket with a large fur collar.  Too thin to be anythin
 msgid "A combat jacket with a high collar and a short waist.  Although it's made from reactive aramid fibers, it's more of a fashion statement than a practical piece of armor.  You could mount MOLLE compatible gear on it alongside a neck guard."
 msgstr "A combat jacket with a high collar and a short waist.  Although it's made from reactive aramid fibres, it's more of a fashion statement than a practical piece of armour.  You could mount MOLLE compatible gear on it alongside a neck guard."
 
-msgid "It's black and cut in a style that vaguely resembles the armor of Wraitheon's capital assurance teams."
-msgstr "It's black and cut in a style that vaguely resembles the armour of Wraitheon's capital assurance teams."
+msgid "It's black and cut in a style that vaguely resembles the armor of Northrop's corporate security teams."
+msgstr "It's black and cut in a style that vaguely resembles the armour of Northrop's corporate security teams."
 
 msgid "An armored black headset that coalesces the feeds of several sensors into a single screen display.  It provides generalized assistance in combat, including targeting assistance for thrown and ranged weaponry, threat identification, conditional NV and thermal vision and protection against high intensity light sources.  It must be active to function."
 msgstr "An armoured black headset that coalesces the feeds of several sensors into a single screen display.  It provides generalised assistance in combat, including targeting assistance for thrown and ranged weaponry, threat identification, conditional NV and thermal vision and protection against high intensity light sources.  It must be active to function."
@@ -21098,8 +21098,8 @@ msgstr "An armoured black headset that coalesces the feeds of several sensors in
 msgid "Load bearing equipment that can be configured to attach PALS compatible pouches, meant to be worn in conjunction with armor.  It has two magnetic attachment points for a rifle and a sidearm.  Standard issue in the US Army."
 msgstr "Load bearing equipment that can be configured to attach PALS compatible pouches, meant to be worn in conjunction with armour.  It has two magnetic attachment points for a rifle and a sidearm.  Standard issue in the US Army."
 
-msgid "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armor.  Made to fit the uplifted, the heavily augmented, or similarly sized individuals."
-msgstr "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armour.  Made to fit the uplifted, the heavily augmented, or similarly sized individuals."
+msgid "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armor.  Made to fit mutants, the heavily augmented, or similarly sized individuals."
+msgstr "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armour.  Made to fit mutants, the heavily augmented, or similarly sized individuals."
 
 msgid "This is a light duty exosuit frame.  This lighter version of the exosuit draws less power but has less capacity for equipment and uses a fixed cage for collision protection instead of modular armor."
 msgstr "This is a light duty exosuit frame.  This lighter version of the exosuit draws less power but has less capacity for equipment and uses a fixed cage for collision protection instead of modular armour."
@@ -21127,17 +21127,6 @@ msgstr "Custom firmware for the electrical ignition system of caseless firearms.
 
 msgid "Custom firmware for the electrical ignition system of caseless firearms.  Tweaks the ignition timing to ensure that fired bullets remain subsonic, reducing noise at the cost of range and armor penetration."
 msgstr "Custom firmware for the electrical ignition system of caseless firearms.  Tweaks the ignition timing to ensure that fired bullets remain subsonic, reducing noise at the cost of range and armour penetration."
-
-msgid ""
-"Imagine a computer inside your body playing pong against the universe.  The paddles are made of -color glass condensate- and any and all of their specific functions are the intellectual property of the Hawking Corporation and/or its local subsidiaries.\n"
-"-From the owners manual of HawkingCorps Mark I Shield.\n"
-"\n"
-"Activating the shield will create an energy shield capable of negating a modest amount of damage from weak or improvised weapons."
-msgstr ""
-"Imagine a computer inside your body playing pong against the universe.  The paddles are made of -colour glass condensate- and any and all of their specific functions are the intellectual property of the Hawking Corporation and/or its local subsidiaries.\n"
-"-From the owners manual of HawkingCorps Mark I Shield.\n"
-"\n"
-"Activating the shield will create an energy shield capable of negating a modest amount of damage from weak or improvised weapons."
 
 msgid "This is a cluster of multicolored membranous bubbles, each about the size of a grape, retrieved from inside an alien animal.  They float like tiny helium balloons - perhaps they are full of lighter-than-air gas."
 msgstr "This is a cluster of multicoloured membranous bubbles, each about the size of a grape, retrieved from inside an alien animal.  They float like tiny helium balloons - perhaps they are full of lighter-than-air gas."
@@ -21249,8 +21238,8 @@ msgid_plural "broken disarmed defense bots"
 msgstr[0] "broken disarmed defence bot"
 msgstr[1] "broken disarmed defence bots"
 
-msgid "A favorite tool of mutineers everywhere, this is a standard issue oxygen candle deliberately tampered to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
-msgstr "A favourite tool of mutineers everywhere, this is a standard issue oxygen candle deliberately tampered to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
+msgid "A favorite tool of saboteurs everywhere, this is a standard-issue industrial oxygen candle deliberately tampered with to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
+msgstr "A favourite tool of saboteurs everywhere, this is a standard-issue industrial oxygen candle deliberately tampered with to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
 
 msgid "A slim card that is used to initialize a STEED, which will then imprint the rider's biometric data and follow them unerringly."
 msgstr "A slim card that is used to initialise a STEED, which will then imprint the rider's biometric data and follow them unerringly."
@@ -21344,6 +21333,24 @@ msgstr "The CE-4, commonly known as \"The Claw\", is a popular self-defence weap
 msgid "The CE-4, commonly known as \"The Claw\", is a popular self-defense weapon used by corporate security everywhere.  Made from a cylinder of heat activated memory-alloy, the flick of a switch allows it to morph between a less-lethal bludgeon form and a sharpened, super heated blade.  Currently, it is in its lethal configuration, and looks like a sleek sword, humming softly as its blade glows from heat."
 msgstr "The CE-4, commonly known as \"The Claw\", is a popular self-defence weapon used by corporate security everywhere.  Made from a cylinder of heat activated memory-alloy, the flick of a switch allows it to morph between a less-lethal bludgeon form and a sharpened, super heated blade.  Currently, it is in its lethal configuration, and looks like a sleek sword, humming softly as its blade glows from heat."
 
+msgid ""
+"An ornate, power-assisted composite bow recovered by XEDRA from a portal incursion.  Built from unknown superalloys and engineered to bring down heavily armored prey, its articulated limbs fire arrows with kinetic energy comparable to a modern assault rifle.\n"
+"\n"
+"With its drawing aid system currently disabled, firing it requires truly superhuman strength.  It can be activated to toggle its drawing assist functionality."
+msgstr ""
+"An ornate, power-assisted composite bow recovered by XEDRA from a portal incursion.  Built from unknown superalloys and engineered to bring down heavily armoured prey, its articulated limbs fire arrows with kinetic energy comparable to a modern assault rifle.\n"
+"\n"
+"With its drawing aid system currently disabled, firing it requires truly superhuman strength.  It can be activated to toggle its drawing assist functionality."
+
+msgid ""
+"An ornate, power-assisted composite bow recovered by XEDRA from a portal incursion.  Built from unknown superalloys and engineered to bring down heavily armored prey, its articulated limbs fire arrows with kinetic energy comparable to a modern assault rifle.\n"
+"\n"
+"With its drawing aid system enabled, it can be drawn far more easily at the cost of a modest amount of UPS power per arrow.  It can be activated to toggle its drawing assist functionality."
+msgstr ""
+"An ornate, power-assisted composite bow recovered by XEDRA from a portal incursion.  Built from unknown superalloys and engineered to bring down heavily armoured prey, its articulated limbs fire arrows with kinetic energy comparable to a modern assault rifle.\n"
+"\n"
+"With its drawing aid system enabled, it can be drawn far more easily at the cost of a modest amount of UPS power per arrow.  It can be activated to toggle its drawing assist functionality."
+
 msgid "A crossbow constructed of readily available materials, and quickly and cheaply put together.  While it isn't very pretty, it gets the job done, and its drawing mechanism is motorized allowing quick reloading."
 msgstr "A crossbow constructed of readily available materials, and quickly and cheaply put together.  While it isn't very pretty, it gets the job done, and its drawing mechanism is motorised allowing quick reloading."
 
@@ -21356,8 +21363,8 @@ msgstr "Standardised 10mm ammunition with a hollow point projectile.  While they
 msgid "High precision 10mm microjet darts.  These low velocity rounds can adjust mid-flight to exploit weaknesses in the target's defenses."
 msgstr "High precision 10mm microjet darts.  These low velocity rounds can adjust mid-flight to exploit weaknesses in the target's defences."
 
-msgid "A 25mm grenade with a canister shot load, deals devastating damage against moderately armored foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat."
-msgstr "A 25mm grenade with a canister shot load, deals devastating damage against moderately armoured foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat."
+msgid "A 25mm round with a canister shot load, deals devastating damage against lightly armored foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat."
+msgstr "A 25mm round with a canister shot load, deals devastating damage against lightly armoured foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat."
 
 msgid "Standard issue US Army 25mm rounds, each concealing a finned tungsten-alloy kinetic penetrator within a biodegradable plastic sabot.  Designed to defeat modern personal and light-vehicle armor, these are illegal to own, and thus are seldomly seen outside of military armories."
 msgstr "Standard issue US Army 25mm rounds, each concealing a finned tungsten-alloy kinetic penetrator within a biodegradable plastic sabot.  Designed to defeat modern personal and light-vehicle armour, these are illegal to own, and thus are seldomly seen outside of military armories."
@@ -21386,11 +21393,11 @@ msgstr "Pressurised and cryo-cooled rods of solidified hydrogen, used within pla
 msgid "A synthetic jacket adorned with the logos and colors of some defunct corporation.  Impermeable, but not very warm."
 msgstr "A synthetic jacket adorned with the logos and colours of some defunct corporation.  Impermeable, but not very warm."
 
-msgid "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favored by spacers, with ample, easy access pockets."
-msgstr "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favoured by spacers, with ample, easy access pockets."
+msgid "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favored by Space Time Inc launch and freight crews, with ample, easy access pockets."
+msgstr "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favoured by Space Time Inc launch and freight crews, with ample, easy access pockets."
 
-msgid "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and about in zero-g, Mars, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurized canisters or other large magazines."
-msgstr "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and about in zero-g, Mars, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurised canisters or other large magazines."
+msgid "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and secure on offshore rigs, deep mines, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurized canisters or other large magazines."
+msgstr "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and secure on offshore rigs, deep mines, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurised canisters or other large magazines."
 
 msgid "The rocket pack fuel tank.  Holds up to 10 liters of pressurized fuel."
 msgstr "The rocket pack fuel tank.  Holds up to 10 litres of pressurised fuel."
@@ -21420,8 +21427,8 @@ msgstr "A sturdy Nomex jumpsuit, normally worn by armed forces during transit or
 msgid "The high quality helmet of a Space Time Inc Magellan exosuit, built for polar research stations and high-altitude work.  In addition to its life support functionality, it features a minor augmented reality UI overlay and a retractable gold-plated visor to protect against glare and UV light.  Although not armored as such, it's strong enough to handle minor blunt impacts."
 msgstr "The high quality helmet of a Space Time Inc Magellan exosuit, built for polar research stations and high-altitude work.  In addition to its life support functionality, it features a minor augmented reality UI overlay and a retractable gold-plated visor to protect against glare and UV light.  Although not armoured as such, it's strong enough to handle minor blunt impacts."
 
-msgid "A sturdy suit meant to protect against the freezing cold, made from a pair of jumpsuits that have been woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivaled efficiency, but also makes all types of movement difficult."
-msgstr "A sturdy suit meant to protect against the freezing cold, made from a pair of jumpsuits that have been woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivalled efficiency, but also makes all types of movement difficult."
+msgid "A sturdy suit issued by Shady Hills Corporation's cold-weather division to protect against extreme cold, made from a pair of jumpsuits woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivaled efficiency, but also makes all types of movement difficult."
+msgstr "A sturdy suit issued by Shady Hills Corporation's cold-weather division to protect against extreme cold, made from a pair of jumpsuits woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivalled efficiency, but also makes all types of movement difficult."
 
 msgid "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armor."
 msgstr "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armour."
@@ -21551,8 +21558,8 @@ msgstr "A common pulse-laser pistol cleared for civilian use.  Recoilless, energ
 msgid "A silver, elegantly-wrought laser pistol that fires armor-piercing bolts of golden light.  XEDRA recovered a handful of these from dimensional anomalies; no one knows who built them, and none have been reproduced.  It is as precious as it is deadly."
 msgstr "A silver, elegantly-wrought laser pistol that fires armour-piercing bolts of golden light.  XEDRA recovered a handful of these from dimensional anomalies; no one knows who built them, and none have been reproduced.  It is as precious as it is deadly."
 
-msgid "Crown jewel of Shikishma armories, and possible product of unsanctioned data scavenging, the A-82 is the undisputed market leader when it comes to man portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporized."
-msgstr "Crown jewel of Shikishma armories, and possible product of unsanctioned data scavenging, the A-82 is the undisputed market leader when it comes to man portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporised."
+msgid "Crown jewel of Shikishima Armories, and possible product of unsanctioned industrial espionage, the A-82 is the undisputed market leader when it comes to man-portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporized."
+msgstr "Crown jewel of Shikishima Armories, and possible product of unsanctioned industrial espionage, the A-82 is the undisputed market leader when it comes to man-portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporised."
 
 msgid "A heavy plasma railgun that easily defeats most forms of conventional armor and flash-incinerates anything  behind it.  Its large size and liability to overheat make it unsuitable for infantry use, but it is a common sight on military vehicles and in the hands of power-armored troops, especially when heavy armor is expected."
 msgstr "A heavy plasma railgun that easily defeats most forms of conventional armour and flash-incinerates anything  behind it.  Its large size and liability to overheat make it unsuitable for infantry use, but it is a common sight on military vehicles and in the hands of power-armoured troops, especially when heavy armour is expected."
@@ -21560,8 +21567,8 @@ msgstr "A heavy plasma railgun that easily defeats most forms of conventional ar
 msgid "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armor, so the M2101 is more often used during policing and peacekeeping operations."
 msgstr "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armour, so the M2101 is more often used during policing and peacekeeping operations."
 
-msgid "Northrop Armories' premier electrolaser personal defense weapon.  The W3100 Volt adjustable power settings make it adaptable to most conflict situations, lethal or otherwise, and make it a favorite among well-off security forces and law enforcement corps."
-msgstr "Northrop Armories' premier electrolaser personal defence weapon.  The W3100 Volt adjustable power settings make it adaptable to most conflict situations, lethal or otherwise, and make it a favourite among well-off security forces and law enforcement corps."
+msgid "Northrop's premier electrolaser personal defense weapon.  The W3100 Volt's adjustable power settings make it adaptable to most conflict situations, lethal or otherwise, and make it a favorite among well-off security forces and law enforcement agencies."
+msgstr "Northrop's premier electrolaser personal defence weapon.  The W3100 Volt's adjustable power settings make it adaptable to most conflict situations, lethal or otherwise, and make it a favourite among well-off security forces and law enforcement agencies."
 
 msgid "A jacket of copper and aluminum fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
 msgstr "A jacket of copper and aluminium fins clamped around a coilgun's coil stack.  The extra metal soaks up heat before the thermal cutoff trips, and the fins shed it faster between bursts."
@@ -21683,8 +21690,8 @@ msgstr "Sky blue irises with grey floating flecks cover the entirety of the eye.
 msgid "The mi-go have set up some defenses here.  This horrifying techno-organic amalgamation appears to use brains in jars as their operating system.  On the plus side it looks like an easy headshot."
 msgstr "The mi-go have set up some defences here.  This horrifying techno-organic amalgamation appears to use brains in jars as their operating system.  On the plus side it looks like an easy headshot."
 
-msgid "An old industrial robot line first made by Rivtech, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armored bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster."
-msgstr "An old industrial robot line first made by Rivtech, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armoured bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster."
+msgid "An old industrial robot line originally developed by Soviet design bureaus, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armored bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster."
+msgstr "An old industrial robot line originally developed by Soviet design bureaus, and still in use thanks to its easily obtained fabrication schematics.  Built to operate within nuclear reactors and waste repositories, the Likvidator is assembled around an armoured bipedal chassis that mounts several heavy manipulator arms.  Legend claims it was originally designed after a Cold War nuclear disaster."
 
 msgid ""
 "A highly customizable light industrial and agricultural robot.  Its original design dates back to the Cold War Soviet Union; the aptly named Udarnik \"shock worker\" helped trigger the automation revolution, and with subsequent adaptations, became the workhorse of farms and building sites the world over.  Although outdated by modern standards, the Udarnik is still commonly seen in rural areas - thanks to its easily obtainable fabrication schematics.\n"
@@ -21770,28 +21777,6 @@ msgstr "One night I heard my neighbour calling for me to come help him.  I went 
 msgid "Some kind of hideous alien was standing over my neighbors disemboweled corpse.  It looked at me and said 'You're a great neighbor' then everything faded to black.  I feel like everything in my body fits differently now."
 msgstr "Some kind of hideous alien was standing over my neighbours disembowelled corpse.  It looked at me and said 'You're a great neighbour' then everything faded to black.  I feel like everything in my body fits differently now."
 
-#, no-c-format
-msgid ""
-"&************************************************\n"
-"\n"
-"INTEGRITY CHK : ███████████████ 100% (COMPLETE)\n"
-"NAV TRANSFER :  ███████████████ 100% (COMPLETE)\n"
-"FUELING :       ███████████████ 100% (COMPLETE)\n"
-"\n"
-"************************************************\n"
-"*  Operation Succesfull                        *\n"
-"************************************************"
-msgstr ""
-"&************************************************\n"
-"\n"
-"INTEGRITY CHK : ███████████████ 100% (COMPLETE)\n"
-"NAV TRANSFER :  ███████████████ 100% (COMPLETE)\n"
-"FUELLING :       ███████████████ 100% (COMPLETE)\n"
-"\n"
-"************************************************\n"
-"*  Operation Succesfull                        *\n"
-"************************************************"
-
 msgid "Melee Optimization Unit"
 msgstr "Melee Optimisation Unit"
 
@@ -21816,6 +21801,14 @@ msgstr "When the Cataclysm came, you were getting into your gear, prepared for t
 msgctxt "prof_desc_female"
 msgid "When the Cataclysm came, you were getting into your gear, prepared for the first manned entrance through a stabilized portal in the lab - just a quick five-minute scouting trip.  You were the last one left in the room when the portal snapped shut and all hell broke loose.  Now that you know what was on the other end, maybe that was a mercy."
 msgstr "When the Cataclysm came, you were getting into your gear, prepared for the first manned entrance through a stabilised portal in the lab - just a quick five-minute scouting trip.  You were the last one left in the room when the portal snapped shut and all hell broke loose.  Now that you know what was on the other end, maybe that was a mercy."
+
+msgctxt "prof_desc_male"
+msgid "You were one of the chief executives of the defense megacorporation Northrop and consistently ranked among the most powerful and influential people in the world.  Still, the apocalypse has caught you unprepared, and now after the dissolution of your company and the crumbling of your network of influence, you are left powerless and destitute, and must rely on your two robotic bodyguards to survive."
+msgstr "You were one of the chief executives of the defence megacorporation Northrop and consistently ranked among the most powerful and influential people in the world.  Still, the apocalypse has caught you unprepared, and now after the dissolution of your company and the crumbling of your network of influence, you are left powerless and destitute, and must rely on your two robotic bodyguards to survive."
+
+msgctxt "prof_desc_female"
+msgid "You were one of the chief executives of the defense megacorporation Northrop and consistently ranked among the most powerful and influential people in the world.  Still, the apocalypse has caught you unprepared, and now after the dissolution of your company and the crumbling of your network of influence, you are left powerless and destitute, and must rely on your two robotic bodyguards to survive."
+msgstr "You were one of the chief executives of the defence megacorporation Northrop and consistently ranked among the most powerful and influential people in the world.  Still, the apocalypse has caught you unprepared, and now after the dissolution of your company and the crumbling of your network of influence, you are left powerless and destitute, and must rely on your two robotic bodyguards to survive."
 
 msgctxt "prof_desc_male"
 msgid "Through a lifetime of hard work, dedication, boot-licking and immense luck, you achieved the almost impossible, and were promoted from an indentured clerk to a minor managerial position.  Although you were still an expendable peon among the ranks of the corporation, you earned numbers most people could only dream of, and you savored it."
@@ -31511,6 +31504,9 @@ msgstr "A broken zenit security drone.  Could be disassembled for robotic compon
 msgid "A single-use genetic treatment that can grant or remove the contained trait.  Can be used in gene editing machinery, which Mercurial normally offers free of charge in a bid to popularize augmentation in the general public."
 msgstr "A single-use genetic treatment that can grant or remove the contained trait.  Can be used in gene editing machinery, which Mercurial normally offers free of charge in a bid to popularise augmentation in the general public."
 
+msgid "A favorite tool of mutineers everywhere, this is a standard issue oxygen candle deliberately tampered to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
+msgstr "A favourite tool of mutineers everywhere, this is a standard issue oxygen candle deliberately tampered to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time."
+
 msgid "A pressurized plasma reactor that is on the verge of a catastrophic explosion."
 msgstr "A pressurised plasma reactor that is on the verge of a catastrophic explosion."
 
@@ -31544,17 +31540,29 @@ msgstr "A 25mm round with a canister shot load, deals devastating damage against
 msgid "Standard issue UICA 25mm rounds, each concealing a finned tungsten-alloy kinetic penetrator within a biodegradable plastic sabot.  Designed to defeat modern personal and light-vehicle armor, these are illegal to own, and thus are seldomly seen outside of military armories."
 msgstr "Standard issue UICA 25mm rounds, each concealing a finned tungsten-alloy kinetic penetrator within a biodegradable plastic sabot.  Designed to defeat modern personal and light-vehicle armour, these are illegal to own, and thus are seldomly seen outside of military armories."
 
+msgid "Gibson Gear Fang flechettes loading a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralize the heavily augmented, they are effective against most organic targets."
+msgstr "Gibson Gear Fang flechettes loading a small ampoule of neurotoxic poison within a hollow cobalt dart.  Although principally designed to neutralise the heavily augmented, they are effective against most organic targets."
+
 msgid "A synthetic jacket adorned with the logos and colors of some interstellar corporation.  Impermeable, but not very warm."
 msgstr "A synthetic jacket adorned with the logos and colours of some interstellar corporation.  Impermeable, but not very warm."
 
 msgid "Calling this thin strip of dark fabric a tie would do it a favor."
 msgstr "Calling this thin strip of dark fabric a tie would do it a favour."
 
+msgid "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favored by spacers, with ample, easy access pockets."
+msgstr "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favoured by spacers, with ample, easy access pockets."
+
+msgid "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and about in zero-g, Mars, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurized canisters or other large magazines."
+msgstr "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and about in zero-g, Mars, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurised canisters or other large magazines."
+
 msgid "A short ochre cloak given to traveling faculty, still tailored in styles that echo down from previous millennia."
 msgstr "A short ochre cloak given to travelling faculty, still tailored in styles that echo down from previous millennia."
 
 msgid "A cream colored jacket with a large fur collar.  Salus IV is too cold for this to function as anything more than a fashion statement."
 msgstr "A cream coloured jacket with a large fur collar.  Salus IV is too cold for this to function as anything more than a fashion statement."
+
+msgid "It's black and cut in a style that vaguely resembles the armor of Wraitheon's capital assurance teams."
+msgstr "It's black and cut in a style that vaguely resembles the armour of Wraitheon's capital assurance teams."
 
 msgid "Front and back nylon collar assemblies with armor inserts for neck protection.  Designed to be attached to heavy military body armor."
 msgstr "Front and back nylon collar assemblies with armour inserts for neck protection.  Designed to be attached to heavy military body armour."
@@ -31575,6 +31583,12 @@ msgstr "Load bearing equipment that can be configured to attach PALS compatible 
 
 msgid "The high quality helmet of a Magellan exosuit, adapted to handle the freezing but breathable air of Salus IV.  In addition to its life support functionality, it features a minor augmented reality UI overlay and a retractable gold-plated visor to protect against glare and UV light.  Although not armored as such, it's strong enough to handle minor blunt impacts."
 msgstr "The high quality helmet of a Magellan exosuit, adapted to handle the freezing but breathable air of Salus IV.  In addition to its life support functionality, it features a minor augmented reality UI overlay and a retractable gold-plated visor to protect against glare and UV light.  Although not armoured as such, it's strong enough to handle minor blunt impacts."
+
+msgid "A sturdy suit meant to protect against the freezing cold, made from a pair of jumpsuits that have been woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivaled efficiency, but also makes all types of movement difficult."
+msgstr "A sturdy suit meant to protect against the freezing cold, made from a pair of jumpsuits that have been woven around a heavy insulation layer and crisscrossed with the thermal tubing of a heat regulation unit.  The thick insulation allows the suit to function with unrivalled efficiency, but also makes all types of movement difficult."
+
+msgid "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armor.  Made to fit the uplifted, the heavily augmented, or similarly sized individuals."
+msgstr "A sleek black undersuit criss-crossed with the tubing of a heat regulation unit.  Insulation is kept at a minimum to allow for combat mobility, and the suit is quite power hungry as a result.  Despite the name, it's minimally protective and designed to be worn under a set of armour.  Made to fit the uplifted, the heavily augmented, or similarly sized individuals."
 
 msgid "\"Welcome to your Exosuit Piloting and Maintenance Manual.  This manual will walk you through the basic operations of an exosuit.  Before proceeding, please ensure you have completed the UCIA Exosuit Piloting course.  Any operation without a valid UCIA Exosuit Pilot License is considered a violation of safety standards.  <this is followed by twenty pages of disclaimers>\""
 msgstr "\"Welcome to your Exosuit Piloting and Maintenance Manual.  This manual will walk you through the basic operations of an exosuit.  Before proceeding, please ensure you have completed the UCIA Exosuit Piloting course.  Any operation without a valid UCIA Exosuit Pilot Licence is considered a violation of safety standards.  <this is followed by twenty pages of disclaimers>\""
@@ -31647,6 +31661,9 @@ msgstr "A powerful tri-barrelled laser weapon, still mounted to the robotic hand
 
 msgid "A silver, elegantly-wrought laser pistol that fires armor-piercing bolts of golden light.  A now-irreplaceable historical artifact built by the engineering AIs of the late Hyperspace Era, it is as precious as it is deadly."
 msgstr "A silver, elegantly-wrought laser pistol that fires armour-piercing bolts of golden light.  A now-irreplaceable historical artefact built by the engineering AIs of the late Hyperspace Era, it is as precious as it is deadly."
+
+msgid "Crown jewel of Shikishma armories, and possible product of unsanctioned data scavenging, the A-82 is the undisputed market leader when it comes to man portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporized."
+msgstr "Crown jewel of Shikishma armories, and possible product of unsanctioned data scavenging, the A-82 is the undisputed market leader when it comes to man portable laser weaponry.  Sustained fire is likely to cause secondary explosions as target layers are vaporised."
 
 msgid "This light coilgun fires 3x35mm armor-piercing flechette.  Classified as a support crew weapon that can be stashed in hidden lockers throughout the floors of a ship.  Designed to be fired in short bursts, if the flechettes pierce a ship's hull they leave tiny holes that are easily repaired."
 msgstr "This light coilgun fires 3x35mm armour-piercing flechette.  Classified as a support crew weapon that can be stashed in hidden lockers throughout the floors of a ship.  Designed to be fired in short bursts, if the flechettes pierce a ship's hull they leave tiny holes that are easily repaired."
@@ -31945,6 +31962,17 @@ msgstr ""
 "************************************************\n"
 "*  Operation Successful                         *\n"
 "************************************************"
+
+msgid ""
+"Imagine a computer inside your body playing pong against the universe.  The paddles are made of -color glass condensate- and any and all of their specific functions are the intellectual property of the Hawking Corporation and/or its local subsidiaries.\n"
+"-From the owners manual of HawkingCorps Mark I Shield.\n"
+"\n"
+"Activating the shield will create an energy shield capable of negating a modest amount of damage from weak or improvised weapons."
+msgstr ""
+"Imagine a computer inside your body playing pong against the universe.  The paddles are made of -colour glass condensate- and any and all of their specific functions are the intellectual property of the Hawking Corporation and/or its local subsidiaries.\n"
+"-From the owners manual of HawkingCorps Mark I Shield.\n"
+"\n"
+"Activating the shield will create an energy shield capable of negating a modest amount of damage from weak or improvised weapons."
 
 msgctxt "profession_male"
 msgid "Armament License"

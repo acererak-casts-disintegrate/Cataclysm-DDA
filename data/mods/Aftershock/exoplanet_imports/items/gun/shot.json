@@ -4,7 +4,7 @@
     "copy-from": "underbarrel_base",
     "type": "ITEM",
     "subtypes": [ "GUN", "GUNMOD" ],
-    "name": { "str": "MarSec. T72 shotgun" },
+    "name": { "str": "Rivtech T72 shotgun" },
     "description": "The single round 00 bore barrel built at the center of the T72 revolver.  Can function as a backup in case the power pack of the main weapon is depleted.",
     "volume": "250 ml",
     "integral_volume": "0 ml",

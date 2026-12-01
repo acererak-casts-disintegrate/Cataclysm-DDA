@@ -89,7 +89,7 @@
     "copy-from": "jumpsuit",
     "looks_like": "jumpsuit",
     "name": { "str": "crew jumpsuit" },
-    "description": "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favored by spacers, with ample, easy access pockets.",
+    "description": "A lightweight cloth jumpsuit adorned with the faded corporate regalia of some freight hauling association or another.  This one is a standard design favored by Space Time Inc launch and freight crews, with ample, easy access pockets.",
     "color": "brown"
   },
   {
@@ -113,7 +113,7 @@
     "type": "ITEM",
     "subtypes": [ "ARMOR" ],
     "name": { "str": "HERC rig" },
-    "description": "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and about in zero-g, Mars, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurized canisters or other large magazines.",
+    "description": "A lightweight steel-reinforced tool carrier.  Keeps your tools safe and secure on offshore rigs, deep mines, the bottom of the Pacific, or other generally inhospitable environments.  It has several deep pockets, and two mounting points for pressurized canisters or other large magazines.",
     "weight": "600 g",
     "volume": "10 L",
     "looks_like": "tacvest",

@@ -204,7 +204,7 @@
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
     "name": { "str": "Emergency Insulation CBM" },
-    "description": "A system designed to prevent instantaneous frostbite in workers exposed to things like hard vacuum and liquid nitrogen.",
+    "description": "A system designed to prevent instantaneous frostbite in workers exposed to extreme cryogenics such as liquid nitrogen.",
     "price": "100000 cent",
     "price_postapoc": "1500 cent",
     "difficulty": 6
@@ -214,8 +214,8 @@
     "copy-from": "bionic_general",
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
-    "name": { "str": "Shady Hills Corporation Hub 01 Mark I CBM" },
-    "description": "Imagine a computer inside your body playing pong against the universe.  The paddles are made of energy fields and how it causes this to happen are trade secrets.  -From the owners manual of Shady Hills Corporation Hub 01 Mark I.  Activating the field will reduce incoming bashing and cut damage by 5 points.",
+    "name": { "str": "Shady Hills Forcefield Mark I CBM" },
+    "description": "Imagine a computer inside your body playing pong against the universe.  The paddles are made of energy fields, and how it causes this to happen is a trade secret.  -From the owner's manual of the Shady Hills Corporation Forcefield Mark I.  Activating the field will reduce incoming bashing and cut damage by 5 points.",
     "price": "100000 cent",
     "price_postapoc": "2500 cent",
     "difficulty": 6
@@ -225,8 +225,8 @@
     "copy-from": "bionic_general",
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
-    "name": { "str": "Shady Hills Corporation Hub 01 Mark II CBM" },
-    "description": "The Shady Hills Corporation Hub 01 Mark II was designed for police actions during food riots and other civilian uprisings.  It has proven capable of protecting against most improvised weapons.  Activating the field will reduce incoming and cut damage by 15 points.",
+    "name": { "str": "Shady Hills Forcefield Mark II CBM" },
+    "description": "The Shady Hills Corporation Forcefield Mark II was designed for police actions during food riots and other civilian uprisings.  It has proven capable of protecting against most improvised weapons.  Activating the field will reduce incoming bashing and cut damage by 15 points.",
     "price": "100000 cent",
     "price_postapoc": "3500 cent",
     "difficulty": 8
@@ -236,8 +236,8 @@
     "copy-from": "bionic_general",
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
-    "name": { "str": "Debt Collection Agent Hub 01 CBM" },
-    "description": "This class of personal energy field often sees action on both sides of the vicious ship-to-ship boarding fights that are common with both repossession and piracy.  It remains practically impenetrable to melee weapons that lack sharp piercing points.  Activating the field will reduce incoming bashing and cut damage by 25 points.",
+    "name": { "str": "Shady Hills Forcefield Mark III CBM" },
+    "description": "This class of personal energy field was built for Shady Hills Corporation's heavy security teams and high-risk containment breaches.  It remains practically impenetrable to melee weapons that lack sharp piercing points.  Activating the field will reduce incoming bashing and cut damage by 25 points.",
     "price": "100000 cent",
     "price_postapoc": "6500 cent",
     "difficulty": 10
