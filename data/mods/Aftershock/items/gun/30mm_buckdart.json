@@ -1,0 +1,38 @@
+[
+  {
+    "type": "ITEM",
+    "subtypes": [ "GUN", "ARTIFACT" ],
+    "id": "afs_m30_buckdart",
+    "looks_like": "saiga_12",
+    "name": { "str": "Northrop M30 smart shotgun" },
+    "description": "A Northrop security shotgun that puts six guided darts into one target with each trigger pull.  It feeds sealed 30mm buckdart cassettes from a chunky four-round magazine.  A UPS powers its ballistic computer and cycles the action, so the gun doesn't depend on recoil to load the next cassette.",
+    "weight": "3900 g",
+    "volume": "3500 ml",
+    "longest_side": "76 cm",
+    "price": "45 kUSD",
+    "price_postapoc": "450 USD",
+    "material": [ "superalloy", "plastic" ],
+    "symbol": "(",
+    "color": "dark_gray",
+    "ammo": [ "afs_30mm_buckdart" ],
+    "skill": "smartgun",
+    "dispersion": 45,
+    "durability": 8,
+    "handling": 20,
+    "energy_drain": "4 kJ",
+    "min_cycle_recoil": 0,
+    "modes": [ [ "DEFAULT", "semi-auto", 1 ] ],
+    "built_in_mods": [ "afs_smart_scope" ],
+    "valid_mod_locations": [ [ "sights", 1 ], [ "sling", 1 ] ],
+    "pocket_data": [
+      {
+        "pocket_type": "MAGAZINE_WELL",
+        "item_restriction": [ "afs_m30_buckdart_mag" ],
+        "default_magazine": "afs_m30_buckdart_mag"
+      }
+    ],
+    "flags": [ "USE_UPS", "NEVER_JAMS", "MUNDANE", "WONT_TRAIN_MARKSMANSHIP" ],
+    "passive_effects": [ { "id": "ench_afs_buckdart_guidance" } ],
+    "melee_damage": { "bash": 10 }
+  }
+]

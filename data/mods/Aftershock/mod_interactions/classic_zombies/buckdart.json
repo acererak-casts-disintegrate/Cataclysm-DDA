@@ -1,0 +1,7 @@
+[
+  {
+    "type": "ITEM_BLACKLIST",
+    "whitelist": false,
+    "items": [ "afs_m30_buckdart", "afs_m30_buckdart_mag", "afs_30mm_buckdart", "afs_buckdart_template" ]
+  }
+]

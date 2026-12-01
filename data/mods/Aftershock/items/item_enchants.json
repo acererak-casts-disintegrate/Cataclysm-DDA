@@ -112,5 +112,23 @@
     "has": "WIELD",
     "condition": "ALWAYS",
     "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.9 } ]
+  },
+  {
+    "id": "ench_afs_coilgun_aim_assist",
+    "name": { "str": "Coilgun Aim Assist" },
+    "description": "Your coilgun corrects small aiming errors, reducing your weapon dispersion by 50%.",
+    "type": "enchantment",
+    "has": "WIELD",
+    "condition": "ALWAYS",
+    "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.5 } ]
+  },
+  {
+    "id": "ench_afs_buckdart_guidance",
+    "type": "enchantment",
+    "name": { "str": "Buckdart Guidance" },
+    "description": "Your shotgun's guided darts correct for aiming errors, reducing your weapon dispersion by 70%.",
+    "has": "WIELD",
+    "condition": "ALWAYS",
+    "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.7 } ]
   }
 ]

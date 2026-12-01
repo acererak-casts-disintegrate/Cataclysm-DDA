@@ -1,0 +1,19 @@
+[
+  {
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "id": "afs_m30_buckdart_mag",
+    "looks_like": "stanag30",
+    "name": { "str": "M30 four-cassette magazine" },
+    "description": "A blocky detachable magazine for the Northrop M30.  It holds four rectangular 30mm buckdart cassettes in a single stack.",
+    "weight": "190 g",
+    "volume": "260 ml",
+    "price": "180 USD",
+    "price_postapoc": "20 USD",
+    "material": [ "steel", "plastic" ],
+    "symbol": "#",
+    "color": "dark_gray",
+    "ammo_type": [ "afs_30mm_buckdart" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "afs_30mm_buckdart": 4 } } ]
+  }
+]

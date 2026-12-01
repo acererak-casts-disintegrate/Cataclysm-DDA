@@ -109,6 +109,35 @@
   {
     "type": "recipe",
     "activity_level": "LIGHT_EXERCISE",
+    "result": "afs_smart_coilgun_pdw",
+    "category": "CC_WEAPON",
+    "subcategory": "CSC_WEAPON_RANGED",
+    "skill_used": "electronics",
+    "skills_required": [ [ "computer", 5 ], [ "fabrication", 4 ] ],
+    "difficulty": 6,
+    "time": "4 h",
+    "autolearn": true,
+    "using": [ [ "soldering_standard", 8 ] ],
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "SCREW_FINE", "level": 1 } ],
+    "proficiencies": [
+      { "proficiency": "prof_elec_soldering" },
+      { "proficiency": "prof_electromagnetics" },
+      { "proficiency": "prof_gunsmithing_improv" }
+    ],
+    "tools": [ [ [ "laptop", -1 ] ] ],
+    "components": [
+      [ [ "afs_coilgun_pdw", 1 ] ],
+      [ [ "camera", 1 ] ],
+      [ [ "processor", 1 ] ],
+      [ [ "circuit", 1 ] ],
+      [ [ "power_supply", 1 ] ],
+      [ [ "scrap", 2 ] ],
+      [ [ "cable", 10 ] ]
+    ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
     "result": "afs_coilgun_lmg",
     "category": "CC_WEAPON",
     "subcategory": "CSC_WEAPON_RANGED",
@@ -305,6 +334,7 @@
         [ "afs_coilgun_pistol", -1 ],
         [ "afs_coilgun_machine_pistol", -1 ],
         [ "afs_coilgun_pdw", -1 ],
+        [ "afs_smart_coilgun_pdw", -1 ],
         [ "afs_coilgun_lmg", -1 ],
         [ "afs_coilgun_marksman", -1 ]
       ],
@@ -576,6 +606,7 @@
         [
           [ "afs_coilgun_pistol", -1 ],
           [ "afs_coilgun_pdw", -1 ],
+          [ "afs_smart_coilgun_pdw", -1 ],
           [ "afs_coilgun_lmg", -1 ],
           [ "afs_coilgun_marksman", -1 ],
           [ "afs_coilgun_turret", -1 ]

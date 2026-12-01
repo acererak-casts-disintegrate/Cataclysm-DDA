@@ -1,0 +1,34 @@
+[
+  {
+    "type": "ammunition_type",
+    "id": "afs_30mm_buckdart",
+    "name": "30mm buckdart cassettes",
+    "default": "afs_30mm_buckdart"
+  },
+  {
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "id": "afs_30mm_buckdart",
+    "name": { "str": "30mm buckdart cassette" },
+    "description": "A sealed rectangular cassette for the Northrop M30.  Its 30mm-wide face holds six 5.5mm guided darts in two rows of three.  Each dart receives targeting data from the shotgun and steers toward the same target.",
+    "weight": "52 g",
+    "volume": "168 ml",
+    "count": 4,
+    "stack_size": 4,
+    "price": "240 USD",
+    "price_postapoc": "80 USD",
+    "material": [ "superalloy", "plastic", "powder" ],
+    "symbol": "=",
+    "color": "pink",
+    "ammo_type": "afs_30mm_buckdart",
+    "range": 22,
+    "damage": { "damage_type": "bullet", "amount": 60, "armor_penetration": 15 },
+    "shot_damage": { "damage_type": "bullet", "amount": 16, "armor_penetration": 15 },
+    "projectile_count": 6,
+    "shot_spread": 45,
+    "dispersion": 0,
+    "recoil": 150,
+    "critical_multiplier": 4,
+    "effects": [ "COOKOFF", "SHOT", "NEVER_MISFIRES" ]
+  }
+]

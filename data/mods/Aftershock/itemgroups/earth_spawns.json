@@ -8,9 +8,22 @@
       "items": [
         { "item": "afs_shotgun", "prob": 10 },
         { "item": "afs_shotgun_magnastorm", "prob": 5 },
-        { "item": "afs_raketa_shotgun", "prob": 5 }
+        { "item": "afs_raketa_shotgun", "prob": 5 },
+        { "group": "afs_m30_buckdart_cache", "prob": 3 }
       ]
     }
+  },
+  {
+    "type": "item_group",
+    "id": "afs_m30_buckdart_cache",
+    "subtype": "collection",
+    "ammo": 100,
+    "magazine": 100,
+    "entries": [
+      { "item": "afs_m30_buckdart", "charges": 4 },
+      { "item": "afs_m30_buckdart_mag" },
+      { "item": "afs_30mm_buckdart", "charges": [ 4, 8 ] }
+    ]
   },
   {
     "type": "item_group",
@@ -38,7 +51,9 @@
       "entries": [
         { "item": "afs_25mm_frag", "prob": 10 },
         { "item": "afs_25mm_apfsds", "prob": 5 },
-        { "item": "afs_25mm_smart", "prob": 2 }
+        { "item": "afs_25mm_smart", "prob": 2 },
+        { "item": "afs_coil_dart_guided_factory", "charges": [ 10, 20 ], "prob": 2 },
+        { "item": "afs_30mm_buckdart", "charges": [ 4, 8 ], "prob": 3 }
       ]
     }
   },

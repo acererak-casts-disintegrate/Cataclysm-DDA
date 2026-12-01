@@ -35,11 +35,24 @@
     ]
   },
   {
+    "type": "item_group",
+    "id": "nested_afs_xm730s_whisper",
+    "subtype": "collection",
+    "ammo": 100,
+    "entries": [
+      { "item": "afs_xm730s_whisper", "charges": [ 5, 10 ] },
+      { "item": "afs_xm730s_mag_10" },
+      { "item": "afs_coil_dart_guided_factory", "charges": [ 10, 20 ] }
+    ]
+  },
+  {
     "id": "guns_rifle_milspec",
     "copy-from": "guns_rifle_milspec",
     "type": "item_group",
     "subtype": "distribution",
-    "extend": { "entries": [ { "group": "nested_afs_xm730_carbine", "prob": 4 } ] }
+    "extend": {
+      "entries": [ { "group": "nested_afs_xm730_carbine", "prob": 4 }, { "group": "nested_afs_xm730s_whisper", "prob": 2 } ]
+    }
   },
   {
     "id": "guns_pistol_milspec",

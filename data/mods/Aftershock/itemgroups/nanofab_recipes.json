@@ -4,5 +4,11 @@
     "id": "afs_template_10mm_smart",
     "subtype": "distribution",
     "entries": [ { "item": "afs_10mm_smart", "prob": 10 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "afs_template_buckdart",
+    "subtype": "distribution",
+    "entries": [ { "item": "afs_30mm_buckdart", "prob": 100 } ]
   }
 ]

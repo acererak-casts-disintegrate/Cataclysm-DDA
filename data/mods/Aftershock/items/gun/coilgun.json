@@ -118,6 +118,34 @@
     "melee_damage": { "bash": 8 }
   },
   {
+    "id": "afs_smart_coilgun_pdw",
+    "copy-from": "afs_coilgun_pdw",
+    "type": "ITEM",
+    "subtypes": [ "GUN", "ARTIFACT" ],
+    "looks_like": "coilgun",
+    "name": { "str": "smart coilgun PDW" },
+    "description": "A makeshift coilgun PDW with a salvaged camera and a crude targeting screen.  Keep the screen on target and the muzzle assembly corrects small aiming errors as each nail leaves.  It still takes ordinary nails and runs off a UPS, but the assist draws more power and heats the gun faster.",
+    "weight": "2600 g",
+    "volume": "2300 ml",
+    "longest_side": "60 cm",
+    "skill": "smartgun",
+    "energy_drain": "6 kJ",
+    "heat_per_shot": 4,
+    "built_in_mods": [ "afs_coilgun_targeting_screen" ],
+    "valid_mod_locations": [
+      [ "grip", 1 ],
+      [ "sights", 1 ],
+      [ "sling", 1 ],
+      [ "stock", 1 ],
+      [ "rail", 1 ],
+      [ "capacitor", 1 ],
+      [ "cooling", 1 ],
+      [ "feed", 1 ]
+    ],
+    "extend": { "flags": [ "MUNDANE" ] },
+    "passive_effects": [ { "id": "ench_afs_coilgun_aim_assist" } ]
+  },
+  {
     "id": "afs_coilgun_lmg",
     "copy-from": "coilgun",
     "type": "ITEM",
@@ -469,5 +497,37 @@
     ],
     "flags": [ "USE_UPS", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE", "WATERPROOF_GUN", "ALLOWS_BODY_BLOCK", "OVERHEATS" ],
     "melee_damage": { "bash": 6 }
+  },
+  {
+    "id": "afs_xm730s_whisper",
+    "copy-from": "afs_xm730_carbine",
+    "type": "ITEM",
+    "subtypes": [ "GUN", "ARTIFACT" ],
+    "name": { "str": "XM730-S Whisper" },
+    "description": "A military smart carbine developed from the XM730 for quiet precision work.  A ballistic computer highlights targets and supplies aiming data to subsonic 7x30mm guided darts, which cooled electromagnetic coils launch below the speed of sound.  It takes only its own magazine of guided darts and runs off a UPS.",
+    "weight": "3350 g",
+    "price": "36 kUSD",
+    "price_postapoc": "400 USD",
+    "ammo": [ "afs_coil_dart_guided" ],
+    "skill": "smartgun",
+    "energy_drain": "10 kJ",
+    "modes": [ [ "DEFAULT", "semi-auto", 1 ] ],
+    "heat_per_shot": 5,
+    "built_in_mods": [ "afs_smart_scope" ],
+    "valid_mod_locations": [
+      [ "grip", 1 ],
+      [ "rail", 1 ],
+      [ "sights", 1 ],
+      [ "sling", 1 ],
+      [ "stock", 1 ],
+      [ "stock accessory", 1 ],
+      [ "capacitor", 1 ],
+      [ "cooling", 1 ]
+    ],
+    "pocket_data": [
+      { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_xm730s_mag_10" ], "default_magazine": "afs_xm730s_mag_10" }
+    ],
+    "extend": { "flags": [ "WONT_TRAIN_MARKSMANSHIP", "MUNDANE" ] },
+    "passive_effects": [ { "id": "ench_smart_gun" } ]
   }
 ]

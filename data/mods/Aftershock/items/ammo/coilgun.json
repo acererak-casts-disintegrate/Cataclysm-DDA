@@ -12,6 +12,12 @@
     "default": "afs_coil_dart_std"
   },
   {
+    "type": "ammunition_type",
+    "id": "afs_coil_dart_guided",
+    "name": "7x30mm guided coilgun darts",
+    "default": "afs_coil_dart_guided_factory"
+  },
+  {
     "id": "afs_coil_canister_slug",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
@@ -142,5 +148,37 @@
     "damage": { "damage_type": "bullet", "amount": 18, "armor_penetration": 2 },
     "dispersion": 70,
     "recovery_chance": 25
+  },
+  {
+    "id": "afs_coil_dart_guided",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "copy-from": "afs_coil_dart_std",
+    "name": { "str": "7x30mm hand-assembled guided coilgun dart" },
+    "description": "A sintered steel dart with a hand-fitted guidance insert for the XM730-S Whisper.  The salvaged electronics make small corrections in flight using targeting data from the carbine.  The insert is destroyed on impact.",
+    "price": "12 USD",
+    "price_postapoc": "6 USD",
+    "count": 10,
+    "stack_size": 10,
+    "ammo_type": "afs_coil_dart_guided",
+    "range": 26,
+    "damage": { "damage_type": "bullet", "amount": 22, "armor_penetration": 4 },
+    "dispersion": 35,
+    "critical_multiplier": 3,
+    "recovery_chance": 0
+  },
+  {
+    "id": "afs_coil_dart_guided_factory",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "copy-from": "afs_coil_dart_guided",
+    "name": { "str": "7x30mm military guided coilgun dart" },
+    "description": "A factory-made subsonic dart for the XM730-S Whisper.  Its sealed guidance insert corrects for small aiming errors in flight, and its hardened body hits harder than a hand-assembled dart.",
+    "price": "35 USD",
+    "price_postapoc": "15 USD",
+    "range": 28,
+    "damage": { "damage_type": "bullet", "amount": 25, "armor_penetration": 6 },
+    "dispersion": 0,
+    "critical_multiplier": 4
   }
 ]
