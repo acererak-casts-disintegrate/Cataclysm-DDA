@@ -130,5 +130,14 @@
     "has": "WIELD",
     "condition": "ALWAYS",
     "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.65 } ]
+  },
+  {
+    "id": "ench_afs_buckdart_guidance",
+    "type": "enchantment",
+    "name": { "str": "Buckdart Guidance" },
+    "description": "Your shotgun's guided darts correct for aiming errors, reducing your weapon dispersion by 70%.",
+    "has": "WIELD",
+    "condition": "ALWAYS",
+    "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.7 } ]
   }
 ]

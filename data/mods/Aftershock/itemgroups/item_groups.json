@@ -246,7 +246,8 @@
         [ "afs_magnet_1", 20 ],
         [ "afs_energy_storage_1", 20 ],
         [ "afs_circuitry_1", 20 ],
-        [ "solar_panel_v3", 1 ]
+        [ "solar_panel_v3", 1 ],
+        [ "afs_buckdart_template", 1 ]
       ]
     }
   },
