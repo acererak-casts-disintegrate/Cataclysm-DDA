@@ -15,7 +15,7 @@
     "stack_size": 47,
     "ammo_type": "afs_7.50mm",
     "range": 36,
-    "damage": { "damage_type": "bullet", "amount": 44, "armor_penetration": 2 },
+    "damage": { "damage_type": "bullet", "amount": 45, "armor_penetration": 15 },
     "dispersion": 30,
     "recoil": 1500,
     "extend": { "effects": [ "COOKOFF" ], "flags": [ "CASELESS_ROUNDS" ] }

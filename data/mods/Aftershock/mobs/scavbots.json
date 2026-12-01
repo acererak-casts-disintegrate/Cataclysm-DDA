@@ -31,7 +31,7 @@
     "dodge": 8,
     "revert_to_itype": "bot_light_hack",
     "extend": { "flags": [ "STUMBLES", "HARDTOSHOOT" ] },
-    "armor": { "cut": 4 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 }
   },
   {
     "id": "mon_eyebot_heater",
@@ -45,6 +45,6 @@
     "fear_triggers": [ "HURT" ],
     "emit_fields": [ { "emit_id": "emit_hot_air2_stream", "delay": "1 s" } ],
     "extend": { "flags": [ "PET_WONT_FOLLOW", "WARM" ] },
-    "armor": { "bash": 8, "cut": 10, "bullet": 8, "heat": 10 }
+    "armor": { "bash": 8, "cut": 10, "bullet": 15 }
   }
 ]

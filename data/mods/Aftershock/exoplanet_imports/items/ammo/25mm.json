@@ -3,7 +3,7 @@
     "id": "afs_25mm_ball",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "copy-from": "afs_25mm_shot",
+    "copy-from": "afs_25mm_base",
     "name": { "str_sp": "25mm Ball" },
     "description": "Standard issue US Army 25mm rounds, loading a single lead-core steel-jacketed projectile.  Suitable for general purpose and anti-personnel use, these are the most common 25mm rounds in circulation.",
     "//": "expensive illegal ammo",

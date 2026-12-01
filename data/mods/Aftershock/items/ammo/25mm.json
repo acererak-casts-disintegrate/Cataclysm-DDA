@@ -1,31 +1,42 @@
 [
   {
-    "id": "afs_25mm_shot",
+    "abstract": "afs_25mm_base",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "name": { "str_sp": "25mm canister shot" },
-    "description": "A 25mm grenade with a canister shot load, deals devastating damage against moderately armored foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat.",
+    "name": { "str": "base 25mm round", "//~": "NO_I18N" },
     "weight": "130 g",
     "volume": "230 ml",
-    "price": "8000 cent",
-    "material": [ "superalloy", "powder", "lead" ],
     "symbol": "=",
     "color": "pink",
-    "count": 25,
     "stack_size": 1,
     "ammo_type": "afs_25mm",
     "casing": "afs_25_casing",
-    "range": 24,
-    "damage": { "damage_type": "bullet", "amount": 60, "armor_penetration": 15 },
-    "dispersion": 75,
     "recoil": 2200,
     "effects": [ "NEVER_MISFIRES" ]
+  },
+  {
+    "id": "afs_25mm_shot",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "copy-from": "afs_25mm_base",
+    "name": { "str_sp": "25mm canister shot" },
+    "description": "A 25mm round with a canister shot load, deals devastating damage against lightly armored foes within mid to close range.  Relatively low tech and affordable when compared to other 25mm grenades, these are often fielded by rural militias due to their adequate performance in anti-drone and close quarters combat.",
+    "price": "8000 cent",
+    "material": [ "superalloy", "powder", "lead" ],
+    "count": 25,
+    "ammo_type": "afs_25mm",
+    "range": 24,
+    "damage": { "damage_type": "bullet", "amount": 60 },
+    "dispersion": 75,
+    "projectile_count": 15,
+    "//": "Shot at point blank its about as effective as a 7.50mm rifle round",
+    "shot_damage": { "damage_type": "bullet", "amount": 16, "armor_penetration": 15 }
   },
   {
     "id": "afs_25mm_frag",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "copy-from": "afs_25mm_shot",
+    "copy-from": "afs_25mm_base",
     "name": { "str_sp": "25mm FRAG" },
     "description": "Standard issue US Army 25mm rounds, each loading a plastic explosive charge within a frangible ceramic projectile.",
     "//": "expensive illegal ammo",
@@ -37,14 +48,14 @@
     "ammo_type": "afs_25mm",
     "range": 110,
     "effects": [ "FRAG_25mm", "NEVER_MISFIRES" ],
-    "damage": { "damage_type": "bullet", "amount": 40, "armor_penetration": 7 },
+    "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 15 },
     "dispersion": 15
   },
   {
     "id": "afs_25mm_apfsds",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "copy-from": "afs_25mm_shot",
+    "copy-from": "afs_25mm_base",
     "name": { "str_sp": "25mm APFSDS" },
     "description": "Standard issue US Army 25mm rounds, each concealing a finned tungsten-alloy kinetic penetrator within a biodegradable plastic sabot.  Designed to defeat modern personal and light-vehicle armor, these are illegal to own, and thus are seldomly seen outside of military armories.",
     "//": "expensive illegal ammo",
@@ -55,7 +66,7 @@
     "count": 5,
     "ammo_type": "afs_25mm",
     "range": 110,
-    "damage": { "damage_type": "bullet", "amount": 280, "armor_penetration": 70 },
+    "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 45 },
     "dispersion": 15
   },
   {
@@ -76,9 +87,10 @@
     "range": 110,
     "stack_size": 1,
     "recoil": 100,
-    "effects": [ "NEVER_MISFIRES", "CASELESS_ROUNDS" ],
-    "damage": { "damage_type": "bullet", "amount": 40, "armor_penetration": 5 },
+    "effects": [ "NEVER_MISFIRES" ],
+    "damage": { "damage_type": "bullet", "amount": 60, "armor_penetration": 30 },
     "critical_multiplier": 10,
-    "dispersion": 0
+    "dispersion": 0,
+    "flags": [ "CASELESS_ROUNDS" ]
   }
 ]
