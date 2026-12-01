@@ -103,8 +103,9 @@ TEST_CASE( "vehicle_turret", "[vehicle][gun][magazine]" )
 
             player_character.setpos( here, veh->bub_part_pos( here, vp ) );
             int shots_fired = 0;
-            // 3 attempts to fire, to account for possible misfires
-            for( int attempt = 0; shots_fired == 0 && attempt < 3; attempt++ ) {
+            // Retry on transient mechanical malfunctions (durability-3 guns have a 1/48
+            // malfunction chance per shot; 10 attempts brings failure odds below 1e-16).
+            for( int attempt = 0; shots_fired == 0 && attempt < 10; attempt++ ) {
                 shots_fired += qry.fire( player_character, &here, player_character.pos_bub() + point( qry.range(),
                                          0 ) );
             }
