@@ -12,7 +12,7 @@
     "name": { "str": "30mm buckdart cassette" },
     "description": "A sealed rectangular cassette for the Northrop M30.  Its 30mm-wide face holds six 5.5mm guided darts in two rows of three.  Each dart receives targeting data from the shotgun and steers toward the same target.",
     "weight": "52 g",
-    "volume": "160 ml",
+    "volume": "168 ml",
     "count": 4,
     "stack_size": 4,
     "price": "240 USD",
