@@ -114,5 +114,19 @@
     "price_postapoc": "14 USD",
     "reload_time": 120,
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "afs_coil_dart": 40 } } ]
+  },
+  {
+    "id": "afs_xm730s_mag_10",
+    "copy-from": "afs_xm730_mag_12",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "name": { "str": "XM730-S 10-round guided dart magazine" },
+    "description": "A steel 10-round magazine for 7x30mm guided coilgun darts.  Its keyed latch fits the XM730-S Whisper and won't lock into a standard XM730.",
+    "weight": "100 g",
+    "price": "180 USD",
+    "price_postapoc": "20 USD",
+    "material": [ "steel" ],
+    "ammo_type": [ "afs_coil_dart_guided" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "afs_coil_dart_guided": 10 } } ]
   }
 ]

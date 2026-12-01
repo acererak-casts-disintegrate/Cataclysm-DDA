@@ -38,7 +38,8 @@
       "entries": [
         { "item": "afs_25mm_frag", "prob": 10 },
         { "item": "afs_25mm_apfsds", "prob": 5 },
-        { "item": "afs_25mm_smart", "prob": 2 }
+        { "item": "afs_25mm_smart", "prob": 2 },
+        { "item": "afs_coil_dart_guided_factory", "charges": [ 10, 20 ], "prob": 2 }
       ]
     }
   },

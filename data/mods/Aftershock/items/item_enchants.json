@@ -121,5 +121,14 @@
     "has": "WIELD",
     "condition": "ALWAYS",
     "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.5 } ]
+  },
+  {
+    "id": "ench_afs_xm730s_guidance",
+    "name": { "str": "Whisper Dart Guidance" },
+    "description": "Your carbine's guided darts correct for aiming errors, reducing your weapon dispersion by 65%.",
+    "type": "enchantment",
+    "has": "WIELD",
+    "condition": "ALWAYS",
+    "values": [ { "value": "WEAPON_DISPERSION", "multiply": -0.65 } ]
   }
 ]
