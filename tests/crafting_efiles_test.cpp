@@ -80,6 +80,16 @@ static Character &setup_crafter()
     return c;
 }
 
+// Selects components for @p rec from what lies around @p c, then uses them up.
+static item start_craft( Character &c, const recipe_id &rec )
+{
+    c.learn_recipe( &*rec );
+    c.invalidate_crafting_inventory();
+    craft_command cmd( &*rec, 1, false, &c, c.pos_bub() );
+    cmd.execute( true );
+    return cmd.create_in_progress_craft();
+}
+
 // Completes a craft of @p rec built directly from @p used, skipping tools and requirements.
 static void complete_craft_from( Character &c, const recipe_id &rec, item_components used )
 {
@@ -162,15 +172,12 @@ TEST_CASE( "crafting_uses_up_e-devices_without_files_first", "[crafting][efile]"
 {
     Character &c = setup_crafter();
     map &m = get_map();
-    const recipe &rec = *recipe_scrap_test_efile_consume;
 
     m.add_item( c.pos_bub(), device_with_files( itype_usb_drive, { itype_software_hacking } ) );
 
     SECTION( "a blank drive is used and the drive holding files is left alone" ) {
         m.add_item( c.pos_bub(), item( itype_usb_drive ) );
-        craft_command cmd( &rec, 1, false, &c, c.pos_bub() );
-        cmd.execute( true );
-        const item craft = cmd.create_in_progress_craft();
+        const item craft = start_craft( c, recipe_scrap_test_efile_consume );
         REQUIRE( craft.is_craft() );
         const std::vector<const item *> left = items_on_tile( m, c.pos_bub(), itype_usb_drive );
         REQUIRE( left.size() == 1 );
@@ -178,11 +185,8 @@ TEST_CASE( "crafting_uses_up_e-devices_without_files_first", "[crafting][efile]"
     }
 
     SECTION( "only a drive holding files is available, so the player is warned" ) {
-        craft_command cmd( &rec, 1, false, &c, c.pos_bub() );
-        cmd.execute( true );
         // Prompts answer "no" in test mode, cancelling the craft
-        const item craft = cmd.create_in_progress_craft();
-        CHECK( craft.is_null() );
+        CHECK( start_craft( c, recipe_scrap_test_efile_consume ).is_null() );
         const std::vector<const item *> left = items_on_tile( m, c.pos_bub(), itype_usb_drive );
         REQUIRE( left.size() == 1 );
         CHECK( count_efiles_of( *left.front(), itype_software_hacking ) == 1 );
@@ -197,9 +201,7 @@ TEST_CASE( "merge_efiles_crafts_only_warn_when_files_may_not_fit", "[crafting][e
     SECTION( "files that fit are merged without a warning" ) {
         m.add_item( c.pos_bub(), device_with_files( itype_usb_drive, { itype_software_hacking } ) );
         m.add_item( c.pos_bub(), device_with_files( itype_usb_drive, { itype_manual_electronics } ) );
-        craft_command cmd( &*recipe_portable_hard_drive_test_efile_merge, 1, false, &c, c.pos_bub() );
-        cmd.execute( true );
-        item craft = cmd.create_in_progress_craft();
+        item craft = start_craft( c, recipe_portable_hard_drive_test_efile_merge );
         REQUIRE( craft.is_craft() );
         CHECK( items_on_tile( m, c.pos_bub(), itype_usb_drive ).empty() );
 
@@ -213,11 +215,8 @@ TEST_CASE( "merge_efiles_crafts_only_warn_when_files_may_not_fit", "[crafting][e
 
     SECTION( "files too large for the result trigger a warning" ) {
         m.add_item( c.pos_bub(), device_with_files( itype_usb_drive, { itype_test_efile_huge } ) );
-        craft_command cmd( &*recipe_usb_drive_older_test_efile_merge_overflow, 1, false, &c,
-                           c.pos_bub() );
-        cmd.execute( true );
         // Prompts answer "no" in test mode, cancelling the craft
-        CHECK( cmd.create_in_progress_craft().is_null() );
+        CHECK( start_craft( c, recipe_usb_drive_older_test_efile_merge_overflow ).is_null() );
         CHECK( items_on_tile( m, c.pos_bub(), itype_usb_drive ).size() == 1 );
     }
 }
