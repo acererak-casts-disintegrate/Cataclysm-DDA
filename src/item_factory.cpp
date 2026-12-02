@@ -2947,6 +2947,11 @@ void itype::load_slots( const JsonObject &jo, bool was_loaded )
     for( const std::string &subtype : subtypes ) {
         subtype_to_slot( subtype );
     }
+    // Models inherit the AI_MODEL subtype through copy-from, but each sets its own "ai_model" block
+    if( jo.has_object( "ai_model" ) &&
+        std::find( subtypes.begin(), subtypes.end(), "AI_MODEL" ) == subtypes.end() ) {
+        Item_factory::load_slot( jo, was_loaded, ai_model );
+    }
 }
 
 void islot_milling::deserialize( const JsonObject &jo )
