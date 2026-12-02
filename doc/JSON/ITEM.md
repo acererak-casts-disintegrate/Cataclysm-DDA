@@ -908,7 +908,7 @@ Gun mods can be defined like this:
 "initial_charges": 75,     // Charges when spawned
 "max_charges": 75,         // Maximum charges tool can hold
 "power_draw": "50 mW",     // Energy consumption per second
-"max_operating_temperature": 35, // optional; degrees Celsius.  While active, the tool reverts to revert_to when the coolest air around it (its own tile or an adjacent passable tile, counting weather, underground temperature, fires and hot or cold air) is hotter than this.  Requires revert_to
+"max_operating_temperature": 35, // optional; degrees Celsius.  While active, the tool reverts to revert_to when the coolest air around it (its own tile or an adjacent passable tile, counting weather, underground temperature, fires and hot or cold air, including any it emits itself) is hotter than this.  Requires revert_to
 "revert_to": "torch_done", // Transforms into item when charges are expended
 "revert_msg": "The torch fades out.", // Message, that would be printed, when revert_to is used
 "sub": "hotplate",         // optional; this tool has the same functions as another tool

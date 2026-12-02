@@ -5,6 +5,7 @@
 #include "cata_catch.h"
 #include "character.h"
 #include "coordinates.h"
+#include "game.h"
 #include "item.h"
 #include "item_group.h"
 #include "map.h"
@@ -69,15 +70,20 @@ TEST_CASE( "running_compute_racks_make_fan_noise", "[compute_rack][sound]" )
     CHECK( rack_makes_noise( itype_compute_node_on, true ) );
 }
 
-// Sets the outdoor temperature for the rest of a test and restores it afterwards.
+// Sets the outdoor temperature, with local temperature effects on, until the end of the scope.
 class scoped_outdoor_temperature
 {
     public:
-        explicit scoped_outdoor_temperature( units::temperature t ) : old( get_weather().temperature ) {
+        explicit scoped_outdoor_temperature( units::temperature t ) : old( get_weather().temperature ),
+            old_new_game( g->new_game ) {
+            // Local temperature effects (fires, hot and cold air) are skipped while g->new_game is set,
+            // which the test harness does
+            g->new_game = false;
             get_weather().temperature = t;
             get_weather().clear_temp_cache();
         }
         ~scoped_outdoor_temperature() {
+            g->new_game = old_new_game;
             get_weather().temperature = old;
             get_weather().clear_temp_cache();
         }
@@ -85,6 +91,7 @@ class scoped_outdoor_temperature
         scoped_outdoor_temperature &operator=( const scoped_outdoor_temperature & ) = delete;
     private:
         units::temperature old;
+        bool old_new_game;
 };
 
 // Processes a running machine of @p running_type for one turn at @p outdoor_celsius.
@@ -112,12 +119,13 @@ TEST_CASE( "compute_machines_shut_down_when_their_intake_air_is_too_hot",
     };
     for( const std::pair<itype_id, itype_id> &machine : machines ) {
         CAPTURE( machine.first.str() );
-        // Below the 35 degrees Celsius limit
-        CHECK( run_one_turn( machine.first, 30.0f, false ) == machine.first );
-        // Above it
-        CHECK( run_one_turn( machine.first, 40.0f, false ) == machine.second );
-        // Above it, but a cooler's cold air (-20 F) on a neighbouring tile feeds the intake
-        CHECK( run_one_turn( machine.first, 40.0f, true ) == machine.first );
+        // Each machine immediately covers its tile and its neighbours with hot air (+20 F, about
+        // +11 C), so the 35 C limit is reached at about 24 C outside.
+        CHECK( run_one_turn( machine.first, 20.0f, false ) == machine.first );
+        CHECK( run_one_turn( machine.first, 30.0f, false ) == machine.second );
+        // A cooler's cold air (-20 F) on a neighbouring tile cancels the machine's own heat there
+        CHECK( run_one_turn( machine.first, 30.0f, true ) == machine.first );
+        CHECK( run_one_turn( machine.first, 40.0f, true ) == machine.second );
     }
 }
 
