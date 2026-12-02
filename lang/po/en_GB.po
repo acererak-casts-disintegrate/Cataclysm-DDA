@@ -11393,6 +11393,9 @@ msgstr "Four networked laptop computers in a frame of steel pipe, running at ful
 msgid "the whir of cooling fans."
 msgstr "the whirr of cooling fans."
 
+msgid "A powerful desktop gaming rig: a glass-sided tower lit with colored lights, a large, fast monitor, a mechanical keyboard and a gaming mouse.  Whether it came off a shop shelf or was built by an enthusiast, its graphics card has more fast memory than most whole laptops.  Like any desktop it has no battery, and under load it draws several hundred watts, so it works only while plugged into a power source."
+msgstr "A powerful desktop gaming rig: a glass-sided tower lit with coloured lights, a large, fast monitor, a mechanical keyboard and a gaming mouse.  Whether it came off a shop shelf or was built by an enthusiast, its graphics card has more fast memory than most whole laptops.  Like any desktop it has no battery, and under load it draws several hundred watts, so it works only while plugged into a power source."
+
 msgid "A unified power supply, or UPS.  It is a device developed jointly by military and scientific interests for use in combat and the field.  The UPS is designed to power tools, smartphones, armor, and some guns, but drains batteries quickly."
 msgstr "A unified power supply, or UPS.  It is a device developed jointly by military and scientific interests for use in combat and the field.  The UPS is designed to power tools, smartphones, armour, and some guns, but drains batteries quickly."
 

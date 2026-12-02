@@ -8,6 +8,7 @@
 #include "game.h"
 #include "item.h"
 #include "item_group.h"
+#include "item_location.h"
 #include "map.h"
 #include "map_helpers.h"
 #include "mapdata.h"
@@ -16,7 +17,12 @@
 #include "sounds.h"
 #include "type_id.h"
 #include "units.h"
+#include "veh_appliance.h"
+#include "vehicle.h"
+#include "vpart_position.h"
 #include "weather.h"
+
+static const ammotype ammo_battery( "battery" );
 
 static const field_type_str_id field_fd_cold_air2( "fd_cold_air2" );
 
@@ -30,29 +36,41 @@ static const itype_id itype_compute_rack_4_on( "compute_rack_4_on" );
 static const itype_id itype_compute_rack_8( "compute_rack_8" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_software_lab_data( "software_lab_data" );
+static const itype_id itype_test_storage_battery( "test_storage_battery" );
 
-// Clears the map and places a charged machine of @p type two tiles east of the player.
-static item &place_machine( const itype_id &type, bool running )
-{
-    clear_map();
-    clear_avatar();
-    map &here = get_map();
-    const tripoint_bub_ms pos = get_player_character().pos_bub() + tripoint_rel_ms( 2, 0, 0 );
-    item machine( type );
-    machine.ammo_set( itype_battery );
-    REQUIRE( machine.ammo_remaining() > 0 );
-    item &placed = here.add_item( pos, machine );
-    REQUIRE( placed.typeId() == type );
-    placed.active = running;
-    return placed;
-}
+static const vpart_id vpart_ap_test_storage_battery( "ap_test_storage_battery" );
 
 static tripoint_bub_ms machine_pos()
 {
     return get_player_character().pos_bub() + tripoint_rel_ms( 2, 0, 0 );
 }
 
-// Places a charged machine of @p type and processes it for one turn.
+static tripoint_bub_ms grid_battery_pos()
+{
+    return get_player_character().pos_bub() + tripoint_rel_ms( 1, 0, 0 );
+}
+
+// Clears the map, places a charged grid battery beside the player and a machine of @p type
+// beside that, plugged into it by cable.  A machine with its own battery starts fully charged.
+static item &place_machine( const itype_id &type, bool running )
+{
+    clear_map();
+    clear_avatar();
+    map &here = get_map();
+    REQUIRE( place_appliance( here, grid_battery_pos(), vpart_ap_test_storage_battery,
+                              get_player_character(), item( itype_test_storage_battery ) ) );
+    item machine( type );
+    if( machine.ammo_capacity( ammo_battery ) > 0 ) {
+        machine.ammo_set( itype_battery );
+    }
+    item &placed = here.add_item( machine_pos(), machine );
+    REQUIRE( placed.typeId() == type );
+    REQUIRE( placed.link_to( here.veh_at( grid_battery_pos() ), link_state::automatic ).success() );
+    placed.active = running;
+    return placed;
+}
+
+// Places a powered machine of @p type and processes it for one turn.
 // @return whether it made a sound.
 static bool rack_makes_noise( const itype_id &type, bool running )
 {
@@ -149,4 +167,46 @@ TEST_CASE( "dismantling_a_lab_compute_node_yields_it_with_its_files", "[compute_
         }
     }
     CHECK( lab_data == 1 );
+}
+
+struct cable_run {
+    int drawn_from_grid;
+    int own_charge_left;
+    bool still_running;
+};
+
+// Runs a machine of @p type for @p turns while it is plugged into a grid battery.
+static cable_run run_on_cable( const itype_id &type, int turns )
+{
+    item &placed = place_machine( type, true );
+    map &here = get_map();
+    scoped_outdoor_temperature temperature( units::from_celsius( 10.0f ) );
+    vehicle &grid = here.veh_at( grid_battery_pos() )->vehicle();
+    const int before = grid.connected_battery_power_level( here ).first;
+    for( int i = 0; i < turns; i++ ) {
+        calendar::turn += 1_turns;
+        placed.process( here, nullptr, machine_pos() );
+    }
+    return { before - grid.connected_battery_power_level( here ).first, placed.ammo_remaining(),
+             placed.typeId() == type };
+}
+
+TEST_CASE( "compute_machines_run_on_cable_power", "[compute_rack][power]" )
+{
+    SECTION( "the node has no battery and draws its full 3 kW from the grid" ) {
+        const cable_run run = run_on_cable( itype_compute_node_on, 100 );
+        CHECK( run.still_running );
+        CHECK( run.drawn_from_grid == 300 );
+    }
+    SECTION( "the racks' cables keep their batteries topped up" ) {
+        for( const itype_id &rack : {
+                 itype_compute_rack_4_on, itype_compute_rack_8_on
+             } ) {
+            CAPTURE( rack.str() );
+            const int capacity = item( rack ).ammo_capacity( ammo_battery );
+            const cable_run run = run_on_cable( rack, 600 );
+            CHECK( run.still_running );
+            CHECK( run.own_charge_left > capacity * 9 / 10 );
+        }
+    }
 }

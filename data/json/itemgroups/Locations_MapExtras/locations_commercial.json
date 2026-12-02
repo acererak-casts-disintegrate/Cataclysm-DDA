@@ -1675,7 +1675,12 @@
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
-    "items": [ { "group": "new_laptops", "prob": 75 }, { "group": "new_eink_tablet_pcs", "prob": 60 } ]
+    "items": [
+      { "group": "new_laptops", "prob": 75 },
+      { "group": "new_eink_tablet_pcs", "prob": 60 },
+      { "item": "office_pc", "prob": 40 },
+      { "item": "gaming_pc", "prob": 25 }
+    ]
   },
   {
     "id": "elecsto_entapl",

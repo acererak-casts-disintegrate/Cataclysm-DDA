@@ -105,6 +105,8 @@
       { "group": "new_phones", "prob": 50 },
       { "group": "new_eink_tablet_pcs", "prob": 15 },
       { "group": "new_laptops", "prob": 30 },
+      { "item": "office_pc", "prob": 8 },
+      { "item": "gaming_pc", "prob": 3 },
       { "group": "new_usb_drives", "prob": 5 },
       { "group": "new_memory_cards", "prob": 40 },
       { "item": "smart_lamp", "prob": 10, "charges": [ 0, 100 ] },
@@ -322,5 +324,18 @@
       { "item": "light_atomic_battery_cell", "prob": 3, "count": [ 1, 3 ] },
       { "item": "medium_atomic_battery_cell", "prob": 3, "count": [ 1, 6 ] }
     ]
+  },
+  {
+    "id": "home_gaming_pc",
+    "type": "item_group",
+    "subtype": "collection",
+    "//": "A gaming computer on a bedroom desk, with its owner's files.",
+    "entries": [ { "item": "gaming_pc", "contents-group": "civilian_laptop_efiles" } ]
+  },
+  {
+    "id": "internet_cafe_pc",
+    "type": "item_group",
+    "subtype": "collection",
+    "entries": [ { "item": "gaming_pc" } ]
   }
 ]
