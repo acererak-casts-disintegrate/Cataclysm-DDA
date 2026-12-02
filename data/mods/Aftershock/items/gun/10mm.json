@@ -6,18 +6,18 @@
     "type": "ITEM",
     "subtypes": [ "GUN" ],
     "name": { "str": "10mm Pistol" },
-    "description": "Commonly carried by shipping crews that can afford it, Seyfert Armistice's 84K pistol doesn't particularly shine or show anything special but it keeps you safe on long journeys in the vast dark of Orion's Arm.",
+    "description": "Commonly carried by freight crews that can afford it, Seyfert Armistice's 84K pistol doesn't particularly shine or show anything special, but it keeps you safe on long hauls through rough territory.",
     "variants": [
       {
         "id": "vatforged",
         "name": { "str": "vatforged pistol" },
-        "description": "Across the Orion Arm, there exist pistols that possess subtle elegance, unmatched precision, or even just straightforward lethality.  This one simply shoots bullets.",
+        "description": "Across the world, there exist pistols that possess subtle elegance, unmatched precision, or even just straightforward lethality.  This one simply shoots bullets.",
         "weight": 3
       },
       {
         "id": "branded",
         "name": { "str": "Seyfert 84K" },
-        "description": "Commonly carried by shipping crews that can afford it, Seyfert Armistice's 84K pistol doesn't particularly shine or show anything special but it keeps you safe on long journeys in the vast dark of Orion's Arm.",
+        "description": "Commonly carried by freight crews that can afford it, Seyfert Armistice's 84K pistol doesn't particularly shine or show anything special, but it keeps you safe on long hauls through rough territory.",
         "weight": 3
       }
     ],
@@ -54,15 +54,15 @@
     "looks_like": "glock_17",
     "type": "ITEM",
     "subtypes": [ "GUN" ],
-    "name": { "str": "Rivtech. 4" },
-    "description": "Dependable, reliable, classic.  The Marsec.4 is the combat pistol made for those who can differentiate real quality from glued-on tech.",
+    "name": { "str": "Rivtech 4" },
+    "description": "Dependable, reliable, classic.  The Rivtech 4 is the combat pistol made for those who can differentiate real quality from glued-on tech.",
     "weight": "780 g",
     "volume": "480 ml",
     "longest_side": "205 mm",
     "price": "1750 USD",
     "to_hit": -2,
     "material": [ "steel", "superalloy" ],
-    "modes": [ [ "DEFAULT", "semi-autoi", 1 ], [ "DOUBLE", "2rd burst", 2 ] ],
+    "modes": [ [ "DEFAULT", "semi-auto", 1 ], [ "DOUBLE", "2rd burst", 2 ] ],
     "symbol": "(",
     "color": "dark_gray",
     "ammo": "afs_10mm",

@@ -117,7 +117,7 @@
     "type": "ITEM",
     "id": "afs_survival_heater",
     "name": { "str": "portable survival heater" },
-    "description": "When deployed and powered this device can warm a small room enough to doff your EVA gear.",
+    "description": "When deployed and powered, this device can warm a small room enough to shed heavy cold-weather gear.",
     "looks_like": "large_space_heater",
     "weight": "1224 g",
     "to_hit": { "grip": "none", "length": "hand", "surface": "any", "balance": "uneven" },

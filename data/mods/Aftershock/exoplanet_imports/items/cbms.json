@@ -17,7 +17,7 @@
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
     "name": { "str": "Synthblood Biofactory CBM" },
-    "description": "A Mercurial Genomics brand biofactory that replaces the user's blood with a synthetic substitute.  Primarily designed to boost combat performance, its common among the corporation's own security forces.  The biofactory can't be removed once integrated with a host.",
+    "description": "A Mercurial Genomics brand biofactory that replaces the user's blood with a synthetic substitute.  Primarily designed to boost combat performance, it's common among the corporation's own security forces.  The biofactory can't be removed once integrated with a host.",
     "price_postapoc": "15 kUSD",
     "difficulty": 5
   },
@@ -56,8 +56,8 @@
     "copy-from": "bionic_general",
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
-    "name": { "str": "HawkingCorps Mark I Shield CBM" },
-    "description": "Imagine a computer inside your body playing pong against the universe.  The paddles are made of energy fields and how it causes this to happen are trade secrets.  -From the owners manual of HawkingCorps GravyField Mark I.  Activating the field will reduce incoming bashing and cut damage by 5 points.",
+    "name": { "str": "Shady Hills Mark I Shield CBM" },
+    "description": "Imagine a computer inside your body playing pong against the universe.  The paddles are made of proprietary energy fields, and any and all of their specific functions are the intellectual property of the Shady Hills Corporation and/or its subsidiaries.\n-From the owner's manual of the Shady Hills Mark I Shield.\n\nActivating the shield will create an energy shield capable of negating a modest amount of damage from weak or improvised weapons.",
     "price": "80 kUSD",
     "price_postapoc": "80 kUSD",
     "difficulty": 6
@@ -67,8 +67,8 @@
     "copy-from": "bionic_general",
     "type": "ITEM",
     "subtypes": [ "BIONIC_ITEM" ],
-    "name": { "str": "HawkingCorps Mark V Shield CBM" },
-    "description": "Powerful and covert, the Mark V Shield is a military-grade shielding system developed for the US military's special operations units.  Its operating principles remain classified; the few engineers who worked on it insisted it was reverse-engineered from something recovered rather than invented.\n\nActivating the shield will create an energy barrier capable of withstanding a modest amount of melee and ranged damage.",
+    "name": { "str": "Shady Hills Mark V Shield CBM" },
+    "description": "Powerful and covert, the Shady Hills Mark V Shield is a military-grade shielding system developed for the US military's special operations units.  Its operating principles remain classified; the few engineers who worked on it insisted it was reverse-engineered from something recovered rather than invented.\n\nActivating the shield will create an energy barrier capable of withstanding a modest amount of melee and ranged damage.",
     "price": "220 kUSD",
     "price_postapoc": "220 kUSD",
     "difficulty": 10

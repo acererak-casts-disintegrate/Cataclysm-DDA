@@ -166,7 +166,7 @@
     "looks_like": "pipebomb",
     "name": "oxygen bomb",
     "price": "150 USD",
-    "description": "A favorite tool of mutineers everywhere, this is a standard issue oxygen candle deliberately tampered to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time.",
+    "description": "A favorite tool of saboteurs everywhere, this is a standard-issue industrial oxygen candle deliberately tampered with to explode upon activation.  Its fuse is dangerously short, so you won't want to waste any time.",
     "use_action": {
       "need_wielding": true,
       "target": "afs_oxygen_bomb_act",

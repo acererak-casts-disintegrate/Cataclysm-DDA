@@ -5,7 +5,7 @@
     "name": "Aftershock",
     "authors": [ "Esther", "Coolthulu", "Maleclypse", "Candlebury", "Mom_Bun" ],
     "maintainers": [ "Maleclypse", "Candlebury", "Mom_Bun", "Drew4484" ],
-    "description": "Moving towards a survival horror full conversion mod set in a mostly abandoned extrasolar colony far from Earth hundreds of years from today.",
+    "description": "An expansion of core Cataclysm's near-future science fiction: exosuits, coilguns, smartguns, advanced robotics, and experimental bionics and weaponry set on Earth during the Cataclysm.",
     "category": "content",
     "dependencies": [ "dda" ]
   }

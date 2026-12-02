@@ -4,7 +4,7 @@
     "type": "ITEM",
     "subtypes": [ "TOOL", "ARMOR" ],
     "name": { "str": "rocket pack" },
-    "description": "A back mounted rocket pack, its well worn superalloy nozzles seem to suggest great age.  Units like this one are rarely used by elite military forces and by scavenger-explorers hoping to find high value salvage.  Not powerful enough to enable true flight within a gravity well, but it may still be used to perform short jumps and air-dashes.",
+    "description": "A back-mounted rocket pack whose well-worn superalloy nozzles suggest heavy use.  Units like this one were rarely used outside elite military forces and high-risk salvage crews.  Not powerful enough to enable sustained flight, it may still be used to perform short jumps and air-dashes.",
     "weight": "4350 g",
     "volume": "15 L",
     "price": "3900 cent",

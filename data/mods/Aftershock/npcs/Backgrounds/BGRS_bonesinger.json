@@ -2,7 +2,7 @@
   {
     "id": "BGRS_Bonesinger_STORY1",
     "type": "talk_topic",
-    "dynamic_line": "I heard the song before the aliens captured me.  I did what I could to help the other Bonesingers.",
+    "dynamic_line": "I remember the humming when the sky tore open right before those things took me.  I tried to help the others who got dragged out of the shelter with me.",
     "responses": [
       { "text": "Where are you from?", "topic": "BGRS_Bonesinger_STORY2" },
       { "text": "<done_conversation_section>", "topic": "TALK_FRIEND" },
@@ -12,7 +12,7 @@
   {
     "id": "BGRS_Bonesinger_STORY2",
     "type": "talk_topic",
-    "dynamic_line": "One day I was being chased by some aliens and suddenly I was ambushed by another one that shot me with some kind of pain ray.",
+    "dynamic_line": "One day I was running from a pack of mi-go when another one ambushed me from the shadows and hit me with some kind of pain ray.",
     "responses": [
       { "text": "Tell me more?", "topic": "BGRS_Bonesinger_STORY3" },
       { "text": "<done_conversation_section>", "topic": "TALK_FRIEND" },
@@ -22,7 +22,7 @@
   {
     "id": "BGRS_Bonesinger_STORY3",
     "type": "talk_topic",
-    "dynamic_line": "Eventually they took the bones from my body.  It's strange though, I still hear the song calling to me, even in this new body.",
+    "dynamic_line": "Whatever they did to me in that tower, I shouldn't have survived it.  It's strange though, I still hear that faint ringing in the back of my head, even in this new body.",
     "responses": [
       { "text": "How did it end?", "topic": "BGSS_CRIMINAL_EXPERIMENT_STORY3" },
       { "text": "<done_conversation_section>", "topic": "TALK_FRIEND" },

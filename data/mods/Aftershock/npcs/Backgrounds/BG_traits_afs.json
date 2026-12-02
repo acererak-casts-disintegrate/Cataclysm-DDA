@@ -146,7 +146,7 @@
   {
     "type": "mutation",
     "id": "BGRS_Bonesinger",
-    "name": { "str": "Whately Story" },
+    "name": { "str": "Anomalous Captive Story" },
     "points": 0,
     "description": "This NPC could tell you about how they survived the Cataclysm",
     "player_display": false,

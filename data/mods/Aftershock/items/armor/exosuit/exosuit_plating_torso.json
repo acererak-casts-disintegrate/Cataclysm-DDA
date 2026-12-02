@@ -36,10 +36,10 @@
     "type": "ITEM",
     "subtypes": [ "ARMOR" ],
     "copy-from": "exo_torso_steel",
-    "name": { "str": "damaged steel helmet plate (exosuit)", "str_pl": "damaged steel helmet plates (exosuit)" },
+    "name": { "str": "damaged steel torso plate (exosuit)", "str_pl": "damaged steel torso plates (exosuit)" },
     "description": "The remains of a steel torso plate after taking a strong impact.  Can be restored to full effectiveness via reforging.",
     "looks_like": "exo_torso_steel",
-    "non_functional": "destroyed_exo_helmet_steel",
+    "non_functional": "destroyed_exo_torso_steel",
     "armor": [
       {
         "material": [ { "type": "qt_steel", "covered_by_mat": 100, "thickness": 3 } ],
@@ -98,10 +98,10 @@
     "type": "ITEM",
     "subtypes": [ "ARMOR" ],
     "copy-from": "exo_torso_plastic",
-    "name": { "str": "damaged plastic helmet plate (exosuit)", "str_pl": "damaged plastic helmet plates (exosuit)" },
+    "name": { "str": "damaged plastic torso plate (exosuit)", "str_pl": "damaged plastic torso plates (exosuit)" },
     "description": "The remains of a plastic torso plate after taking a strong impact.  Can be restored to full effectiveness via reforging.",
     "looks_like": "exo_torso_plastic",
-    "non_functional": "destroyed_exo_helmet_plastic",
+    "non_functional": "destroyed_exo_torso_plastic",
     "armor": [
       {
         "material": [ { "type": "plastic", "covered_by_mat": 100, "thickness": 2.25 } ],

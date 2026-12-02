@@ -7,13 +7,13 @@
   {
     "type": "talk_topic",
     "id": [ "ESPOD_CONTROL_START" ],
-    "dynamic_line": "&Cyma Interface [version 2.85.1004]\n************************************************\n*  Copyright (c) Cyma Enterprise Systems 3013  *\n************************************************\n\nEscape Pod Control:",
-    "responses": [ { "text": "Ready escape pod.", "topic": "ESPOD_CONTROL_READY" }, { "text": "Shut down.", "topic": "TALK_DONE" } ]
+    "dynamic_line": "&Cyma Interface [version 0.85.1004]\n************************************************\n*  Copyright (c) Cyma Enterprise Systems 2023  *\n************************************************\n\nEmergency Shelter Control:",
+    "responses": [ { "text": "Ready shelter airlock.", "topic": "ESPOD_CONTROL_READY" }, { "text": "Shut down.", "topic": "TALK_DONE" } ]
   },
   {
     "type": "talk_topic",
     "id": [ "ESPOD_CONTROL_READY" ],
-    "dynamic_line": "&************************************************\n\nINTEGRITY CHK : ███████████████ 100% (COMPLETE)\nNAV TRANSFER :  ███████████████ 100% (COMPLETE)\nFUELING :       ███████████████ 100% (COMPLETE)\n\n************************************************\n*  Operation Succesfull                        *\n************************************************",
+    "dynamic_line": "&************************************************\n\nINTEGRITY CHK : ███████████████ 100% (COMPLETE)\nSEAL CHECK :    ███████████████ 100% (COMPLETE)\nPOWER ROUTING : ███████████████ 100% (COMPLETE)\n\n************************************************\n*  Operation Successful                        *\n************************************************",
     "responses": [
       {
         "text": "Continue.",
@@ -25,7 +25,7 @@
   {
     "type": "talk_topic",
     "id": [ "ESPOD_CONTROL_CONTINUE" ],
-    "dynamic_line": "&Escape pod launch procedure:\n\n    1) Ready escape pod.  (COMPLETE)\n    2) Secure Passangers/Cargo.\n    3) Launch from pod controls.",
+    "dynamic_line": "&Emergency shelter procedure:\n\n    1) Ready shelter airlock.  (COMPLETE)\n    2) Secure Personnel/Equipment.\n    3) Engage shelter seal from interior controls.",
     "responses": [ { "text": "Shut down.", "topic": "TALK_DONE" } ]
   }
 ]

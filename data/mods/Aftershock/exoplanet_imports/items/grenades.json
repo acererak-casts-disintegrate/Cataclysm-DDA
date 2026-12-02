@@ -42,7 +42,7 @@
     "price": "650 USD",
     "weight": "300 g",
     "volume": "250 ml",
-    "description": "A neurotoxic device that deploys thick swathes of toxic foam upon detonation.  Exposure proves fatal within seconds.  Use against human targets is considered in breach of the Ganymede Accords.",
+    "description": "A neurotoxic device that deploys thick swathes of toxic foam upon detonation.  Exposure proves fatal within seconds.  Use against human targets is considered in breach of the Geneva Protocol.",
     "use_action": {
       "need_wielding": true,
       "target": "afs_toxic_grenade_act",

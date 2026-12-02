@@ -5,7 +5,7 @@
     "looks_like": "welding_rig",
     "symbol": "T",
     "color": "blue",
-    "name": { "str": "apartment_freezer" },
+    "name": { "str": "exosuit maintenance gantry", "str_pl": "exosuit maintenance gantries" },
     "description": "A gantry for supporting an exosuit upright during maintenance and repair.  Includes the specialized tools needed for complex repairs and will also charge the suit's power when active.",
     "longest_side": "1400 mm",
     "insulation": 15,
