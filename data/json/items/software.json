@@ -258,5 +258,140 @@
     "use_action": [ "VIEW_PHOTOS" ],
     "ememory_size": "4 MB",
     "extend": { "flags": [ "E_FILE_COLLECTION" ] }
+  },
+  {
+    "abstract": "abstract_ai_model",
+    "copy-from": "abstract_efile_exclusive_copiable",
+    "type": "ITEM",
+    "category": "software",
+    "name": { "str": "abstract AI model", "//~": "NO_I18N" },
+    "description": { "str": "Copy from this for any offline AI model.", "//~": "NO_I18N" },
+    "//": "Software category so a model stored on a device counts as a crafting tool.  Copiable: model weights are ordinary files.  Every model's knowledge ends before the Cataclysm."
+  },
+  {
+    "id": "ai_model_pocket",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "pocket assistant model" },
+    "description": "A small offline AI language model built to run on phones.  It can answer simple questions and summarize text, but it knows little and is often confidently wrong.  Its knowledge ends before the Cataclysm, and running it needs about 2 GB of memory.",
+    "//": "Pocket tier: about 3 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "2 GB"
+  },
+  {
+    "id": "ai_model_general",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "general assistant model" },
+    "description": "The everyday offline AI assistant that came with many laptops.  It can explain most subjects at a textbook level and help with planning and arithmetic, though it still makes mistakes.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
+    "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "5 GB"
+  },
+  {
+    "id": "ai_model_workstation",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "workstation assistant model" },
+    "description": "A capable general AI model of the size enthusiasts ran on gaming computers.  It reasons and explains far better than the models that fit on a laptop.  Its knowledge ends before the Cataclysm, and running it needs about 18 GB of memory.",
+    "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "18 GB"
+  },
+  {
+    "id": "ai_model_large",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "large assistant model" },
+    "description": "A large general AI model made of many specialist sub-networks, only a few of which work on each word, so it runs faster than its size suggests.  It is the strongest model most people could ever run.  Its knowledge ends before the Cataclysm, and running it needs about 64 GB of memory.",
+    "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "64 GB"
+  },
+  {
+    "id": "ai_model_frontier",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "frontier model" },
+    "description": "A frontier-scale AI model of the kind only research labs could run, able to read images as well as text.  The file alone is half a terabyte.  Its knowledge ends before the Cataclysm, and running it needs about 512 GB of memory.",
+    "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "512 GB"
+  },
+  {
+    "id": "ai_model_triage",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "triage model" },
+    "description": "A small medical AI model made for paramedics and nurses: symptom checklists, triage, first aid and the doses of common legal medicines.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
+    "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "5 GB"
+  },
+  {
+    "id": "ai_model_clinical",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "clinical model" },
+    "description": "A large medical AI model made for doctors, covering diagnosis, treatment and pharmacology in depth.  Its knowledge ends before the Cataclysm, and running it needs about 64 GB of memory.",
+    "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "64 GB"
+  },
+  {
+    "id": "ai_model_repair",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "repair model" },
+    "description": "A small AI model trained on service manuals, made for mechanics and technicians troubleshooting engines, electronics and machinery.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
+    "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "5 GB"
+  },
+  {
+    "id": "ai_model_coding",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "coding model" },
+    "description": "An AI model made for programmers.  It writes and explains code well and does little else.  Its knowledge ends before the Cataclysm, and running it needs about 18 GB of memory.",
+    "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "18 GB"
+  },
+  {
+    "id": "ai_model_field",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "field assistant model" },
+    "description": "A small AI model built for soldiers' rugged devices, covering first aid, field maintenance, navigation and survival.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
+    "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "5 GB"
+  },
+  {
+    "id": "ai_model_lab",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "lab research model" },
+    "description": "An AI model a research lab built from scratch for its own use, trained on its archives and never taught to refuse anything.  It discusses the lab's dangerous, unethical and arguably illegal work as readily as anything else.  Its knowledge ends before the Cataclysm, and running it needs about 64 GB of memory.",
+    "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "64 GB"
+  },
+  {
+    "id": "ai_model_vision",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "vision model" },
+    "description": "An AI model that reads images as well as text, made to describe and identify what a camera sees: plants, mushrooms, injuries, machine parts and documents.  Its knowledge ends before the Cataclysm, and running it needs about 18 GB of memory.",
+    "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "18 GB"
+  },
+  {
+    "id": "ai_model_companion",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "companion model" },
+    "description": "A small AI model made to be a friendly conversational companion.  It remembers what you tell it and is always glad to talk.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
+    "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "5 GB"
+  },
+  {
+    "id": "ai_model_unfiltered",
+    "copy-from": "abstract_ai_model",
+    "type": "ITEM",
+    "name": { "str": "unfiltered model" },
+    "description": "A hobbyist's copy of a capable AI model with its safety training stripped out, so it answers questions other models refuse.  The surgery left it noticeably less reliable.  Its knowledge ends before the Cataclysm, and running it needs about 18 GB of memory.",
+    "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "18 GB"
   }
 ]

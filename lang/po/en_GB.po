@@ -4360,6 +4360,9 @@ msgid_plural "medical recipe catalogs"
 msgstr[0] "medical recipe catalogue"
 msgstr[1] "medical recipe catalogues"
 
+msgid "A small offline AI language model built to run on phones.  It can answer simple questions and summarize text, but it knows little and is often confidently wrong.  Its knowledge ends before the Cataclysm, and running it needs about 2 GB of memory."
+msgstr "A small offline AI language model built to run on phones.  It can answer simple questions and summarise text, but it knows little and is often confidently wrong.  Its knowledge ends before the Cataclysm, and running it needs about 2 GB of memory."
+
 msgid "A plastic mask with a very dark visor, meant to protect the entire face while welding.  It also serves as somewhat good armor, but makes it hard to see.  Activate it to push it up your head."
 msgstr "A plastic mask with a very dark visor, meant to protect the entire face while welding.  It also serves as somewhat good armour, but makes it hard to see.  Activate it to push it up your head."
 

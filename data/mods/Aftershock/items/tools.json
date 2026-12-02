@@ -4,6 +4,7 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "name": { "str": "atomic smartphone" },
+    "qualities": [ [ "MODEL_MEMORY", 8 ] ],
     "description": "Never charge your phone again with the Rivtech atomic smartphone.  Rated for 10 million years of use, this cutting-edge gadget had been on public markets for less than a week when the Cataclysm hit, and their eye-watering price made them a rarity.  It includes an alarm clock, a high-resolution camera, and a bright flashlight.",
     "weight": "300 g",
     "volume": "100 ml",
@@ -619,6 +620,7 @@
     "weight": "1620 g",
     "material": [ { "type": "aluminum", "portion": 65 }, { "type": "plastic", "portion": 20 }, { "type": "lead", "portion": 15 } ],
     "sub": "laptop",
+    "qualities": [ [ "MODEL_MEMORY", 64 ] ],
     "extend": { "flags": [ "LEAK_DAM", "RADIOACTIVE" ] },
     "use_action": [
       "E_FILE_DEVICE",

@@ -31,6 +31,7 @@
       { "group": "used_eink_tablet_pcs", "prob": 20, "contents-group": "SUS_efiles_office" },
       { "group": "used_laptops", "prob": 60, "contents-group": "SUS_efiles_office" },
       { "item": "office_pc", "prob": 40, "contents-group": "SUS_efiles_office" },
+      { "group": "used_laptops", "prob": 1, "contents-item": "ai_model_large" },
       { "group": "used_usb_drives", "prob": 50, "contents-group": "SUS_efiles_office" },
       { "group": "used_memory_cards", "prob": 30, "contents-group": "SUS_efiles_office" },
       { "item": "battery_charger", "prob": 80 },
@@ -133,7 +134,8 @@
       { "item": "efile_lore", "prob": 30, "count": 1 },
       { "item": "efile_map", "prob": 10, "count": 1 },
       { "item": "efile_recipes", "prob": 80, "count": 1 },
-      { "item": "efile_junk", "prob": 100, "count": [ 6, 12 ] }
+      { "item": "efile_junk", "prob": 100, "count": [ 6, 12 ] },
+      { "item": "ai_model_general", "prob": 15 }
     ]
   }
 ]

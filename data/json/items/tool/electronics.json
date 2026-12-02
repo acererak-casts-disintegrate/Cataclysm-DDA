@@ -33,6 +33,7 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "name": { "str": "smartphone" },
+    "qualities": [ [ "MODEL_MEMORY", 8 ] ],
     "material": [ { "type": "aluminum", "portion": 75 }, { "type": "plastic", "portion": 25 } ],
     "charges_per_use": 1,
     "etransfer_rate": "30 MB",
@@ -592,6 +593,7 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "category": "tools",
+    "qualities": [ [ "MODEL_MEMORY", 16 ] ],
     "name": { "str": "laptop computer" },
     "description": "A portable computer, a ubiquitous tool both before and after the cataclysm.  While you no longer have internet access, you still can load it with books and other useful software.",
     "//": "https://www.amazon.com/dp/B0D6Z664QC, battery is FRANGWAT01",
@@ -713,7 +715,7 @@
     "power_draw": "400 W",
     "emits": [ "emit_compute_rack_4_heat" ],
     "revert_to": "compute_rack_4",
-    "qualities": [ [ "COMPUTE_SPEED", 1 ] ],
+    "qualities": [ [ "COMPUTE_SPEED", 1 ], [ "MODEL_MEMORY", 64 ] ],
     "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
     "max_operating_temperature": 35,
     "//": "Fan noise: about 51 dBA from four laptops at 45 dBA each, quieter than speech.  Volume 3 only wakes someone sleeping on the same tile.",
@@ -787,7 +789,7 @@
     "power_draw": "800 W",
     "emits": [ "emit_compute_rack_8_heat" ],
     "revert_to": "compute_rack_8",
-    "qualities": [ [ "COMPUTE_SPEED", 2 ] ],
+    "qualities": [ [ "COMPUTE_SPEED", 2 ], [ "MODEL_MEMORY", 128 ] ],
     "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
     "max_operating_temperature": 35,
     "//": "Fan noise: about 54 dBA from eight laptops at 45 dBA each, quieter than speech.  Volume 4 can wake someone sleeping on an adjacent tile.",
@@ -871,7 +873,7 @@
     "charges_per_use": 3,
     "emits": [ "emit_compute_node_heat" ],
     "revert_to": "compute_node",
-    "qualities": [ [ "COMPUTE_SPEED", 10 ] ],
+    "qualities": [ [ "COMPUTE_SPEED", 10 ], [ "MODEL_MEMORY", 640 ], [ "MODEL_MEMORY_SPILL", 2000 ] ],
     "max_operating_temperature": 35,
     "//": "Server fans are far louder than laptops'; a single 1U server makes 60-70 dBA at full load.  Volume 8 can wake sleepers within 5 tiles.",
     "tick_action": {
@@ -926,7 +928,7 @@
     "charges_per_use": 8,
     "emits": [ "emit_compute_node_uncapped_heat" ],
     "revert_to": "compute_node_uncapped",
-    "qualities": [ [ "COMPUTE_SPEED", 30 ] ],
+    "qualities": [ [ "COMPUTE_SPEED", 30 ], [ "MODEL_MEMORY", 640 ], [ "MODEL_MEMORY_SPILL", 2000 ] ],
     "//": "Volume 11: louder than the capped node's 8.",
     "tick_action": {
       "type": "effect_on_conditions",
@@ -973,6 +975,7 @@
     "to_hit": { "grip": "none", "length": "long", "surface": "any", "balance": "clumsy" },
     "melee_damage": { "bash": 8 },
     "sub": "laptop",
+    "qualities": [ [ "MODEL_MEMORY", 16 ] ],
     "charges_per_use": 1,
     "etransfer_rate": "100 MB",
     "e_port": "laptop",
@@ -1012,6 +1015,8 @@
       { "type": "glass", "portion": 15 }
     ],
     "melee_damage": { "bash": 12 },
+    "//2": "32 GB on its graphics card, 64 GB of system memory to overflow into.",
+    "qualities": [ [ "MODEL_MEMORY", 32 ], [ "MODEL_MEMORY_SPILL", 64 ] ],
     "use_action": [ "E_FILE_DEVICE", "PORTABLE_GAME", { "type": "link_up", "cable_length": 3, "charge_rate": "500 W" } ],
     "pocket_data": [
       {

@@ -330,12 +330,27 @@
     "type": "item_group",
     "subtype": "collection",
     "//": "A gaming computer on a bedroom desk, with its owner's files.",
-    "entries": [ { "item": "gaming_pc", "contents-group": "civilian_laptop_efiles" } ]
+    "entries": [ { "item": "gaming_pc", "contents-group": "gaming_pc_efiles" } ]
   },
   {
     "id": "internet_cafe_pc",
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "gaming_pc" } ]
+  },
+  {
+    "id": "gaming_pc_efiles",
+    "type": "item_group",
+    "subtype": "collection",
+    "//": "Files on an enthusiast's gaming computer.",
+    "entries": [
+      { "group": "civilian_laptop_efiles", "prob": 100 },
+      { "item": "ai_model_workstation", "prob": 30 },
+      { "item": "ai_model_coding", "prob": 15 },
+      { "item": "ai_model_unfiltered", "prob": 10 },
+      { "item": "ai_model_vision", "prob": 10 },
+      { "item": "ai_model_companion", "prob": 10 },
+      { "item": "ai_model_large", "prob": 3 }
+    ]
   }
 ]
