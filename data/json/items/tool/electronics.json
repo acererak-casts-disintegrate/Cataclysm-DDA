@@ -709,10 +709,20 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "name": { "str": "4-laptop compute rack (on)", "str_pl": "4-laptop compute racks (on)" },
-    "description": "Four networked laptop computers in a frame of steel pipe, running at full load.  Their fans roar and push out a steady stream of warm air.  Activate it to shut it down.",
+    "description": "Four networked laptop computers in a frame of steel pipe, running at full load.  Their fans whir loudly and push out a steady stream of warm air.  Activate it to shut it down.",
     "power_draw": "400 W",
     "emits": [ "emit_compute_rack_4_heat" ],
     "revert_to": "compute_rack_4",
+    "//": "Fan noise: about 51 dBA from four laptops at 45 dBA each, quieter than speech.  Volume 3 only wakes someone sleeping on the same tile.",
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_compute_rack_4_fans",
+          "effect": [ { "npc_make_sound": "the whir of cooling fans.", "type": "background", "volume": 3, "ambient": true } ]
+        }
+      ]
+    },
     "extend": { "flags": [ "LIGHT_2", "TRADER_AVOID" ] },
     "use_action": [
       "E_FILE_DEVICE",
@@ -770,10 +780,20 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "name": { "str": "8-laptop compute rack (on)", "str_pl": "8-laptop compute racks (on)" },
-    "description": "Eight networked laptop computers in a tall frame of steel pipe, running at full load.  Their fans roar and push out a strong stream of hot air.  Activate it to shut it down.",
+    "description": "Eight networked laptop computers in a tall frame of steel pipe, running at full load.  Their fans drone loudly and push out a strong stream of hot air.  Activate it to shut it down.",
     "power_draw": "800 W",
     "emits": [ "emit_compute_rack_8_heat" ],
     "revert_to": "compute_rack_8",
+    "//": "Fan noise: about 54 dBA from eight laptops at 45 dBA each, quieter than speech.  Volume 4 can wake someone sleeping on an adjacent tile.",
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_compute_rack_8_fans",
+          "effect": [ { "npc_make_sound": "the drone of cooling fans.", "type": "background", "volume": 4, "ambient": true } ]
+        }
+      ]
+    },
     "extend": { "flags": [ "LIGHT_2", "TRADER_AVOID" ] },
     "use_action": [
       "E_FILE_DEVICE",

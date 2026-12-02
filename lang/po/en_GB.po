@@ -11387,6 +11387,12 @@ msgstr "A tablet PC using an efficient colour e-ink display.  Before the Catacly
 msgid "This strange contraption appears to be little more than a laminated box built around a battery, a poorly backlit screen, and a wound spool of cloth netting.  The letters \"X E D R A\" are emblazoned on the side.  To operate the device, unfurl the netting and place it around the object to analyze.  Despite not appearing to do anything, it consumes an enormous amount of electricity and provides a brief numerical readout."
 msgstr "This strange contraption appears to be little more than a laminated box built around a battery, a poorly backlit screen, and a wound spool of cloth netting.  The letters \"X E D R A\" are emblazoned on the side.  To operate the device, unfurl the netting and place it around the object to analyse.  Despite not appearing to do anything, it consumes an enormous amount of electricity and provides a brief numerical readout."
 
+msgid "Four networked laptop computers in a frame of steel pipe, running at full load.  Their fans whir loudly and push out a steady stream of warm air.  Activate it to shut it down."
+msgstr "Four networked laptop computers in a frame of steel pipe, running at full load.  Their fans whirr loudly and push out a steady stream of warm air.  Activate it to shut it down."
+
+msgid "the whir of cooling fans."
+msgstr "the whirr of cooling fans."
+
 msgid "A unified power supply, or UPS.  It is a device developed jointly by military and scientific interests for use in combat and the field.  The UPS is designed to power tools, smartphones, armor, and some guns, but drains batteries quickly."
 msgstr "A unified power supply, or UPS.  It is a device developed jointly by military and scientific interests for use in combat and the field.  The UPS is designed to power tools, smartphones, armour, and some guns, but drains batteries quickly."
 
