@@ -649,5 +649,17 @@
     "//": "This group was created automatically and may contain errors.",
     "container-item": "bottle_glass",
     "entries": [ { "item": "chem_citric_acid", "container-item": "null", "count": [ 100, -1 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "compute_node_files",
+    "subtype": "collection",
+    "//": "Files left on a lab compute node's drives; spawned inside it when it is dismantled.",
+    "entries": [
+      { "item": "software_lab_data", "prob": 100 },
+      { "item": "software_archived_data", "prob": 60 },
+      { "item": "software_math", "prob": 50 },
+      { "item": "software_encryption_codes", "prob": 25 }
+    ]
   }
 ]

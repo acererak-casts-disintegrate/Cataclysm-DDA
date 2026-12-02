@@ -2742,6 +2742,9 @@ void Item_factory::check_definitions() const
             if( !type->tool->revert_msg.empty() && !type->revert_to ) {
                 msg += "cannot specify revert_msg without revert_to\n";
             }
+            if( type->tool->max_operating_temp && !type->revert_to ) {
+                msg += "cannot specify max_operating_temperature without revert_to\n";
+            }
             if( !type->tool->subtype.is_empty() && !has_template( type->tool->subtype ) ) {
                 msg += string_format( "invalid tool subtype %s\n", type->tool->subtype.str() );
             }
@@ -3325,6 +3328,10 @@ void islot_tool::deserialize( const JsonObject &jo )
     optional( jo, was_loaded, "turns_per_charge", turns_per_charge, not_negative, 0 );
     optional( jo, was_loaded, "fuel_efficiency", fuel_efficiency, numeric_bound_reader{-1.0f}, -1.0f );
     optional( jo, was_loaded, "power_draw", power_draw, units_bound_reader<units::power> { 0_W }, 0_W );
+    if( jo.has_member( "max_operating_temperature" ) ) {
+        // Degrees Celsius
+        max_operating_temp = units::from_celsius( jo.get_float( "max_operating_temperature" ) );
+    }
     optional( jo, was_loaded, "revert_msg", revert_msg );
     optional( jo, was_loaded, "sub", subtype );
     optional( jo, was_loaded, "etransfer_rate", etransfer_rate, units_bound_reader<units::ememory> { 0_KB } );

@@ -114,6 +114,8 @@ struct islot_tool {
     int charges_per_use = 0;
     int turns_per_charge = 0;
     units::power power_draw = 0_W;
+    // While active, shuts down (reverting to revert_to) when the air it draws in is hotter than this
+    std::optional<units::temperature> max_operating_temp;
 
     float fuel_efficiency = -1.0f;
 

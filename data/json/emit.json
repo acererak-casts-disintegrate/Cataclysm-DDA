@@ -267,6 +267,14 @@
     "qty": 40
   },
   {
+    "id": "emit_compute_node_heat",
+    "type": "emit",
+    "//": "3 kW of waste heat from a power-capped GPU server, on the racks' scale of 10 per 100 W",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 300
+  },
+  {
     "id": "emit_compute_rack_8_heat",
     "type": "emit",
     "//": "800 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",

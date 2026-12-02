@@ -1,39 +1,63 @@
 #include <vector>
 
 #include "avatar.h"
+#include "calendar.h"
 #include "cata_catch.h"
 #include "character.h"
 #include "coordinates.h"
 #include "item.h"
+#include "item_group.h"
 #include "map.h"
 #include "map_helpers.h"
+#include "mapdata.h"
 #include "player_helpers.h"
 #include "point.h"
 #include "sounds.h"
 #include "type_id.h"
+#include "units.h"
+#include "weather.h"
+
+static const field_type_str_id field_fd_cold_air2( "fd_cold_air2" );
+
+static const furn_str_id furn_f_compute_node( "f_compute_node" );
 
 static const itype_id itype_battery( "battery" );
+static const itype_id itype_compute_node( "compute_node" );
+static const itype_id itype_compute_node_on( "compute_node_on" );
 static const itype_id itype_compute_rack_4( "compute_rack_4" );
 static const itype_id itype_compute_rack_4_on( "compute_rack_4_on" );
+static const itype_id itype_compute_rack_8( "compute_rack_8" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
+static const itype_id itype_software_lab_data( "software_lab_data" );
 
-// Places a charged rack of @p type near the player and processes it for one turn.
-// @return whether it made a sound.
-static bool rack_makes_noise( const itype_id &type, bool running )
+// Clears the map and places a charged machine of @p type two tiles east of the player.
+static item &place_machine( const itype_id &type, bool running )
 {
     clear_map();
     clear_avatar();
     map &here = get_map();
     const tripoint_bub_ms pos = get_player_character().pos_bub() + tripoint_rel_ms( 2, 0, 0 );
-    item rack( type );
-    rack.ammo_set( itype_battery );
-    REQUIRE( rack.ammo_remaining() > 0 );
-    item &placed = here.add_item( pos, rack );
+    item machine( type );
+    machine.ammo_set( itype_battery );
+    REQUIRE( machine.ammo_remaining() > 0 );
+    item &placed = here.add_item( pos, machine );
     REQUIRE( placed.typeId() == type );
     placed.active = running;
+    return placed;
+}
 
+static tripoint_bub_ms machine_pos()
+{
+    return get_player_character().pos_bub() + tripoint_rel_ms( 2, 0, 0 );
+}
+
+// Places a charged machine of @p type and processes it for one turn.
+// @return whether it made a sound.
+static bool rack_makes_noise( const itype_id &type, bool running )
+{
+    item &placed = place_machine( type, running );
     sounds::reset_sounds();
-    placed.process( here, nullptr, pos );
+    placed.process( get_map(), nullptr, machine_pos() );
     return !sounds::get_monster_sounds().first.empty();
 }
 
@@ -42,4 +66,79 @@ TEST_CASE( "running_compute_racks_make_fan_noise", "[compute_rack][sound]" )
     CHECK_FALSE( rack_makes_noise( itype_compute_rack_4, false ) );
     CHECK( rack_makes_noise( itype_compute_rack_4_on, true ) );
     CHECK( rack_makes_noise( itype_compute_rack_8_on, true ) );
+    CHECK( rack_makes_noise( itype_compute_node_on, true ) );
+}
+
+// Sets the outdoor temperature for the rest of a test and restores it afterwards.
+class scoped_outdoor_temperature
+{
+    public:
+        explicit scoped_outdoor_temperature( units::temperature t ) : old( get_weather().temperature ) {
+            get_weather().temperature = t;
+            get_weather().clear_temp_cache();
+        }
+        ~scoped_outdoor_temperature() {
+            get_weather().temperature = old;
+            get_weather().clear_temp_cache();
+        }
+        scoped_outdoor_temperature( const scoped_outdoor_temperature & ) = delete;
+        scoped_outdoor_temperature &operator=( const scoped_outdoor_temperature & ) = delete;
+    private:
+        units::temperature old;
+};
+
+// Processes a running machine of @p running_type for one turn at @p outdoor_celsius.
+// @return the type it ends up as.
+static itype_id run_one_turn( const itype_id &running_type, float outdoor_celsius,
+                              bool cold_air_alongside )
+{
+    item &placed = place_machine( running_type, true );
+    map &here = get_map();
+    if( cold_air_alongside ) {
+        REQUIRE( here.add_field( machine_pos() + tripoint_rel_ms( 0, 1, 0 ), field_fd_cold_air2, 3 ) );
+    }
+    scoped_outdoor_temperature temperature( units::from_celsius( outdoor_celsius ) );
+    placed.process( here, nullptr, machine_pos() );
+    return placed.typeId();
+}
+
+TEST_CASE( "compute_machines_shut_down_when_their_intake_air_is_too_hot",
+           "[compute_rack][thermal]" )
+{
+    const std::vector<std::pair<itype_id, itype_id>> machines = {
+        { itype_compute_rack_4_on, itype_compute_rack_4 },
+        { itype_compute_rack_8_on, itype_compute_rack_8 },
+        { itype_compute_node_on, itype_compute_node }
+    };
+    for( const std::pair<itype_id, itype_id> &machine : machines ) {
+        CAPTURE( machine.first.str() );
+        // Below the 35 degrees Celsius limit
+        CHECK( run_one_turn( machine.first, 30.0f, false ) == machine.first );
+        // Above it
+        CHECK( run_one_turn( machine.first, 40.0f, false ) == machine.second );
+        // Above it, but a cooler's cold air (-20 F) on a neighbouring tile feeds the intake
+        CHECK( run_one_turn( machine.first, 40.0f, true ) == machine.first );
+    }
+}
+
+TEST_CASE( "dismantling_a_lab_compute_node_yields_it_with_its_files", "[compute_rack]" )
+{
+    const furn_t &node = furn_f_compute_node.obj();
+    CHECK( node.has_flag( "EASY_DECONSTRUCT" ) );
+    CHECK( node.move_str_req < 0 );
+    REQUIRE( node.deconstruct );
+
+    const std::vector<item> drops = item_group::items_from( node.deconstruct->drop_group,
+                                    calendar::turn );
+    REQUIRE( drops.size() == 1 );
+    const item &dropped = drops.front();
+    CHECK( dropped.typeId() == itype_compute_node );
+    CHECK( dropped.weight() >= 100_kilogram );
+    int lab_data = 0;
+    for( const item *efile : dropped.efiles() ) {
+        if( efile->typeId() == itype_software_lab_data ) {
+            lab_data++;
+        }
+    }
+    CHECK( lab_data == 1 );
 }

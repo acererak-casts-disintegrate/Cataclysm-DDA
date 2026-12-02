@@ -660,7 +660,7 @@
     "subtypes": [ "TOOL" ],
     "category": "tools",
     "name": { "str": "4-laptop compute rack" },
-    "description": "Four laptop computers bolted into a frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold far more files than one laptop, and have enough combined memory to load software too large for any one of them.  Running at full load draws a lot of power and gives off a fair amount of heat, so it is best kept plugged into a vehicle or a base's power grid.  Activate it to power it up.",
+    "description": "Four laptop computers bolted into a frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold far more files than one laptop, and have enough combined memory to load software too large for any one of them.  Running at full load draws a lot of power and gives off a fair amount of heat, so it is best kept plugged into a vehicle or a base's power grid.  Like the laptops in it, it shuts itself down if the air around it gets hotter than 35 degrees Celsius.  Activate it to power it up.",
     "symbol": "#",
     "color": "dark_gray",
     "price": "4400 USD",
@@ -713,6 +713,8 @@
     "power_draw": "400 W",
     "emits": [ "emit_compute_rack_4_heat" ],
     "revert_to": "compute_rack_4",
+    "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
+    "max_operating_temperature": 35,
     "//": "Fan noise: about 51 dBA from four laptops at 45 dBA each, quieter than speech.  Volume 3 only wakes someone sleeping on the same tile.",
     "tick_action": {
       "type": "effect_on_conditions",
@@ -742,7 +744,7 @@
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
     "name": { "str": "8-laptop compute rack" },
-    "description": "Eight laptop computers bolted into a tall frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold a huge library of files, and have enough combined memory to load software far too large for any one of them.  Running at full load draws a great deal of power and gives off a lot of heat, so it is best kept plugged into a vehicle or a base's power grid.  Activate it to power it up.",
+    "description": "Eight laptop computers bolted into a tall frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold a huge library of files, and have enough combined memory to load software far too large for any one of them.  Running at full load draws a great deal of power and gives off a lot of heat, so it is best kept plugged into a vehicle or a base's power grid.  Like the laptops in it, it shuts itself down if the air around it gets hotter than 35 degrees Celsius.  Activate it to power it up.",
     "price": "8800 USD",
     "price_postapoc": "20 USD",
     "weight": "22 kg",
@@ -784,6 +786,8 @@
     "power_draw": "800 W",
     "emits": [ "emit_compute_rack_8_heat" ],
     "revert_to": "compute_rack_8",
+    "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
+    "max_operating_temperature": 35,
     "//": "Fan noise: about 54 dBA from eight laptops at 45 dBA each, quieter than speech.  Volume 4 can wake someone sleeping on an adjacent tile.",
     "tick_action": {
       "type": "effect_on_conditions",
@@ -805,6 +809,89 @@
         "type": "transform"
       },
       { "type": "link_up", "cable_length": 3, "charge_rate": "1120 W" }
+    ]
+  },
+  {
+    "id": "compute_node",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "tools",
+    "name": { "str": "lab compute node" },
+    "description": "A rack-mount GPU server pulled from a research lab: eight accelerator cards, two server processors and a bank of fast drives in a steel case as big as a small chest freezer and as heavy as two grown men.  It has no screen or keyboard of its own.  At full speed it would draw more power than a generator can supply, so its power is capped at about 3 kW, which is still more than anything else a survivor is likely to run.  It needs constant cable power and shuts itself down if the air it draws in gets hotter than 35 degrees Celsius.  Activate it to power it up.",
+    "//": "Based on an NVIDIA DGX H100: 130.45 kg, 356 x 482 x 897 mm, 10.2 kW maximum, rated for 5-30 degrees Celsius ambient.",
+    "symbol": "#",
+    "color": "light_gray",
+    "price": "250000 USD",
+    "price_postapoc": "100 USD",
+    "weight": "130 kg",
+    "volume": "154 L",
+    "longest_side": "90 cm",
+    "material": [ { "type": "steel", "portion": 70 }, { "type": "aluminum", "portion": 15 }, { "type": "plastic", "portion": 15 } ],
+    "to_hit": { "grip": "none", "length": "long", "surface": "any", "balance": "clumsy" },
+    "melee_damage": { "bash": 20 },
+    "charges_per_use": 1,
+    "etransfer_rate": "100 MB",
+    "e_port": "laptop",
+    "tool_ammo": [ "battery" ],
+    "flags": [ "NO_UNLOAD", "NO_RELOAD", "WATER_BREAK", "ELECTRONIC", "ALLOWS_REMOTE_USE" ],
+    "faults": [ { "fault_group": "electronic_general" } ],
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "target": "compute_node_on",
+        "msg": "You power up the compute node.  Its fans spin up to a roar.",
+        "active": true,
+        "need_charges": 1,
+        "need_charges_msg": "The compute node needs cable power.",
+        "menu_text": "Power up",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "4000 W" }
+    ],
+    "pocket_data": [
+      { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "battery": 100 } },
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "30 TB"
+      }
+    ]
+  },
+  {
+    "id": "compute_node_on",
+    "copy-from": "compute_node",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "lab compute node (on)", "str_pl": "lab compute nodes (on)" },
+    "description": "A rack-mount GPU server running with its power capped.  Its fans roar and blast hot air out of its back.  Activate it to shut it down.",
+    "power_draw": "3000 W",
+    "emits": [ "emit_compute_node_heat" ],
+    "revert_to": "compute_node",
+    "max_operating_temperature": 35,
+    "//": "Server fans are far louder than laptops'; a single 1U server makes 60-70 dBA at full load.  Volume 8 can wake sleepers within 5 tiles.",
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_compute_node_fans",
+          "effect": [ { "npc_make_sound": "the roar of server fans.", "type": "background", "volume": 8, "ambient": true } ]
+        }
+      ]
+    },
+    "extend": { "flags": [ "LIGHT_1", "TRADER_AVOID" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "ammo_scale": 0,
+        "target": "compute_node",
+        "msg": "You shut down the compute node.",
+        "menu_text": "Shut down",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "4000 W" }
     ]
   },
   {
