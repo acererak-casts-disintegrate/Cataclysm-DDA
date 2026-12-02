@@ -5567,5 +5567,13 @@
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS", "NEVER_JAMS" ],
     "faults": [ { "fault": "fault_overheat_melting" } ],
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "nail": 10 } } ]
+  },
+  {
+    "id": "test_efile_huge",
+    "copy-from": "abstract_software",
+    "type": "ITEM",
+    "name": { "str_sp": "huge test file" },
+    "description": "A test e-file too large for small storage devices.",
+    "ememory_size": "100 GB"
   }
 ]

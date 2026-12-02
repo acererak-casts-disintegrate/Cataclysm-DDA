@@ -1359,6 +1359,7 @@ See [Character](#character)
 - ```BLIND_EASY``` Easy to craft with little to no light.
 - ```BLIND_HARD``` Possible to craft with little to no light, but difficult.
 - ```FULL_MAGAZINE``` Crafted or deconstructed items from this recipe will have fully-charged magazines.
+- ```MERGE_EFILES``` Electronic files on e-devices used up as components are moved onto the result's `E_FILE_STORAGE` pocket, as far as it has room. Duplicate copyable files are dropped, and recipe catalogues and photo albums merge. Without this flag, the player is warned before a craft uses up e-devices that still hold files.
 - ```NEED_FULL_MAGAZINE``` If this recipe requires magazines, it needs one that is full.
 - ```NO_RESIZE``` This clothes you crafted spawn unfitted
 - ```SECRET``` Not automatically learned at character creation time based on high skill levels.

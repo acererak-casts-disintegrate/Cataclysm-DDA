@@ -96,6 +96,14 @@ class craft_command
 
         bool continue_prompt_liquids( const std::function<bool( const item & )> &filter,
                                       bool no_prompt = false );
+        /**
+         * Asks for confirmation if the craft must use up e-devices that still hold files.  Devices
+         * holding no files are used first.  For a MERGE_EFILES recipe, only asks if the files might
+         * not fit on the results.
+         * @return false if the player declined.
+         */
+        bool continue_prompt_efiles( const std::function<bool( const item & )> &filter,
+                                     const read_only_visitable &map_inv ) const;
         static bool safe_to_unload_comp( const item &it );
 
     private:

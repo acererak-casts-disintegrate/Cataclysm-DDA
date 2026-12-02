@@ -259,6 +259,22 @@
     "qty": 100
   },
   {
+    "id": "emit_compute_rack_4_heat",
+    "type": "emit",
+    "//": "400 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 40
+  },
+  {
+    "id": "emit_compute_rack_8_heat",
+    "type": "emit",
+    "//": "800 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 80
+  },
+  {
     "id": "emit_heater_vehicle",
     "type": "emit",
     "field": "fd_hot_air2",

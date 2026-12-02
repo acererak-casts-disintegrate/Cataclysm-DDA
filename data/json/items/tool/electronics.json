@@ -655,6 +655,139 @@
     "flags": [ "NO_UNLOAD", "NO_RELOAD", "WATCH", "LIGHT_10", "TRADER_AVOID", "WATER_BREAK", "ELECTRONIC", "ALLOWS_REMOTE_USE" ]
   },
   {
+    "id": "compute_rack_4",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "tools",
+    "name": { "str": "4-laptop compute rack" },
+    "description": "Four laptop computers bolted into a frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold far more files than one laptop, and have enough combined memory to load software too large for any one of them.  Running at full load draws a lot of power and gives off a fair amount of heat, so it is best kept plugged into a vehicle or a base's power grid.  Activate it to power it up.",
+    "symbol": "#",
+    "color": "dark_gray",
+    "price": "4400 USD",
+    "price_postapoc": "10 USD",
+    "weight": "12 kg",
+    "volume": "35 L",
+    "longest_side": "65 cm",
+    "material": [ { "type": "steel", "portion": 50 }, { "type": "aluminum", "portion": 35 }, { "type": "plastic", "portion": 15 } ],
+    "to_hit": { "grip": "none", "length": "long", "surface": "any", "balance": "clumsy" },
+    "melee_damage": { "bash": 12 },
+    "sub": "laptop",
+    "charges_per_use": 1,
+    "etransfer_rate": "30 MB",
+    "e_port": "laptop",
+    "tool_ammo": [ "battery" ],
+    "flags": [ "NO_UNLOAD", "NO_RELOAD", "WATER_BREAK", "ELECTRONIC", "ALLOWS_REMOTE_USE", "CAN_USE_IN_DARK" ],
+    "faults": [ { "fault_group": "electronic_general" } ],
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "target": "compute_rack_4_on",
+        "msg": "You power up the compute rack.  Its fans spin up.",
+        "active": true,
+        "need_charges": 1,
+        "need_charges_msg": "The compute rack needs more charge.",
+        "menu_text": "Power up",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "560 W" }
+    ],
+    "pocket_data": [
+      { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "battery": 800 } },
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "4 TB"
+      }
+    ]
+  },
+  {
+    "id": "compute_rack_4_on",
+    "copy-from": "compute_rack_4",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "4-laptop compute rack (on)", "str_pl": "4-laptop compute racks (on)" },
+    "description": "Four networked laptop computers in a frame of steel pipe, running at full load.  Their fans roar and push out a steady stream of warm air.  Activate it to shut it down.",
+    "power_draw": "400 W",
+    "emits": [ "emit_compute_rack_4_heat" ],
+    "revert_to": "compute_rack_4",
+    "extend": { "flags": [ "LIGHT_2", "TRADER_AVOID" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "ammo_scale": 0,
+        "target": "compute_rack_4",
+        "msg": "You shut down the compute rack.",
+        "menu_text": "Shut down",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "560 W" }
+    ]
+  },
+  {
+    "id": "compute_rack_8",
+    "copy-from": "compute_rack_4",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "8-laptop compute rack" },
+    "description": "Eight laptop computers bolted into a tall frame of steel pipe, wired into a small network and fed from a shared battery through power converters.  Together they hold a huge library of files, and have enough combined memory to load software far too large for any one of them.  Running at full load draws a great deal of power and gives off a lot of heat, so it is best kept plugged into a vehicle or a base's power grid.  Activate it to power it up.",
+    "price": "8800 USD",
+    "price_postapoc": "20 USD",
+    "weight": "22 kg",
+    "volume": "60 L",
+    "longest_side": "120 cm",
+    "melee_damage": { "bash": 16 },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "target": "compute_rack_8_on",
+        "msg": "You power up the compute rack.  Its fans spin up.",
+        "active": true,
+        "need_charges": 1,
+        "need_charges_msg": "The compute rack needs more charge.",
+        "menu_text": "Power up",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "1120 W" }
+    ],
+    "pocket_data": [
+      { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "battery": 1600 } },
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "8 TB"
+      }
+    ]
+  },
+  {
+    "id": "compute_rack_8_on",
+    "copy-from": "compute_rack_8",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "8-laptop compute rack (on)", "str_pl": "8-laptop compute racks (on)" },
+    "description": "Eight networked laptop computers in a tall frame of steel pipe, running at full load.  Their fans roar and push out a strong stream of hot air.  Activate it to shut it down.",
+    "power_draw": "800 W",
+    "emits": [ "emit_compute_rack_8_heat" ],
+    "revert_to": "compute_rack_8",
+    "extend": { "flags": [ "LIGHT_2", "TRADER_AVOID" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "ammo_scale": 0,
+        "target": "compute_rack_8",
+        "msg": "You shut down the compute rack.",
+        "menu_text": "Shut down",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "1120 W" }
+    ]
+  },
+  {
     "id": "mp3",
     "type": "ITEM",
     "subtypes": [ "TOOL" ],

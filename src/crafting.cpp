@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -43,6 +44,7 @@
 #include "inventory.h"
 #include "item.h"
 #include "item_components.h"
+#include "item_contents.h"
 #include "item_location.h"
 #include "itype.h"
 #include "iuse.h"
@@ -94,6 +96,7 @@ static const furn_str_id furn_f_fake_bench_hands( "f_fake_bench_hands" );
 static const furn_str_id furn_f_ground_crafting_spot( "f_ground_crafting_spot" );
 
 static const itype_id itype_disassembly( "disassembly" );
+static const itype_id itype_efile_photos( "efile_photos" );
 static const itype_id itype_pickaxe( "pickaxe" );
 static const itype_id itype_plut_cell( "plut_cell" );
 static const itype_id itype_shovel( "shovel" );
@@ -120,6 +123,7 @@ static const std::string flag_AFFECTED_BY_PAIN( "AFFECTED_BY_PAIN" );
 static const std::string flag_BLIND_EASY( "BLIND_EASY" );
 static const std::string flag_BLIND_HARD( "BLIND_HARD" );
 static const std::string flag_FULL_MAGAZINE( "FULL_MAGAZINE" );
+static const std::string flag_MERGE_EFILES( "MERGE_EFILES" );
 static const std::string flag_NO_BENCH( "NO_BENCH" );
 static const std::string flag_NO_ENCHANTMENT( "NO_ENCHANTMENT" );
 static const std::string flag_NO_MANIP( "NO_MANIP" );
@@ -1510,6 +1514,106 @@ static void spawn_items( Character &guy, std::vector<item> &results,
     }
 }
 
+// Puts a copy of @p efile on @p target the way a manual e-file move would.
+// Returns false, changing nothing, if @p target lacks the free space.
+static bool absorb_efile( item &target, const item &efile )
+{
+    if( efile.is_ecopiable() && !efile.has_flag( flag_E_FILE_COLLECTION ) ) {
+        for( const item *existing : target.efiles() ) {
+            if( existing->typeId() == efile.typeId() ) {
+                // Duplicate of a file already on the target
+                return true;
+            }
+        }
+    }
+    if( efile.typeId()->memory_card_data ) {
+        if( item *catalog = target.get_recipe_catalog() ) {
+            std::set<recipe_id> merged = catalog->get_saved_recipes();
+            for( const recipe_id &rec : efile.get_saved_recipes() ) {
+                merged.emplace( rec );
+            }
+            catalog->set_saved_recipes( merged );
+            return true;
+        }
+    } else if( efile.typeId() == itype_efile_photos ) {
+        item *album = target.get_contents().get_item_with( []( const item & i ) {
+            return i.typeId() == itype_efile_photos;
+        } );
+        if( album != nullptr ) {
+            std::vector<item::extended_photo_def> photos;
+            album->read_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS", false );
+            efile.read_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS", true );
+            album->write_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS" );
+            return true;
+        }
+    }
+    if( efile.ememory_size() > target.remaining_ememory() ) {
+        return false;
+    }
+    return target.get_contents().insert_item( efile, pocket_type::E_FILE_STORAGE ).success();
+}
+
+int move_efiles_onto( item &target, item_components &sources )
+{
+    int left_behind = 0;
+    for( std::pair<const itype_id, std::vector<item>> &of_type : sources ) {
+        for( item &device : of_type.second ) {
+            std::set<const item *> moved;
+            for( const item *efile : device.efiles() ) {
+                if( absorb_efile( target, *efile ) ) {
+                    moved.insert( efile );
+                } else {
+                    left_behind++;
+                }
+            }
+            if( !moved.empty() ) {
+                device.get_contents().remove_items_if( [&moved]( item & efile ) {
+                    return moved.count( &efile ) > 0;
+                } );
+            }
+        }
+    }
+    return left_behind;
+}
+
+static int count_efiles( const item_components &sources )
+{
+    int count = 0;
+    for( const std::pair<const itype_id, std::vector<item>> &of_type : sources ) {
+        for( const item &device : of_type.second ) {
+            count += static_cast<int>( device.efiles().size() );
+        }
+    }
+    return count;
+}
+
+// MERGE_EFILES: gather the files of the e-devices used up in a craft onto its results.
+static void merge_component_efiles( Character &crafter, std::vector<item> &results,
+                                    item_components &used )
+{
+    for( item &result : results ) {
+        if( !result.is_estorage() ) {
+            continue;
+        }
+        // A result that keeps its components for disassembly owns copies of the used devices;
+        // take files from those copies so they are not duplicated.
+        item_components &sources = result.components.empty() ? used : result.components;
+        const int before = count_efiles( sources );
+        if( before == 0 ) {
+            continue;
+        }
+        const int left = move_efiles_onto( result, sources );
+        if( before > left ) {
+            crafter.add_msg_if_player( m_info, _( "You move the files from the used devices onto the %s." ),
+                                       result.tname() );
+        }
+        if( left > 0 ) {
+            crafter.add_msg_if_player( m_warning, n_gettext( "%1$d file did not fit on the %2$s.",
+                                       "%1$d files did not fit on the %2$s.", left ), left, result.tname() );
+        }
+    }
+}
+
 void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms> &loc )
 {
     if( !craft.is_craft() ) {
@@ -1529,6 +1633,9 @@ void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms
         // practice recipes don't produce a result item
     } else if( !making.result().is_null() ) {
         newits = making.create_results( batch_size, &used );
+        if( making.has_flag( flag_MERGE_EFILES ) ) {
+            merge_component_efiles( *this, newits, used );
+        }
         // only wield crafted items if there's only one
         bool allow_wield = newits.size() == 1;
         spawn_items( *this, newits, loc, relative_rot, should_heat, allow_wield );
@@ -2659,6 +2766,12 @@ bool Character::disassemble( item_location target, bool interactive, bool disass
 
     if( obj.is_worn_by_player() &&
         !query_yn( _( "You're going to disassemble worn item.\nAre you sure?" ) ) ) {
+        return false;
+    }
+
+    if( is_avatar() && !obj.efiles().empty() &&
+        !query_yn( _( "The %s holds files that will be lost when you disassemble it.\n"
+                      "Disassemble it anyway?" ), obj.tname() ) ) {
         return false;
     }
 
