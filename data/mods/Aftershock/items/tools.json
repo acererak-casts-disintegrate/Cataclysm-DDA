@@ -604,5 +604,61 @@
       }
     ],
     "melee_damage": { "bash": 4 }
+  },
+  {
+    "id": "afs_atomic_laptop",
+    "copy-from": "laptop",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "atomic laptop" },
+    "description": "A Rivtech atomic laptop.  A sealed nuclear cell behind a lead-lined panel keeps its battery topped up, so light use never needs a socket; heavy work still drains the battery faster than the cell can refill it.  Sold to labs and the very rich shortly before the Cataclysm, at a price few others could pay.  While you no longer have internet access, you still can load it with books and other useful software.",
+    "//": "Battery as a normal laptop's, recharged by 1 kJ per minute (about 17 W), like the U-344 RTG's periodic recharge.  Real spacecraft RTGs manage about 3-5 W per kg, so this relies on Rivtech's exotic atomic cells.",
+    "color": "light_green",
+    "price": "8000 USD",
+    "price_postapoc": "40 USD",
+    "weight": "1620 g",
+    "material": [ { "type": "aluminum", "portion": 65 }, { "type": "plastic", "portion": 20 }, { "type": "lead", "portion": 15 } ],
+    "sub": "laptop",
+    "extend": { "flags": [ "LEAK_DAM", "RADIOACTIVE" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      "EBOOKSAVE",
+      "PORTABLE_GAME",
+      {
+        "target": "afs_atomic_laptop_screen_lit",
+        "msg": "You light up the screen.",
+        "menu_text": "Light up the screen",
+        "active": true,
+        "need_charges": 1,
+        "need_charges_msg": "The laptop's battery needs more charge.",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 5, "charge_rate": "140 W" }
+    ],
+    "charge_info": { "regenerate_ammo": true, "recharge_type": "periodic", "time": "1 m" }
+  },
+  {
+    "id": "afs_atomic_laptop_screen_lit",
+    "copy-from": "afs_atomic_laptop",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "atomic laptop - lit screen", "str_pl": "atomic laptops - lit screen" },
+    "power_draw": "1 W",
+    "revert_to": "afs_atomic_laptop",
+    "extend": { "flags": [ "LIGHT_10", "TRADER_AVOID" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      "EBOOKSAVE",
+      "PORTABLE_GAME",
+      {
+        "ammo_scale": 0,
+        "target": "afs_atomic_laptop",
+        "msg": "You stop lighting up the screen.",
+        "menu_text": "Turn off",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 5, "charge_rate": "140 W" }
+    ],
+    "tick_action": [ "EPIC_MUSIC" ]
   }
 ]

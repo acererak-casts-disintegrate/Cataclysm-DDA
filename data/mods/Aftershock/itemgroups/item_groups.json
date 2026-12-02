@@ -55,7 +55,7 @@
     "id": "drugdealer",
     "type": "item_group",
     "copy-from": "drugdealer",
-    "extend": { "items": [ [ "afs_atomic_smartphone", 3 ], [ "afs_bio_missiles", 8 ] ] }
+    "extend": { "items": [ [ "afs_atomic_smartphone", 3 ], [ "afs_atomic_laptop", 1 ], [ "afs_bio_missiles", 8 ] ] }
   },
   {
     "id": "kitchen",
@@ -92,19 +92,37 @@
     "id": "consumer_electronics",
     "type": "item_group",
     "copy-from": "consumer_electronics",
-    "extend": { "items": [ [ "afs_atomic_smartphone", 2 ], [ "afs_imager", 2 ], [ "atomic_light", 4 ], [ "STEED_registry", 1 ] ] }
+    "extend": {
+      "items": [
+        [ "afs_atomic_smartphone", 2 ],
+        [ "afs_atomic_laptop", 1 ],
+        [ "afs_imager", 2 ],
+        [ "atomic_light", 4 ],
+        [ "STEED_registry", 1 ]
+      ]
+    }
   },
   {
     "id": "electronics",
     "type": "item_group",
     "copy-from": "electronics",
-    "extend": { "items": [ [ "afs_atomic_smartphone", 1 ], [ "afs_imager", 2 ], [ "atomic_light", 2 ], [ "STEED_registry", 1 ] ] }
+    "extend": {
+      "items": [
+        [ "afs_atomic_smartphone", 1 ],
+        [ "afs_atomic_laptop", 1 ],
+        [ "afs_imager", 2 ],
+        [ "atomic_light", 2 ],
+        [ "STEED_registry", 1 ]
+      ]
+    }
   },
   {
     "id": "lab_dorm",
     "type": "item_group",
     "copy-from": "lab_dorm",
-    "extend": { "items": [ [ "afs_atomic_smartphone", 5 ], [ "atomic_light", 3 ], [ "STEED_registry", 1 ] ] }
+    "extend": {
+      "items": [ [ "afs_atomic_smartphone", 5 ], [ "afs_atomic_laptop", 3 ], [ "atomic_light", 3 ], [ "STEED_registry", 1 ] ]
+    }
   },
   {
     "id": "subway",
@@ -247,7 +265,8 @@
         [ "afs_energy_storage_1", 20 ],
         [ "afs_circuitry_1", 20 ],
         [ "solar_panel_v3", 1 ],
-        [ "afs_buckdart_template", 1 ]
+        [ "afs_buckdart_template", 1 ],
+        [ "afs_atomic_laptop", 2 ]
       ]
     }
   },
@@ -609,5 +628,19 @@
       [ "rock", 40 ],
       [ "survnote", 1 ]
     ]
+  },
+  {
+    "id": "elecsto_pcs",
+    "type": "item_group",
+    "copy-from": "elecsto_pcs",
+    "extend": { "items": [ [ "afs_atomic_laptop", 4 ] ] }
+  },
+  {
+    "id": "SUS_office_desk",
+    "type": "item_group",
+    "copy-from": "SUS_office_desk",
+    "subtype": "collection",
+    "//": "An executive's or researcher's atomic laptop, on about one desk in a hundred.",
+    "extend": { "items": [ { "item": "afs_atomic_laptop", "prob": 1, "contents-group": "SUS_efiles_office" } ] }
   }
 ]

@@ -409,5 +409,20 @@
       [ [ "afs_energy_storage_1", 2 ] ],
       [ [ "afs_magnet_1", 4 ] ]
     ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "result": "afs_atomic_laptop",
+    "category": "CC_ELECTRONIC",
+    "subcategory": "CSC_ELECTRONIC_TOOLS",
+    "skill_used": "electronics",
+    "difficulty": 6,
+    "time": "30 m",
+    "book_learn": [ [ "textbook_atomic_lab", 5 ] ],
+    "qualities": [ { "id": "SCREW", "level": 1 } ],
+    "//": "Conversion of a normal laptop into an atomic one: plutonium cells feed its battery through a new charge controller, behind a lead-lined panel.",
+    "using": [ [ "soldering_standard", 10 ] ],
+    "components": [ [ [ "laptop", 1 ] ], [ [ "plut_cell", 2 ] ], [ [ "circuit", 1 ] ], [ [ "lead", 1 ] ] ]
   }
 ]
