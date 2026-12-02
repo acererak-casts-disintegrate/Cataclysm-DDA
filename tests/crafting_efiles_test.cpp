@@ -140,7 +140,7 @@ TEST_CASE( "merge_efiles_joins_the_files_of_two_compute_racks", "[crafting][efil
     REQUIRE( racks.size() == 1 );
     CHECK( count_efiles_of( *racks.front(), itype_software_hacking ) == 1 );
     CHECK( count_efiles_of( *racks.front(), itype_software_medical ) == 1 );
-    CHECK( racks.front()->total_ememory() == 8_TB );
+    CHECK( ( racks.front()->total_ememory() == 8_TB ) );
 }
 
 TEST_CASE( "move_efiles_onto_leaves_files_that_do_not_fit", "[crafting][efile]" )
