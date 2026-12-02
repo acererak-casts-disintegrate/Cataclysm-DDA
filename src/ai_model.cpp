@@ -1,0 +1,212 @@
+#include "ai_model.h"
+
+#include <algorithm>
+#include <climits>
+#include <list>
+#include <utility>
+
+#include "character.h"
+#include "flexbuffer_json.h"
+#include "generic_factory.h"
+#include "inventory.h"
+#include "item.h"
+#include "itype.h"
+#include "recipe.h"
+#include "recipe_dictionary.h"
+#include "units.h"
+
+static const quality_id qual_MODEL_MEMORY( "MODEL_MEMORY" );
+static const quality_id qual_MODEL_MEMORY_SPILL( "MODEL_MEMORY_SPILL" );
+
+bool ai_model_scope::matches( const recipe &rec ) const
+{
+    if( !category.is_empty() && rec.category != category ) {
+        return false;
+    }
+    if( !subcategory.empty() && rec.subcategory != subcategory ) {
+        return false;
+    }
+    if( !flag.empty() && !rec.has_flag( flag ) ) {
+        return false;
+    }
+    return true;
+}
+
+void ai_model_scope::deserialize( const JsonObject &jo )
+{
+    optional( jo, false, "category", category );
+    optional( jo, false, "subcategory", subcategory );
+    optional( jo, false, "flag", flag );
+    optional( jo, false, "max_difficulty", max_difficulty, 10 );
+}
+
+void islot_ai_model::deserialize( const JsonObject &item_jo )
+{
+    if( !item_jo.has_object( "ai_model" ) ) {
+        return;
+    }
+    const JsonObject jo = item_jo.get_object( "ai_model" );
+    optional( jo, was_loaded, "coaching", coaching, 0 );
+    optional( jo, was_loaded, "assist", assist, 1.0f );
+    optional( jo, was_loaded, "knows", knows );
+    optional( jo, was_loaded, "refuses", refuses );
+    optional( jo, was_loaded, "tutors", tutors );
+}
+
+namespace ai_models
+{
+
+// A machine only offers its memory while it has power
+static bool machine_powered( const item &machine, const Character *who )
+{
+    return machine.ammo_required() == 0 || machine.ammo_sufficient( who );
+}
+
+machine_memory best_machine_memory( const inventory &inv, const Character *who )
+{
+    machine_memory best;
+    for( const std::list<item> *stack : inv.const_slice() ) {
+        const item &machine = stack->front();
+        const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
+        if( fast <= 0 || machine.is_broken() || !machine_powered( machine, who ) ) {
+            continue;
+        }
+        const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
+        best.fast = std::max( best.fast, fast );
+        best.total = std::max( best.total, fast + spill );
+    }
+    return best;
+}
+
+double memory_needed( const item &model )
+{
+    // 1 GB is 1000 * 1000 KB
+    return static_cast<double>( model.ememory_size().value() ) / 1000000.0;
+}
+
+run_speed speed_on( const item &model, const machine_memory &memory )
+{
+    const double needed = memory_needed( model );
+    if( needed <= memory.fast ) {
+        return run_speed::fast;
+    }
+    if( needed <= memory.total ) {
+        return run_speed::slow;
+    }
+    return run_speed::unavailable;
+}
+
+std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory &inv,
+        const Character &who )
+{
+    std::vector<std::pair<const item *, run_speed>> models;
+    const machine_memory memory = best_machine_memory( inv, &who );
+    if( memory.total <= 0 ) {
+        return models;
+    }
+    for( const std::list<item> *stack : inv.const_slice() ) {
+        const item &device = stack->front();
+        if( !device.is_estorage() || device.is_broken_on_active() || !device.ammo_sufficient( &who ) ) {
+            continue;
+        }
+        for( const item *file : device.efiles() ) {
+            if( !file->type->ai_model ) {
+                continue;
+            }
+            const run_speed speed = speed_on( *file, memory );
+            if( speed != run_speed::unavailable ) {
+                models.emplace_back( file, speed );
+            }
+        }
+    }
+    return models;
+}
+
+bool refuses( const item &model, const recipe &rec )
+{
+    const std::vector<ai_model_scope> &refused = model.type->ai_model->refuses;
+    return std::any_of( refused.begin(), refused.end(), [&rec]( const ai_model_scope & scope ) {
+        return scope.matches( rec );
+    } );
+}
+
+bool knows( const item &model, const recipe &rec )
+{
+    if( refuses( model, rec ) ) {
+        return false;
+    }
+    const std::vector<ai_model_scope> &known = model.type->ai_model->knows;
+    return std::any_of( known.begin(), known.end(), [&rec]( const ai_model_scope & scope ) {
+        return scope.matches( rec ) && rec.difficulty <= scope.max_difficulty;
+    } );
+}
+
+std::vector<std::pair<const recipe *, int>> referenced_recipes( const inventory &inv,
+        const Character &who )
+{
+    std::vector<std::pair<const recipe *, int>> result;
+    const std::vector<std::pair<const item *, run_speed>> models = runnable_models( inv, who );
+    if( models.empty() ) {
+        return result;
+    }
+    for( const auto &entry : recipe_dict ) {
+        const recipe &rec = entry.second;
+        if( rec.obsolete || rec.never_learn || rec.is_practice() || rec.is_nested() ||
+            rec.is_blueprint() || rec.has_flag( "SECRET" ) ) {
+            continue;
+        }
+        // The lowest skill any of the models can coach the crafter through it at
+        int needed = INT_MAX;
+        for( const std::pair<const item *, run_speed> &model : models ) {
+            if( knows( *model.first, rec ) ) {
+                needed = std::min( needed, std::max( 0, rec.difficulty - model.first->type->ai_model->coaching ) );
+            }
+        }
+        if( needed != INT_MAX && who.get_knowledge_level( rec.skill_used ) >= needed ) {
+            result.emplace_back( &rec, needed );
+        }
+    }
+    return result;
+}
+
+float assist_multiplier( const recipe &rec, const inventory &inv, const Character &who )
+{
+    if( rec.ai_assist <= 0.0f ) {
+        return 1.0f;
+    }
+    float best = 1.0f;
+    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+        if( refuses( *model.first, rec ) ) {
+            continue;
+        }
+        float assist = model.first->type->ai_model->assist;
+        if( model.second == run_speed::slow ) {
+            assist = 1.0f + ( assist - 1.0f ) * slow_memory_speed;
+        }
+        best = std::max( best, assist );
+    }
+    // Only the computer-work share of the task speeds up
+    const float share = std::min( rec.ai_assist, 1.0f );
+    return 1.0f / ( ( 1.0f - share ) + share / best );
+}
+
+std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
+                                      const Character &who )
+{
+    std::pair<int, run_speed> best( 0, run_speed::unavailable );
+    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+        const std::map<skill_id, int> &tutors = model.first->type->ai_model->tutors;
+        const auto iter = tutors.find( skill );
+        if( iter == tutors.end() ) {
+            continue;
+        }
+        // Prefer the higher cap, then the faster model
+        if( iter->second > best.first ||
+            ( iter->second == best.first && model.second > best.second ) ) {
+            best = { iter->second, model.second };
+        }
+    }
+    return best;
+}
+
+} // namespace ai_models

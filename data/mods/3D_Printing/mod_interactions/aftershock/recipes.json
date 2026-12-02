@@ -17,7 +17,8 @@
     "proficiencies": [ { "proficiency": "prof_fletching", "time_multiplier": 1.25, "skill_penalty": 0.15 } ],
     "using": [ [ "3d_printing_metal", 6 ], [ "soldering_standard", 5 ] ],
     "qualities": [ { "id": "VISE", "level": 1 }, { "id": "CUT", "level": 1 } ],
-    "components": [ [ [ "scrap", 6 ] ], [ [ "copper_wire", 16 ] ] ]
+    "components": [ [ [ "scrap", 6 ] ], [ [ "copper_wire", 16 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -35,7 +36,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 5 ] ],
     "tools": [ [ [ "afs_xm730_carbine", -1 ], [ "afs_xm730_pistol", -1 ], [ "afs_coil_dart_std", -1 ], [ "afs_coil_dart_ap", -1 ] ] ],
-    "components": [ [ [ "scrap", 5 ] ] ]
+    "components": [ [ [ "scrap", 5 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -54,7 +56,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 3 ], [ "soldering_standard", 5 ] ],
     "tools": [ [ [ "afs_xm730s_whisper", -1 ] ] ],
-    "components": [ [ [ "scrap", 3 ] ], [ [ "e_scrap", 2 ] ] ]
+    "components": [ [ [ "scrap", 3 ] ], [ [ "e_scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -71,7 +74,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ] ],
     "tools": [ [ [ "afs_xm730_pistol", -1 ] ] ],
-    "components": [ [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -88,7 +92,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 3 ] ],
     "tools": [ [ [ "afs_xm730_carbine", -1 ], [ "afs_xm730_pistol", -1 ] ] ],
-    "components": [ [ [ "scrap", 3 ] ] ]
+    "components": [ [ [ "scrap", 3 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -105,7 +110,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 6 ] ],
     "tools": [ [ [ "afs_xm730_carbine", -1 ] ] ],
-    "components": [ [ [ "scrap", 6 ] ] ]
+    "components": [ [ [ "scrap", 6 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -122,7 +128,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ] ],
     "tools": [ [ [ "afs_xm730s_whisper", -1 ] ] ],
-    "components": [ [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -140,7 +147,8 @@
     "autolearn": true,
     "using": [ [ "3d_printing_metal", 10 ] ],
     "tools": [ [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ] ],
-    "components": [ [ [ "scrap", 10 ] ] ]
+    "components": [ [ [ "scrap", 10 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -158,7 +166,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ], [ "3d_printing_standard", 2 ], [ "glue_any", 1 ] ],
     "tools": [ [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ] ],
-    "components": [ [ [ "bearing", 60 ] ], [ [ "scrap", 2 ] ], [ [ "plastic_chunk", 2 ] ] ]
+    "components": [ [ [ "bearing", 60 ] ], [ [ "scrap", 2 ] ], [ [ "plastic_chunk", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -176,6 +185,7 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 4 ], [ "3d_printing_standard", 2 ], [ "glue_any", 1 ] ],
     "tools": [ [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ] ],
-    "components": [ [ [ "combatnail", 60 ] ], [ [ "scrap", 4 ] ], [ [ "plastic_chunk", 2 ] ] ]
+    "components": [ [ [ "combatnail", 60 ] ], [ [ "scrap", 4 ] ], [ [ "plastic_chunk", 2 ] ] ],
+    "ai_assist": 0.2
   }
 ]

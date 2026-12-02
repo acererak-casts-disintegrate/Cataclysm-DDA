@@ -2879,6 +2879,9 @@ void itype::load_slots( const JsonObject &jo, bool was_loaded )
         if( subtype == "TOOL" ) {
             Item_factory::load_slot( jo, was_loaded, tool );
         }
+        if( subtype == "AI_MODEL" ) {
+            Item_factory::load_slot( jo, was_loaded, ai_model );
+        }
         if( subtype == "PET_ARMOR" ) {
             Item_factory::load_slot( jo, was_loaded, pet_armor );
         }

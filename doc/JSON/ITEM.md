@@ -909,6 +909,14 @@ Gun mods can be defined like this:
 "max_charges": 75,         // Maximum charges tool can hold
 "power_draw": "50 mW",     // Energy consumption per second
 "max_operating_temperature": 35, // optional; degrees Celsius.  While active, the tool reverts to revert_to when the coolest air around it (its own tile or an adjacent passable tile, counting weather, underground temperature, fires and hot or cold air, including any it emits itself) is hotter than this.  Requires revert_to
+// Items with the AI_MODEL subtype are offline AI models.  The memory they need to run is their file's ememory_size, and a machine within reach needs that much MODEL_MEMORY (or MODEL_MEMORY plus MODEL_MEMORY_SPILL, which runs it slowly).
+"ai_model": {
+  "coaching": 1,              // How many levels below a recipe's difficulty the model can coach a crafter through it
+  "assist": 1.6,              // Speed-up of the computer-work share of "ai_assist" recipes
+  "knows": [ { "category": "CC_FOOD", "max_difficulty": 5 }, { "subcategory": "CSC_OTHER_MEDICAL", "max_difficulty": 4 } ], // Recipes it can act as a reference for
+  "refuses": [ { "category": "CC_WEAPON" }, { "flag": "RESTRICTED_KNOWLEDGE" } ], // Recipes it will not help with at all
+  "tutors": { "electronics": 3 } // Highest theoretical knowledge level it can tutor each skill to
+},
 "revert_to": "torch_done", // Transforms into item when charges are expended
 "revert_msg": "The torch fades out.", // Message, that would be printed, when revert_to is used
 "sub": "hotplate",         // optional; this tool has the same functions as another tool

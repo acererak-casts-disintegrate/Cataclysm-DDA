@@ -12,7 +12,8 @@
     "autolearn": [ [ "computer", 5 ] ],
     "tools": [ [ [ "laptop", 100 ], [ "afs_bio_deck_jack", 100 ], [ "afs_wrist_computer", 45 ] ], [ [ "cable", 2 ] ] ],
     "flags": [ "BLIND_EASY" ],
-    "components": [ [ [ "afs_circuitry_1", 1 ] ] ]
+    "components": [ [ [ "afs_circuitry_1", 1 ] ] ],
+    "ai_assist": 0.6
   },
   {
     "result": "firmware_overpressure",
@@ -27,7 +28,8 @@
     "autolearn": [ [ "computer", 5 ] ],
     "tools": [ [ [ "laptop", 100 ], [ "afs_bio_deck_jack", 100 ], [ "afs_wrist_computer", 45 ] ], [ [ "cable", 2 ] ] ],
     "flags": [ "BLIND_EASY" ],
-    "components": [ [ [ "afs_circuitry_1", 1 ] ] ]
+    "components": [ [ [ "afs_circuitry_1", 1 ] ] ],
+    "ai_assist": 0.6
   },
   {
     "result": "firmware_incendiary",
@@ -42,6 +44,7 @@
     "autolearn": [ [ "computer", 5 ] ],
     "tools": [ [ [ "laptop", 100 ], [ "afs_bio_deck_jack", 100 ], [ "afs_wrist_computer", 45 ] ], [ [ "cable", 2 ] ] ],
     "flags": [ "BLIND_EASY" ],
-    "components": [ [ [ "afs_circuitry_1", 1 ] ] ]
+    "components": [ [ [ "afs_circuitry_1", 1 ] ] ],
+    "ai_assist": 0.6
   }
 ]

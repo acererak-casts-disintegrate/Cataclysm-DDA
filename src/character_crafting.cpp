@@ -6,6 +6,7 @@
 #include <utility>
 #include <vector>
 
+#include "ai_model.h"
 #include "cached_options.h"
 #include "calendar.h"
 #include "character.h"
@@ -165,6 +166,10 @@ recipe_subset Character::get_available_recipes( const inventory &crafting_inv,
     recipe_subset res( get_learned_recipes() );
     res.include( get_recipes_from_books( crafting_inv ) );
     res.include( get_recipes_from_ebooks( crafting_inv ) );
+    for( const std::pair<const recipe *, int> &referenced :
+         ai_models::referenced_recipes( crafting_inv, *this ) ) {
+        res.include( referenced.first, referenced.second );
+    }
 
     if( helpers != nullptr ) {
         for( Character *guy : *helpers ) {

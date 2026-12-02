@@ -1232,7 +1232,8 @@
       [ [ "e_scrap", 30 ] ],
       [ [ "scrap", 10 ] ],
       [ [ "cable", 100 ] ]
-    ]
+    ],
+    "ai_assist": 0.15
   },
   {
     "type": "recipe",

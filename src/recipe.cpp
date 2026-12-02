@@ -240,6 +240,7 @@ void recipe::load( const JsonObject &jo, const std::string &src )
     assign( jo, "sealed", sealed, strict );
 
     optional( jo, was_loaded, "speed_quality", speed_quality );
+    optional( jo, was_loaded, "ai_assist", ai_assist, 0.0f );
 
     if( jo.has_array( "batch_time_factors" ) ) {
         JsonArray batch = jo.get_array( "batch_time_factors" );
@@ -703,6 +704,10 @@ std::string recipe::get_consistency_error() const
 
     if( !speed_quality.is_empty() && !speed_quality.is_valid() ) {
         return "defines invalid speed_quality";
+    }
+
+    if( ai_assist < 0.0f || ai_assist > 1.0f ) {
+        return "defines ai_assist outside 0 to 1";
     }
 
     if( !item::type_is_defined( container ) ) {

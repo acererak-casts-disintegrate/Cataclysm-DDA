@@ -13,7 +13,8 @@
     "result_mult": 10,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -29,7 +30,8 @@
     "result_mult": 20,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -45,7 +47,8 @@
     "result_mult": 2,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -61,7 +64,8 @@
     "result_mult": 3,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -77,7 +81,8 @@
     "result_mult": 6,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -93,7 +98,8 @@
     "result_mult": 2,
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 3 ] ],
-    "components": [ [ [ "plastic_chunk", 3 ] ] ]
+    "components": [ [ [ "plastic_chunk", 3 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -108,7 +114,8 @@
     "time": "4 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 4 ] ],
-    "components": [ [ [ "plastic_chunk", 4 ] ] ]
+    "components": [ [ [ "plastic_chunk", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -123,7 +130,8 @@
     "time": "32 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 32 ] ],
-    "components": [ [ [ "plastic_chunk", 32 ] ] ]
+    "components": [ [ [ "plastic_chunk", 32 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -138,7 +146,8 @@
     "time": "21 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 21 ] ],
-    "components": [ [ [ "plastic_chunk", 21 ] ] ]
+    "components": [ [ [ "plastic_chunk", 21 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -153,7 +162,8 @@
     "time": "3 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 3 ] ],
-    "components": [ [ [ "plastic_chunk", 3 ] ] ]
+    "components": [ [ [ "plastic_chunk", 3 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -168,7 +178,8 @@
     "time": "9 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 9 ] ],
-    "components": [ [ [ "plastic_chunk", 9 ] ] ]
+    "components": [ [ [ "plastic_chunk", 9 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -184,7 +195,8 @@
     "book_learn": [ [ "recipe_melee", 4 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 12 ] ],
-    "components": [ [ [ "plastic_chunk", 12 ] ] ]
+    "components": [ [ [ "plastic_chunk", 12 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -199,7 +211,8 @@
     "time": "1 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "plastic_chunk", 1 ] ] ]
+    "components": [ [ [ "plastic_chunk", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -214,7 +227,8 @@
     "time": "30 m",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 30 ] ],
-    "components": [ [ [ "plastic_chunk", 30 ] ] ]
+    "components": [ [ [ "plastic_chunk", 30 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -230,7 +244,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "textbook_anarch", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 2 ] ],
-    "components": [ [ [ "plastic_chunk", 2 ] ] ]
+    "components": [ [ [ "plastic_chunk", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -246,7 +261,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "textbook_anarch", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 3 ] ],
-    "components": [ [ [ "plastic_chunk", 3 ] ] ]
+    "components": [ [ [ "plastic_chunk", 3 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -262,7 +278,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "textbook_anarch", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 2 ] ],
-    "components": [ [ [ "plastic_chunk", 2 ] ] ]
+    "components": [ [ [ "plastic_chunk", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -278,7 +295,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "textbook_anarch", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 2 ] ],
-    "components": [ [ [ "plastic_chunk", 2 ] ] ]
+    "components": [ [ [ "plastic_chunk", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -294,7 +312,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 7 ] ],
-    "components": [ [ [ "plastic_chunk", 7 ] ] ]
+    "components": [ [ [ "plastic_chunk", 7 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -310,6 +329,7 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "textbook_anarch", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 3 ] ],
-    "components": [ [ [ "plastic_chunk", 3 ] ] ]
+    "components": [ [ [ "plastic_chunk", 3 ] ] ],
+    "ai_assist": 0.2
   }
 ]

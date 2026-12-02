@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "ai_model.h"
 #include "body_part_set.h"
 #include "bodypart.h"
 #include "calendar.h"
@@ -1288,6 +1289,7 @@ struct itype {
          */
         /*@{*/
         cata::value_ptr<islot_tool> tool;
+        cata::value_ptr<islot_ai_model> ai_model;
         cata::value_ptr<islot_comestible> comestible;
         cata::value_ptr<islot_brewable> brewable;
         cata::value_ptr<islot_compostable> compostable;

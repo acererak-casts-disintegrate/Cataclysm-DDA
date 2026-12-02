@@ -204,6 +204,9 @@ class recipe
         // available, relative to the level the recipe requires (its time is for that level)
         quality_id speed_quality;
 
+        // Share (0 to 1) of the recipe's time that is computer work an AI model can speed up
+        float ai_assist = 0.0f;
+
         // Create a string list to describe the skill requirements for this recipe
         // Format: skill_name(level/amount), skill_name(level/amount)
         // Character object (if provided) used to color levels

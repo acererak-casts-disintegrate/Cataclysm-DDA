@@ -1363,6 +1363,8 @@ See [Character](#character)
 - ```NEED_FULL_MAGAZINE``` If this recipe requires magazines, it needs one that is full.
 - ```NO_RESIZE``` This clothes you crafted spawn unfitted
 - ```SECRET``` Not automatically learned at character creation time based on high skill levels.
+- ```AI_TUTORING``` Practice recipe taught by an AI model: it trains theoretical knowledge, as reading does, up to the tutoring limit of the best AI model a machine within reach can run, and runs at a fifth of the speed if that model only fits by overflowing into slow memory.
+- ```RESTRICTED_KNOWLEDGE``` AI models with refusals will not act as a reference for, or speed up, this recipe (used for explosive chemistry, illegal drugs and offensive hacking; weapons and ammunition are refused by category).
 - ```AFFECTED_BY_PAIN``` 1 unit of pain decreases the speed of craft for 1%. Recommended to not use in vanilla recipes
 - ```NO_MANIP``` Manipulation score do not affect crafting this recipe
 - ```NO_BENCH``` Workbench bonus or penalty do not apply to this recipe

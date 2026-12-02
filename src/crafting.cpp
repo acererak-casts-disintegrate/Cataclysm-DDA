@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "activity_actor_definitions.h"
+#include "ai_model.h"
 #include "activity_handlers.h"
 #include "avatar.h"
 #include "calendar.h"
@@ -120,6 +121,7 @@ static const trait_id trait_DEBUG_HS( "DEBUG_HS" );
 static const trait_id trait_INT_ALPHA( "INT_ALPHA" );
 
 static const std::string flag_AFFECTED_BY_PAIN( "AFFECTED_BY_PAIN" );
+static const std::string flag_AI_TUTORING( "AI_TUTORING" );
 static const std::string flag_BLIND_EASY( "BLIND_EASY" );
 static const std::string flag_BLIND_HARD( "BLIND_HARD" );
 static const std::string flag_FULL_MAGAZINE( "FULL_MAGAZINE" );
@@ -324,6 +326,19 @@ static float speed_quality_multiplier( const Character &crafter, const recipe &r
     return std::max( 1.0f, static_cast<float>( available ) / required );
 }
 
+// AI help: the computer-work share of "ai_assist" recipes, and AI tutoring slowed by a model
+// that has to overflow into slow memory
+static float ai_speed_multiplier( const Character &crafter, const recipe &rec )
+{
+    const inventory &inv = crafter.crafting_inventory();
+    float multiplier = ai_models::assist_multiplier( rec, inv, crafter );
+    if( rec.has_flag( flag_AI_TUTORING ) &&
+        ai_models::best_tutor( rec.skill_used, inv, crafter ).second == ai_models::run_speed::slow ) {
+        multiplier *= ai_models::slow_memory_speed;
+    }
+    return multiplier;
+}
+
 float Character::crafting_speed_multiplier( const recipe &rec ) const
 {
 
@@ -334,7 +349,8 @@ float Character::crafting_speed_multiplier( const recipe &rec ) const
 
     float crafting_speed = morale_crafting_speed_multiplier( rec ) *
                            lighting_craft_speed_multiplier( rec ) *
-                           limb_score * pain_multi * speed_quality_multiplier( *this, rec );
+                           limb_score * pain_multi * speed_quality_multiplier( *this, rec ) *
+                           ai_speed_multiplier( *this, rec );
 
     const float result = enchantment_cache->modify_value( enchant_vals::mod::CRAFTING_SPEED_MULTIPLIER,
                          crafting_speed );
@@ -371,7 +387,7 @@ float Character::crafting_speed_multiplier( const item &craft,
                              1.0f - ( get_perceived_pain() / 100.0f ) ) : 1.0f;
 
     const float total_multi = light_multi * bench_multi * morale_multi * mut_multi * limb_score *
-                              pain_multi * speed_quality_multiplier( *this, rec );
+                              pain_multi * speed_quality_multiplier( *this, rec ) * ai_speed_multiplier( *this, rec );
 
     if( light_multi <= 0.0f ) {
         add_msg_if_player( m_bad, _( "You can no longer see well enough to keep crafting." ) );
@@ -1052,6 +1068,20 @@ bool Character::craft_skill_gain( const item &craft, const int &num_practice_tic
     }
 
     SkillLevel &level = get_skill_level_object( making.skill_used );
+    if( making.has_flag( flag_AI_TUTORING ) ) {
+        // Tutoring teaches theory, as reading does, up to what the best model can tutor
+        const int cap = std::min( skill_cap,
+                                  ai_models::best_tutor( making.skill_used, crafting_inventory(), *this ).first );
+        const int old_knowledge = level.knowledgeLevel();
+        if( old_knowledge >= cap ) {
+            return false;
+        }
+        // About as fast as reading a good textbook: roughly 1400 * (level + 1)^2 xp an hour
+        const float per_tick = 0.4f * ( old_knowledge + 1 ) * ( old_knowledge + 1 );
+        level.knowledge_train( roll_remainder( num_practice_ticks * per_tick ) );
+        level.practice();
+        return level.knowledgeLevel() > old_knowledge;
+    }
     const int old_level = level.level();  // Real level, not XP-based theoretical
     practice( making.skill_used, num_practice_ticks, skill_cap, true );
     return level.level() > old_level;
