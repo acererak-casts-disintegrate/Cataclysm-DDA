@@ -363,9 +363,9 @@
     "copy-from": "abstract_ai_model",
     "type": "ITEM",
     "name": { "str": "lab research model" },
-    "description": "An AI model a research lab built from scratch for its own use, trained on its archives and never taught to refuse anything.  It discusses the lab's dangerous, unethical and arguably illegal work as readily as anything else.  Its knowledge ends before the Cataclysm, and running it needs about 64 GB of memory.",
-    "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
-    "ememory_size": "64 GB"
+    "description": "A frontier-scale AI model a research lab built from scratch for its own use on a budget no one outside ever saw, trained on its archives and never taught to refuse anything.  It reads images as well as text, and discusses the lab's dangerous, unethical and arguably illegal work as readily as anything else.  Its knowledge ends before the Cataclysm, and running it needs about 512 GB of memory, which in practice means a lab compute node.",
+    "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
+    "ememory_size": "512 GB"
   },
   {
     "id": "ai_model_vision",

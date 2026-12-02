@@ -76,6 +76,9 @@ TEST_CASE( "ai_models_spawn_only_on_devices_with_room_for_them", "[ai_model]" )
 
 TEST_CASE( "the_lab_compute_node_ships_with_the_lab_model", "[ai_model]" )
 {
+    // Frontier-scale, so only a lab compute node can run it
+    CHECK( ( item( itype_ai_model_lab ).ememory_size() == item(
+                 itype_ai_model_frontier ).ememory_size() ) );
     CHECK( item_group::group_contains_item( Item_spawn_data_compute_node_files, itype_ai_model_lab ) );
     CHECK( item_group::group_contains_item( Item_spawn_data_compute_node_files,
                                             itype_ai_model_frontier ) );

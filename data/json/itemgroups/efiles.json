@@ -157,7 +157,7 @@
     "entries": [
       { "item": "ai_model_large", "prob": 40 },
       { "item": "ai_model_vision", "prob": 30 },
-      { "item": "ai_model_lab", "prob": 15 },
+      { "item": "ai_model_lab", "prob": 10 },
       { "item": "ai_model_coding", "prob": 15 }
     ]
   }
