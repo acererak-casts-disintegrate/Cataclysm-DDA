@@ -471,5 +471,11 @@
     "type": "tool_quality",
     "id": "THREAD_TAP",
     "name": { "str": "thread tapping" }
+  },
+  {
+    "type": "tool_quality",
+    "id": "COMPUTE_SPEED",
+    "name": { "str": "computing throughput" },
+    "//": "How fast a running machine gets through heavy computing jobs, compressed for play: 4-laptop rack 1, 8-laptop rack 2, power-capped lab compute node 10, uncapped node 30.  A recipe with \"speed_quality\": \"COMPUTE_SPEED\" takes its listed time on a machine at the level it requires, and proportionally less on a faster one."
   }
 ]

@@ -200,6 +200,10 @@ class recipe
 
         std::set<flag_id> flags_to_delete; // Flags to delete from the resultant item.
 
+        // If set, the recipe is crafted faster in proportion to the best level of this quality
+        // available, relative to the level the recipe requires (its time is for that level)
+        quality_id speed_quality;
+
         // Create a string list to describe the skill requirements for this recipe
         // Format: skill_name(level/amount), skill_name(level/amount)
         // Character object (if provided) used to color levels

@@ -384,5 +384,19 @@
     "time": "1 m",
     "flags": [ "MERGE_EFILES" ],
     "components": [ [ [ "usb_drive", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "NO_EXERCISE",
+    "result": "scrap",
+    "id_suffix": "test_compute_job",
+    "category": "CC_OTHER",
+    "subcategory": "CSC_OTHER_OTHER",
+    "skill_used": "computer",
+    "difficulty": 0,
+    "time": "10 h",
+    "speed_quality": "COMPUTE_SPEED",
+    "qualities": [ { "id": "COMPUTE_SPEED", "level": 1 } ],
+    "components": [ [ [ "scrap", 1 ] ] ]
   }
 ]

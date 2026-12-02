@@ -8,12 +8,15 @@
 #include "game.h"
 #include "item.h"
 #include "item_group.h"
+#include "item_components.h"
 #include "item_location.h"
 #include "map.h"
 #include "map_helpers.h"
 #include "mapdata.h"
 #include "player_helpers.h"
+#include "pocket_type.h"
 #include "point.h"
+#include "recipe.h"
 #include "sounds.h"
 #include "type_id.h"
 #include "units.h"
@@ -31,12 +34,17 @@ static const furn_str_id furn_f_compute_node( "f_compute_node" );
 static const itype_id itype_battery( "battery" );
 static const itype_id itype_compute_node( "compute_node" );
 static const itype_id itype_compute_node_on( "compute_node_on" );
+static const itype_id itype_compute_node_uncapped( "compute_node_uncapped" );
+static const itype_id itype_compute_node_uncapped_on( "compute_node_uncapped_on" );
 static const itype_id itype_compute_rack_4( "compute_rack_4" );
 static const itype_id itype_compute_rack_4_on( "compute_rack_4_on" );
 static const itype_id itype_compute_rack_8( "compute_rack_8" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_software_lab_data( "software_lab_data" );
 static const itype_id itype_test_storage_battery( "test_storage_battery" );
+
+static const recipe_id recipe_compute_node_uncapped( "compute_node_uncapped" );
+static const recipe_id recipe_scrap_test_compute_job( "scrap_test_compute_job" );
 
 static const vpart_id vpart_ap_test_storage_battery( "ap_test_storage_battery" );
 
@@ -209,4 +217,86 @@ TEST_CASE( "compute_machines_run_on_cable_power", "[compute_rack][power]" )
             CHECK( run.own_charge_left > capacity * 9 / 10 );
         }
     }
+}
+
+TEST_CASE( "the_uncapped_node_draws_about_8_kW_and_needs_cooling",
+           "[compute_rack][power][thermal]" )
+{
+    SECTION( "on cable in the cold it draws 8 kJ per turn" ) {
+        cable_run run;
+        {
+            item &placed = place_machine( itype_compute_node_uncapped_on, true );
+            map &here = get_map();
+            scoped_outdoor_temperature temperature( units::from_celsius( -10.0f ) );
+            vehicle &grid = here.veh_at( grid_battery_pos() )->vehicle();
+            const int before = grid.connected_battery_power_level( here ).first;
+            for( int i = 0; i < 50; i++ ) {
+                calendar::turn += 1_turns;
+                placed.process( here, nullptr, machine_pos() );
+            }
+            run = { before - grid.connected_battery_power_level( here ).first, 0,
+                    placed.typeId() == itype_compute_node_uncapped_on
+                  };
+        }
+        CHECK( run.still_running );
+        CHECK( run.drawn_from_grid == 400 );
+    }
+    SECTION( "its own heat (+70 F) outruns a single cooler unless the air starts cold" ) {
+        // 0 C + 38.9 C of its own heat is over the 35 C limit
+        CHECK( run_one_turn( itype_compute_node_uncapped_on, 0.0f, false ) == itype_compute_node_uncapped );
+        // A cooler's -11.1 C beside it brings the intake to 27.8 C
+        CHECK( run_one_turn( itype_compute_node_uncapped_on, 0.0f,
+                             true ) == itype_compute_node_uncapped_on );
+        // At 10 C, even with the cooler, the intake is 37.8 C
+        CHECK( run_one_turn( itype_compute_node_uncapped_on, 10.0f, true ) == itype_compute_node_uncapped );
+    }
+}
+
+// Crafting speed for a COMPUTE_SPEED job with only @p machine nearby (none if null).
+static float compute_job_speed( const itype_id &machine )
+{
+    clear_map();
+    clear_avatar();
+    set_time_to_day();
+    Character &you = get_player_character();
+    if( !machine.is_null() ) {
+        get_map().add_item( you.pos_bub() + tripoint_rel_ms( 1, 0, 0 ), item( machine ) );
+    }
+    you.invalidate_crafting_inventory();
+    return you.crafting_speed_multiplier( *recipe_scrap_test_compute_job );
+}
+
+TEST_CASE( "compute_jobs_run_faster_on_faster_machines", "[compute_rack][crafting]" )
+{
+    const float rack_4 = compute_job_speed( itype_compute_rack_4_on );
+    REQUIRE( rack_4 > 0.0f );
+    CHECK( compute_job_speed( itype_id::NULL_ID() ) == Approx( rack_4 ) );
+    CHECK( compute_job_speed( itype_compute_rack_8_on ) == Approx( rack_4 * 2 ) );
+    CHECK( compute_job_speed( itype_compute_node_on ) == Approx( rack_4 * 10 ) );
+    CHECK( compute_job_speed( itype_compute_node_uncapped_on ) == Approx( rack_4 * 30 ) );
+    // A switched-off machine does not count
+    CHECK( compute_job_speed( itype_compute_node_uncapped ) == Approx( rack_4 ) );
+}
+
+TEST_CASE( "lifting_the_node_power_cap_keeps_its_files", "[compute_rack][efile]" )
+{
+    clear_map();
+    clear_avatar();
+    Character &you = get_player_character();
+    item node( itype_compute_node );
+    REQUIRE( node.put_in( item( itype_software_lab_data ), pocket_type::E_FILE_STORAGE ).success() );
+    item_components used;
+    used.add( node );
+    item craft( &*recipe_compute_node_uncapped, 1, used, {} );
+    REQUIRE( craft.is_craft() );
+    you.complete_craft( craft, you.pos_bub() );
+
+    int found = 0;
+    for( const item &it : get_map().i_at( you.pos_bub() ) ) {
+        if( it.typeId() == itype_compute_node_uncapped ) {
+            found++;
+            CHECK( it.efiles().size() == 1 );
+        }
+    }
+    CHECK( found == 1 );
 }

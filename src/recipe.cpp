@@ -239,6 +239,8 @@ void recipe::load( const JsonObject &jo, const std::string &src )
     optional( jo, false, "container_variant", container_variant );
     assign( jo, "sealed", sealed, strict );
 
+    optional( jo, was_loaded, "speed_quality", speed_quality );
+
     if( jo.has_array( "batch_time_factors" ) ) {
         JsonArray batch = jo.get_array( "batch_time_factors" );
         batch_rscale = batch.get_int( 0 ) / 100.0;
@@ -697,6 +699,10 @@ std::string recipe::get_consistency_error() const
 
     if( !contained && !container.is_null() ) {
         return "defines container but not contained";
+    }
+
+    if( !speed_quality.is_empty() && !speed_quality.is_valid() ) {
+        return "defines invalid speed_quality";
     }
 
     if( !item::type_is_defined( container ) ) {

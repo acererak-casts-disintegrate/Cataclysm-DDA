@@ -304,6 +304,26 @@ float Character::workbench_crafting_speed_multiplier( const item &craft,
     return multiplier;
 }
 
+// For recipes with a speed_quality, how much faster the best tool at hand works than one at the
+// level the recipe requires
+static float speed_quality_multiplier( const Character &crafter, const recipe &rec )
+{
+    if( rec.speed_quality.is_empty() ) {
+        return 1.0f;
+    }
+    int required = 1;
+    for( const std::vector<quality_requirement> &alternatives :
+         rec.simple_requirements().get_qualities() ) {
+        for( const quality_requirement &qual : alternatives ) {
+            if( qual.type == rec.speed_quality ) {
+                required = std::max( required, qual.level );
+            }
+        }
+    }
+    const int available = crafter.crafting_inventory().max_quality( rec.speed_quality );
+    return std::max( 1.0f, static_cast<float>( available ) / required );
+}
+
 float Character::crafting_speed_multiplier( const recipe &rec ) const
 {
 
@@ -314,7 +334,7 @@ float Character::crafting_speed_multiplier( const recipe &rec ) const
 
     float crafting_speed = morale_crafting_speed_multiplier( rec ) *
                            lighting_craft_speed_multiplier( rec ) *
-                           limb_score * pain_multi;
+                           limb_score * pain_multi * speed_quality_multiplier( *this, rec );
 
     const float result = enchantment_cache->modify_value( enchant_vals::mod::CRAFTING_SPEED_MULTIPLIER,
                          crafting_speed );
@@ -351,7 +371,7 @@ float Character::crafting_speed_multiplier( const item &craft,
                              1.0f - ( get_perceived_pain() / 100.0f ) ) : 1.0f;
 
     const float total_multi = light_multi * bench_multi * morale_multi * mut_multi * limb_score *
-                              pain_multi;
+                              pain_multi * speed_quality_multiplier( *this, rec );
 
     if( light_multi <= 0.0f ) {
         add_msg_if_player( m_bad, _( "You can no longer see well enough to keep crafting." ) );

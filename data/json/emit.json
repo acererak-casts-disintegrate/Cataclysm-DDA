@@ -275,6 +275,14 @@
     "qty": 300
   },
   {
+    "id": "emit_compute_node_uncapped_heat",
+    "type": "emit",
+    "//": "About 8 kW of waste heat: the strongest hot air (+70 F at full intensity), spread less widely than the racks' scale of 10 per 100 W would give",
+    "field": "fd_hot_air3",
+    "intensity": 3,
+    "qty": 400
+  },
+  {
     "id": "emit_compute_rack_8_heat",
     "type": "emit",
     "//": "800 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",

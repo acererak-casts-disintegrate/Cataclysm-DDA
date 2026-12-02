@@ -713,6 +713,7 @@
     "power_draw": "400 W",
     "emits": [ "emit_compute_rack_4_heat" ],
     "revert_to": "compute_rack_4",
+    "qualities": [ [ "COMPUTE_SPEED", 1 ] ],
     "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
     "max_operating_temperature": 35,
     "//": "Fan noise: about 51 dBA from four laptops at 45 dBA each, quieter than speech.  Volume 3 only wakes someone sleeping on the same tile.",
@@ -786,6 +787,7 @@
     "power_draw": "800 W",
     "emits": [ "emit_compute_rack_8_heat" ],
     "revert_to": "compute_rack_8",
+    "qualities": [ [ "COMPUTE_SPEED", 2 ] ],
     "//2": "Laptops are typically rated for 10-35 degrees Celsius ambient.",
     "max_operating_temperature": 35,
     "//": "Fan noise: about 54 dBA from eight laptops at 45 dBA each, quieter than speech.  Volume 4 can wake someone sleeping on an adjacent tile.",
@@ -817,7 +819,7 @@
     "subtypes": [ "TOOL" ],
     "category": "tools",
     "name": { "str": "lab compute node" },
-    "description": "A rack-mount GPU server pulled from a research lab: eight accelerator cards, two server processors and a bank of fast drives in a steel case as big as a small chest freezer and as heavy as two grown men.  It has no screen or keyboard of its own.  At full speed it would draw more power than a generator can supply, so its power is capped at about 3 kW, which is still more than anything else a survivor is likely to run.  It has no battery, so it runs only while plugged into a power source that can supply about 3 kW, and it shuts itself down if the air it draws in gets hotter than 35 degrees Celsius; its own heat counts, so on a warm day it needs a cooler beside it or a cool basement.  Activate it to power it up.",
+    "description": "A rack-mount GPU server pulled from a research lab: eight accelerator cards, two server processors and a bank of fast drives in a steel case as big as a small chest freezer and as heavy as two grown men.  It has no screen or keyboard of its own.  At full speed it would draw more power than a generator can supply, so its power is capped at about 3 kW, which is still more than anything else a survivor is likely to run.  It has no battery, so it runs only while plugged into a power source that can supply about 3 kW, and it shuts itself down if the air it draws in gets hotter than 35 degrees Celsius; its own heat counts, so on a warm day it needs a cooler beside it or a cool basement.  With a laptop and some skill with computers, its power cap can be lifted.  Activate it to power it up.",
     "//": "Based on an NVIDIA DGX H100: 130.45 kg, 356 x 482 x 897 mm, 10.2 kW maximum, rated for 5-30 degrees Celsius ambient.",
     "symbol": "#",
     "color": "light_gray",
@@ -869,6 +871,7 @@
     "charges_per_use": 3,
     "emits": [ "emit_compute_node_heat" ],
     "revert_to": "compute_node",
+    "qualities": [ [ "COMPUTE_SPEED", 10 ] ],
     "max_operating_temperature": 35,
     "//": "Server fans are far louder than laptops'; a single 1U server makes 60-70 dBA at full load.  Volume 8 can wake sleepers within 5 tiles.",
     "tick_action": {
@@ -891,6 +894,59 @@
         "type": "transform"
       },
       { "type": "link_up", "cable_length": 3, "charge_rate": "4000 W" }
+    ]
+  },
+  {
+    "id": "compute_node_uncapped",
+    "copy-from": "compute_node",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "lab compute node (uncapped)", "str_pl": "lab compute nodes (uncapped)" },
+    "description": "A rack-mount GPU server whose power cap has been lifted, so it runs at full speed: about three times as fast as when capped on heavy jobs, though barely faster at answering questions, which is limited by its memory rather than its power.  At about 8 kW it needs a minireactor-class power supply or a large battery bank, and it puts out so much heat that it shuts itself down unless the air around it starts cold and a cooler stands beside it.  Activate it to power it up.",
+    "//": "Based on an NVIDIA DGX H100 at its typical draw of about 7.5 kW (10.2 kW maximum).  Token generation is limited by memory bandwidth, so power caps slow it far less than they slow compute-heavy work.",
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "target": "compute_node_uncapped_on",
+        "msg": "You power up the compute node.  Its fans scream up to full speed.",
+        "active": true,
+        "menu_text": "Power up",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "10000 W" }
+    ]
+  },
+  {
+    "id": "compute_node_uncapped_on",
+    "copy-from": "compute_node_on",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "lab compute node (uncapped, on)", "str_pl": "lab compute nodes (uncapped, on)" },
+    "description": "A rack-mount GPU server running flat out with its power cap lifted.  Its fans scream and it blasts out scorching air.  Activate it to shut it down.",
+    "charges_per_use": 8,
+    "emits": [ "emit_compute_node_uncapped_heat" ],
+    "revert_to": "compute_node_uncapped",
+    "qualities": [ [ "COMPUTE_SPEED", 30 ] ],
+    "//": "Volume 11: louder than the capped node's 8.",
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_compute_node_uncapped_fans",
+          "effect": [ { "npc_make_sound": "the scream of server fans.", "type": "background", "volume": 11, "ambient": true } ]
+        }
+      ]
+    },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "ammo_scale": 0,
+        "target": "compute_node_uncapped",
+        "msg": "You shut down the compute node.",
+        "menu_text": "Shut down",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "10000 W" }
     ]
   },
   {
