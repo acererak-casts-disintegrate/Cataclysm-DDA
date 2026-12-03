@@ -336,6 +336,7 @@
     "id": "internet_cafe_pc",
     "type": "item_group",
     "subtype": "collection",
+    "//": "No files: public machines were wiped back to a clean image on every restart.",
     "entries": [ { "item": "gaming_pc" } ]
   },
   {

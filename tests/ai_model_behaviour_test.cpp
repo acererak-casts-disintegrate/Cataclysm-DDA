@@ -37,6 +37,8 @@
 static const effect_on_condition_id
 effect_on_condition_EOC_ai_chat_companion( "EOC_ai_chat_companion" );
 static const effect_on_condition_id
+effect_on_condition_EOC_ai_consult_symptoms( "EOC_ai_consult_symptoms" );
+static const effect_on_condition_id
 effect_on_condition_EOC_ai_decode_lab_archives( "EOC_ai_decode_lab_archives" );
 static const effect_on_condition_id
 effect_on_condition_EOC_ai_identify_forage( "EOC_ai_identify_forage" );
@@ -69,10 +71,13 @@ static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_gaming_pc( "gaming_pc" );
 static const itype_id itype_laptop( "laptop" );
 static const itype_id itype_mushroom( "mushroom" );
+static const itype_id itype_smart_phone( "smart_phone" );
+static const itype_id itype_smart_phone_locked( "smart_phone_locked" );
 static const itype_id itype_software_hacking( "software_hacking" );
 static const itype_id itype_test_ai_machine_big( "test_ai_machine_big" );
 static const itype_id itype_test_ai_machine_overflow( "test_ai_machine_overflow" );
 static const itype_id itype_test_storage_battery( "test_storage_battery" );
+static const itype_id itype_UPS_off( "UPS_off" );
 
 static const morale_type morale_ai_chat( "morale_ai_chat" );
 static const morale_type morale_ai_company( "morale_ai_company" );
@@ -83,8 +88,10 @@ static const recipe_id recipe_electrohack( "electrohack" );
 static const recipe_id recipe_prac_ai_chat_companion( "prac_ai_chat_companion" );
 static const recipe_id recipe_prac_ai_consult_symptoms( "prac_ai_consult_symptoms" );
 static const recipe_id recipe_prac_ai_identify_forage( "prac_ai_identify_forage" );
+static const recipe_id recipe_prac_ai_tutoring_chemistry( "prac_ai_tutoring_chemistry" );
 static const recipe_id recipe_prac_ai_tutoring_electronics( "prac_ai_tutoring_electronics" );
 
+static const skill_id skill_chemistry( "chemistry" );
 static const skill_id skill_electronics( "electronics" );
 
 static const vpart_id vpart_ap_test_storage_battery( "ap_test_storage_battery" );
@@ -457,6 +464,11 @@ TEST_CASE( "decoding_lab_archives_marks_a_lab_on_the_map", "[ai_model]" )
     clear_avatar();
     clear_map();
     avatar &you = get_avatar();
+    // A lab three overmap tiles away, so there is always one to find
+    const tripoint_abs_omt here_omt = you.pos_abs_omt();
+    const tripoint_abs_omt lab_omt( here_omt.x() + 3, here_omt.y(), 0 );
+    overmap_buffer.ter_set( lab_omt, oter_id( "lab_stairs" ) );
+    overmap_buffer.set_seen( lab_omt, om_vision_level::unseen );
     you.set_value( "ai_consult_accuracy", 95.0 );
     dialogue d( get_talker_for( you ), nullptr );
     effect_on_condition_EOC_ai_decode_lab_archives->activate( d );
@@ -464,9 +476,92 @@ TEST_CASE( "decoding_lab_archives_marks_a_lab_on_the_map", "[ai_model]" )
     REQUIRE( site != nullptr );
     REQUIRE( site->is_tripoint() );
     const tripoint_abs_omt omt = project_to<coords::omt>( site->tripoint() );
-    // With no lab in range the search falls back to where you stand
-    if( rl_dist( omt, you.pos_abs_omt() ) > 2 ) {
-        CHECK( is_ot_match( "lab", overmap_buffer.ter( omt ), ot_match_type::prefix ) );
-        CHECK( overmap_buffer.seen_more_than( omt, om_vision_level::unseen ) );
+    CHECK( rl_dist( omt, here_omt ) <= 3 );
+    CHECK( is_ot_match( "lab", overmap_buffer.ter( omt ), ot_match_type::prefix ) );
+    CHECK( overmap_buffer.seen_more_than( omt, om_vision_level::unseen ) );
+}
+
+TEST_CASE( "locked_phones_cannot_run_ai_models", "[ai_model]" )
+{
+    clear_avatar();
+    const Character &you = get_player_character();
+    item locked( itype_smart_phone_locked );
+    locked.ammo_set( itype_battery );
+    locked.force_insert_item( item( itype_ai_model_general ), pocket_type::E_FILE_STORAGE );
+    // No memory of its own to run anything on
+    CHECK( ai_models::best_machine_memory( inventory_of( locked ), &you ).total == 0 );
+    // And a laptop beside it can't reach the model locked inside
+    inventory inv = inventory_of( locked );
+    inv.add_item( machine_with( itype_laptop, {} ) );
+    CHECK( ai_models::runnable_models( inv, you ).empty() );
+    CHECK_FALSE( inv.has_tools( itype_ai_model_general, 1 ) );
+}
+
+TEST_CASE( "smartphones_can_run_ai_models_off_a_ups", "[ai_model]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    REQUIRE( you.wear_item( item( itype_backpack ), false ) );
+    item ups( itype_UPS_off );
+    ups.ammo_set( itype_battery );
+    you.i_add( ups );
+    item phone = machine_with( itype_smart_phone, { itype_ai_model_general } );
+    phone.ammo_set( itype_battery, 0 );
+    you.i_add( phone );
+    you.invalidate_crafting_inventory();
+    const inventory &inv = you.crafting_inventory();
+    CHECK_FALSE( ai_models::runnable_models( inv, you ).empty() );
+    // Recipes that list the model see the same thing
+    CHECK( inv.has_tools( itype_ai_model_general, 1 ) );
+}
+
+TEST_CASE( "ai_tutoring_reaches_the_recipes_skill_limit", "[ai_model]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    const recipe &tutoring = *recipe_prac_ai_tutoring_chemistry;
+    you.i_add( machine_with( itype_test_ai_machine_big, { itype_ai_model_lab } ) );
+    you.invalidate_crafting_inventory();
+    // The lab model tutors chemistry to 6, which is also the recipe's limit
+    REQUIRE( ai_models::tutoring_cap( tutoring, you.crafting_inventory(), you ) == 6 );
+    you.set_knowledge_level( skill_chemistry, 5 );
+    item craft( &tutoring, 1, item_components(), {} );
+    for( int hour = 0; hour < 200; hour++ ) {
+        you.craft_skill_gain( craft, 3600 );
     }
+    CHECK( you.get_knowledge_level( skill_chemistry ) == 6 );
+}
+
+TEST_CASE( "ai_symptom_answers_stay_the_same_for_the_same_model", "[ai_model]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.add_effect( effect_flu, 1_days );
+    you.set_value( "ai_consult_accuracy", 60.0 );
+    dialogue d( get_talker_for( you ), nullptr );
+    const auto findings = [&you]() {
+        const diag_value *found = you.maybe_get_value( "ai_findings" );
+        return found ? found->dbl() : -1.0;
+    };
+    // A model that missed the flu misses it again, however often it is asked
+    you.set_value( "ai_missed_flu", 60.0 );
+    for( int i = 0; i < 20; i++ ) {
+        effect_on_condition_EOC_ai_consult_symptoms->activate( d );
+        CHECK( findings() == Approx( 0.0 ) );
+    }
+    // One that caught it catches it again
+    you.set_value( "ai_missed_flu", 0.0 );
+    you.set_value( "ai_caught_flu", 60.0 );
+    for( int i = 0; i < 20; i++ ) {
+        effect_on_condition_EOC_ai_consult_symptoms->activate( d );
+        CHECK( findings() == Approx( 1.0 ) );
+    }
+    // Once you're over it, both answers are forgotten
+    you.remove_effect( effect_flu );
+    effect_on_condition_EOC_ai_consult_symptoms->activate( d );
+    CHECK( findings() == Approx( 0.0 ) );
+    CHECK( you.maybe_get_value( "ai_caught_flu" )->dbl() == Approx( 0.0 ) );
+    CHECK( you.maybe_get_value( "ai_missed_flu" )->dbl() == Approx( 0.0 ) );
 }

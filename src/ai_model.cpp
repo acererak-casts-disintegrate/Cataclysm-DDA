@@ -8,13 +8,18 @@
 
 #include "character.h"
 #include "flexbuffer_json.h"
+#include "game_constants.h"
 #include "generic_factory.h"
 #include "inventory.h"
 #include "item.h"
+#include "item_contents.h"
+#include "item_pocket.h"
 #include "itype.h"
+#include "pocket_type.h"
 #include "recipe.h"
 #include "recipe_dictionary.h"
 #include "requirements.h"
+#include "skill.h"
 #include "units.h"
 
 static const itype_id itype_software_hacking( "software_hacking" );
@@ -103,6 +108,13 @@ run_speed speed_on( const item &model, const machine_memory &memory )
     return run_speed::unavailable;
 }
 
+bool files_readable( const item &device )
+{
+    return device.get_contents().get_pockets( []( const item_pocket & pocket ) {
+        return pocket.is_type( pocket_type::E_FILE_STORAGE ) && pocket.is_forbidden();
+    } ).empty();
+}
+
 std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory &inv,
         const Character &who )
 {
@@ -113,7 +125,8 @@ std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory
     }
     for( const std::list<item> *stack : inv.const_slice() ) {
         const item &device = stack->front();
-        if( !device.is_estorage() || device.is_broken_on_active() || !device.ammo_sufficient( &who ) ) {
+        if( !device.is_estorage() || device.is_broken_on_active() || !device.ammo_sufficient( &who ) ||
+            !files_readable( device ) ) {
             continue;
         }
         for( const item *file : device.efiles() ) {
@@ -214,6 +227,13 @@ std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &in
         }
     }
     return best;
+}
+
+int tutoring_cap( const recipe &rec, const inventory &inv, const Character &who )
+{
+    // A practice recipe's skill limit is the highest level it can reach, as for practical skill
+    const int limit = rec.is_practice() ? rec.practice_data->skill_limit : MAX_SKILL;
+    return std::min( limit, best_tutor( rec.skill_used, inv, who ).first );
 }
 
 std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inventory &inv,

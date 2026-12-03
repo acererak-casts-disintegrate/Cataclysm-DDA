@@ -421,8 +421,9 @@
     "time": "30 m",
     "book_learn": [ [ "textbook_atomic_lab", 5 ] ],
     "qualities": [ { "id": "SCREW", "level": 1 } ],
-    "//": "Conversion of a normal laptop into an atomic one: plutonium cells feed its battery through a new charge controller, behind a lead-lined panel.",
+    "//": "Conversion of a normal laptop into an atomic one: plutonium cells feed its battery through a new charge controller, behind a lead-lined panel, and four more memory sticks bring it from 16 GB to the atomic laptop's 64 GB (eight sticks, as in a gaming computer's 64 GB).  MERGE_EFILES keeps the laptop's files.",
+    "flags": [ "MERGE_EFILES" ],
     "using": [ [ "soldering_standard", 10 ] ],
-    "components": [ [ [ "laptop", 1 ] ], [ [ "plut_cell", 2 ] ], [ [ "circuit", 1 ] ], [ [ "lead", 1 ] ] ]
+    "components": [ [ [ "laptop", 1 ] ], [ [ "RAM", 4 ] ], [ [ "plut_cell", 2 ] ], [ [ "circuit", 1 ] ], [ [ "lead", 1 ] ] ]
   }
 ]

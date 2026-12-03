@@ -176,7 +176,8 @@ tripoint_abs_omt mission_util::target_closest_lab_entrance(
 }
 
 static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
-    const tripoint_abs_omt &origin_pos, const mission_target_params &params, dialogue &d )
+    const tripoint_abs_omt &origin_pos, const mission_target_params &params, dialogue &d,
+    bool quiet = false )
 {
     tripoint_abs_omt target_pos = tripoint_abs_omt::invalid;
 
@@ -265,8 +266,10 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     // If we got here and this is still invalid, it means that we couldn't find it nor create it
     // on any overmap (new or existing) within the allowed search range.
     if( target_pos.is_invalid() ) {
-        debugmsg( "Unable to find and assign mission target %s within %d tiles.",
-                  params.overmap_terrain.evaluate( d ), find_params.search_range );
+        if( !quiet ) {
+            debugmsg( "Unable to find and assign mission target %s within %d tiles.",
+                      params.overmap_terrain.evaluate( d ), find_params.search_range );
+        }
         return std::nullopt;
     }
     return target_pos;
@@ -319,17 +322,26 @@ std::optional<tripoint_abs_omt> mission_util::assign_mission_target(
 }
 
 tripoint_abs_omt mission_util::get_om_terrain_pos( const mission_target_params &params,
-        dialogue &d )
+        dialogue &d, bool *found )
 {
     // use the player or NPC's current position, adjust for the z value if any
     tripoint_abs_omt origin_pos = get_mission_om_origin( params, d );
     tripoint_abs_omt target_pos = origin_pos;
+    if( found ) {
+        *found = true;
+    }
     if( ( params.overmap_terrain.default_val.has_value() ||
           params.overmap_terrain.str_val.has_value() || params.overmap_terrain.var_val.has_value() ) &&
         !params.overmap_terrain.evaluate( d ).empty() ) {
-        std::optional<tripoint_abs_omt> temp_pos = find_or_create_om_terrain( origin_pos, params, d );
-        if( temp_pos ) {
+        // A caller that asks whether it was found handles its absence itself
+        std::optional<tripoint_abs_omt> temp_pos = find_or_create_om_terrain( origin_pos, params, d,
+                found != nullptr );
+        if( temp_pos && !temp_pos->is_invalid() ) {
             target_pos = *temp_pos;
+        } else if( found ) {
+            *found = false;
+            // Nothing to reveal
+            return target_pos;
         }
     }
 

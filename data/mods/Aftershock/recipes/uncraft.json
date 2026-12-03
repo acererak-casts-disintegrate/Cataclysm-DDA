@@ -488,7 +488,7 @@
     "qualities": [ { "id": "SCREW", "level": 1 } ],
     "components": [
       [ [ "processor", 1 ] ],
-      [ [ "RAM", 4 ] ],
+      [ [ "RAM", 8 ] ],
       [ [ "circuit", 2 ] ],
       [ [ "cable", 6 ] ],
       [ [ "amplifier", 1 ] ],

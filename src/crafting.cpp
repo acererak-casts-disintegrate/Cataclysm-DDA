@@ -704,6 +704,7 @@ const inventory &Character::crafting_inventory( map *here, const tripoint_bub_ms
         return *crafting_cache.crafting_inventory;
     }
     crafting_cache.crafting_inventory->clear();
+    crafting_cache.crafting_inventory->set_crafter( this );
     if( radius >= 0 ) {
         crafting_cache.crafting_inventory->form_from_map( here, inv_pos, radius, this, false, clear_path );
     }
@@ -994,6 +995,13 @@ void Character::start_craft( craft_command &command, const std::optional<tripoin
         return;
     }
     const recipe &making = craft.get_making();
+    if( making.has_flag( flag_AI_TUTORING ) &&
+        get_knowledge_level( making.skill_used ) >= ai_models::tutoring_cap( making, crafting_inventory(),
+                *this ) ) {
+        add_msg_if_player( m_info, _( "No AI model within reach can teach you any more about %s." ),
+                           making.skill_used->name() );
+        return;
+    }
     if( static_cast<int>( get_skill_level( command.get_skill_id() ) ) > making.get_skill_cap() ) {
         handle_skill_warning( command.get_skill_id(), true );
     }
@@ -1075,8 +1083,7 @@ bool Character::craft_skill_gain( const item &craft, const int &num_practice_tic
     SkillLevel &level = get_skill_level_object( making.skill_used );
     if( making.has_flag( flag_AI_TUTORING ) ) {
         // Tutoring teaches theory, as reading does, up to what the best model can tutor
-        const int cap = std::min( skill_cap,
-                                  ai_models::best_tutor( making.skill_used, crafting_inventory(), *this ).first );
+        const int cap = ai_models::tutoring_cap( making, crafting_inventory(), *this );
         const int old_knowledge = level.knowledgeLevel();
         if( old_knowledge >= cap ) {
             return false;

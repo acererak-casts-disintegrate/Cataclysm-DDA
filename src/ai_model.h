@@ -74,6 +74,9 @@ double memory_needed( const item &model );
 
 run_speed speed_on( const item &model, const machine_memory &memory );
 
+/** Whether the files on @p device can be used: those on a locked device can't. */
+bool files_readable( const item &device );
+
 /** AI model files on powered devices in @p inv that some machine there can run. */
 std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory &inv,
         const Character &who );
@@ -93,6 +96,12 @@ float assist_multiplier( const recipe &rec, const inventory &inv, const Characte
 /** Best knowledge level the models runnable in @p inv can tutor @p skill to, and how fast. */
 std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
                                       const Character &who );
+
+/**
+ * Highest theoretical knowledge an "AI_TUTORING" practice recipe can take @p who to: its skill
+ * limit, or the tutoring limit of the best model runnable in @p inv if that is lower.
+ */
+int tutoring_cap( const recipe &rec, const inventory &inv, const Character &who );
 
 /**
  * The model in @p inv that an "AI_CONSULT" recipe consults: of the runnable models its tools

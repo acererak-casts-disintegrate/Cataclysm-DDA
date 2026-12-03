@@ -114,10 +114,13 @@
     "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
     "autolearn": true,
     "name": "AI consultation: decode lab archives",
-    "description": "Have the lab research model decrypt the archived research data with the matching encryption codes.  The archive lists the lab network's facilities, so you can mark the nearest one on your map.",
+    "description": "Have the lab research model decrypt the archived research data with the matching encryption codes.  The archive lists the lab network's facilities, so you can mark the nearest one on your map.  Decryption is heavy computing, so it goes much faster on a compute node with its power cap lifted.",
     "time": "2 h",
     "flags": [ "AI_CONSULT", "NO_BENCH" ],
     "tools": [ [ [ "ai_model_lab", -1 ] ], [ [ "software_archived_data", -1 ] ], [ [ "software_encryption_codes", -1 ] ] ],
-    "result_eocs": [ "EOC_ai_decode_lab_archives" ]
+    "result_eocs": [ "EOC_ai_decode_lab_archives" ],
+    "//": "Decryption is heavy computing: takes the listed time on a power-capped lab compute node and a third of it on an uncapped one.",
+    "qualities": [ { "id": "COMPUTE_SPEED", "level": 10 } ],
+    "speed_quality": "COMPUTE_SPEED"
   }
 ]

@@ -40,260 +40,531 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_infected",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
     "condition": {
-      "and": [
-        {
-          "or": [
-            { "u_has_effect": "infected", "bodypart": "torso" },
-            { "u_has_effect": "infected", "bodypart": "head" },
-            { "u_has_effect": "infected", "bodypart": "arm_l" },
-            { "u_has_effect": "infected", "bodypart": "arm_r" },
-            { "u_has_effect": "infected", "bodypart": "hand_l" },
-            { "u_has_effect": "infected", "bodypart": "hand_r" },
-            { "u_has_effect": "infected", "bodypart": "leg_l" },
-            { "u_has_effect": "infected", "bodypart": "leg_r" },
-            { "u_has_effect": "infected", "bodypart": "foot_l" },
-            { "u_has_effect": "infected", "bodypart": "foot_r" }
-          ]
-        },
-        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      "or": [
+        { "u_has_effect": "infected", "bodypart": "torso" },
+        { "u_has_effect": "infected", "bodypart": "head" },
+        { "u_has_effect": "infected", "bodypart": "eyes" },
+        { "u_has_effect": "infected", "bodypart": "mouth" },
+        { "u_has_effect": "infected", "bodypart": "arm_l" },
+        { "u_has_effect": "infected", "bodypart": "arm_r" },
+        { "u_has_effect": "infected", "bodypart": "hand_l" },
+        { "u_has_effect": "infected", "bodypart": "hand_r" },
+        { "u_has_effect": "infected", "bodypart": "leg_l" },
+        { "u_has_effect": "infected", "bodypart": "leg_r" },
+        { "u_has_effect": "infected", "bodypart": "foot_l" },
+        { "u_has_effect": "infected", "bodypart": "foot_r" }
       ]
     },
     "effect": [
-      { "u_message": "The model thinks a wound has become infected and urges you to find antibiotics.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_infected >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model thinks a wound has become infected and urges you to find antibiotics.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_infected < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model thinks a wound has become infected and urges you to find antibiotics.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_infected = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_infected = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_infected = 0" ] }, { "math": [ "u_ai_missed_infected = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_bite",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
     "condition": {
-      "and": [
-        {
-          "or": [
-            { "u_has_effect": "bite", "bodypart": "torso" },
-            { "u_has_effect": "bite", "bodypart": "head" },
-            { "u_has_effect": "bite", "bodypart": "arm_l" },
-            { "u_has_effect": "bite", "bodypart": "arm_r" },
-            { "u_has_effect": "bite", "bodypart": "hand_l" },
-            { "u_has_effect": "bite", "bodypart": "hand_r" },
-            { "u_has_effect": "bite", "bodypart": "leg_l" },
-            { "u_has_effect": "bite", "bodypart": "leg_r" },
-            { "u_has_effect": "bite", "bodypart": "foot_l" },
-            { "u_has_effect": "bite", "bodypart": "foot_r" }
-          ]
-        },
-        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      "or": [
+        { "u_has_effect": "bite", "bodypart": "torso" },
+        { "u_has_effect": "bite", "bodypart": "head" },
+        { "u_has_effect": "bite", "bodypart": "eyes" },
+        { "u_has_effect": "bite", "bodypart": "mouth" },
+        { "u_has_effect": "bite", "bodypart": "arm_l" },
+        { "u_has_effect": "bite", "bodypart": "arm_r" },
+        { "u_has_effect": "bite", "bodypart": "hand_l" },
+        { "u_has_effect": "bite", "bodypart": "hand_r" },
+        { "u_has_effect": "bite", "bodypart": "leg_l" },
+        { "u_has_effect": "bite", "bodypart": "leg_r" },
+        { "u_has_effect": "bite", "bodypart": "foot_l" },
+        { "u_has_effect": "bite", "bodypart": "foot_r" }
       ]
     },
     "effect": [
       {
-        "u_message": "The model flags a deep bite wound that will likely become infected unless you disinfect and dress it.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_bite >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "The model flags a deep bite wound that will likely become infected unless you disinfect and dress it.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_bite < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "The model flags a deep bite wound that will likely become infected unless you disinfect and dress it.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_bite = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_bite = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_bite = 0" ] }, { "math": [ "u_ai_missed_bite = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_bleed",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
     "condition": {
-      "and": [
-        {
-          "or": [
-            { "u_has_effect": "bleed", "bodypart": "torso" },
-            { "u_has_effect": "bleed", "bodypart": "head" },
-            { "u_has_effect": "bleed", "bodypart": "arm_l" },
-            { "u_has_effect": "bleed", "bodypart": "arm_r" },
-            { "u_has_effect": "bleed", "bodypart": "hand_l" },
-            { "u_has_effect": "bleed", "bodypart": "hand_r" },
-            { "u_has_effect": "bleed", "bodypart": "leg_l" },
-            { "u_has_effect": "bleed", "bodypart": "leg_r" },
-            { "u_has_effect": "bleed", "bodypart": "foot_l" },
-            { "u_has_effect": "bleed", "bodypart": "foot_r" }
-          ]
-        },
-        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      "or": [
+        { "u_has_effect": "bleed", "bodypart": "torso" },
+        { "u_has_effect": "bleed", "bodypart": "head" },
+        { "u_has_effect": "bleed", "bodypart": "eyes" },
+        { "u_has_effect": "bleed", "bodypart": "mouth" },
+        { "u_has_effect": "bleed", "bodypart": "arm_l" },
+        { "u_has_effect": "bleed", "bodypart": "arm_r" },
+        { "u_has_effect": "bleed", "bodypart": "hand_l" },
+        { "u_has_effect": "bleed", "bodypart": "hand_r" },
+        { "u_has_effect": "bleed", "bodypart": "leg_l" },
+        { "u_has_effect": "bleed", "bodypart": "leg_r" },
+        { "u_has_effect": "bleed", "bodypart": "foot_l" },
+        { "u_has_effect": "bleed", "bodypart": "foot_r" }
       ]
     },
     "effect": [
-      { "u_message": "The model says you're bleeding and need to stop it with pressure and a bandage.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_bleed >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model says you're bleeding and need to stop it with pressure and a bandage.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_bleed < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model says you're bleeding and need to stop it with pressure and a bandage.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_bleed = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_bleed = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_bleed = 0" ] }, { "math": [ "u_ai_missed_bleed = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_poison",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "poison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "poison" },
     "effect": [
-      { "u_message": "The model thinks you've been poisoned, probably by something you ate or by a sting.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_poison >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model thinks you've been poisoned, probably by something you ate or by a sting.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_poison < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model thinks you've been poisoned, probably by something you ate or by a sting.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_poison = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_poison = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_poison = 0" ] }, { "math": [ "u_ai_missed_poison = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_badpoison",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "badpoison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "badpoison" },
     "effect": [
-      { "u_message": "The model warns of severe poisoning and tells you to get to a hospital.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_badpoison >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model warns of severe poisoning and tells you to get to a hospital.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_badpoison < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model warns of severe poisoning and tells you to get to a hospital.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_badpoison = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_badpoison = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_badpoison = 0" ] }, { "math": [ "u_ai_missed_badpoison = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_foodpoison",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "foodpoison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "foodpoison" },
     "effect": [
-      { "u_message": "The model diagnoses food poisoning and recommends rest and plenty of fluids.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_foodpoison >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model diagnoses food poisoning and recommends rest and plenty of fluids.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_foodpoison < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model diagnoses food poisoning and recommends rest and plenty of fluids.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_foodpoison = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_foodpoison = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_foodpoison = 0" ] }, { "math": [ "u_ai_missed_foodpoison = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_common_cold",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "common_cold" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "common_cold" },
     "effect": [
-      { "u_message": "The model says it's a common cold: rest, fluids and time.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_common_cold >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model says it's a common cold: rest, fluids and time.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_common_cold < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model says it's a common cold: rest, fluids and time.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_common_cold = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_common_cold = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_common_cold = 0" ] }, { "math": [ "u_ai_missed_common_cold = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_flu",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "flu" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "flu" },
     "effect": [
-      { "u_message": "The model says it's influenza: rest, fluids, and painkillers for the fever.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_flu >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model says it's influenza: rest, fluids, and painkillers for the fever.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_flu < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model says it's influenza: rest, fluids, and painkillers for the fever.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_flu = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_flu = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_flu = 0" ] }, { "math": [ "u_ai_missed_flu = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_nausea",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "nausea" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "nausea" },
     "effect": [
-      { "u_message": "The model notes your nausea and suggests an antiemetic.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_nausea >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model notes your nausea and suggests an antiemetic.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_nausea < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model notes your nausea and suggests an antiemetic.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_nausea = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_nausea = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_nausea = 0" ] }, { "math": [ "u_ai_missed_nausea = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_asthma",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "asthma" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "asthma" },
     "effect": [
-      { "u_message": "The model recognizes an asthma attack and tells you to use an inhaler.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_asthma >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model recognizes an asthma attack and tells you to use an inhaler.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_asthma < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model recognizes an asthma attack and tells you to use an inhaler.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_asthma = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_asthma = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_asthma = 0" ] }, { "math": [ "u_ai_missed_asthma = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_tapeworm",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "tapeworm" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "tapeworm" },
     "effect": [
-      { "u_message": "The model suspects a tapeworm and suggests an antiparasitic.", "type": "bad" },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+      {
+        "if": { "math": [ "u_ai_caught_tapeworm >= u_ai_consult_accuracy" ] },
+        "then": [
+          { "u_message": "The model suspects a tapeworm and suggests an antiparasitic.", "type": "bad" },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_tapeworm < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              { "u_message": "The model suspects a tapeworm and suggests an antiparasitic.", "type": "bad" },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_tapeworm = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_tapeworm = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_tapeworm = 0" ] }, { "math": [ "u_ai_missed_tapeworm = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_bloodworms",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "bloodworms" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "bloodworms" },
     "effect": [
       {
-        "u_message": "The model finds signs of something living in your blood, though nothing it describes matches any parasite it knows.  It suggests an antiparasitic as a guess.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_bloodworms >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "From what you describe, the model suspects something is living in your blood, though no parasite it knows causes these symptoms.  It suggests an antiparasitic as a guess.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_bloodworms < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "From what you describe, the model suspects something is living in your blood, though no parasite it knows causes these symptoms.  It suggests an antiparasitic as a guess.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_bloodworms = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_bloodworms = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_bloodworms = 0" ] }, { "math": [ "u_ai_missed_bloodworms = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_brainworms",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "brainworms" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "brainworms" },
     "effect": [
       {
-        "u_message": "The model is troubled by your neurological symptoms and suspects a parasite, though none it knows behaves like this.  It suggests an antiparasitic as a guess.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_brainworms >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "The model is troubled by the neurological symptoms you describe and suspects a parasite, though none it knows behaves like this.  It suggests an antiparasitic as a guess.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_brainworms < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "The model is troubled by the neurological symptoms you describe and suspects a parasite, though none it knows behaves like this.  It suggests an antiparasitic as a guess.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_brainworms = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_brainworms = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_brainworms = 0" ] }, { "math": [ "u_ai_missed_brainworms = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_paincysts",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "paincysts" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "paincysts" },
     "effect": [
       {
-        "u_message": "The model describes painful cysts in your muscles, possibly parasitic, but of no kind it knows.  It suggests an antiparasitic as a guess.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_paincysts >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "From the lumps and pain you describe, the model suspects cysts in your muscles, possibly parasitic, but of no kind it knows.  It suggests an antiparasitic as a guess.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_paincysts < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "From the lumps and pain you describe, the model suspects cysts in your muscles, possibly parasitic, but of no kind it knows.  It suggests an antiparasitic as a guess.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_paincysts = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_paincysts = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_paincysts = 0" ] }, { "math": [ "u_ai_missed_paincysts = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_fungus",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "fungus" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "fungus" },
     "effect": [
       {
-        "u_message": "The model notes a fungal infection spreading faster than any it knows of and suggests antifungal medicine as soon as possible.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_fungus >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "The model notes a fungal infection spreading faster than any it knows of and suggests antifungal medicine as soon as possible.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_fungus < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "The model notes a fungal infection spreading faster than any it knows of and suggests antifungal medicine as soon as possible.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_fungus = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_fungus = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_fungus = 0" ] }, { "math": [ "u_ai_missed_fungus = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_symptom_dermatik",
-    "//": "Caught at the consulting model's accuracy; a miss is silent.",
-    "condition": {
-      "and": [ { "u_has_effect": "dermatik" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
-    },
+    "//": "Caught at the consulting model's accuracy, and a miss is silent.  Asking the same model again, or a less accurate one, gets the same answer while the condition lasts; both answers are forgotten once a consultation finds you free of it.",
+    "condition": { "u_has_effect": "dermatik" },
     "effect": [
       {
-        "u_message": "The model describes something moving under your skin, like insect larvae, but of no species it knows.",
-        "type": "bad"
-      },
-      { "math": [ "u_ai_findings += 1" ] }
-    ]
+        "if": { "math": [ "u_ai_caught_dermatik >= u_ai_consult_accuracy" ] },
+        "then": [
+          {
+            "u_message": "From what you describe, the model thinks something is moving under your skin, like insect larvae, but of no species it knows.",
+            "type": "bad"
+          },
+          { "math": [ "u_ai_findings += 1" ] }
+        ],
+        "else": {
+          "if": { "math": [ "u_ai_missed_dermatik < u_ai_consult_accuracy" ] },
+          "then": {
+            "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+            "then": [
+              {
+                "u_message": "From what you describe, the model thinks something is moving under your skin, like insect larvae, but of no species it knows.",
+                "type": "bad"
+              },
+              { "math": [ "u_ai_findings += 1" ] },
+              { "math": [ "u_ai_caught_dermatik = u_ai_consult_accuracy" ] }
+            ],
+            "else": { "math": [ "u_ai_missed_dermatik = u_ai_consult_accuracy" ] }
+          }
+        }
+      }
+    ],
+    "false_effect": [ { "math": [ "u_ai_caught_dermatik = 0" ] }, { "math": [ "u_ai_missed_dermatik = 0" ] } ]
   },
   {
     "type": "effect_on_condition",
@@ -483,29 +754,36 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_decode_lab_archives",
-    "//": "Result of prac_ai_decode_lab_archives: reveals the nearest surface building of a lab (lab_stairs, lab_surface_*, lab_escape_entrance and the like).",
+    "//": "Result of prac_ai_decode_lab_archives: reveals the nearest surface building of a lab (lab_stairs, lab_surface_*, lab_escape_entrance and the like), if one is within reach of the search.",
     "effect": [
       {
         "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
         "then": [
           {
             "u_location_variable": { "u_val": "ai_lab_site" },
-            "target_params": { "om_terrain": "lab", "om_terrain_match_type": "PREFIX", "z": 0, "reveal_radius": 2 }
-          },
-          {
-            "if": { "math": [ "distance('u', u_ai_lab_site) > 48" ] },
-            "then": {
-              "u_message": "The decrypted archive lists the lab network's facilities.  You mark the nearest one on your map.",
-              "type": "good"
-            },
-            "else": {
-              "u_message": "The decrypted archive lists the lab network's facilities, but none of them is anywhere near here.",
-              "type": "neutral"
-            }
+            "target_params": { "om_terrain": "lab", "om_terrain_match_type": "PREFIX", "z": 0, "reveal_radius": 2 },
+            "true_eocs": [ "EOC_ai_decode_lab_found" ],
+            "false_eocs": [ "EOC_ai_decode_lab_none" ]
           }
         ],
         "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
       }
     ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_decode_lab_found",
+    "effect": {
+      "u_message": "The decrypted archive lists the lab network's facilities.  You mark the nearest one on your map.",
+      "type": "good"
+    }
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_decode_lab_none",
+    "effect": {
+      "u_message": "The decrypted archive lists the lab network's facilities, but none of them is anywhere near here.",
+      "type": "neutral"
+    }
   }
 ]
