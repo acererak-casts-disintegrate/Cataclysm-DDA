@@ -201,6 +201,10 @@ void reset_recipe_categories()
 
 static bool cannot_gain_skill_or_prof( const Character &crafter, const recipe &recp )
 {
+    // AI consultations train nothing; their scripted result is the point
+    if( recp.has_flag( "AI_CONSULT" ) ) {
+        return false;
+    }
     if( recp.skill_used &&
         static_cast<int>( crafter.get_skill_level( recp.skill_used ) ) <= recp.get_skill_cap() ) {
         return false;

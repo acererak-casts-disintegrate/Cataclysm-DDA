@@ -5575,5 +5575,49 @@
     "name": { "str_sp": "huge test file" },
     "description": "A test e-file too large for small storage devices.",
     "ememory_size": "100 GB"
+  },
+  {
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "id": "test_ai_machine_overflow",
+    "name": { "str": "test AI machine with overflow memory" },
+    "description": "Unpowered test machine for running AI models.",
+    "symbol": ";",
+    "color": "dark_gray",
+    "weight": "1 kg",
+    "volume": "1 L",
+    "qualities": [ [ "MODEL_MEMORY", 8 ], [ "MODEL_MEMORY_SPILL", 40 ] ],
+    "pocket_data": [
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "2 TB"
+      }
+    ]
+  },
+  {
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "id": "test_ai_machine_big",
+    "name": { "str": "test AI machine with frontier memory" },
+    "description": "Unpowered test machine for running AI models.",
+    "symbol": ";",
+    "color": "dark_gray",
+    "weight": "1 kg",
+    "volume": "1 L",
+    "qualities": [ [ "MODEL_MEMORY", 1024 ] ],
+    "pocket_data": [
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "2 TB"
+      }
+    ]
   }
 ]

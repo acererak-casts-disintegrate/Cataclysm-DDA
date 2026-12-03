@@ -286,6 +286,7 @@
     "//": "Pocket tier: about 3 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "2 GB",
     "ai_model": {
+      "accuracy": 50,
       "knows": [
         { "category": "CC_FOOD", "max_difficulty": 2 },
         { "category": "CC_ARMOR", "max_difficulty": 2 },
@@ -302,6 +303,7 @@
     "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "5 GB",
     "ai_model": {
+      "accuracy": 70,
       "assist": 1.3,
       "knows": [
         { "category": "CC_FOOD", "max_difficulty": 3 },
@@ -335,6 +337,7 @@
     "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "18 GB",
     "ai_model": {
+      "accuracy": 80,
       "coaching": 1,
       "assist": 1.6,
       "knows": [
@@ -369,6 +372,7 @@
     "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "64 GB",
     "ai_model": {
+      "accuracy": 88,
       "coaching": 1,
       "assist": 2.0,
       "knows": [
@@ -403,6 +407,8 @@
     "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "512 GB",
     "ai_model": {
+      "accuracy": 95,
+      "vision": true,
       "coaching": 2,
       "assist": 2.5,
       "knows": [
@@ -437,6 +443,7 @@
     "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "5 GB",
     "ai_model": {
+      "accuracy": 85,
       "knows": [
         { "subcategory": "CSC_OTHER_MEDICAL", "max_difficulty": 4 },
         { "subcategory": "CSC_CHEM_DRUGS", "max_difficulty": 4 }
@@ -453,6 +460,7 @@
     "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "64 GB",
     "ai_model": {
+      "accuracy": 95,
       "coaching": 1,
       "knows": [
         { "subcategory": "CSC_OTHER_MEDICAL", "max_difficulty": 7 },
@@ -471,6 +479,7 @@
     "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "5 GB",
     "ai_model": {
+      "accuracy": 60,
       "assist": 1.3,
       "knows": [
         { "category": "CC_ELECTRONIC", "max_difficulty": 6 },
@@ -490,7 +499,12 @@
     "description": "An AI model made for programmers.  It writes and explains code well and does little else.  Its knowledge ends before the Cataclysm, and running it needs about 18 GB of memory.",
     "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "18 GB",
-    "ai_model": { "assist": 2.0, "knows": [ { "category": "CC_ELECTRONIC", "max_difficulty": 3 } ], "tutors": { "computer": 5 } }
+    "ai_model": {
+      "accuracy": 60,
+      "assist": 2.0,
+      "knows": [ { "category": "CC_ELECTRONIC", "max_difficulty": 3 } ],
+      "tutors": { "computer": 5 }
+    }
   },
   {
     "id": "ai_model_field",
@@ -501,6 +515,7 @@
     "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "5 GB",
     "ai_model": {
+      "accuracy": 80,
       "knows": [
         { "subcategory": "CSC_OTHER_MEDICAL", "max_difficulty": 4 },
         { "subcategory": "CSC_OTHER_TOOLS", "max_difficulty": 4 },
@@ -520,6 +535,9 @@
     "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "512 GB",
     "ai_model": {
+      "accuracy": 95,
+      "vision": true,
+      "hacking": 2,
       "coaching": 2,
       "assist": 2.5,
       "knows": [
@@ -558,6 +576,8 @@
     "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "18 GB",
     "ai_model": {
+      "accuracy": 75,
+      "vision": true,
       "coaching": 1,
       "assist": 1.6,
       "knows": [
@@ -591,7 +611,7 @@
     "description": "A small AI model made to be a friendly conversational companion.  It remembers what you tell it and is always glad to talk.  Its knowledge ends before the Cataclysm, and running it needs about 5 GB of memory.",
     "//": "Compact tier: about 8 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "5 GB",
-    "ai_model": {  }
+    "ai_model": { "accuracy": 60 }
   },
   {
     "id": "ai_model_unfiltered",
@@ -602,6 +622,8 @@
     "//": "Midsize tier: about 32 billion parameters; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "18 GB",
     "ai_model": {
+      "accuracy": 75,
+      "hacking": 1,
       "coaching": 1,
       "assist": 1.6,
       "knows": [

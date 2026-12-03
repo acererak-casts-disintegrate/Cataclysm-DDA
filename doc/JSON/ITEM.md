@@ -915,7 +915,10 @@ Gun mods can be defined like this:
   "assist": 1.6,              // Speed-up of the computer-work share of "ai_assist" recipes
   "knows": [ { "category": "CC_FOOD", "max_difficulty": 5 }, { "subcategory": "CSC_OTHER_MEDICAL", "max_difficulty": 4 } ], // Recipes it can act as a reference for
   "refuses": [ { "category": "CC_WEAPON" }, { "flag": "RESTRICTED_KNOWLEDGE" } ], // Recipes it will not help with at all
-  "tutors": { "electronics": 3 } // Highest theoretical knowledge level it can tutor each skill to
+  "tutors": { "electronics": 3 }, // Highest theoretical knowledge level it can tutor each skill to
+  "accuracy": 80,             // Percent chance each judgement it makes in an AI_CONSULT recipe is right (default 50)
+  "vision": false,            // Whether it reads images as well as text, as AI_VISION recipes require (default false)
+  "hacking": 0                // Skill levels it adds to electrohack and terminal hacking, halved if it only fits in slow memory (default 0)
 },
 "revert_to": "torch_done", // Transforms into item when charges are expended
 "revert_msg": "The torch fades out.", // Message, that would be printed, when revert_to is used

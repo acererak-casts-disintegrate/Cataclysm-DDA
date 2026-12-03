@@ -710,6 +710,17 @@ std::string recipe::get_consistency_error() const
         return "defines ai_assist outside 0 to 1";
     }
 
+    if( has_flag( "AI_VISION" ) ) {
+        for( const std::vector<tool_comp> &alternatives : simple_requirements().get_tools() ) {
+            for( const tool_comp &tool : alternatives ) {
+                if( item::type_is_defined( tool.type ) && tool.type->ai_model &&
+                    !tool.type->ai_model->vision ) {
+                    return "is AI_VISION but lists an AI model that can't read images";
+                }
+            }
+        }
+    }
+
     if( !item::type_is_defined( container ) ) {
         return "specifies unknown container";
     }

@@ -1228,6 +1228,24 @@
     "//": "Contains hallucinogenic compounds from foraged foods."
   },
   {
+    "id": "AI_JUDGED_HALLUCINOGENIC",
+    "type": "json_flag",
+    "info": "An AI model judged this <neutral>hallucinogenic</neutral>.  Such judgments are often wrong.",
+    "//": "Set by prac_ai_identify_forage."
+  },
+  {
+    "id": "AI_JUDGED_POISONOUS",
+    "type": "json_flag",
+    "info": "An AI model judged this <bad>poisonous</bad>.  Such judgments are often wrong.",
+    "//": "Set by prac_ai_identify_forage."
+  },
+  {
+    "id": "AI_JUDGED_SAFE",
+    "type": "json_flag",
+    "info": "An AI model judged this <good>safe to eat</good>.  Such judgments are often wrong.",
+    "//": "Set by prac_ai_identify_forage."
+  },
+  {
     "id": "HIDDEN_POISON",
     "type": "json_flag",
     "craft_inherit": true,

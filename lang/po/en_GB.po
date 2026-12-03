@@ -1783,6 +1783,15 @@ msgstr "This item can be worn simultaneously with power armour."
 msgid "This bionic can provide power to powered armor."
 msgstr "This bionic can provide power to powered armour."
 
+msgid "An AI model judged this <neutral>hallucinogenic</neutral>.  Such judgments are often wrong."
+msgstr "An AI model judged this <neutral>hallucinogenic</neutral>.  Such judgements are often wrong."
+
+msgid "An AI model judged this <bad>poisonous</bad>.  Such judgments are often wrong."
+msgstr "An AI model judged this <bad>poisonous</bad>.  Such judgements are often wrong."
+
+msgid "An AI model judged this <good>safe to eat</good>.  Such judgments are often wrong."
+msgstr "An AI model judged this <good>safe to eat</good>.  Such judgements are often wrong."
+
 msgid "This food is <bad>unappetizing</bad> in a way that <bad>can't be covered up by most cooking</bad>."
 msgstr "This food is <bad>unappetising</bad> in a way that <bad>can't be covered up by most cooking</bad>."
 
@@ -2948,6 +2957,9 @@ msgstr "Artefact Scream"
 
 msgid "Artifact Pulse"
 msgstr "Artefact Pulse"
+
+msgid "The model recognizes an asthma attack and tells you to use an inhaler."
+msgstr "The model recognises an asthma attack and tells you to use an inhaler."
 
 msgid "Canceled"
 msgstr "Cancelled"

@@ -8,37 +8,81 @@
 #include "cata_catch.h"
 #include "character.h"
 #include "coordinates.h"
+#include "dialogue.h"
+#include "effect_on_condition.h"
+#include "flag.h"
 #include "inventory.h"
 #include "item.h"
 #include "item_components.h"
 #include "itype.h"
 #include "map.h"
 #include "map_helpers.h"
+#include "math_parser_diag_value.h"
+#include "morale_types.h"
+#include "overmap.h"
+#include "overmapbuffer.h"
 #include "player_helpers.h"
 #include "pocket_type.h"
 #include "point.h"
 #include "recipe.h"
 #include "recipe_dictionary.h"
+#include "requirements.h"
 #include "ret_val.h"
 #include "skill.h"
+#include "talker.h"
 #include "type_id.h"
 #include "veh_appliance.h"
 #include "vpart_position.h"
 
+static const effect_on_condition_id
+effect_on_condition_EOC_ai_chat_companion( "EOC_ai_chat_companion" );
+static const effect_on_condition_id
+effect_on_condition_EOC_ai_decode_lab_archives( "EOC_ai_decode_lab_archives" );
+static const effect_on_condition_id
+effect_on_condition_EOC_ai_identify_forage( "EOC_ai_identify_forage" );
+static const effect_on_condition_id
+effect_on_condition_EOC_ai_judge_forage_wrong( "EOC_ai_judge_forage_wrong" );
+
+static const efftype_id effect_ai_chat_tolerance( "ai_chat_tolerance" );
+static const efftype_id effect_flu( "flu" );
+static const efftype_id effect_social_dissatisfied( "social_dissatisfied" );
+
+static const flag_id json_flag_AI_JUDGED_HALLUCINOGENIC( "AI_JUDGED_HALLUCINOGENIC" );
+static const flag_id json_flag_AI_JUDGED_POISONOUS( "AI_JUDGED_POISONOUS" );
+static const flag_id json_flag_AI_JUDGED_SAFE( "AI_JUDGED_SAFE" );
+
+static const itype_id itype_ai_model_clinical( "ai_model_clinical" );
+static const itype_id itype_ai_model_companion( "ai_model_companion" );
+static const itype_id itype_ai_model_frontier( "ai_model_frontier" );
 static const itype_id itype_ai_model_general( "ai_model_general" );
 static const itype_id itype_ai_model_lab( "ai_model_lab" );
 static const itype_id itype_ai_model_large( "ai_model_large" );
+static const itype_id itype_ai_model_triage( "ai_model_triage" );
 static const itype_id itype_ai_model_unfiltered( "ai_model_unfiltered" );
+static const itype_id itype_ai_model_vision( "ai_model_vision" );
 static const itype_id itype_ai_model_workstation( "ai_model_workstation" );
+static const itype_id itype_apple( "apple" );
+static const itype_id itype_backpack( "backpack" );
 static const itype_id itype_battery( "battery" );
+static const itype_id itype_carrot_wild( "carrot_wild" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_gaming_pc( "gaming_pc" );
 static const itype_id itype_laptop( "laptop" );
+static const itype_id itype_mushroom( "mushroom" );
+static const itype_id itype_software_hacking( "software_hacking" );
+static const itype_id itype_test_ai_machine_big( "test_ai_machine_big" );
+static const itype_id itype_test_ai_machine_overflow( "test_ai_machine_overflow" );
 static const itype_id itype_test_storage_battery( "test_storage_battery" );
+
+static const morale_type morale_ai_chat( "morale_ai_chat" );
+static const morale_type morale_ai_company( "morale_ai_company" );
 
 static const recipe_id recipe_coilgun( "coilgun" );
 static const recipe_id recipe_crack( "crack" );
 static const recipe_id recipe_electrohack( "electrohack" );
+static const recipe_id recipe_prac_ai_chat_companion( "prac_ai_chat_companion" );
+static const recipe_id recipe_prac_ai_consult_symptoms( "prac_ai_consult_symptoms" );
+static const recipe_id recipe_prac_ai_identify_forage( "prac_ai_identify_forage" );
 static const recipe_id recipe_prac_ai_tutoring_electronics( "prac_ai_tutoring_electronics" );
 
 static const skill_id skill_electronics( "electronics" );
@@ -212,4 +256,217 @@ TEST_CASE( "ai_tutoring_slows_when_the_model_overflows_into_slow_memory", "[ai_m
     const float fast = tutoring_speed( itype_ai_model_workstation );
     REQUIRE( fast > 0.0f );
     CHECK( tutoring_speed( itype_ai_model_large ) == Approx( fast * ai_models::slow_memory_speed ) );
+}
+
+TEST_CASE( "ai_consultations_ask_the_most_accurate_listed_model", "[ai_model]" )
+{
+    clear_avatar();
+    const Character &you = get_player_character();
+    const recipe &symptoms = *recipe_prac_ai_consult_symptoms;
+    const inventory inv = inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_general, itype_ai_model_triage, itype_ai_model_companion
+    } ) );
+    // The triage model is more accurate than the general one, and the companion isn't listed
+    const std::pair<const item *, ai_models::run_speed> best =
+        ai_models::best_consultant( symptoms, inv, you );
+    REQUIRE( best.first != nullptr );
+    CHECK( best.first->typeId() == itype_ai_model_triage );
+    // Companion chat lists only the companion
+    const std::pair<const item *, ai_models::run_speed> chat =
+        ai_models::best_consultant( *recipe_prac_ai_chat_companion, inv, you );
+    REQUIRE( chat.first != nullptr );
+    CHECK( chat.first->typeId() == itype_ai_model_companion );
+    // Nothing the symptom check lists
+    const inventory companion_only = inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_companion
+    } ) );
+    CHECK( ai_models::best_consultant( symptoms, companion_only, you ).first == nullptr );
+}
+
+TEST_CASE( "ai_consultations_tell_the_result_which_model_answered", "[ai_model]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    you.i_add( machine_with( itype_test_ai_machine_big, { itype_ai_model_clinical } ) );
+    you.invalidate_crafting_inventory();
+    // Ill with something the clinical model always catches at 95%... most of the time
+    you.add_effect( effect_flu, 1_days );
+    item craft( &*recipe_prac_ai_consult_symptoms, 1, item_components(), {} );
+    you.complete_craft( craft, std::nullopt );
+    const diag_value *model = you.maybe_get_value( "ai_consult_model" );
+    REQUIRE( model != nullptr );
+    CHECK( model->str() == itype_ai_model_clinical.str() );
+    const diag_value *accuracy = you.maybe_get_value( "ai_consult_accuracy" );
+    REQUIRE( accuracy != nullptr );
+    CHECK( accuracy->dbl() == Approx( 95 ) );
+}
+
+TEST_CASE( "ai_consultations_slow_when_the_model_overflows_into_slow_memory", "[ai_model]" )
+{
+    const auto consult_speed = []( const itype_id & machine ) {
+        clear_avatar();
+        clear_map();
+        set_time_to_day();
+        avatar &you = get_avatar();
+        you.i_add( machine_with( machine, { itype_ai_model_unfiltered } ) );
+        you.invalidate_crafting_inventory();
+        return you.crafting_speed_multiplier( *recipe_prac_ai_consult_symptoms );
+    };
+    const float fast = consult_speed( itype_test_ai_machine_big );
+    REQUIRE( fast > 0.0f );
+    CHECK( consult_speed( itype_test_ai_machine_overflow ) == Approx( fast *
+            ai_models::slow_memory_speed ) );
+}
+
+TEST_CASE( "ai_chat_tolerance_weakens_chats_without_making_you_lonelier", "[ai_model]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.clear_morale();
+    you.set_value( "ai_consult_accuracy", 60.0 );
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "a first chat gives the full boost and starts a tolerance" ) {
+        effect_on_condition_EOC_ai_chat_companion->activate( d );
+        CHECK( you.has_morale( morale_ai_chat ) == 5 );
+        CHECK( you.get_effect_dur( effect_ai_chat_tolerance ) == 8_hours );
+        CHECK( you.has_morale( morale_ai_company ) == 0 );
+    }
+    SECTION( "full tolerance cuts the boost to a quarter" ) {
+        you.add_effect( effect_ai_chat_tolerance, 4_days );
+        effect_on_condition_EOC_ai_chat_companion->activate( d );
+        // round( 5 * 0.25 )
+        CHECK( you.has_morale( morale_ai_chat ) == 1 );
+        // Tolerance can't build past four days
+        CHECK( you.get_effect_dur( effect_ai_chat_tolerance ) == 4_days );
+        CHECK( you.get_effect_int( effect_ai_chat_tolerance ) == 4 );
+    }
+    SECTION( "chats offset loneliness, less so with tolerance, and never deepen it" ) {
+        you.add_effect( effect_social_dissatisfied, 1_days, false, 3 );
+        effect_on_condition_EOC_ai_chat_companion->activate( d );
+        CHECK( you.has_morale( morale_ai_company ) == 14 );
+        you.rem_morale( morale_ai_company );
+        you.add_effect( effect_ai_chat_tolerance, 4_days );
+        effect_on_condition_EOC_ai_chat_companion->activate( d );
+        // round( 14 * 0.25 )
+        CHECK( you.has_morale( morale_ai_company ) == 4 );
+        CHECK( you.get_effect_int( effect_social_dissatisfied ) == 3 );
+    }
+}
+
+TEST_CASE( "ai_forage_identification_judges_each_forageable_item", "[ai_model]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    REQUIRE( you.wear_item( item( itype_backpack ), false ) );
+    item poisonous_mushroom( itype_mushroom );
+    poisonous_mushroom.set_flag( flag_HIDDEN_POISON );
+    item hallucinogenic_mushroom( itype_mushroom );
+    hallucinogenic_mushroom.set_flag( flag_HIDDEN_HALLU );
+    item_location poisonous = you.i_add( poisonous_mushroom );
+    item_location hallucinogenic = you.i_add( hallucinogenic_mushroom );
+    item_location safe = you.i_add( item( itype_carrot_wild ) );
+    item_location apple = you.i_add( item( itype_apple ) );
+    REQUIRE( poisonous );
+    REQUIRE( hallucinogenic );
+    REQUIRE( safe );
+    REQUIRE( apple );
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "a model that is never wrong gets every verdict right" ) {
+        you.set_value( "ai_consult_accuracy", 100.0 );
+        effect_on_condition_EOC_ai_identify_forage->activate( d );
+        CHECK( poisonous->has_flag( json_flag_AI_JUDGED_POISONOUS ) );
+        CHECK( hallucinogenic->has_flag( json_flag_AI_JUDGED_HALLUCINOGENIC ) );
+        CHECK( safe->has_flag( json_flag_AI_JUDGED_SAFE ) );
+        // Only food that can hide poison or hallucinogens is judged
+        CHECK_FALSE( apple->has_flag( json_flag_AI_JUDGED_SAFE ) );
+
+        // Asking a model no more accurate than the last changes nothing
+        poisonous->unset_flag( json_flag_AI_JUDGED_POISONOUS );
+        poisonous->set_flag( json_flag_AI_JUDGED_SAFE );
+        effect_on_condition_EOC_ai_identify_forage->activate( d );
+        CHECK( poisonous->has_flag( json_flag_AI_JUDGED_SAFE ) );
+        CHECK_FALSE( poisonous->has_flag( json_flag_AI_JUDGED_POISONOUS ) );
+    }
+    SECTION( "a wrong verdict is one the food could otherwise have got" ) {
+        you.set_value( "ai_consult_accuracy", 75.0 );
+        // Wild carrots can only be poisonous, so a safe one is wrongly called poisonous
+        dialogue wrong_safe( get_talker_for( you ), get_talker_for( safe ) );
+        effect_on_condition_EOC_ai_judge_forage_wrong->activate( wrong_safe );
+        CHECK( safe->has_flag( json_flag_AI_JUDGED_POISONOUS ) );
+        // A poisonous mushroom is wrongly called safe or hallucinogenic, never poisonous
+        dialogue wrong_poisonous( get_talker_for( you ), get_talker_for( poisonous ) );
+        effect_on_condition_EOC_ai_judge_forage_wrong->activate( wrong_poisonous );
+        CHECK_FALSE( poisonous->has_flag( json_flag_AI_JUDGED_POISONOUS ) );
+        CHECK( ( poisonous->has_flag( json_flag_AI_JUDGED_SAFE ) ||
+                 poisonous->has_flag( json_flag_AI_JUDGED_HALLUCINOGENIC ) ) );
+    }
+}
+
+TEST_CASE( "ai_forage_identification_needs_a_model_that_reads_images", "[ai_model]" )
+{
+    const recipe &identify = *recipe_prac_ai_identify_forage;
+    int listed = 0;
+    for( const std::vector<tool_comp> &alternatives : identify.simple_requirements().get_tools() ) {
+        for( const tool_comp &tool : alternatives ) {
+            if( tool.type->ai_model ) {
+                CAPTURE( tool.type.str() );
+                CHECK( tool.type->ai_model->vision );
+                listed++;
+            }
+        }
+    }
+    CHECK( listed == 3 );
+    CHECK( itype_ai_model_vision->ai_model->vision );
+    CHECK( itype_ai_model_frontier->ai_model->vision );
+    CHECK( itype_ai_model_lab->ai_model->vision );
+    CHECK_FALSE( itype_ai_model_general->ai_model->vision );
+}
+
+TEST_CASE( "unrestricted_ai_models_and_hacking_software_help_with_hacking", "[ai_model]" )
+{
+    clear_avatar();
+    const Character &you = get_player_character();
+    // Filtered models refuse to help
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_general
+    } ) ), you ) == Approx( 0.0f ) );
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_unfiltered
+    } ) ), you ) == Approx( 1.0f ) );
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_test_ai_machine_big, {
+        itype_ai_model_lab
+    } ) ), you ) == Approx( 2.0f ) );
+    // A model overflowing into slow memory gives half
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_test_ai_machine_overflow, {
+        itype_ai_model_unfiltered
+    } ) ), you ) == Approx( 0.5f ) );
+    // Hacking software helps on its own, and with a model
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_laptop, {
+        itype_software_hacking
+    } ) ), you ) == Approx( 1.0f ) );
+    inventory both = inventory_of( machine_with( itype_test_ai_machine_big, { itype_ai_model_lab } ) );
+    both.add_item( machine_with( itype_laptop, { itype_software_hacking } ) );
+    CHECK( ai_models::hacking_bonus( both, you ) == Approx( 3.0f ) );
+}
+
+TEST_CASE( "decoding_lab_archives_marks_a_lab_on_the_map", "[ai_model]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    you.set_value( "ai_consult_accuracy", 95.0 );
+    dialogue d( get_talker_for( you ), nullptr );
+    effect_on_condition_EOC_ai_decode_lab_archives->activate( d );
+    const diag_value *site = you.maybe_get_value( "ai_lab_site" );
+    REQUIRE( site != nullptr );
+    REQUIRE( site->is_tripoint() );
+    const tripoint_abs_omt omt = project_to<coords::omt>( site->tripoint() );
+    // With no lab in range the search falls back to where you stand
+    if( rl_dist( omt, you.pos_abs_omt() ) > 2 ) {
+        CHECK( is_ot_match( "lab", overmap_buffer.ter( omt ), ot_match_type::prefix ) );
+        CHECK( overmap_buffer.seen_more_than( omt, om_vision_level::unseen ) );
+    }
 }

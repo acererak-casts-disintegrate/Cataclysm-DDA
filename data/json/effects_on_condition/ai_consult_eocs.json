@@ -1,0 +1,511 @@
+[
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_consult_symptoms",
+    "//": "Result of prac_ai_consult_symptoms.  The game sets u_ai_consult_accuracy to the consulting model's accuracy.",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          { "math": [ "u_ai_findings = 0" ] },
+          {
+            "run_eocs": [
+              "EOC_ai_symptom_infected",
+              "EOC_ai_symptom_bite",
+              "EOC_ai_symptom_bleed",
+              "EOC_ai_symptom_poison",
+              "EOC_ai_symptom_badpoison",
+              "EOC_ai_symptom_foodpoison",
+              "EOC_ai_symptom_common_cold",
+              "EOC_ai_symptom_flu",
+              "EOC_ai_symptom_nausea",
+              "EOC_ai_symptom_asthma",
+              "EOC_ai_symptom_tapeworm",
+              "EOC_ai_symptom_bloodworms",
+              "EOC_ai_symptom_brainworms",
+              "EOC_ai_symptom_paincysts",
+              "EOC_ai_symptom_fungus",
+              "EOC_ai_symptom_dermatik"
+            ]
+          },
+          {
+            "if": { "math": [ "u_ai_findings == 0" ] },
+            "then": { "u_message": "The model finds nothing wrong with you.", "type": "neutral" }
+          }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_infected",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [
+        {
+          "or": [
+            { "u_has_effect": "infected", "bodypart": "torso" },
+            { "u_has_effect": "infected", "bodypart": "head" },
+            { "u_has_effect": "infected", "bodypart": "arm_l" },
+            { "u_has_effect": "infected", "bodypart": "arm_r" },
+            { "u_has_effect": "infected", "bodypart": "hand_l" },
+            { "u_has_effect": "infected", "bodypart": "hand_r" },
+            { "u_has_effect": "infected", "bodypart": "leg_l" },
+            { "u_has_effect": "infected", "bodypart": "leg_r" },
+            { "u_has_effect": "infected", "bodypart": "foot_l" },
+            { "u_has_effect": "infected", "bodypart": "foot_r" }
+          ]
+        },
+        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      ]
+    },
+    "effect": [
+      { "u_message": "The model thinks a wound has become infected and urges you to find antibiotics.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_bite",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [
+        {
+          "or": [
+            { "u_has_effect": "bite", "bodypart": "torso" },
+            { "u_has_effect": "bite", "bodypart": "head" },
+            { "u_has_effect": "bite", "bodypart": "arm_l" },
+            { "u_has_effect": "bite", "bodypart": "arm_r" },
+            { "u_has_effect": "bite", "bodypart": "hand_l" },
+            { "u_has_effect": "bite", "bodypart": "hand_r" },
+            { "u_has_effect": "bite", "bodypart": "leg_l" },
+            { "u_has_effect": "bite", "bodypart": "leg_r" },
+            { "u_has_effect": "bite", "bodypart": "foot_l" },
+            { "u_has_effect": "bite", "bodypart": "foot_r" }
+          ]
+        },
+        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      ]
+    },
+    "effect": [
+      {
+        "u_message": "The model flags a deep bite wound that will likely become infected unless you disinfect and dress it.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_bleed",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [
+        {
+          "or": [
+            { "u_has_effect": "bleed", "bodypart": "torso" },
+            { "u_has_effect": "bleed", "bodypart": "head" },
+            { "u_has_effect": "bleed", "bodypart": "arm_l" },
+            { "u_has_effect": "bleed", "bodypart": "arm_r" },
+            { "u_has_effect": "bleed", "bodypart": "hand_l" },
+            { "u_has_effect": "bleed", "bodypart": "hand_r" },
+            { "u_has_effect": "bleed", "bodypart": "leg_l" },
+            { "u_has_effect": "bleed", "bodypart": "leg_r" },
+            { "u_has_effect": "bleed", "bodypart": "foot_l" },
+            { "u_has_effect": "bleed", "bodypart": "foot_r" }
+          ]
+        },
+        { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } }
+      ]
+    },
+    "effect": [
+      { "u_message": "The model says you're bleeding and need to stop it with pressure and a bandage.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_poison",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "poison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model thinks you've been poisoned, probably by something you ate or by a sting.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_badpoison",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "badpoison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model warns of severe poisoning and tells you to get to a hospital.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_foodpoison",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "foodpoison" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model diagnoses food poisoning and recommends rest and plenty of fluids.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_common_cold",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "common_cold" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model says it's a common cold: rest, fluids and time.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_flu",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "flu" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model says it's influenza: rest, fluids, and painkillers for the fever.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_nausea",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "nausea" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model notes your nausea and suggests an antiemetic.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_asthma",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "asthma" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model recognizes an asthma attack and tells you to use an inhaler.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_tapeworm",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "tapeworm" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      { "u_message": "The model suspects a tapeworm and suggests an antiparasitic.", "type": "bad" },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_bloodworms",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "bloodworms" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      {
+        "u_message": "The model finds signs of something living in your blood, though nothing it describes matches any parasite it knows.  It suggests an antiparasitic as a guess.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_brainworms",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "brainworms" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      {
+        "u_message": "The model is troubled by your neurological symptoms and suspects a parasite, though none it knows behaves like this.  It suggests an antiparasitic as a guess.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_paincysts",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "paincysts" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      {
+        "u_message": "The model describes painful cysts in your muscles, possibly parasitic, but of no kind it knows.  It suggests an antiparasitic as a guess.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_fungus",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "fungus" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      {
+        "u_message": "The model notes a fungal infection spreading faster than any it knows of and suggests antifungal medicine as soon as possible.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_symptom_dermatik",
+    "//": "Caught at the consulting model's accuracy; a miss is silent.",
+    "condition": {
+      "and": [ { "u_has_effect": "dermatik" }, { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } } ]
+    },
+    "effect": [
+      {
+        "u_message": "The model describes something moving under your skin, like insect larvae, but of no species it knows.",
+        "type": "bad"
+      },
+      { "math": [ "u_ai_findings += 1" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_chat_companion",
+    "//": "Result of prac_ai_chat_companion.  Tolerance from frequent chats scales the boost, its cap and the loneliness it offsets down to a quarter; it never adds a penalty.",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          { "math": [ "_factor = 1 - 0.75 * clamp(u_effect_duration('ai_chat_tolerance', 'unit': 'hours') / 96, 0, 1)" ] },
+          {
+            "u_add_morale": "morale_ai_chat",
+            "bonus": { "math": [ "round(5 * _factor)" ] },
+            "max_bonus": { "math": [ "round(10 * _factor)" ] },
+            "duration": "6 hours",
+            "decay_start": "3 hours"
+          },
+          {
+            "if": { "u_has_effect": "social_dissatisfied" },
+            "then": {
+              "u_add_morale": "morale_ai_company",
+              "bonus": { "math": [ "round(min(7 * u_effect_intensity('social_dissatisfied'), 14) * _factor)" ] },
+              "max_bonus": { "math": [ "round(14 * _factor)" ] },
+              "duration": "6 hours",
+              "decay_start": "3 hours"
+            }
+          },
+          { "u_add_effect": "ai_chat_tolerance", "duration": "8 hours" },
+          {
+            "u_message": "You talk with the companion model for a while.  It remembers what you told it last time.",
+            "type": "good"
+          },
+          {
+            "if": { "math": [ "_factor < 0.5" ] },
+            "then": { "u_message": "Talking to it doesn't do as much for you as it used to.", "type": "neutral" }
+          }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_chat_assistant",
+    "//": "Result of prac_ai_chat_assistant.  Assistant models do less for your mood than a companion model.",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          { "math": [ "_factor = 1 - 0.75 * clamp(u_effect_duration('ai_chat_tolerance', 'unit': 'hours') / 96, 0, 1)" ] },
+          {
+            "u_add_morale": "morale_ai_chat",
+            "bonus": { "math": [ "round(2 * _factor)" ] },
+            "max_bonus": { "math": [ "round(5 * _factor)" ] },
+            "duration": "6 hours",
+            "decay_start": "3 hours"
+          },
+          {
+            "if": { "u_has_effect": "social_dissatisfied" },
+            "then": {
+              "u_add_morale": "morale_ai_company",
+              "bonus": { "math": [ "round(min(4 * u_effect_intensity('social_dissatisfied'), 7) * _factor)" ] },
+              "max_bonus": { "math": [ "round(7 * _factor)" ] },
+              "duration": "6 hours",
+              "decay_start": "3 hours"
+            }
+          },
+          { "u_add_effect": "ai_chat_tolerance", "duration": "8 hours" },
+          {
+            "u_message": "You chat with the model for a while.  It's polite and helpful, if a little stiff.",
+            "type": "good"
+          },
+          {
+            "if": { "math": [ "_factor < 0.5" ] },
+            "then": { "u_message": "Talking to it doesn't do as much for you as it used to.", "type": "neutral" }
+          }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_identify_forage",
+    "//": "Result of prac_ai_identify_forage: a verdict for every carried food that can hide poison or hallucinogens.",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          { "math": [ "u_ai_judged = 0" ] },
+          {
+            "u_run_inv_eocs": "all",
+            "search_data": [ { "flags": [ "FORAGE_POISON" ] }, { "flags": [ "FORAGE_HALLU" ] } ],
+            "true_eocs": [ "EOC_ai_judge_forage_item" ]
+          },
+          {
+            "if": { "math": [ "u_ai_judged > 0" ] },
+            "then": { "u_message": "The model gives its verdict on what you've foraged.  Check each item to see it.", "type": "info" },
+            "else": { "u_message": "The model has nothing new to say about what you're carrying.", "type": "neutral" }
+          }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_judge_forage_item",
+    "//": "Only a more accurate model replaces an earlier verdict, so asking the same model again changes nothing.",
+    "condition": { "math": [ "n_ai_verdict_accuracy < u_ai_consult_accuracy" ] },
+    "effect": [
+      { "npc_unset_flag": "AI_JUDGED_SAFE" },
+      { "npc_unset_flag": "AI_JUDGED_POISONOUS" },
+      { "npc_unset_flag": "AI_JUDGED_HALLUCINOGENIC" },
+      { "math": [ "n_ai_verdict_accuracy = u_ai_consult_accuracy" ] },
+      { "math": [ "u_ai_judged += 1" ] },
+      {
+        "if": { "x_in_y_chance": { "x": { "math": [ "u_ai_consult_accuracy" ] }, "y": 100 } },
+        "then": { "run_eocs": "EOC_ai_judge_forage_right" },
+        "else": { "run_eocs": "EOC_ai_judge_forage_wrong" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_judge_forage_right",
+    "effect": [
+      {
+        "if": { "npc_has_flag": "HIDDEN_POISON" },
+        "then": { "npc_set_flag": "AI_JUDGED_POISONOUS" },
+        "else": {
+          "if": { "npc_has_flag": "HIDDEN_HALLU" },
+          "then": { "npc_set_flag": "AI_JUDGED_HALLUCINOGENIC" },
+          "else": { "npc_set_flag": "AI_JUDGED_SAFE" }
+        }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_judge_forage_wrong",
+    "//": "A wrong verdict is one of the other verdicts this kind of food could get.",
+    "effect": [
+      {
+        "if": { "npc_has_flag": "HIDDEN_POISON" },
+        "then": {
+          "if": { "and": [ { "npc_has_flag": "FORAGE_HALLU" }, { "one_in_chance": 2 } ] },
+          "then": { "npc_set_flag": "AI_JUDGED_HALLUCINOGENIC" },
+          "else": { "npc_set_flag": "AI_JUDGED_SAFE" }
+        },
+        "else": {
+          "if": { "npc_has_flag": "HIDDEN_HALLU" },
+          "then": {
+            "if": { "and": [ { "npc_has_flag": "FORAGE_POISON" }, { "one_in_chance": 2 } ] },
+            "then": { "npc_set_flag": "AI_JUDGED_POISONOUS" },
+            "else": { "npc_set_flag": "AI_JUDGED_SAFE" }
+          },
+          "else": {
+            "if": {
+              "or": [
+                { "not": { "npc_has_flag": "FORAGE_HALLU" } },
+                { "and": [ { "npc_has_flag": "FORAGE_POISON" }, { "one_in_chance": 2 } ] }
+              ]
+            },
+            "then": { "npc_set_flag": "AI_JUDGED_POISONOUS" },
+            "else": { "npc_set_flag": "AI_JUDGED_HALLUCINOGENIC" }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_consult_lab_archives",
+    "//": "Result of prac_ai_consult_lab_archives: the same research notes lab terminals hold.",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          { "u_message": "You ask the lab model about the lab's research.  It answers from its archives:", "type": "info" },
+          { "u_message": "lab_notes", "snippet": true }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_decode_lab_archives",
+    "//": "Result of prac_ai_decode_lab_archives: reveals the nearest surface building of a lab (lab_stairs, lab_surface_*, lab_escape_entrance and the like).",
+    "effect": [
+      {
+        "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
+        "then": [
+          {
+            "u_location_variable": { "u_val": "ai_lab_site" },
+            "target_params": { "om_terrain": "lab", "om_terrain_match_type": "PREFIX", "z": 0, "reveal_radius": 2 }
+          },
+          {
+            "if": { "math": [ "distance('u', u_ai_lab_site) > 48" ] },
+            "then": {
+              "u_message": "The decrypted archive lists the lab network's facilities.  You mark the nearest one on your map.",
+              "type": "good"
+            },
+            "else": {
+              "u_message": "The decrypted archive lists the lab network's facilities, but none of them is anywhere near here.",
+              "type": "neutral"
+            }
+          }
+        ],
+        "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
+      }
+    ]
+  }
+]

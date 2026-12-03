@@ -22,6 +22,7 @@
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
 #include "advanced_inv.h"
+#include "ai_model.h"
 #include "avatar.h"
 #include "avatar_action.h"
 #include "bodypart.h"
@@ -857,7 +858,9 @@ static int hack_level( const Character &who, item_location &tool )
     // 4 int stat is worth 1 computer skill here
     ///\EFFECT_INT increases success chance of hacking
     // tool_quality_modifier may increase or reduce the success chance of hacking
+    // An unrestricted AI model or hacking software within reach helps too
     return round( who.get_greater_skill_or_knowledge_level( skill_computer ) + tool_quality_modifier +
+                  ai_models::hacking_bonus( who.crafting_inventory(), who ) +
                   static_cast<float>
                   ( who.int_cur ) / 2.0f - 8 );
 }
@@ -4266,7 +4269,8 @@ void craft_activity_actor::do_turn( player_activity &act, Character &crafter )
 
     // if item_counter has reached 100% or more
     if( craft.item_counter >= 10000000 ) {
-        if( rec.is_practice() && !is_long && craft.get_making_batch_size() == 1 ) {
+        if( rec.is_practice() && !rec.has_flag( "AI_CONSULT" ) && !is_long &&
+            craft.get_making_batch_size() == 1 ) {
             if( crafter.is_avatar() && query_yn( _( "Keep practicing until proficiency increases?" ) ) ) {
                 is_long = true;
                 *( crafter.last_craft ) = craft_command( &craft.get_making(), 1, is_long, &crafter, location );

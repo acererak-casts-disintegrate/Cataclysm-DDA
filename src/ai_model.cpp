@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <climits>
 #include <list>
+#include <set>
 #include <utility>
 
 #include "character.h"
@@ -13,7 +14,10 @@
 #include "itype.h"
 #include "recipe.h"
 #include "recipe_dictionary.h"
+#include "requirements.h"
 #include "units.h"
+
+static const itype_id itype_software_hacking( "software_hacking" );
 
 static const quality_id qual_MODEL_MEMORY( "MODEL_MEMORY" );
 static const quality_id qual_MODEL_MEMORY_SPILL( "MODEL_MEMORY_SPILL" );
@@ -51,6 +55,9 @@ void islot_ai_model::deserialize( const JsonObject &item_jo )
     optional( jo, was_loaded, "knows", knows );
     optional( jo, was_loaded, "refuses", refuses );
     optional( jo, was_loaded, "tutors", tutors );
+    optional( jo, was_loaded, "accuracy", accuracy, 50 );
+    optional( jo, was_loaded, "vision", vision, false );
+    optional( jo, was_loaded, "hacking", hacking, 0 );
 }
 
 namespace ai_models
@@ -205,6 +212,49 @@ std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &in
             ( iter->second == best.first && model.second > best.second ) ) {
             best = { iter->second, model.second };
         }
+    }
+    return best;
+}
+
+std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inventory &inv,
+        const Character &who )
+{
+    std::set<itype_id> listed;
+    for( const std::vector<tool_comp> &alternatives : rec.simple_requirements().get_tools() ) {
+        for( const tool_comp &tool : alternatives ) {
+            listed.insert( tool.type );
+        }
+    }
+    std::pair<const item *, run_speed> best( nullptr, run_speed::unavailable );
+    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+        if( listed.count( model.first->typeId() ) == 0 || refuses( *model.first, rec ) ) {
+            continue;
+        }
+        if( best.first == nullptr ) {
+            best = model;
+            continue;
+        }
+        const int accuracy = model.first->type->ai_model->accuracy;
+        const int best_accuracy = best.first->type->ai_model->accuracy;
+        if( accuracy > best_accuracy || ( accuracy == best_accuracy && model.second > best.second ) ) {
+            best = model;
+        }
+    }
+    return best;
+}
+
+float hacking_bonus( const inventory &inv, const Character &who )
+{
+    float best = 0.0f;
+    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+        float bonus = model.first->type->ai_model->hacking;
+        if( model.second == run_speed::slow ) {
+            bonus /= 2.0f;
+        }
+        best = std::max( best, bonus );
+    }
+    if( inv.has_tools( itype_software_hacking, 1 ) ) {
+        best += 1.0f;
     }
     return best;
 }

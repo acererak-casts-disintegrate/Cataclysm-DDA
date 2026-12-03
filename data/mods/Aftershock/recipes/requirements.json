@@ -37,5 +37,15 @@
     "id": "afs_nanofab_material_3",
     "type": "requirement",
     "components": [ [ [ "afs_material_3", 2 ] ] ]
+  },
+  {
+    "id": "ai_camera",
+    "type": "requirement",
+    "//": "The atomic smartphone's camera can show an AI model what you're looking at.",
+    "extend": {
+      "tools": [
+        [ [ "afs_atomic_smartphone", -1 ], [ "afs_atomic_smartphone_flashlight", -1 ], [ "afs_atomic_smartphone_music", -1 ] ]
+      ]
+    }
   }
 ]

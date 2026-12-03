@@ -38,6 +38,12 @@ struct islot_ai_model {
     std::vector<ai_model_scope> refuses;
     /** Highest theoretical knowledge level it can tutor each skill to */
     std::map<skill_id, int> tutors;
+    /** Percent chance each judgement it makes in a consultation is right */
+    int accuracy = 50;
+    /** Whether it reads images as well as text */
+    bool vision = false;
+    /** Skill levels it adds to offensive hacking */
+    int hacking = 0;
 
     bool was_loaded = false;
     void deserialize( const JsonObject &jo );
@@ -87,6 +93,19 @@ float assist_multiplier( const recipe &rec, const inventory &inv, const Characte
 /** Best knowledge level the models runnable in @p inv can tutor @p skill to, and how fast. */
 std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
                                       const Character &who );
+
+/**
+ * The model in @p inv that an "AI_CONSULT" recipe consults: of the runnable models its tools
+ * list that don't refuse it, the most accurate, then the fastest. Null if there is none.
+ */
+std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inventory &inv,
+        const Character &who );
+
+/**
+ * Skill levels added to offensive hacking: the best runnable model's "hacking", halved if it
+ * overflows into slow memory, plus one for hacking software within reach.
+ */
+float hacking_bonus( const inventory &inv, const Character &who );
 
 } // namespace ai_models
 

@@ -121,6 +121,7 @@ static const trait_id trait_DEBUG_HS( "DEBUG_HS" );
 static const trait_id trait_INT_ALPHA( "INT_ALPHA" );
 
 static const std::string flag_AFFECTED_BY_PAIN( "AFFECTED_BY_PAIN" );
+static const std::string flag_AI_CONSULT( "AI_CONSULT" );
 static const std::string flag_AI_TUTORING( "AI_TUTORING" );
 static const std::string flag_BLIND_EASY( "BLIND_EASY" );
 static const std::string flag_BLIND_HARD( "BLIND_HARD" );
@@ -326,14 +327,18 @@ static float speed_quality_multiplier( const Character &crafter, const recipe &r
     return std::max( 1.0f, static_cast<float>( available ) / required );
 }
 
-// AI help: the computer-work share of "ai_assist" recipes, and AI tutoring slowed by a model
-// that has to overflow into slow memory
+// AI help: the computer-work share of "ai_assist" recipes, and AI tutoring and consultations
+// slowed by a model that has to overflow into slow memory
 static float ai_speed_multiplier( const Character &crafter, const recipe &rec )
 {
     const inventory &inv = crafter.crafting_inventory();
     float multiplier = ai_models::assist_multiplier( rec, inv, crafter );
     if( rec.has_flag( flag_AI_TUTORING ) &&
         ai_models::best_tutor( rec.skill_used, inv, crafter ).second == ai_models::run_speed::slow ) {
+        multiplier *= ai_models::slow_memory_speed;
+    }
+    if( rec.has_flag( flag_AI_CONSULT ) &&
+        ai_models::best_consultant( rec, inv, crafter ).second == ai_models::run_speed::slow ) {
         multiplier *= ai_models::slow_memory_speed;
     }
     return multiplier;
@@ -1740,6 +1745,14 @@ void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms
     recoil = MAX_RECOIL;
 
     inv->restack( *this );
+    if( making.has_flag( flag_AI_CONSULT ) ) {
+        // Tell the scripted result which model answered, and how often it is right
+        const std::pair<const item *, ai_models::run_speed> model =
+            ai_models::best_consultant( making, crafting_inventory(), *this );
+        set_value( "ai_consult_model", model.first ? model.first->typeId().str() : std::string() );
+        set_value( "ai_consult_accuracy",
+                   model.first ? static_cast<double>( model.first->type->ai_model->accuracy ) : 0.0 );
+    }
     for( const effect_on_condition_id &eoc : making.result_eocs ) {
         dialogue d( get_talker_for( *this ), nullptr );
         if( eoc->type == eoc_type::ACTIVATION ) {
