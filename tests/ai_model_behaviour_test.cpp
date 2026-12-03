@@ -31,6 +31,7 @@
 #include "skill.h"
 #include "talker.h"
 #include "type_id.h"
+#include "units.h"
 #include "veh_appliance.h"
 #include "vpart_position.h"
 
@@ -69,6 +70,7 @@ static const itype_id itype_battery( "battery" );
 static const itype_id itype_carrot_wild( "carrot_wild" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_gaming_pc( "gaming_pc" );
+static const itype_id itype_heavy_battery_cell( "heavy_battery_cell" );
 static const itype_id itype_laptop( "laptop" );
 static const itype_id itype_mushroom( "mushroom" );
 static const itype_id itype_smart_phone( "smart_phone" );
@@ -504,8 +506,11 @@ TEST_CASE( "smartphones_can_run_ai_models_off_a_ups", "[ai_model]" )
     avatar &you = get_avatar();
     REQUIRE( you.wear_item( item( itype_backpack ), false ) );
     item ups( itype_UPS_off );
-    ups.ammo_set( itype_battery );
+    item cell( itype_heavy_battery_cell );
+    cell.ammo_set( cell.ammo_default() );
+    REQUIRE( ups.put_in( cell, pocket_type::MAGAZINE_WELL ).success() );
     you.i_add( ups );
+    REQUIRE( units::to_kilojoule( you.available_ups() ) > 0 );
     item phone = machine_with( itype_smart_phone, { itype_ai_model_general } );
     phone.ammo_set( itype_battery, 0 );
     you.i_add( phone );
