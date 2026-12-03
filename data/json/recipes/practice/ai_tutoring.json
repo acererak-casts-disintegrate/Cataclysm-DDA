@@ -1,0 +1,236 @@
+[
+  {
+    "id": "prac_ai_tutoring_computer",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_COMPUTERS",
+    "name": "AI tutoring: computers",
+    "description": "Study the theory of computers with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "computer",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_coding", -1 ],
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_electronics",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_ELECTRONICS",
+    "name": "AI tutoring: electronics",
+    "description": "Study the theory of electronics with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "electronics",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_repair", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_mechanics",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_MECHANICS",
+    "name": "AI tutoring: mechanics",
+    "description": "Study the theory of mechanics with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "mechanics",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_repair", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_fabrication",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_FABRICATION",
+    "name": "AI tutoring: fabrication",
+    "description": "Study the theory of fabrication with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "fabrication",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_repair", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_cooking",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_FOOD",
+    "name": "AI tutoring: cooking",
+    "description": "Study the theory of cooking with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "cooking",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_firstaid",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_HEALTH",
+    "name": "AI tutoring: first aid",
+    "description": "Study the theory of first aid with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "firstaid",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_clinical", -1 ],
+        [ "ai_model_field", -1 ],
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_triage", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_chemistry",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_SCIENCE",
+    "name": "AI tutoring: chemistry",
+    "description": "Study the theory of chemistry with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "chemistry",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_clinical", -1 ],
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_survival",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_SURVIVAL",
+    "name": "AI tutoring: survival",
+    "description": "Study the theory of survival with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "survival",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_field", -1 ],
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  },
+  {
+    "id": "prac_ai_tutoring_tailor",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_TAILORING",
+    "name": "AI tutoring: tailoring",
+    "description": "Study the theory of tailoring with an AI model as your tutor, as you would from a book.  How far it can take you depends on the best model a machine within reach can run, and a machine too slow to keep up with the model, or one it only fits by overflowing into slower memory, makes sessions slower.",
+    "skill_used": "tailor",
+    "time": "1 h",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 6, "skill_limit": 6 },
+    "autolearn": true,
+    "flags": [ "AI_TUTORING", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ]
+  }
+]

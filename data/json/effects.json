@@ -5154,6 +5154,17 @@
   },
   {
     "type": "effect_type",
+    "id": "ai_chat_tolerance",
+    "name": [ "AI Chat Tolerance" ],
+    "desc": [ "Chatting with AI models has been doing less for you lately.  A break of a few days will restore the effect." ],
+    "//": "Each chat adds 8 hours.  Chats scale their morale and loneliness relief by 1 - 0.75 * hours left / 96.",
+    "max_intensity": 4,
+    "int_dur_factor": "1 days",
+    "max_duration": "4 days",
+    "rating": "neutral"
+  },
+  {
+    "type": "effect_type",
     "id": "asocial_satisfied",
     "name": [ "Alone" ],
     "desc": [ "Being on your own makes you feel good." ],

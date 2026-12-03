@@ -259,6 +259,54 @@
     "qty": 100
   },
   {
+    "id": "emit_compute_rack_4_heat",
+    "type": "emit",
+    "//": "400 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 40
+  },
+  {
+    "id": "emit_compute_node_heat",
+    "type": "emit",
+    "//": "3 kW of waste heat from a power-capped GPU server, on the racks' scale of 10 per 100 W",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 300
+  },
+  {
+    "id": "emit_compute_node_uncapped_heat",
+    "type": "emit",
+    "//": "About 8 kW of waste heat: the strongest hot air (+70 F at full intensity), spread less widely than the racks' scale of 10 per 100 W would give",
+    "field": "fd_hot_air3",
+    "intensity": 3,
+    "qty": 400
+  },
+  {
+    "id": "emit_compute_rack_8_heat",
+    "type": "emit",
+    "//": "800 W of waste heat; scaled from the 500 W space heater's emit_hot_air2_stream",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 80
+  },
+  {
+    "id": "emit_gpu_rig_heat",
+    "type": "emit",
+    "//": "3.5 kW of waste heat, on the racks' scale of 10 per 100 W",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 350
+  },
+  {
+    "id": "emit_spot_cooler",
+    "type": "emit",
+    "//": "3.5 kW of cooling, on the computers' scale of 10 per 100 W: as strong as the vehicle cooler (-20 F at full intensity), spread as widely as a GPU rig's heat",
+    "field": "fd_cold_air2",
+    "intensity": 3,
+    "qty": 350
+  },
+  {
     "id": "emit_heater_vehicle",
     "type": "emit",
     "field": "fd_hot_air2",

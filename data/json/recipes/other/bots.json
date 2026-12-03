@@ -23,7 +23,8 @@
       [ [ "sensor_module", 1 ] ],
       [ [ "spike", 2 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -49,7 +50,8 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -75,7 +77,8 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -101,7 +104,8 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -127,7 +131,8 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -153,7 +158,8 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   },
   {
     "type": "recipe",
@@ -698,6 +704,7 @@
       [ [ "quad_rotors", 1 ] ],
       [ [ "sensor_module", 1 ] ],
       [ [ "identification_module", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ]
   }
 ]

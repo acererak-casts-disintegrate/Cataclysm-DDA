@@ -11,11 +11,13 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "activity_actor_definitions.h"
+#include "ai_model.h"
 #include "activity_handlers.h"
 #include "avatar.h"
 #include "calendar.h"
@@ -43,6 +45,7 @@
 #include "inventory.h"
 #include "item.h"
 #include "item_components.h"
+#include "item_contents.h"
 #include "item_location.h"
 #include "itype.h"
 #include "iuse.h"
@@ -94,6 +97,7 @@ static const furn_str_id furn_f_fake_bench_hands( "f_fake_bench_hands" );
 static const furn_str_id furn_f_ground_crafting_spot( "f_ground_crafting_spot" );
 
 static const itype_id itype_disassembly( "disassembly" );
+static const itype_id itype_efile_photos( "efile_photos" );
 static const itype_id itype_pickaxe( "pickaxe" );
 static const itype_id itype_plut_cell( "plut_cell" );
 static const itype_id itype_shovel( "shovel" );
@@ -117,9 +121,12 @@ static const trait_id trait_DEBUG_HS( "DEBUG_HS" );
 static const trait_id trait_INT_ALPHA( "INT_ALPHA" );
 
 static const std::string flag_AFFECTED_BY_PAIN( "AFFECTED_BY_PAIN" );
+static const std::string flag_AI_CONSULT( "AI_CONSULT" );
+static const std::string flag_AI_TUTORING( "AI_TUTORING" );
 static const std::string flag_BLIND_EASY( "BLIND_EASY" );
 static const std::string flag_BLIND_HARD( "BLIND_HARD" );
 static const std::string flag_FULL_MAGAZINE( "FULL_MAGAZINE" );
+static const std::string flag_MERGE_EFILES( "MERGE_EFILES" );
 static const std::string flag_NO_BENCH( "NO_BENCH" );
 static const std::string flag_NO_ENCHANTMENT( "NO_ENCHANTMENT" );
 static const std::string flag_NO_MANIP( "NO_MANIP" );
@@ -300,6 +307,47 @@ float Character::workbench_crafting_speed_multiplier( const item &craft,
     return multiplier;
 }
 
+// For recipes with a speed_quality, how much faster the best tool at hand works than one at the
+// level the recipe requires
+static float speed_quality_multiplier( const Character &crafter, const recipe &rec )
+{
+    if( rec.speed_quality.is_empty() ) {
+        return 1.0f;
+    }
+    int required = 1;
+    for( const std::vector<quality_requirement> &alternatives :
+         rec.simple_requirements().get_qualities() ) {
+        for( const quality_requirement &qual : alternatives ) {
+            if( qual.type == rec.speed_quality ) {
+                required = std::max( required, qual.level );
+            }
+        }
+    }
+    const int available = crafter.crafting_inventory().max_quality( rec.speed_quality );
+    return std::max( 1.0f, static_cast<float>( available ) / required );
+}
+
+// AI help: the computer-work share of "ai_assist" recipes, and AI tutoring and consultations
+// slowed by a model whose machine generates too few tokens a second to keep up
+static float ai_speed_multiplier( const Character &crafter, const recipe &rec )
+{
+    const inventory &inv = crafter.crafting_inventory();
+    float multiplier = ai_models::assist_multiplier( rec, inv, crafter );
+    if( rec.has_flag( flag_AI_TUTORING ) ) {
+        const float pace = ai_models::best_tutor( rec.skill_used, inv, crafter ).second;
+        if( pace > 0.0f ) {
+            multiplier *= pace;
+        }
+    }
+    if( rec.has_flag( flag_AI_CONSULT ) ) {
+        const float pace = ai_models::best_consultant( rec, inv, crafter ).second;
+        if( pace > 0.0f ) {
+            multiplier *= pace;
+        }
+    }
+    return multiplier;
+}
+
 float Character::crafting_speed_multiplier( const recipe &rec ) const
 {
 
@@ -310,7 +358,8 @@ float Character::crafting_speed_multiplier( const recipe &rec ) const
 
     float crafting_speed = morale_crafting_speed_multiplier( rec ) *
                            lighting_craft_speed_multiplier( rec ) *
-                           limb_score * pain_multi;
+                           limb_score * pain_multi * speed_quality_multiplier( *this, rec ) *
+                           ai_speed_multiplier( *this, rec );
 
     const float result = enchantment_cache->modify_value( enchant_vals::mod::CRAFTING_SPEED_MULTIPLIER,
                          crafting_speed );
@@ -347,7 +396,7 @@ float Character::crafting_speed_multiplier( const item &craft,
                              1.0f - ( get_perceived_pain() / 100.0f ) ) : 1.0f;
 
     const float total_multi = light_multi * bench_multi * morale_multi * mut_multi * limb_score *
-                              pain_multi;
+                              pain_multi * speed_quality_multiplier( *this, rec ) * ai_speed_multiplier( *this, rec );
 
     if( light_multi <= 0.0f ) {
         add_msg_if_player( m_bad, _( "You can no longer see well enough to keep crafting." ) );
@@ -659,6 +708,7 @@ const inventory &Character::crafting_inventory( map *here, const tripoint_bub_ms
         return *crafting_cache.crafting_inventory;
     }
     crafting_cache.crafting_inventory->clear();
+    crafting_cache.crafting_inventory->set_crafter( this );
     if( radius >= 0 ) {
         crafting_cache.crafting_inventory->form_from_map( here, inv_pos, radius, this, false, clear_path );
     }
@@ -949,6 +999,13 @@ void Character::start_craft( craft_command &command, const std::optional<tripoin
         return;
     }
     const recipe &making = craft.get_making();
+    if( making.has_flag( flag_AI_TUTORING ) &&
+        get_knowledge_level( making.skill_used ) >= ai_models::tutoring_cap( making, crafting_inventory(),
+                *this ) ) {
+        add_msg_if_player( m_info, _( "No AI model within reach can teach you any more about %s." ),
+                           making.skill_used->name() );
+        return;
+    }
     if( static_cast<int>( get_skill_level( command.get_skill_id() ) ) > making.get_skill_cap() ) {
         handle_skill_warning( command.get_skill_id(), true );
     }
@@ -976,6 +1033,62 @@ void Character::start_craft( craft_command &command, const std::optional<tripoin
         pgettext( "in progress craft", "You start working on the %s." ),
         pgettext( "in progress craft", "<npcname> starts working on the %s." ),
         craft.tname() );
+}
+
+bool power_ai_work( Character &crafter, const recipe &rec, const time_duration &elapsed )
+{
+    const ai_models::ai_job job = ai_models::current_job( rec, crafter.crafting_inventory(), crafter );
+    if( job.model == nullptr ) {
+        return true;
+    }
+    // The model runs on the fastest powered machine within reach that can hold it
+    const std::vector<item_location> machines = crafter.nearby( [&crafter]( const item * e,
+    const item * ) {
+        return ai_models::machine_powered( *e, &crafter );
+    }, PICKUP_RANGE );
+    item_location host;
+    double host_speed = 0.0;
+    for( const item_location &machine : machines ) {
+        const double speed = ai_models::tokens_per_second( *machine, *job.model );
+        if( speed <= 0.0 ) {
+            continue;
+        }
+        const units::power draw = machine->type->tool ? machine->type->tool->ai_power_draw : 0_W;
+        const units::power host_draw = host && host->type->tool ? host->type->tool->ai_power_draw : 0_W;
+        if( !host || speed > host_speed || ( speed == host_speed && draw < host_draw ) ) {
+            host = machine;
+            host_speed = speed;
+        }
+    }
+    // A running rack, rig or node already draws its full power
+    if( host && ( !host->type->tool || host->type->tool->ai_power_draw <= 0_W ) ) {
+        return true;
+    }
+    // So does an active bionic coprocessor
+    for( const item *pseudo : crafter.get_pseudo_items() ) {
+        if( ai_models::tokens_per_second( *pseudo, *job.model ) >= host_speed &&
+            ai_models::tokens_per_second( *pseudo, *job.model ) > 0.0 ) {
+            return true;
+        }
+    }
+    if( !host ) {
+        return true;
+    }
+    // Battery charges are kJ
+    const double kj = units::to_watt( host->type->tool->ai_power_draw ) * job.duty *
+                      to_seconds<double>( elapsed ) / 1000.0;
+    const int wanted = roll_remainder( kj );
+    if( wanted <= 0 ) {
+        return true;
+    }
+    map &here = get_map();
+    const int used = host->ammo_consume( wanted, here, host.pos_bub( here ), &crafter );
+    if( used < wanted ) {
+        crafter.add_msg_if_player( m_bad, _( "Your %s runs out of power, and the AI model stops." ),
+                                   host->tname() );
+        return false;
+    }
+    return true;
 }
 
 bool Character::craft_skill_gain( const item &craft, const int &num_practice_ticks )
@@ -1028,6 +1141,19 @@ bool Character::craft_skill_gain( const item &craft, const int &num_practice_tic
     }
 
     SkillLevel &level = get_skill_level_object( making.skill_used );
+    if( making.has_flag( flag_AI_TUTORING ) ) {
+        // Tutoring teaches theory, as reading does, up to what the best model can tutor
+        const int cap = ai_models::tutoring_cap( making, crafting_inventory(), *this );
+        const int old_knowledge = level.knowledgeLevel();
+        if( old_knowledge >= cap ) {
+            return false;
+        }
+        // About as fast as reading a good textbook: roughly 1400 * (level + 1)^2 xp an hour
+        const float per_tick = 0.4f * ( old_knowledge + 1 ) * ( old_knowledge + 1 );
+        level.knowledge_train( roll_remainder( num_practice_ticks * per_tick ) );
+        level.practice();
+        return level.knowledgeLevel() > old_knowledge;
+    }
     const int old_level = level.level();  // Real level, not XP-based theoretical
     practice( making.skill_used, num_practice_ticks, skill_cap, true );
     return level.level() > old_level;
@@ -1510,6 +1636,106 @@ static void spawn_items( Character &guy, std::vector<item> &results,
     }
 }
 
+// Puts a copy of @p efile on @p target the way a manual e-file move would.
+// Returns false, changing nothing, if @p target lacks the free space.
+static bool absorb_efile( item &target, const item &efile )
+{
+    if( efile.is_ecopiable() && !efile.has_flag( flag_E_FILE_COLLECTION ) ) {
+        for( const item *existing : target.efiles() ) {
+            if( existing->typeId() == efile.typeId() ) {
+                // Duplicate of a file already on the target
+                return true;
+            }
+        }
+    }
+    if( efile.typeId()->memory_card_data ) {
+        if( item *catalog = target.get_recipe_catalog() ) {
+            std::set<recipe_id> merged = catalog->get_saved_recipes();
+            for( const recipe_id &rec : efile.get_saved_recipes() ) {
+                merged.emplace( rec );
+            }
+            catalog->set_saved_recipes( merged );
+            return true;
+        }
+    } else if( efile.typeId() == itype_efile_photos ) {
+        item *album = target.get_contents().get_item_with( []( const item & i ) {
+            return i.typeId() == itype_efile_photos;
+        } );
+        if( album != nullptr ) {
+            std::vector<item::extended_photo_def> photos;
+            album->read_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS", false );
+            efile.read_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS", true );
+            album->write_extended_photos( photos, "CAMERA_EXTENDED_PHOTOS" );
+            return true;
+        }
+    }
+    if( efile.ememory_size() > target.remaining_ememory() ) {
+        return false;
+    }
+    return target.get_contents().insert_item( efile, pocket_type::E_FILE_STORAGE ).success();
+}
+
+int move_efiles_onto( item &target, item_components &sources )
+{
+    int left_behind = 0;
+    for( std::pair<const itype_id, std::vector<item>> &of_type : sources ) {
+        for( item &device : of_type.second ) {
+            std::set<const item *> moved;
+            for( const item *efile : device.efiles() ) {
+                if( absorb_efile( target, *efile ) ) {
+                    moved.insert( efile );
+                } else {
+                    left_behind++;
+                }
+            }
+            if( !moved.empty() ) {
+                device.get_contents().remove_items_if( [&moved]( item & efile ) {
+                    return moved.count( &efile ) > 0;
+                } );
+            }
+        }
+    }
+    return left_behind;
+}
+
+static int count_efiles( const item_components &sources )
+{
+    int count = 0;
+    for( const std::pair<const itype_id, std::vector<item>> &of_type : sources ) {
+        for( const item &device : of_type.second ) {
+            count += static_cast<int>( device.efiles().size() );
+        }
+    }
+    return count;
+}
+
+// MERGE_EFILES: gather the files of the e-devices used up in a craft onto its results.
+static void merge_component_efiles( Character &crafter, std::vector<item> &results,
+                                    item_components &used )
+{
+    for( item &result : results ) {
+        if( !result.is_estorage() ) {
+            continue;
+        }
+        // A result that keeps its components for disassembly owns copies of the used devices;
+        // take files from those copies so they are not duplicated.
+        item_components &sources = result.components.empty() ? used : result.components;
+        const int before = count_efiles( sources );
+        if( before == 0 ) {
+            continue;
+        }
+        const int left = move_efiles_onto( result, sources );
+        if( before > left ) {
+            crafter.add_msg_if_player( m_info, _( "You move the files from the used devices onto the %s." ),
+                                       result.tname() );
+        }
+        if( left > 0 ) {
+            crafter.add_msg_if_player( m_warning, n_gettext( "%1$d file did not fit on the %2$s.",
+                                       "%1$d files did not fit on the %2$s.", left ), left, result.tname() );
+        }
+    }
+}
+
 void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms> &loc )
 {
     if( !craft.is_craft() ) {
@@ -1529,6 +1755,9 @@ void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms
         // practice recipes don't produce a result item
     } else if( !making.result().is_null() ) {
         newits = making.create_results( batch_size, &used );
+        if( making.has_flag( flag_MERGE_EFILES ) ) {
+            merge_component_efiles( *this, newits, used );
+        }
         // only wield crafted items if there's only one
         bool allow_wield = newits.size() == 1;
         spawn_items( *this, newits, loc, relative_rot, should_heat, allow_wield );
@@ -1583,6 +1812,14 @@ void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms
     recoil = MAX_RECOIL;
 
     inv->restack( *this );
+    if( making.has_flag( flag_AI_CONSULT ) ) {
+        // Tell the scripted result which model answered, and how often it is right
+        const std::pair<const item *, float> model =
+            ai_models::best_consultant( making, crafting_inventory(), *this );
+        set_value( "ai_consult_model", model.first ? model.first->typeId().str() : std::string() );
+        set_value( "ai_consult_accuracy",
+                   model.first ? static_cast<double>( model.first->type->ai_model->accuracy ) : 0.0 );
+    }
     for( const effect_on_condition_id &eoc : making.result_eocs ) {
         dialogue d( get_talker_for( *this ), nullptr );
         if( eoc->type == eoc_type::ACTIVATION ) {
@@ -2659,6 +2896,12 @@ bool Character::disassemble( item_location target, bool interactive, bool disass
 
     if( obj.is_worn_by_player() &&
         !query_yn( _( "You're going to disassemble worn item.\nAre you sure?" ) ) ) {
+        return false;
+    }
+
+    if( is_avatar() && !obj.efiles().empty() &&
+        !query_yn( _( "The %s holds files that will be lost when you disassemble it.\n"
+                      "Disassemble it anyway?" ), obj.tname() ) ) {
         return false;
     }
 

@@ -877,7 +877,9 @@
       [ [ "cable", 10 ] ],
       [ [ "camera", 1 ], [ "camera_pro", 1 ], [ "omnicamera", 1 ], [ "sensor_module", 1 ] ],
       [ [ "robot_controls", 1 ] ]
-    ]
+    ],
+    "flags": [ "RESTRICTED_KNOWLEDGE" ],
+    "ai_assist": 0.3
   },
   {
     "type": "recipe",

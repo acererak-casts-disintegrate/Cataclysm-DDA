@@ -19,7 +19,8 @@
       [ [ "scrap", 2 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -41,7 +42,8 @@
       [ [ "scrap", 2 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -63,7 +65,8 @@
       [ [ "scrap", 2 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -86,7 +89,8 @@
       [ [ "stick", 1 ], [ "broom", 1 ], [ "2x4", 1 ], [ "bee_sting", 1 ], [ "mop", 1 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -109,7 +113,8 @@
       [ [ "stick", 1 ], [ "broom", 1 ], [ "2x4", 1 ], [ "bee_sting", 1 ], [ "mop", 1 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -132,7 +137,8 @@
       [ [ "stick", 1 ], [ "broom", 1 ], [ "2x4", 1 ], [ "bee_sting", 1 ], [ "mop", 1 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -149,7 +155,8 @@
     "book_learn": [ [ "textbook_computer", 2 ], [ "advanced_electronics", 2 ], [ "reference_fabrication1", 2 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_metal", 4 ] ],
-    "components": [ [ [ "scrap", 4 ] ] ]
+    "components": [ [ [ "scrap", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -166,7 +173,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 10 ] ],
-    "components": [ [ [ "scrap", 10 ] ] ]
+    "components": [ [ [ "scrap", 10 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -183,7 +191,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_metal", 4 ] ],
-    "components": [ [ [ "scrap", 4 ] ] ]
+    "components": [ [ [ "scrap", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -199,7 +208,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_metal", 6 ] ],
-    "components": [ [ [ "scrap", 6 ] ] ]
+    "components": [ [ [ "scrap", 6 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -215,7 +225,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 10 ] ],
-    "components": [ [ [ "scrap", 10 ] ] ]
+    "components": [ [ [ "scrap", 10 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -232,7 +243,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 11 ] ],
     "qualities": [ { "id": "FILE", "level": 1 } ],
-    "components": [ [ [ "scrap", 11 ] ] ]
+    "components": [ [ [ "scrap", 11 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -248,7 +260,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ] ],
-    "components": [ [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -264,7 +277,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ] ],
-    "components": [ [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -280,7 +294,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 4 ] ],
-    "components": [ [ [ "scrap", 4 ] ] ]
+    "components": [ [ [ "scrap", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -296,6 +311,7 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 7 ] ],
-    "components": [ [ [ "scrap", 7 ] ] ]
+    "components": [ [ [ "scrap", 7 ] ] ],
+    "ai_assist": 0.2
   }
 ]

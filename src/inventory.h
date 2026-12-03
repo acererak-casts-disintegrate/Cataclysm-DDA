@@ -141,6 +141,8 @@ class inventory : public visitable
 
         void unsort(); // flags the inventory as unsorted
         void clear();
+        /** Marks this as @p who's crafting inventory. */
+        void set_crafter( const Character *who );
         void push_back( const std::list<item> &newits );
         // returns a reference to the added item
         item &add_item( item newit, bool keep_invlet = false, bool assign_invlet = true,
@@ -288,6 +290,9 @@ class inventory : public visitable
 
         // tracker for provide_pseudo_item to prevent duplicate tools/liquids
         std::set<itype_id> provisioned_pseudo_tools;
+
+        /** The character this is the crafting inventory of, so machines can count their UPS power */
+        const Character *crafter = nullptr;
 
         mutable bool binned = false;
         /**

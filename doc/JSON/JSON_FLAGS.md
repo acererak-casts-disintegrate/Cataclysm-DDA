@@ -480,6 +480,7 @@ These branches are the valid `dreams` from [dreams.json](../data/json/dreams.jso
 ## Comestibles
 
 - ```ACID``` When consumed using the `BLECH` function, penalties are reduced if character has `ACIDPROOF` or `ACIDBLOOD` traits.
+- ```AI_JUDGED_HALLUCINOGENIC```, ```AI_JUDGED_POISONOUS```, ```AI_JUDGED_SAFE``` An AI model's verdict on a foraged food, set by the "identify foraged food" AI consultation and shown in the item's description.  The verdict can be wrong; only the `HIDDEN_HALLU` and `HIDDEN_POISON` flags decide what the food does.
 - ```CARNIVORE_OK``` Can be eaten by characters with the Carnivore mutation at 50% kcal reduction.
 - ```CANT_HEAL_EVERYONE``` This med can't be used by everyone, it requires a special mutation.  See `can_heal_with` in mutation.
 - ```CORROSIVE``` when consumed using the `BLECH` function, causes the same penalties as `ACID` but is not affected by `ACIDPROOF` or `ACIDBLOOD` traits.
@@ -1359,9 +1360,14 @@ See [Character](#character)
 - ```BLIND_EASY``` Easy to craft with little to no light.
 - ```BLIND_HARD``` Possible to craft with little to no light, but difficult.
 - ```FULL_MAGAZINE``` Crafted or deconstructed items from this recipe will have fully-charged magazines.
+- ```MERGE_EFILES``` Electronic files on e-devices used up as components are moved onto the result's `E_FILE_STORAGE` pocket, as far as it has room. Duplicate copyable files are dropped, and recipe catalogues and photo albums merge. Without this flag, the player is warned before a craft uses up e-devices that still hold files.
 - ```NEED_FULL_MAGAZINE``` If this recipe requires magazines, it needs one that is full.
 - ```NO_RESIZE``` This clothes you crafted spawn unfitted
 - ```SECRET``` Not automatically learned at character creation time based on high skill levels.
+- ```AI_CONSULT``` Practice recipe that consults an AI model: of the runnable AI models its tools list that don't refuse it, it uses the most accurate (then the fastest), runs at that model's pace (see `MODEL_BANDWIDTH`), and trains no skill.  Before its `result_eocs` run, the crafter's `ai_consult_model` variable holds that model's item id and `ai_consult_accuracy` its `accuracy` (both empty or 0 if no model could run by the time it finished).
+- ```AI_VISION``` Every AI model an `AI_CONSULT` recipe lists must read images (`"vision": true`); checked at load.
+- ```AI_TUTORING``` Practice recipe taught by an AI model: it trains theoretical knowledge, as reading does, up to the tutoring limit of the best AI model a machine within reach can run (reaching the recipe's `skill_limit` at most), at that model's pace.
+- ```RESTRICTED_KNOWLEDGE``` AI models with refusals will not act as a reference for, or speed up, this recipe (used for explosive chemistry, illegal drugs and offensive hacking; weapons and ammunition are refused by category).
 - ```AFFECTED_BY_PAIN``` 1 unit of pain decreases the speed of craft for 1%. Recommended to not use in vanilla recipes
 - ```NO_MANIP``` Manipulation score do not affect crafting this recipe
 - ```NO_BENCH``` Workbench bonus or penalty do not apply to this recipe

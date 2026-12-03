@@ -1675,7 +1675,13 @@
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
-    "items": [ { "group": "new_laptops", "prob": 75 }, { "group": "new_eink_tablet_pcs", "prob": 60 } ]
+    "items": [
+      { "group": "new_laptops", "prob": 75 },
+      { "group": "new_eink_tablet_pcs", "prob": 60 },
+      { "item": "office_pc", "prob": 40 },
+      { "item": "gaming_pc", "prob": 25 },
+      { "item": "graphics_card", "prob": 20 }
+    ]
   },
   {
     "id": "elecsto_entapl",
@@ -1746,6 +1752,7 @@
       [ "large_lcd_screen", 10 ],
       [ "RAM", 35 ],
       [ "processor", 10 ],
+      [ "graphics_card", 10 ],
       [ "amplifier", 7 ],
       [ "transponder", 5 ],
       [ "receiver", 5 ],

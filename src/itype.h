@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "ai_model.h"
 #include "body_part_set.h"
 #include "bodypart.h"
 #include "calendar.h"
@@ -114,6 +115,11 @@ struct islot_tool {
     int charges_per_use = 0;
     int turns_per_charge = 0;
     units::power power_draw = 0_W;
+    // Extra draw while an AI model runs on this machine for a craft; 0 for machines that already
+    // draw their full power while switched on
+    units::power ai_power_draw = 0_W;
+    // While active, shuts down (reverting to revert_to) when the air it draws in is hotter than this
+    std::optional<units::temperature> max_operating_temp;
 
     float fuel_efficiency = -1.0f;
 
@@ -1286,6 +1292,7 @@ struct itype {
          */
         /*@{*/
         cata::value_ptr<islot_tool> tool;
+        cata::value_ptr<islot_ai_model> ai_model;
         cata::value_ptr<islot_comestible> comestible;
         cata::value_ptr<islot_brewable> brewable;
         cata::value_ptr<islot_compostable> compostable;

@@ -239,6 +239,9 @@ void recipe::load( const JsonObject &jo, const std::string &src )
     optional( jo, false, "container_variant", container_variant );
     assign( jo, "sealed", sealed, strict );
 
+    optional( jo, was_loaded, "speed_quality", speed_quality );
+    optional( jo, was_loaded, "ai_assist", ai_assist, 0.0f );
+
     if( jo.has_array( "batch_time_factors" ) ) {
         JsonArray batch = jo.get_array( "batch_time_factors" );
         batch_rscale = batch.get_int( 0 ) / 100.0;
@@ -697,6 +700,25 @@ std::string recipe::get_consistency_error() const
 
     if( !contained && !container.is_null() ) {
         return "defines container but not contained";
+    }
+
+    if( !speed_quality.is_empty() && !speed_quality.is_valid() ) {
+        return "defines invalid speed_quality";
+    }
+
+    if( ai_assist < 0.0f || ai_assist > 1.0f ) {
+        return "defines ai_assist outside 0 to 1";
+    }
+
+    if( has_flag( "AI_VISION" ) ) {
+        for( const std::vector<tool_comp> &alternatives : simple_requirements().get_tools() ) {
+            for( const tool_comp &tool : alternatives ) {
+                if( item::type_is_defined( tool.type ) && tool.type->ai_model &&
+                    !tool.type->ai_model->vision ) {
+                    return "is AI_VISION but lists an AI model that can't read images";
+                }
+            }
+        }
     }
 
     if( !item::type_is_defined( container ) ) {

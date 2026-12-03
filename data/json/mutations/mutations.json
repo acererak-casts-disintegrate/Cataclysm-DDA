@@ -12,6 +12,20 @@
   },
   {
     "type": "mutation",
+    "id": "INFERENCE_COPROCESSOR_HEAT",
+    "name": { "str": "Coprocessor Heat", "//~": "NO_I18N" },
+    "points": 0,
+    "player_display": false,
+    "purifiable": false,
+    "valid": false,
+    "description": {
+      "str": "Granted by an active Military Inference Coprocessor: its 5 W of heat warms the body slightly.",
+      "//~": "NO_I18N"
+    },
+    "bodytemp_modifiers": [ 150, 150 ]
+  },
+  {
+    "type": "mutation",
     "id": "HUMAN_ADDONS",
     "name": { "str": "No Extras" },
     "points": 0,

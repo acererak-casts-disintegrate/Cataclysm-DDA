@@ -4265,7 +4265,15 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
         tripoint_abs_ms talker_pos = target->pos_abs();
         tripoint_abs_ms target_pos = talker_pos;
         if( target_params.has_value() ) {
-            const tripoint_abs_omt omt_pos = mission_util::get_om_terrain_pos( target_params.value(), d );
+            // With false_eocs, an overmap terrain that can't be found runs them; without, it is an
+            // error and the search falls back to its origin
+            bool found_om_terrain = true;
+            const tripoint_abs_omt omt_pos = mission_util::get_om_terrain_pos( target_params.value(), d,
+                                             false_eocs.empty() ? nullptr : &found_om_terrain );
+            if( !found_om_terrain ) {
+                run_eoc_vector( false_eocs, d );
+                return;
+            }
             target_pos = tripoint_abs_ms( project_to<coords::ms>( omt_pos ).x(),
                                           project_to<coords::ms>( omt_pos ).y(),
                                           project_to<coords::ms>( omt_pos ).z() );
@@ -4273,7 +4281,10 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
         const tripoint_abs_ms abs_ms( target_pos );
         map *here_ptr = &get_map();
         std::unique_ptr<map> distant_map = std::make_unique<map>();
-        if( !here_ptr->inbounds( abs_ms ) ) {
+        // Only a search of the terrain, or a random spot around the target, needs its map; loading
+        // one would generate a far-off overmap tile for nothing
+        const bool needs_map = search_target.has_value() || dov_max_radius.evaluate( d ) > 0;
+        if( needs_map && !here_ptr->inbounds( abs_ms ) ) {
             distant_map->load( project_to<coords::sm>( abs_ms ), false );
             here_ptr = distant_map.get();
         }

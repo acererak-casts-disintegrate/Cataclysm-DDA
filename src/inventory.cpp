@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 
+#include "ai_model.h"
 #include "avatar.h"
 #include "calendar.h"
 #include "character.h"
@@ -1102,6 +1103,12 @@ invlets_bitset inventory::allocated_invlets() const
     return invlets;
 }
 
+void inventory::set_crafter( const Character *who )
+{
+    crafter = who;
+    binned = false;
+}
+
 const itype_bin &inventory::get_binned_items() const
 {
     if( binned ) {
@@ -1114,7 +1121,15 @@ const itype_bin &inventory::get_binned_items() const
     inventory *this_nonconst = const_cast<inventory *>( this );
     this_nonconst->visit_items( [ this ]( item * e, item * ) {
         binned_items[ e->typeId() ].push_back( e );
+        // Files on a locked device can't be used
+        if( !ai_models::files_readable( *e ) ) {
+            return VisitResponse::NEXT;
+        }
         for( const item *it : e->softwares() ) {
+            // AI model files only count as tools if a machine here can run them
+            if( it->type->ai_model && ai_models::best_pace( *it, *this, crafter ) <= 0.0f ) {
+                continue;
+            }
             binned_items[it->typeId()].push_back( it );
         }
         // list stored ebooks

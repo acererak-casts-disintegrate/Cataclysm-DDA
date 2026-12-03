@@ -12,7 +12,8 @@
     "book_learn": [ [ "textbook_computer", 2 ], [ "advanced_electronics", 2 ], [ "reference_fabrication1", 2 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 22 ], [ "tailoring_leather_patchwork", 2 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 220 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 220 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -27,7 +28,8 @@
     "book_learn": [ [ "textbook_computer", 2 ], [ "advanced_electronics", 2 ], [ "reference_fabrication1", 2 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 14 ], [ "tailoring_leather_small", 16 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 140 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 140 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -42,7 +44,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 12 ], [ "clasps", 2 ], [ "strap_small", 2 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 120 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 120 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -57,7 +60,8 @@
     "book_learn": [ [ "textbook_computer", 1 ], [ "advanced_electronics", 1 ], [ "reference_fabrication1", 1 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 13 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 130 ] ], [ [ "fur", 4 ], [ "leather", 4 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 130 ] ], [ [ "fur", 4 ], [ "leather", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -72,7 +76,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 49 ], [ "strap_small", 4 ], [ "clasps", 4 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 490 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 490 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -87,7 +92,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 45 ], [ "tailoring_leather_patchwork", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 450 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 450 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -102,7 +108,8 @@
     "book_learn": [ [ "textbook_computer", 5 ], [ "advanced_electronics", 5 ], [ "reference_fabrication1", 5 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 105 ], [ "tailoring_neoprene", 10 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 1050 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 1050 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -118,7 +125,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 2 ], [ "blacksmithing_standard", 2 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 20 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 20 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -134,7 +142,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ], [ "3d_printing_standard", 2 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 20 ] ], [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 20 ] ], [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -150,7 +159,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 11 ], [ "blacksmithing_standard", 2 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 110 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 110 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -166,7 +176,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 8 ], [ "3d_printing_standard", 11 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 110 ] ], [ [ "scrap", 8 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 110 ] ], [ [ "scrap", 8 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -182,7 +193,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 10 ], [ "blacksmithing_standard", 4 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 100 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 100 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -198,7 +210,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 10 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 100 ] ], [ [ "blade", 1 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 100 ] ], [ [ "blade", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -214,7 +227,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 7 ], [ "3d_printing_standard", 10 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 100 ] ], [ [ "scrap", 7 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 100 ] ], [ [ "scrap", 7 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -230,7 +244,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 9 ], [ "blacksmithing_standard", 8 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 90 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 90 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -246,7 +261,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 9 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 90 ] ], [ [ "blade", 1 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 90 ] ], [ [ "blade", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -262,7 +278,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 6 ], [ "3d_printing_standard", 9 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 90 ] ], [ [ "scrap", 6 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 90 ] ], [ [ "scrap", 6 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -278,7 +295,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 22 ], [ "blacksmithing_standard", 12 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 220 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 220 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -294,7 +312,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 22 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 220 ] ], [ [ "blade", 2 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 220 ] ], [ [ "blade", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -310,7 +329,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 15 ], [ "3d_printing_standard", 22 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 220 ] ], [ [ "scrap", 15 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 220 ] ], [ [ "scrap", 15 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -326,7 +346,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 24 ], [ "blacksmithing_standard", 12 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 240 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 240 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -342,7 +363,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 24 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 240 ] ], [ [ "blade", 2 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 240 ] ], [ [ "blade", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -358,7 +380,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 17 ], [ "3d_printing_standard", 24 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 240 ] ], [ [ "scrap", 17 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 240 ] ], [ [ "scrap", 17 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -374,7 +397,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 2 ], [ "blacksmithing_standard", 4 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 16 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 16 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -390,7 +414,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 2 ], [ "3d_printing_standard", 2 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 16 ] ], [ [ "scrap", 2 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 16 ] ], [ [ "scrap", 2 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -406,7 +431,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 9 ], [ "blacksmithing_standard", 6 ], [ "steel_standard", 1 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 } ],
-    "components": [ [ [ "carbon_fiber_filament", 85 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 85 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -422,7 +448,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_metal", 6 ], [ "3d_printing_standard", 9 ], [ "3d_printed_edge", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 85 ] ], [ [ "scrap", 6 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 85 ] ], [ [ "scrap", 6 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -437,7 +464,8 @@
     "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 12 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 120 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 120 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -453,7 +481,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 25 ] ],
     "qualities": [ { "id": "SAW_M", "level": 1 }, { "id": "SCREW", "level": 1 } ],
-    "components": [ [ [ "carbon_fiber_filament", 250 ] ], [ [ "pipe", 1 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 250 ] ], [ [ "pipe", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -469,7 +498,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 5 ] ],
     "qualities": [ { "id": "SAW_M", "level": 1 }, { "id": "SCREW", "level": 1 } ],
-    "components": [ [ [ "carbon_fiber_filament", 50 ] ], [ [ "pipe", 1 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 50 ] ], [ [ "pipe", 1 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -484,7 +514,8 @@
     "book_learn": [ [ "textbook_computer", 5 ], [ "advanced_electronics", 5 ], [ "reference_fabrication1", 5 ], [ "textbook_anarch", 5 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 50 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 500 ] ], [ [ "cordage_superior", 3, "LIST" ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 500 ] ], [ [ "cordage_superior", 3, "LIST" ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -500,7 +531,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 3 ] ],
     "qualities": [ { "id": "SCREW", "level": 1 } ],
-    "components": [ [ [ "carbon_fiber_filament", 30 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 30 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -516,7 +548,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 3 ] ],
     "qualities": [ { "id": "SCREW", "level": 1 } ],
-    "components": [ [ [ "carbon_fiber_filament", 25 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 25 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -532,7 +565,8 @@
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 5 ] ],
     "qualities": [ { "id": "SAW_M", "level": 1 }, { "id": "SCREW", "level": 1 } ],
-    "components": [ [ [ "carbon_fiber_filament", 50 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 50 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -555,7 +589,8 @@
       [ [ "steel_chunk_any", 1, "LIST" ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -578,7 +613,8 @@
       [ [ "steel_chunk_any", 1, "LIST" ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -600,7 +636,8 @@
       [ [ "scrap", 2 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -622,7 +659,8 @@
       [ [ "scrap", 2 ] ],
       [ [ "fletching", 1, "LIST" ] ],
       [ [ "adhesive", 1, "LIST" ], [ "filament", 20, "LIST" ] ]
-    ]
+    ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -637,7 +675,8 @@
     "book_learn": [ [ "textbook_computer", 2 ], [ "advanced_electronics", 2 ], [ "reference_fabrication1", 2 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 1 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 10 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 10 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -652,7 +691,8 @@
     "book_learn": [ [ "textbook_computer", 1 ], [ "advanced_electronics", 1 ], [ "reference_fabrication1", 1 ] ],
     "autolearn": false,
     "using": [ [ "3d_printing_standard", 10 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 100 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 100 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -667,7 +707,8 @@
     "book_learn": [ [ "textbook_computer", 1 ], [ "advanced_electronics", 1 ], [ "reference_fabrication1", 1 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 15 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 150 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 150 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -682,7 +723,8 @@
     "book_learn": [ [ "textbook_computer", 1 ], [ "advanced_electronics", 1 ], [ "reference_fabrication1", 1 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 40 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 400 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 400 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -697,7 +739,8 @@
     "book_learn": [ [ "textbook_computer", 1 ], [ "advanced_electronics", 1 ], [ "reference_fabrication1", 1 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 60 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 600 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 600 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -712,7 +755,8 @@
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ] ],
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 20 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 200 ] ], [ [ "sheet_carbon", 4 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 200 ] ], [ [ "sheet_carbon", 4 ] ] ],
+    "ai_assist": 0.2
   },
   {
     "type": "recipe",
@@ -726,6 +770,7 @@
     "time": "1 h",
     "autolearn": true,
     "using": [ [ "3d_printing_standard", 30 ], [ "rope_natural", 4 ] ],
-    "components": [ [ [ "carbon_fiber_filament", 3000 ], [ "frame_carbon", 5 ] ] ]
+    "components": [ [ [ "carbon_fiber_filament", 3000 ], [ "frame_carbon", 5 ] ] ],
+    "ai_assist": 0.2
   }
 ]

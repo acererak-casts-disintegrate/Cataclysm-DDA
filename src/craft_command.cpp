@@ -33,9 +33,11 @@
 #include "pocket_type.h"
 #include "recipe.h"
 #include "requirements.h"
+#include "string_formatter.h"
 #include "translations.h"
 #include "type_id.h"
 #include "uistate.h"
+#include "units.h"
 #include "vehicle.h"
 #include "visitable.h"
 #include "vpart_position.h"
@@ -43,6 +45,16 @@
 static const itype_id itype_candle( "candle" );
 
 static const trait_id trait_DEBUG_HS( "DEBUG_HS" );
+
+static const std::string flag_MERGE_EFILES( "MERGE_EFILES" );
+
+static bool has_efile_storage( const itype_id &type )
+{
+    const std::vector<pocket_data> &pockets = type->pockets;
+    return std::any_of( pockets.begin(), pockets.end(), []( const pocket_data & p ) {
+        return p.type == pocket_type::E_FILE_STORAGE;
+    } );
+}
 
 template<typename CompType>
 std::string comp_selection<CompType>::nname() const
@@ -354,6 +366,23 @@ static std::list<item> sane_consume_items( const comp_selection<item_comp> &it, 
         int batch, const std::function<bool( const item & )> &filter )
 {
     map &m = get_map();
+    if( has_efile_storage( it.comp.type ) && !item::count_by_charges( it.comp.type ) ) {
+        // Use up devices holding no files first, so files are only lost when unavoidable
+        const std::function<bool( const item & )> no_efiles_filter = [&filter]( const item & i ) {
+            return i.efiles().empty() && filter( i );
+        };
+        const int real_count = ( it.comp.count > 0 ) ? it.comp.count * batch : std::abs( it.comp.count );
+        std::list<item> ret = crafter->consume_items( it, batch, no_efiles_filter );
+        const int missing = real_count - static_cast<int>( ret.size() );
+        if( missing > 0 ) {
+            comp_selection<item_comp> remainder = it;
+            remainder.comp.count = missing;
+            std::list<item> tmp = crafter->consume_items( remainder, 1, filter );
+            ret.splice( ret.end(), tmp );
+        }
+        return ret;
+    }
+
     const std::vector<pocket_data> it_pkt = it.comp.type->pockets;
     if( ( item::count_by_charges( it.comp.type ) && it.comp.count > 0 ) ||
     !std::any_of( it_pkt.begin(), it_pkt.end(), []( const pocket_data & p ) {
@@ -391,6 +420,68 @@ static std::list<item> sane_consume_items( const comp_selection<item_comp> &it, 
         }
     }
     return ret;
+}
+
+bool craft_command::continue_prompt_efiles( const std::function<bool( const item & )> &filter,
+        const read_only_visitable &map_inv ) const
+{
+    std::vector<std::string> device_names;
+    units::ememory at_risk = 0_KB;
+    for( const comp_selection<item_comp> &selection : item_selections ) {
+        const itype_id &type = selection.comp.type;
+        if( !has_efile_storage( type ) || item::count_by_charges( type ) ) {
+            continue;
+        }
+        const int real_count = ( selection.comp.count > 0 ) ? selection.comp.count * batch_size :
+                               std::abs( selection.comp.count );
+        const std::function<bool( const item & )> candidate = [&type, &filter]( const item & i ) {
+            return i.typeId() == type && filter( i );
+        };
+        int file_free = 0;
+        std::vector<units::ememory> with_files;
+        const auto sort_candidates = [&file_free, &with_files]( const std::vector<const item *> &items ) {
+            for( const item *i : items ) {
+                if( i->efiles().empty() ) {
+                    file_free++;
+                } else {
+                    with_files.emplace_back( i->occupied_ememory() );
+                }
+            }
+        };
+        if( selection.use_from & usage_from::map ) {
+            sort_candidates( map_inv.items_with( candidate ) );
+        }
+        if( selection.use_from & usage_from::player ) {
+            sort_candidates( static_cast<const Character *>( crafter )->items_with( candidate ) );
+        }
+        // sane_consume_items() uses devices holding no files first
+        const int lost = std::min( real_count - file_free, static_cast<int>( with_files.size() ) );
+        if( lost <= 0 ) {
+            continue;
+        }
+        // Assume the fullest devices go
+        std::sort( with_files.begin(), with_files.end(), std::greater<>() );
+        for( int i = 0; i < lost; i++ ) {
+            at_risk += with_files[i];
+        }
+        device_names.emplace_back( string_format( "%d %s", lost, item::nname( type, lost ) ) );
+    }
+    if( device_names.empty() ) {
+        return true;
+    }
+    const std::string devices = enumerate_as_string( device_names );
+    if( rec->has_flag( flag_MERGE_EFILES ) ) {
+        const item result( rec->result() );
+        const int result_count = batch_size * rec->makes_amount();
+        if( at_risk <= result.total_ememory() * result_count ) {
+            return true;
+        }
+        return query_yn( _( "The devices used in this craft (%1$s) may hold more files than the %2$s can "
+                            "store.  Files that do not fit will be lost.\nStart crafting anyway?" ),
+                         devices, result.tname( result_count ) );
+    }
+    return query_yn( _( "This craft will use up devices that still hold files (%s).  Those files will "
+                        "be lost.\nStart crafting anyway?" ), devices );
 }
 
 bool craft_command::safe_to_unload_comp( const item &it )
@@ -450,6 +541,11 @@ item craft_command::create_in_progress_craft()
     if( crafter->is_avatar() &&
         !continue_prompt_liquids( filter ) ) {
         // player cancelled when prompted to unload liquid
+        return item();
+    }
+
+    if( crafter->is_avatar() && !continue_prompt_efiles( filter, map_inv ) ) {
+        // player cancelled when warned about losing files
         return item();
     }
 

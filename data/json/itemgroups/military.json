@@ -578,6 +578,7 @@
     "id": "army_personal_locker",
     "subtype": "distribution",
     "entries": [
+      { "group": "used_laptops", "prob": 3, "contents-item": "ai_model_field" },
       { "item": "jumpsuit", "variant": "green", "prob": 40 },
       { "item": "officer_uniform", "prob": 20 },
       { "item": "flight_helmet", "prob": 5, "charges": [ 0, 100 ] },

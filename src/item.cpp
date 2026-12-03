@@ -14829,6 +14829,20 @@ units::energy item::energy_per_second() const
     return energy_to_burn;
 }
 
+// Temperature of the air a running machine at @p pos draws in: the coolest of its own tile and
+// the open tiles around it, since its own exhaust mostly heats the tile it stands on.
+static units::temperature intake_temperature( const map &here, const tripoint_bub_ms &pos )
+{
+    weather_manager &weather = get_weather();
+    units::temperature coolest = weather.get_temperature( pos );
+    for( const tripoint_bub_ms &p : here.points_in_radius( pos, 1 ) ) {
+        if( p != pos && here.inbounds( p ) && !here.impassable( p ) ) {
+            coolest = std::min( coolest, weather.get_temperature( p ) );
+        }
+    }
+    return coolest;
+}
+
 bool item::process_tool( Character *carrier, const tripoint_bub_ms &pos )
 {
     map &here = get_map();
@@ -14854,6 +14868,15 @@ bool item::process_tool( Character *carrier, const tripoint_bub_ms &pos )
         } else {
             return true;
         }
+    }
+
+    if( type->tool->max_operating_temp && type->revert_to.has_value() &&
+        intake_temperature( here, pos ) > *type->tool->max_operating_temp ) {
+        deactivate( carrier );
+        add_msg_if_player_sees( pos, m_warning,
+                                _( "The %s overheats and its thermal protection shuts it down." ),
+                                tname() );
+        return false;
     }
 
     if( energy_remaining( carrier ) > 0_J ) {

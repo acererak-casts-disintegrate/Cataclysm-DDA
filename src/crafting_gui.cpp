@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "ai_model.h"
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catacharset.h"
@@ -201,6 +202,15 @@ void reset_recipe_categories()
 
 static bool cannot_gain_skill_or_prof( const Character &crafter, const recipe &recp )
 {
+    // AI consultations train nothing; their scripted result is the point
+    if( recp.has_flag( "AI_CONSULT" ) ) {
+        return false;
+    }
+    // AI tutoring trains theory, up to what the best model within reach can tutor
+    if( recp.has_flag( "AI_TUTORING" ) ) {
+        return crafter.get_knowledge_level( recp.skill_used ) >=
+               ai_models::tutoring_cap( recp, crafter.crafting_inventory(), crafter );
+    }
     if( recp.skill_used &&
         static_cast<int>( crafter.get_skill_level( recp.skill_used ) ) <= recp.get_skill_cap() ) {
         return false;

@@ -471,5 +471,35 @@
     "type": "tool_quality",
     "id": "THREAD_TAP",
     "name": { "str": "thread tapping" }
+  },
+  {
+    "type": "tool_quality",
+    "id": "COMPUTE_SPEED",
+    "name": { "str": "computing throughput" },
+    "//": "How fast a running machine gets through heavy computing jobs, compressed for play: 4-laptop rack 1, 8-laptop rack 2, power-capped lab compute node 10, uncapped node 30.  A recipe with \"speed_quality\": \"COMPUTE_SPEED\" takes its listed time on a machine at the level it requires, and proportionally less on a faster one."
+  },
+  {
+    "type": "tool_quality",
+    "id": "MODEL_MEMORY",
+    "name": { "str": "AI model memory" },
+    "//": "Gigabytes of fast memory a machine can hold an AI model in."
+  },
+  {
+    "type": "tool_quality",
+    "id": "MODEL_MEMORY_SPILL",
+    "name": { "str": "AI model overflow memory" },
+    "//": "Extra gigabytes of slower memory a model can overflow into, such as a gaming computer's system memory beside its graphics card's; a model that needs it runs much more slowly."
+  },
+  {
+    "type": "tool_quality",
+    "id": "MODEL_BANDWIDTH",
+    "name": { "str": "AI model memory bandwidth" },
+    "//": "Gigabytes a second a machine reads its fast AI model memory at.  Generating each token means reading the model's working weights once, so this, not computing power, limits how fast a model answers."
+  },
+  {
+    "type": "tool_quality",
+    "id": "MODEL_BANDWIDTH_SPILL",
+    "name": { "str": "AI model overflow bandwidth" },
+    "//": "Gigabytes a second a machine reads its slower overflow memory (MODEL_MEMORY_SPILL) at."
   }
 ]

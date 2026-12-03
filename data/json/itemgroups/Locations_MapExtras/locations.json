@@ -164,6 +164,7 @@
       [ "glasses_safety", 40 ],
       [ "vacutainer", 10 ],
       { "group": "used_usb_drives", "prob": 5, "contents-group": "efiles_medical" },
+      { "group": "used_laptops", "prob": 2, "contents-item": "ai_model_clinical" },
       [ "recipe_elfa", 1 ],
       [ "recipe_medicalmut", 2 ],
       [ "disinfectant", 35 ],

@@ -22,6 +22,7 @@
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
 #include "advanced_inv.h"
+#include "ai_model.h"
 #include "avatar.h"
 #include "avatar_action.h"
 #include "bodypart.h"
@@ -36,6 +37,7 @@
 #include "contents_change_handler.h"
 #include "coordinates.h"
 #include "craft_command.h"
+#include "crafting.h"
 #include "creature.h"
 #include "creature_tracker.h"
 #include "debug.h"
@@ -857,7 +859,9 @@ static int hack_level( const Character &who, item_location &tool )
     // 4 int stat is worth 1 computer skill here
     ///\EFFECT_INT increases success chance of hacking
     // tool_quality_modifier may increase or reduce the success chance of hacking
+    // An unrestricted AI model or hacking software within reach helps too
     return round( who.get_greater_skill_or_knowledge_level( skill_computer ) + tool_quality_modifier +
+                  ai_models::hacking_bonus( who.crafting_inventory(), who ) +
                   static_cast<float>
                   ( who.int_cur ) / 2.0f - 8 );
 }
@@ -4255,7 +4259,11 @@ void craft_activity_actor::do_turn( player_activity &act, Character &crafter )
     }
 
     if( five_percent_steps > 0 ) {
-        if( !crafter.craft_consume_tools( craft, five_percent_steps, false ) ) {
+        // Real time spent on these steps at the current speed: divide by 100 for seconds, 20 for 5%
+        const time_duration steps_time = time_duration::from_seconds( cur_total_moves / 2000 ) *
+                                         five_percent_steps;
+        if( !crafter.craft_consume_tools( craft, five_percent_steps, false ) ||
+            !power_ai_work( crafter, rec, steps_time ) ) {
             // So we don't skip over any tool comsuption
             craft.item_counter -= craft.item_counter % 500000 + 1;
             craft.erase_var( "crafter" );
@@ -4266,7 +4274,8 @@ void craft_activity_actor::do_turn( player_activity &act, Character &crafter )
 
     // if item_counter has reached 100% or more
     if( craft.item_counter >= 10000000 ) {
-        if( rec.is_practice() && !is_long && craft.get_making_batch_size() == 1 ) {
+        if( rec.is_practice() && !rec.has_flag( "AI_CONSULT" ) && !is_long &&
+            craft.get_making_batch_size() == 1 ) {
             if( crafter.is_avatar() && query_yn( _( "Keep practicing until proficiency increases?" ) ) ) {
                 is_long = true;
                 *( crafter.last_craft ) = craft_command( &craft.get_making(), 1, is_long, &crafter, location );

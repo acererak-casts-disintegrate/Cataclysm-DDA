@@ -66,6 +66,7 @@
       { "group": "supplies_spares_vehicle", "prob": 100 },
       { "group": "tools_common", "prob": 100 },
       { "group": "tools_mechanic", "prob": 150 },
+      { "group": "used_usb_drives", "prob": 4, "contents-item": "ai_model_repair" },
       { "group": "supplies_metal", "prob": 20 },
       { "group": "supplies_mechanics", "prob": 80 },
       [ "goggles_welding", 50 ],

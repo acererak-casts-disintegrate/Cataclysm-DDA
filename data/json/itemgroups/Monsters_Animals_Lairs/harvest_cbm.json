@@ -164,7 +164,8 @@
       [ "bio_electrokit", 20 ],
       [ "bio_ar", 30 ],
       [ "bio_taste_blocker", 50 ],
-      [ "bio_water_extractor", 40 ]
+      [ "bio_water_extractor", 40 ],
+      [ "bio_inference_coprocessor", 10 ]
     ]
   },
   {

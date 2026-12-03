@@ -460,6 +460,32 @@
   },
   {
     "type": "furniture",
+    "id": "f_compute_node",
+    "looks_like": "f_server",
+    "name": "rack-mounted compute node",
+    "description": "A heavy GPU server in a lab rack, held on tool-less rails, its power and network cables dead.  Released from the rails it would come out as one enormous machine, with whatever the lab stored on its drives still inside.",
+    "symbol": "#",
+    "color": "light_gray",
+    "move_cost_mod": -1,
+    "coverage": 90,
+    "required_str": -1,
+    "flags": [ "BLOCKSDOOR", "EASY_DECONSTRUCT" ],
+    "deconstruct": { "items": [ { "item": "compute_node", "contents-group": "compute_node_files" } ] },
+    "bash": {
+      "str_min": 30,
+      "str_max": 80,
+      "sound": "metal screeching!",
+      "sound_fail": "clang!",
+      "items": [
+        { "item": "scrap", "count": [ 8, 16 ] },
+        { "item": "e_scrap", "count": [ 30, 60 ] },
+        { "item": "plastic_chunk", "count": [ 2, 6 ] },
+        { "item": "cable", "charges": [ 5, 15 ] }
+      ]
+    }
+  },
+  {
+    "type": "furniture",
     "id": "f_server",
     "looks_like": "f_utility_shelf",
     "name": "server stack",

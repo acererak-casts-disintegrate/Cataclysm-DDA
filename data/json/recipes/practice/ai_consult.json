@@ -1,0 +1,126 @@
+[
+  {
+    "type": "requirement",
+    "id": "ai_camera",
+    "//": "A camera to show an AI model what you're looking at.",
+    "tools": [ [ [ "camera", 1 ], [ "camera_pro", 1 ], [ "smart_phone", 1 ], [ "smart_phone_flashlight", 1 ] ] ]
+  },
+  {
+    "id": "prac_ai_consult_symptoms",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI consultation: symptoms",
+    "description": "Describe your symptoms to an AI model and ask what's wrong with you.  The more capable the model, the more often it spots what you have, but anything it misses it misses silently.  Its knowledge ends before the Cataclysm, so it can only guess at conditions that didn't exist then.",
+    "time": "10 m",
+    "flags": [ "AI_CONSULT", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_clinical", -1 ],
+        [ "ai_model_field", -1 ],
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_triage", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ],
+    "result_eocs": [ "EOC_ai_consult_symptoms" ]
+  },
+  {
+    "id": "prac_ai_chat_companion",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI chat: companion",
+    "description": "Talk with an AI companion model for a while.  It lifts your mood and takes some of the edge off loneliness, though it's no substitute for people.  Chatting with AI models too often blunts the effect until you take a break from them for a few days.",
+    "time": "30 m",
+    "flags": [ "AI_CONSULT", "NO_BENCH" ],
+    "tools": [ [ [ "ai_model_companion", -1 ] ] ],
+    "result_eocs": [ "EOC_ai_chat_companion" ]
+  },
+  {
+    "id": "prac_ai_chat_assistant",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI chat: assistant",
+    "description": "Talk with a general AI assistant model for a while.  It isn't built for companionship, so it does less for your mood than a companion model would.  Chatting with AI models too often blunts the effect until you take a break from them for a few days.",
+    "time": "30 m",
+    "flags": [ "AI_CONSULT", "NO_BENCH" ],
+    "tools": [
+      [
+        [ "ai_model_frontier", -1 ],
+        [ "ai_model_general", -1 ],
+        [ "ai_model_lab", -1 ],
+        [ "ai_model_large", -1 ],
+        [ "ai_model_pocket", -1 ],
+        [ "ai_model_unfiltered", -1 ],
+        [ "ai_model_vision", -1 ],
+        [ "ai_model_workstation", -1 ]
+      ]
+    ],
+    "result_eocs": [ "EOC_ai_chat_assistant" ]
+  },
+  {
+    "id": "prac_ai_identify_forage",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI consultation: identify foraged food",
+    "description": "Photograph the wild plants, berries and mushrooms you carry and ask an AI model that reads images whether they're safe to eat.  It gives each a verdict, which is often wrong: even the best models misidentify a poisonous mushroom now and then.  A later verdict from a more accurate model replaces an earlier one.",
+    "time": "5 m",
+    "flags": [ "AI_CONSULT", "NO_BENCH", "AI_VISION" ],
+    "tools": [ [ [ "ai_model_frontier", -1 ], [ "ai_model_lab", -1 ], [ "ai_model_vision", -1 ] ] ],
+    "using": [ [ "ai_camera", 1 ] ],
+    "result_eocs": [ "EOC_ai_identify_forage" ]
+  },
+  {
+    "id": "prac_ai_consult_lab_archives",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI consultation: lab archives",
+    "description": "Ask the lab research model about the work of the lab that built it.  It answers from its training on the lab's archives.",
+    "time": "20 m",
+    "flags": [ "AI_CONSULT", "NO_BENCH" ],
+    "tools": [ [ [ "ai_model_lab", -1 ] ] ],
+    "result_eocs": [ "EOC_ai_consult_lab_archives" ]
+  },
+  {
+    "id": "prac_ai_decode_lab_archives",
+    "type": "practice",
+    "activity_level": "NO_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_AI",
+    "practice_data": { "min_difficulty": 0, "max_difficulty": 0, "skill_limit": 0 },
+    "autolearn": true,
+    "name": "AI consultation: decode lab archives",
+    "description": "Have the lab research model decrypt the archived research data with the matching encryption codes.  The archive lists the lab network's facilities, so you can mark the nearest lab and the nearest microlab on your map.  Decryption is heavy computing, so it goes much faster on a compute node with its power cap lifted.",
+    "time": "2 h",
+    "flags": [ "AI_CONSULT", "NO_BENCH" ],
+    "tools": [ [ [ "ai_model_lab", -1 ] ], [ [ "software_archived_data", -1 ] ], [ [ "software_encryption_codes", -1 ] ] ],
+    "result_eocs": [ "EOC_ai_decode_lab_archives" ],
+    "//": "Decryption is heavy computing: takes the listed time on a power-capped lab compute node and a third of it on an uncapped one.",
+    "qualities": [ { "id": "COMPUTE_SPEED", "level": 10 } ],
+    "speed_quality": "COMPUTE_SPEED"
+  }
+]

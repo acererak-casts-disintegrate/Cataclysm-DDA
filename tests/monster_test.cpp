@@ -57,6 +57,10 @@ static int moves_to_destination( const std::string &monster_type,
     test_monster.set_moves( 0 );
     const int monster_speed = test_monster.get_speed();
     int moves_spent = 0;
+    // A shambling monster sometimes stays put on a move, or later steps back onto its start
+    // square; only one that never gets off it is stuck
+    bool left_start = false;
+    int moves_at_start = 0;
     for( int turn = 0; turn < 1000; ++turn ) {
         test_monster.mod_moves( monster_speed );
 
@@ -71,7 +75,11 @@ static int moves_to_destination( const std::string &monster_type,
 
                 // return early if it doesn't move at all
             } else if( test_monster.pos_bub() == start ) {
-                return 100000;
+                if( !left_start && ++moves_at_start >= 10 ) {
+                    return 100000;
+                }
+            } else {
+                left_start = true;
             }
         }
     }

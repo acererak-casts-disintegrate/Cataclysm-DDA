@@ -15,6 +15,16 @@
     "text": "Enjoyed a conversation"
   },
   {
+    "id": "morale_ai_chat",
+    "type": "morale_type",
+    "text": "Chatted with an AI model"
+  },
+  {
+    "id": "morale_ai_company",
+    "type": "morale_type",
+    "text": "Kept company by an AI model"
+  },
+  {
     "id": "morale_chat_uncaring",
     "type": "morale_type",
     "text": "Had to suffer through an inane conversation"

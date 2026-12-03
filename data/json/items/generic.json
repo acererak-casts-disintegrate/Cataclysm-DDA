@@ -1821,6 +1821,21 @@
   },
   {
     "type": "ITEM",
+    "id": "graphics_card",
+    "symbol": ",",
+    "color": "dark_gray",
+    "name": { "str": "graphics card" },
+    "category": "spare_parts",
+    "description": "A large expansion card for a gaming computer, with its own powerful processor, banks of fast memory and a heatsink with fans.  Hard to reuse without a computer to put it in, but full of useful parts.",
+    "price": "800 USD",
+    "price_postapoc": "1 USD",
+    "material": [ { "type": "aluminum", "portion": 45 }, { "type": "plastic", "portion": 40 }, { "type": "copper", "portion": 15 } ],
+    "weight": "1500 g",
+    "volume": "2 L",
+    "longest_side": "30 cm"
+  },
+  {
+    "type": "ITEM",
     "id": "RAM",
     "symbol": ",",
     "color": "dark_gray",

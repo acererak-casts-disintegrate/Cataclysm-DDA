@@ -2742,6 +2742,9 @@ void Item_factory::check_definitions() const
             if( !type->tool->revert_msg.empty() && !type->revert_to ) {
                 msg += "cannot specify revert_msg without revert_to\n";
             }
+            if( type->tool->max_operating_temp && !type->revert_to ) {
+                msg += "cannot specify max_operating_temperature without revert_to\n";
+            }
             if( !type->tool->subtype.is_empty() && !has_template( type->tool->subtype ) ) {
                 msg += string_format( "invalid tool subtype %s\n", type->tool->subtype.str() );
             }
@@ -2876,6 +2879,9 @@ void itype::load_slots( const JsonObject &jo, bool was_loaded )
         if( subtype == "TOOL" ) {
             Item_factory::load_slot( jo, was_loaded, tool );
         }
+        if( subtype == "AI_MODEL" ) {
+            Item_factory::load_slot( jo, was_loaded, ai_model );
+        }
         if( subtype == "PET_ARMOR" ) {
             Item_factory::load_slot( jo, was_loaded, pet_armor );
         }
@@ -2940,6 +2946,11 @@ void itype::load_slots( const JsonObject &jo, bool was_loaded )
 
     for( const std::string &subtype : subtypes ) {
         subtype_to_slot( subtype );
+    }
+    // Models inherit the AI_MODEL subtype through copy-from, but each sets its own "ai_model" block
+    if( jo.has_object( "ai_model" ) &&
+        std::find( subtypes.begin(), subtypes.end(), "AI_MODEL" ) == subtypes.end() ) {
+        Item_factory::load_slot( jo, was_loaded, ai_model );
     }
 }
 
@@ -3325,6 +3336,12 @@ void islot_tool::deserialize( const JsonObject &jo )
     optional( jo, was_loaded, "turns_per_charge", turns_per_charge, not_negative, 0 );
     optional( jo, was_loaded, "fuel_efficiency", fuel_efficiency, numeric_bound_reader{-1.0f}, -1.0f );
     optional( jo, was_loaded, "power_draw", power_draw, units_bound_reader<units::power> { 0_W }, 0_W );
+    optional( jo, was_loaded, "ai_power_draw", ai_power_draw, units_bound_reader<units::power> { 0_W },
+              0_W );
+    if( jo.has_member( "max_operating_temperature" ) ) {
+        // Degrees Celsius
+        max_operating_temp = units::from_celsius( jo.get_float( "max_operating_temperature" ) );
+    }
     optional( jo, was_loaded, "revert_msg", revert_msg );
     optional( jo, was_loaded, "sub", subtype );
     optional( jo, was_loaded, "etransfer_rate", etransfer_rate, units_bound_reader<units::ememory> { 0_KB } );
