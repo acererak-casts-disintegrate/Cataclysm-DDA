@@ -372,6 +372,8 @@
     "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "64 GB",
     "ai_model": {
+      "//active": "About 5 billion of its 120 billion parameters work on each token, as in gpt-oss-120b: about 3 GB read per token.",
+      "active_memory": 3,
       "accuracy": 88,
       "coaching": 1,
       "assist": 2.0,
@@ -407,6 +409,8 @@
     "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "512 GB",
     "ai_model": {
+      "//active": "About 32 billion of its trillion parameters work on each token, as in Kimi K2: about 17 GB read per token.",
+      "active_memory": 17,
       "accuracy": 95,
       "vision": true,
       "coaching": 2,
@@ -460,6 +464,8 @@
     "//": "Large tier: about 120 billion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "64 GB",
     "ai_model": {
+      "//active": "About 5 billion of its 120 billion parameters work on each token: about 3 GB read per token.",
+      "active_memory": 3,
       "accuracy": 95,
       "coaching": 1,
       "knows": [
@@ -535,6 +541,8 @@
     "//": "Frontier tier: about 1 trillion parameters, mixture of experts; 4-bit weights are about half a byte per parameter.",
     "ememory_size": "512 GB",
     "ai_model": {
+      "//active": "About 32 billion of its trillion parameters work on each token: about 17 GB read per token.",
+      "active_memory": 17,
       "accuracy": 95,
       "vision": true,
       "hacking": 2,

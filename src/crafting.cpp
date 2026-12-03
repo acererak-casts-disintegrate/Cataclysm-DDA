@@ -328,18 +328,22 @@ static float speed_quality_multiplier( const Character &crafter, const recipe &r
 }
 
 // AI help: the computer-work share of "ai_assist" recipes, and AI tutoring and consultations
-// slowed by a model that has to overflow into slow memory
+// slowed by a model whose machine generates too few tokens a second to keep up
 static float ai_speed_multiplier( const Character &crafter, const recipe &rec )
 {
     const inventory &inv = crafter.crafting_inventory();
     float multiplier = ai_models::assist_multiplier( rec, inv, crafter );
-    if( rec.has_flag( flag_AI_TUTORING ) &&
-        ai_models::best_tutor( rec.skill_used, inv, crafter ).second == ai_models::run_speed::slow ) {
-        multiplier *= ai_models::slow_memory_speed;
+    if( rec.has_flag( flag_AI_TUTORING ) ) {
+        const float pace = ai_models::best_tutor( rec.skill_used, inv, crafter ).second;
+        if( pace > 0.0f ) {
+            multiplier *= pace;
+        }
     }
-    if( rec.has_flag( flag_AI_CONSULT ) &&
-        ai_models::best_consultant( rec, inv, crafter ).second == ai_models::run_speed::slow ) {
-        multiplier *= ai_models::slow_memory_speed;
+    if( rec.has_flag( flag_AI_CONSULT ) ) {
+        const float pace = ai_models::best_consultant( rec, inv, crafter ).second;
+        if( pace > 0.0f ) {
+            multiplier *= pace;
+        }
     }
     return multiplier;
 }
@@ -1037,22 +1041,28 @@ bool power_ai_work( Character &crafter, const recipe &rec, const time_duration &
     if( job.model == nullptr ) {
         return true;
     }
-    // The machines within reach that could be running the model as it runs now
-    const std::vector<item_location> hosts = crafter.nearby( [&job, &crafter]( const item * e,
+    // The model runs on the fastest powered machine within reach that can hold it
+    const std::vector<item_location> machines = crafter.nearby( [&crafter]( const item * e,
     const item * ) {
-        return ai_models::can_host( *e, *job.model, job.speed ) &&
-               ai_models::machine_powered( *e, &crafter );
+        return ai_models::machine_powered( *e, &crafter );
     }, PICKUP_RANGE );
     item_location host;
-    for( const item_location &machine : hosts ) {
+    double host_speed = 0.0;
+    for( const item_location &machine : machines ) {
+        const double speed = ai_models::tokens_per_second( *machine, *job.model );
+        if( speed <= 0.0 ) {
+            continue;
+        }
         const units::power draw = machine->type->tool ? machine->type->tool->ai_power_draw : 0_W;
-        if( draw <= 0_W ) {
-            // A running rack or node, which already draws its full power
-            return true;
-        }
-        if( !host || draw < host->type->tool->ai_power_draw ) {
+        const units::power host_draw = host && host->type->tool ? host->type->tool->ai_power_draw : 0_W;
+        if( !host || speed > host_speed || ( speed == host_speed && draw < host_draw ) ) {
             host = machine;
+            host_speed = speed;
         }
+    }
+    // A running rack, rig or node already draws its full power
+    if( host && ( !host->type->tool || host->type->tool->ai_power_draw <= 0_W ) ) {
+        return true;
     }
     if( !host ) {
         return true;
@@ -1797,7 +1807,7 @@ void Character::complete_craft( item &craft, const std::optional<tripoint_bub_ms
     inv->restack( *this );
     if( making.has_flag( flag_AI_CONSULT ) ) {
         // Tell the scripted result which model answered, and how often it is right
-        const std::pair<const item *, ai_models::run_speed> model =
+        const std::pair<const item *, float> model =
             ai_models::best_consultant( making, crafting_inventory(), *this );
         set_value( "ai_consult_model", model.first ? model.first->typeId().str() : std::string() );
         set_value( "ai_consult_accuracy",

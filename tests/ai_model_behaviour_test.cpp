@@ -61,6 +61,7 @@ static const itype_id itype_ai_model_frontier( "ai_model_frontier" );
 static const itype_id itype_ai_model_general( "ai_model_general" );
 static const itype_id itype_ai_model_lab( "ai_model_lab" );
 static const itype_id itype_ai_model_large( "ai_model_large" );
+static const itype_id itype_ai_model_pocket( "ai_model_pocket" );
 static const itype_id itype_ai_model_triage( "ai_model_triage" );
 static const itype_id itype_ai_model_unfiltered( "ai_model_unfiltered" );
 static const itype_id itype_ai_model_vision( "ai_model_vision" );
@@ -70,6 +71,7 @@ static const itype_id itype_backpack( "backpack" );
 static const itype_id itype_battery( "battery" );
 static const itype_id itype_carrot_wild( "carrot_wild" );
 static const itype_id itype_compute_node( "compute_node" );
+static const itype_id itype_compute_node_on( "compute_node_on" );
 static const itype_id itype_compute_node_uncapped( "compute_node_uncapped" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_gaming_pc( "gaming_pc" );
@@ -135,31 +137,57 @@ TEST_CASE( "ai_models_run_only_where_they_fit", "[ai_model]" )
     const item workstation( itype_ai_model_workstation );
     const item large( itype_ai_model_large );
     const item lab( itype_ai_model_lab );
-    using ai_models::run_speed;
 
-    SECTION( "a charged laptop runs a compact model but not a midsize one" ) {
-        const ai_models::machine_memory memory = ai_models::best_machine_memory(
-                    inventory_of( machine_with( itype_laptop, {} ) ), nullptr );
-        CHECK( memory.fast == 16 );
-        CHECK( ai_models::speed_on( general, memory ) == run_speed::fast );
-        CHECK( ai_models::speed_on( workstation, memory ) == run_speed::unavailable );
+    SECTION( "a laptop runs a compact model but not a midsize one" ) {
+        const item laptop( itype_laptop );
+        CHECK( ai_models::tokens_per_second( laptop, general ) > 0.0 );
+        CHECK( ai_models::tokens_per_second( laptop, workstation ) == 0.0 );
     }
     SECTION( "a flat laptop runs nothing" ) {
         item flat( itype_laptop );
         flat.ammo_set( itype_battery, 0 );
-        CHECK( ai_models::best_machine_memory( inventory_of( flat ), nullptr ).fast == 0 );
+        CHECK( ai_models::best_pace( general, inventory_of( flat ), nullptr ) == 0.0f );
     }
-    SECTION( "a gaming computer's overflow memory runs a large model slowly" ) {
-        // 32 GB on the graphics card and 64 GB of system memory
-        const ai_models::machine_memory memory{ 32, 96 };
-        CHECK( ai_models::speed_on( workstation, memory ) == run_speed::fast );
-        CHECK( ai_models::speed_on( large, memory ) == run_speed::slow );
-        CHECK( ai_models::speed_on( lab, memory ) == run_speed::unavailable );
+    SECTION( "a gaming computer holds a large model only by overflowing it into system memory" ) {
+        const item pc( itype_gaming_pc );
+        CHECK( ai_models::tokens_per_second( pc, workstation ) > 0.0 );
+        CHECK( ai_models::tokens_per_second( pc, large ) > 0.0 );
+        CHECK( ai_models::tokens_per_second( pc, lab ) == 0.0 );
     }
-    SECTION( "only a compute node runs the lab model" ) {
-        CHECK( ai_models::speed_on( lab, { 128, 128 } ) == run_speed::unavailable );
-        CHECK( ai_models::speed_on( lab, { 640, 2640 } ) == run_speed::fast );
+    SECTION( "only a compute node or a GPU rig holds the lab model" ) {
+        CHECK( ai_models::tokens_per_second( item( itype_compute_rack_8_on ), lab ) == 0.0 );
+        CHECK( ai_models::tokens_per_second( item( itype_compute_node_on ), lab ) > 0.0 );
+        CHECK( ai_models::tokens_per_second( item( itype_gpu_rig_on ), lab ) > 0.0 );
     }
+}
+
+TEST_CASE( "ai_models_answer_as_fast_as_their_machines_memory_allows", "[ai_model]" )
+{
+    const item pocket( itype_ai_model_pocket );
+    const item workstation( itype_ai_model_workstation );
+    const item large( itype_ai_model_large );
+    const item frontier( itype_ai_model_frontier );
+    const item rack( itype_compute_rack_8_on );
+    // 70% of bandwidth over the memory read for each token
+    CHECK( ai_models::tokens_per_second( item( itype_smart_phone ),
+                                         pocket ) == Approx( 0.7 * 77 / 2 ) );
+    CHECK( ai_models::tokens_per_second( rack, workstation ) == Approx( 0.7 * 200 / 18 ) );
+    // Half of a large model overflows a gaming computer's graphics card into system memory
+    CHECK( ai_models::tokens_per_second( item( itype_gaming_pc ), large ) ==
+           Approx( 0.7 / ( 3 * ( 0.5 / 1792 + 0.5 / 90 ) ) ) );
+    // Only a few of the large model's experts work on each token, so it outruns a smaller dense one
+    CHECK( ai_models::tokens_per_second( rack, large ) > ai_models::tokens_per_second( rack,
+            workstation ) );
+    // Full pace at 50 tokens a second
+    CHECK( ai_models::pace( 25.0 ) == Approx( 0.5f ) );
+    CHECK( ai_models::pace( 500.0 ) == Approx( 1.0f ) );
+    // A GPU rig runs a frontier model at under half pace; a compute node at full pace
+    const float rig = ai_models::pace( ai_models::tokens_per_second( item( itype_gpu_rig_on ),
+                                       frontier ) );
+    CHECK( rig > 0.0f );
+    CHECK( rig < 0.5f );
+    CHECK( ai_models::pace( ai_models::tokens_per_second( item( itype_compute_node_on ),
+                            frontier ) ) == Approx( 1.0f ) );
 }
 
 TEST_CASE( "ai_models_count_as_tools_only_where_they_can_run", "[ai_model]" )
@@ -226,12 +254,21 @@ TEST_CASE( "ai_assist_speeds_up_only_the_computer_share_of_a_task", "[ai_model]"
         itype_ai_model_general
     } ) );
     CHECK( ai_models::assist_multiplier( *recipe_coilgun, filtered, you ) == Approx( 1.0f ) );
-    // The unfiltered model does: 1 / ( 0.85 + 0.15 / 1.6 )
-    const inventory unfiltered = inventory_of( machine_with( itype_compute_rack_8_on, {
+    // The unfiltered model does, on a machine fast enough to keep up: 1 / ( 0.85 + 0.15 / 1.6 )
+    const inventory unfiltered = inventory_of( machine_with( itype_test_ai_machine_big, {
         itype_ai_model_unfiltered
     } ) );
     CHECK( ai_models::assist_multiplier( *recipe_coilgun, unfiltered, you ) ==
            Approx( 1.0f / ( 0.85f + 0.15f / 1.6f ) ) );
+    // On a laptop rack it manages only a fraction of full pace, and gives that share of its help
+    const float rack_pace = ai_models::pace( ai_models::tokens_per_second(
+                                item( itype_compute_rack_8_on ), item( itype_ai_model_unfiltered ) ) );
+    REQUIRE( rack_pace < 1.0f );
+    const inventory on_rack = inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_unfiltered
+    } ) );
+    CHECK( ai_models::assist_multiplier( *recipe_coilgun, on_rack, you ) ==
+           Approx( 1.0f / ( 0.85f + 0.15f / ( 1.0f + 0.6f * rack_pace ) ) ) );
 }
 
 TEST_CASE( "ai_tutoring_teaches_theory_up_to_the_models_limit", "[ai_model]" )
@@ -255,7 +292,7 @@ TEST_CASE( "ai_tutoring_teaches_theory_up_to_the_models_limit", "[ai_model]" )
     CHECK( you.get_skill_level( skill_electronics ) == 0 );
 }
 
-TEST_CASE( "ai_tutoring_slows_when_the_model_overflows_into_slow_memory", "[ai_model]" )
+TEST_CASE( "ai_tutoring_slows_on_a_machine_too_slow_to_keep_up", "[ai_model]" )
 {
     const auto tutoring_speed = []( const itype_id & model ) {
         clear_avatar();
@@ -272,10 +309,17 @@ TEST_CASE( "ai_tutoring_slows_when_the_model_overflows_into_slow_memory", "[ai_m
         you.invalidate_crafting_inventory();
         return you.crafting_speed_multiplier( *recipe_prac_ai_tutoring_electronics );
     };
-    // The workstation model fits the graphics card; the large model overflows into system memory
+    // The workstation model fits the graphics card and keeps up; the large model overflows into
+    // system memory and manages only about 40 tokens a second
+    const item pc( itype_gaming_pc );
+    REQUIRE( ai_models::pace( ai_models::tokens_per_second( pc,
+                              item( itype_ai_model_workstation ) ) ) == Approx( 1.0f ) );
+    const float large_pace = ai_models::pace( ai_models::tokens_per_second( pc,
+                             item( itype_ai_model_large ) ) );
+    REQUIRE( large_pace < 1.0f );
     const float fast = tutoring_speed( itype_ai_model_workstation );
     REQUIRE( fast > 0.0f );
-    CHECK( tutoring_speed( itype_ai_model_large ) == Approx( fast * ai_models::slow_memory_speed ) );
+    CHECK( tutoring_speed( itype_ai_model_large ) == Approx( fast * large_pace ) );
 }
 
 TEST_CASE( "ai_consultations_ask_the_most_accurate_listed_model", "[ai_model]" )
@@ -287,12 +331,12 @@ TEST_CASE( "ai_consultations_ask_the_most_accurate_listed_model", "[ai_model]" )
         itype_ai_model_general, itype_ai_model_triage, itype_ai_model_companion
     } ) );
     // The triage model is more accurate than the general one, and the companion isn't listed
-    const std::pair<const item *, ai_models::run_speed> best =
+    const std::pair<const item *, float> best =
         ai_models::best_consultant( symptoms, inv, you );
     REQUIRE( best.first != nullptr );
     CHECK( best.first->typeId() == itype_ai_model_triage );
     // Companion chat lists only the companion
-    const std::pair<const item *, ai_models::run_speed> chat =
+    const std::pair<const item *, float> chat =
         ai_models::best_consultant( *recipe_prac_ai_chat_companion, inv, you );
     REQUIRE( chat.first != nullptr );
     CHECK( chat.first->typeId() == itype_ai_model_companion );
@@ -322,7 +366,7 @@ TEST_CASE( "ai_consultations_tell_the_result_which_model_answered", "[ai_model]"
     CHECK( accuracy->dbl() == Approx( 95 ) );
 }
 
-TEST_CASE( "ai_consultations_slow_when_the_model_overflows_into_slow_memory", "[ai_model]" )
+TEST_CASE( "ai_consultations_slow_on_a_machine_too_slow_to_keep_up", "[ai_model]" )
 {
     const auto consult_speed = []( const itype_id & machine ) {
         clear_avatar();
@@ -335,8 +379,10 @@ TEST_CASE( "ai_consultations_slow_when_the_model_overflows_into_slow_memory", "[
     };
     const float fast = consult_speed( itype_test_ai_machine_big );
     REQUIRE( fast > 0.0f );
-    CHECK( consult_speed( itype_test_ai_machine_overflow ) == Approx( fast *
-            ai_models::slow_memory_speed ) );
+    const float slow_pace = ai_models::pace( ai_models::tokens_per_second(
+                                item( itype_test_ai_machine_overflow ), item( itype_ai_model_unfiltered ) ) );
+    REQUIRE( slow_pace < 1.0f );
+    CHECK( consult_speed( itype_test_ai_machine_overflow ) == Approx( fast * slow_pace ) );
 }
 
 TEST_CASE( "ai_chat_tolerance_weakens_chats_without_making_you_lonelier", "[ai_model]" )
@@ -453,16 +499,19 @@ TEST_CASE( "unrestricted_ai_models_and_hacking_software_help_with_hacking", "[ai
     CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_compute_rack_8_on, {
         itype_ai_model_general
     } ) ), you ) == Approx( 0.0f ) );
-    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_compute_rack_8_on, {
+    CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_test_ai_machine_big, {
         itype_ai_model_unfiltered
     } ) ), you ) == Approx( 1.0f ) );
     CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_test_ai_machine_big, {
         itype_ai_model_lab
     } ) ), you ) == Approx( 2.0f ) );
-    // A model overflowing into slow memory gives half
+    // A model too slow to keep up gives only part of its help
+    const float slow_pace = ai_models::pace( ai_models::tokens_per_second(
+                                item( itype_test_ai_machine_overflow ), item( itype_ai_model_unfiltered ) ) );
+    REQUIRE( slow_pace < 1.0f );
     CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_test_ai_machine_overflow, {
         itype_ai_model_unfiltered
-    } ) ), you ) == Approx( 0.5f ) );
+    } ) ), you ) == Approx( slow_pace ) );
     // Hacking software helps on its own, and with a model
     CHECK( ai_models::hacking_bonus( inventory_of( machine_with( itype_laptop, {
         itype_software_hacking
@@ -522,24 +571,40 @@ TEST_CASE( "ai_work_draws_power_from_the_machine_running_the_model", "[ai_model]
     clear_map();
     avatar &you = get_avatar();
     REQUIRE( you.wear_item( item( itype_backpack ), false ) );
-    item_location laptop = you.i_add( machine_with( itype_laptop, { itype_ai_model_general } ) );
-    REQUIRE( laptop );
-    you.invalidate_crafting_inventory();
     const recipe &tutoring = *recipe_prac_ai_tutoring_electronics;
-    const int full = laptop->ammo_remaining();
-    REQUIRE( full == 200 );
 
-    SECTION( "half an hour of tutoring at 60 W uses 108 kJ of the laptop's battery" ) {
+    SECTION( "half an hour of tutoring at 60 W uses 108 kJ of a laptop's battery" ) {
+        item_location laptop = you.i_add( machine_with( itype_laptop, { itype_ai_model_general } ) );
+        REQUIRE( laptop );
+        REQUIRE( laptop->ammo_remaining() == 200 );
+        you.invalidate_crafting_inventory();
         CHECK( power_ai_work( you, tutoring, 30_minutes ) );
-        CHECK( laptop->ammo_remaining() == full - 108 );
+        CHECK( laptop->ammo_remaining() == 200 - 108 );
     }
-    SECTION( "a running rack that can run the model already pays its own way" ) {
+    SECTION( "the fastest machine within reach does the work" ) {
+        // The model is on the phone, but the laptop runs it faster
+        item_location phone = you.i_add( machine_with( itype_smart_phone, { itype_ai_model_general } ) );
+        item_location laptop = you.i_add( machine_with( itype_laptop, {} ) );
+        REQUIRE( phone );
+        REQUIRE( laptop );
+        const int phone_charge = phone->ammo_remaining();
+        you.invalidate_crafting_inventory();
+        CHECK( power_ai_work( you, tutoring, 30_minutes ) );
+        CHECK( phone->ammo_remaining() == phone_charge );
+        CHECK( laptop->ammo_remaining() == 200 - 108 );
+    }
+    SECTION( "a faster running rack, which already draws its full power, costs nothing extra" ) {
+        item_location phone = you.i_add( machine_with( itype_smart_phone, { itype_ai_model_general } ) );
+        REQUIRE( phone );
+        const int phone_charge = phone->ammo_remaining();
         you.i_add( machine_with( itype_compute_rack_8_on, {} ) );
         you.invalidate_crafting_inventory();
         CHECK( power_ai_work( you, tutoring, 30_minutes ) );
-        CHECK( laptop->ammo_remaining() == full );
+        CHECK( phone->ammo_remaining() == phone_charge );
     }
     SECTION( "a flat battery stops the work" ) {
+        item_location laptop = you.i_add( machine_with( itype_laptop, { itype_ai_model_general } ) );
+        REQUIRE( laptop );
         laptop->ammo_set( itype_battery, 10 );
         you.invalidate_crafting_inventory();
         CHECK_FALSE( power_ai_work( you, tutoring, 30_minutes ) );
@@ -550,7 +615,7 @@ TEST_CASE( "ai_assistance_draws_power_only_for_its_share_of_the_work", "[ai_mode
 {
     clear_avatar();
     const Character &you = get_player_character();
-    const inventory inv = inventory_of( machine_with( itype_compute_rack_8_on, {
+    const inventory inv = inventory_of( machine_with( itype_test_ai_machine_big, {
         itype_ai_model_unfiltered
     } ) );
     const ai_models::ai_job tutoring = ai_models::current_job( *recipe_prac_ai_tutoring_electronics,
@@ -576,11 +641,19 @@ TEST_CASE( "the_gpu_rig_sits_between_the_racks_and_the_lab_compute_node", "[ai_m
     CHECK( fast == 256 );
     CHECK( total == 512 );
     CHECK( rig.get_quality( qual_COMPUTE_SPEED, false ) == 4 );
-    using ai_models::run_speed;
-    // Large models run at full speed; frontier-scale ones only by spilling into system memory
-    CHECK( ai_models::speed_on( item( itype_ai_model_large ), { fast, total } ) == run_speed::fast );
-    CHECK( ai_models::speed_on( item( itype_ai_model_frontier ), { fast, total } ) == run_speed::slow );
-    CHECK( ai_models::speed_on( item( itype_ai_model_lab ), { fast, total } ) == run_speed::slow );
+    // Large models keep up; frontier-scale ones hold only by spilling into system memory
+    const auto rig_pace = [&rig]( const itype_id & model ) {
+        return ai_models::pace( ai_models::tokens_per_second( rig, item( model ) ) );
+    };
+    CHECK( rig_pace( itype_ai_model_large ) == Approx( 1.0f ) );
+    CHECK( rig_pace( itype_ai_model_frontier ) < 1.0f );
+    CHECK( rig_pace( itype_ai_model_lab ) > 0.0f );
+    // It answers faster than an 8-laptop rack, and slower than a compute node
+    const item workstation( itype_ai_model_workstation );
+    CHECK( ai_models::tokens_per_second( rig, workstation ) >
+           ai_models::tokens_per_second( item( itype_compute_rack_8_on ), workstation ) );
+    CHECK( ai_models::tokens_per_second( rig, workstation ) <
+           ai_models::tokens_per_second( item( itype_compute_node_on ), workstation ) );
     // Switched off, it offers nothing
     CHECK( item( itype_gpu_rig ).get_quality( qual_MODEL_MEMORY, false ) <= 0 );
 }
@@ -616,7 +689,8 @@ TEST_CASE( "locked_phones_cannot_run_ai_models", "[ai_model]" )
     locked.ammo_set( itype_battery );
     locked.force_insert_item( item( itype_ai_model_general ), pocket_type::E_FILE_STORAGE );
     // No memory of its own to run anything on
-    CHECK( ai_models::best_machine_memory( inventory_of( locked ), &you ).total == 0 );
+    CHECK( ai_models::best_pace( item( itype_ai_model_general ), inventory_of( locked ),
+                                 &you ) == 0.0f );
     // And a laptop beside it can't reach the model locked inside
     inventory inv = inventory_of( locked );
     inv.add_item( machine_with( itype_laptop, {} ) );

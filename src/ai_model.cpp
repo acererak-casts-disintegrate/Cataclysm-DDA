@@ -25,6 +25,8 @@
 
 static const itype_id itype_software_hacking( "software_hacking" );
 
+static const quality_id qual_MODEL_BANDWIDTH( "MODEL_BANDWIDTH" );
+static const quality_id qual_MODEL_BANDWIDTH_SPILL( "MODEL_BANDWIDTH_SPILL" );
 static const quality_id qual_MODEL_MEMORY( "MODEL_MEMORY" );
 static const quality_id qual_MODEL_MEMORY_SPILL( "MODEL_MEMORY_SPILL" );
 
@@ -64,6 +66,7 @@ void islot_ai_model::deserialize( const JsonObject &item_jo )
     optional( jo, was_loaded, "accuracy", accuracy, 50 );
     optional( jo, was_loaded, "vision", vision, false );
     optional( jo, was_loaded, "hacking", hacking, 0 );
+    optional( jo, was_loaded, "active_memory", active_memory, 0.0 );
 }
 
 namespace ai_models
@@ -75,48 +78,56 @@ bool machine_powered( const item &machine, const Character *who )
     return machine.ammo_required() == 0 || machine.ammo_sufficient( who );
 }
 
-bool can_host( const item &machine, const item &model, run_speed speed )
-{
-    const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
-    if( fast <= 0 || machine.is_broken() || speed == run_speed::unavailable ) {
-        return false;
-    }
-    const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
-    return speed_on( model, machine_memory{ fast, fast + spill } ) >= speed;
-}
-
-machine_memory best_machine_memory( const inventory &inv, const Character *who )
-{
-    machine_memory best;
-    for( const std::list<item> *stack : inv.const_slice() ) {
-        const item &machine = stack->front();
-        const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
-        if( fast <= 0 || machine.is_broken() || !machine_powered( machine, who ) ) {
-            continue;
-        }
-        const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
-        best.fast = std::max( best.fast, fast );
-        best.total = std::max( best.total, fast + spill );
-    }
-    return best;
-}
-
 double memory_needed( const item &model )
 {
     // 1 GB is 1000 * 1000 KB
     return static_cast<double>( model.ememory_size().value() ) / 1000000.0;
 }
 
-run_speed speed_on( const item &model, const machine_memory &memory )
+double memory_read_per_token( const item &model )
 {
+    const double active = model.type->ai_model ? model.type->ai_model->active_memory : 0.0;
+    return active > 0.0 ? active : memory_needed( model );
+}
+
+double tokens_per_second( const item &machine, const item &model )
+{
+    const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
+    if( fast <= 0 || machine.is_broken() ) {
+        return 0.0;
+    }
+    const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
     const double needed = memory_needed( model );
-    if( needed <= memory.fast ) {
-        return run_speed::fast;
+    if( needed > fast + spill ) {
+        return 0.0;
     }
-    if( needed <= memory.total ) {
-        return run_speed::slow;
+    const double fast_bandwidth = std::max( 1, machine.get_quality( qual_MODEL_BANDWIDTH, false ) );
+    const double spill_bandwidth = std::max( 1, machine.get_quality( qual_MODEL_BANDWIDTH_SPILL,
+                                   false ) );
+    // Each token reads its share of the model from fast memory and the rest from slow memory
+    const double spilled = needed > fast ? ( needed - fast ) / needed : 0.0;
+    const double seconds_per_token = memory_read_per_token( model ) *
+                                     ( ( 1.0 - spilled ) / fast_bandwidth + spilled / spill_bandwidth );
+    return bandwidth_efficiency / seconds_per_token;
+}
+
+float pace( double tokens_per_second )
+{
+    return static_cast<float>( std::clamp( tokens_per_second / full_pace_tokens_per_second, 0.0,
+                                           1.0 ) );
+}
+
+float best_pace( const item &model, const inventory &inv, const Character *who )
+{
+    float best = 0.0f;
+    for( const std::list<item> *stack : inv.const_slice() ) {
+        const item &machine = stack->front();
+        if( machine.get_quality( qual_MODEL_MEMORY, false ) <= 0 || !machine_powered( machine, who ) ) {
+            continue;
+        }
+        best = std::max( best, pace( tokens_per_second( machine, model ) ) );
     }
-    return run_speed::unavailable;
+    return best;
 }
 
 bool files_readable( const item &device )
@@ -126,14 +137,10 @@ bool files_readable( const item &device )
     } ).empty();
 }
 
-std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory &inv,
+std::vector<std::pair<const item *, float>> runnable_models( const inventory &inv,
         const Character &who )
 {
-    std::vector<std::pair<const item *, run_speed>> models;
-    const machine_memory memory = best_machine_memory( inv, &who );
-    if( memory.total <= 0 ) {
-        return models;
-    }
+    std::vector<std::pair<const item *, float>> models;
     for( const std::list<item> *stack : inv.const_slice() ) {
         const item &device = stack->front();
         if( !device.is_estorage() || device.is_broken_on_active() || !device.ammo_sufficient( &who ) ||
@@ -144,9 +151,9 @@ std::vector<std::pair<const item *, run_speed>> runnable_models( const inventory
             if( !file->type->ai_model ) {
                 continue;
             }
-            const run_speed speed = speed_on( *file, memory );
-            if( speed != run_speed::unavailable ) {
-                models.emplace_back( file, speed );
+            const float model_pace = best_pace( *file, inv, &who );
+            if( model_pace > 0.0f ) {
+                models.emplace_back( file, model_pace );
             }
         }
     }
@@ -176,7 +183,7 @@ std::vector<std::pair<const recipe *, int>> referenced_recipes( const inventory 
         const Character &who )
 {
     std::vector<std::pair<const recipe *, int>> result;
-    const std::vector<std::pair<const item *, run_speed>> models = runnable_models( inv, who );
+    const std::vector<std::pair<const item *, float>> models = runnable_models( inv, who );
     if( models.empty() ) {
         return result;
     }
@@ -188,7 +195,7 @@ std::vector<std::pair<const recipe *, int>> referenced_recipes( const inventory 
         }
         // The lowest skill any of the models can coach the crafter through it at
         int needed = INT_MAX;
-        for( const std::pair<const item *, run_speed> &model : models ) {
+        for( const std::pair<const item *, float> &model : models ) {
             if( knows( *model.first, rec ) ) {
                 needed = std::min( needed, std::max( 0, rec.difficulty - model.first->type->ai_model->coaching ) );
             }
@@ -201,22 +208,19 @@ std::vector<std::pair<const recipe *, int>> referenced_recipes( const inventory 
 }
 
 // The model that speeds up @p rec's computer-work share most, and by how much
-static std::pair<std::pair<const item *, run_speed>, float> best_assistant( const recipe &rec,
+static std::pair<std::pair<const item *, float>, float> best_assistant( const recipe &rec,
         const inventory &inv, const Character &who )
 {
-    std::pair<std::pair<const item *, run_speed>, float> best( { nullptr, run_speed::unavailable },
-            1.0f );
+    std::pair<std::pair<const item *, float>, float> best( { nullptr, 0.0f }, 1.0f );
     if( rec.ai_assist <= 0.0f ) {
         return best;
     }
-    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+    for( const std::pair<const item *, float> &model : runnable_models( inv, who ) ) {
         if( refuses( *model.first, rec ) ) {
             continue;
         }
-        float assist = model.first->type->ai_model->assist;
-        if( model.second == run_speed::slow ) {
-            assist = 1.0f + ( assist - 1.0f ) * slow_memory_speed;
-        }
+        // A model too slow to keep up gives only part of its help
+        const float assist = 1.0f + ( model.first->type->ai_model->assist - 1.0f ) * model.second;
         if( assist > best.second ) {
             best = { model, assist };
         }
@@ -235,12 +239,12 @@ float assist_multiplier( const recipe &rec, const inventory &inv, const Characte
     return 1.0f / ( ( 1.0f - share ) + share / best );
 }
 
-std::pair<const item *, run_speed> best_tutor_model( const skill_id &skill, const inventory &inv,
+std::pair<const item *, float> best_tutor_model( const skill_id &skill, const inventory &inv,
         const Character &who )
 {
-    std::pair<const item *, run_speed> best( nullptr, run_speed::unavailable );
+    std::pair<const item *, float> best( nullptr, 0.0f );
     int best_cap = 0;
-    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+    for( const std::pair<const item *, float> &model : runnable_models( inv, who ) ) {
         const std::map<skill_id, int> &tutors = model.first->type->ai_model->tutors;
         const auto iter = tutors.find( skill );
         if( iter == tutors.end() ) {
@@ -255,12 +259,12 @@ std::pair<const item *, run_speed> best_tutor_model( const skill_id &skill, cons
     return best;
 }
 
-std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
-                                      const Character &who )
+std::pair<int, float> best_tutor( const skill_id &skill, const inventory &inv,
+                                  const Character &who )
 {
-    const std::pair<const item *, run_speed> model = best_tutor_model( skill, inv, who );
+    const std::pair<const item *, float> model = best_tutor_model( skill, inv, who );
     if( model.first == nullptr ) {
-        return { 0, run_speed::unavailable };
+        return { 0, 0.0f };
     }
     return { model.first->type->ai_model->tutors.at( skill ), model.second };
 }
@@ -269,15 +273,15 @@ ai_job current_job( const recipe &rec, const inventory &inv, const Character &wh
 {
     ai_job job;
     if( rec.has_flag( "AI_TUTORING" ) ) {
-        std::tie( job.model, job.speed ) = best_tutor_model( rec.skill_used, inv, who );
+        std::tie( job.model, job.pace ) = best_tutor_model( rec.skill_used, inv, who );
         job.duty = 1.0f;
     } else if( rec.has_flag( "AI_CONSULT" ) ) {
-        std::tie( job.model, job.speed ) = best_consultant( rec, inv, who );
+        std::tie( job.model, job.pace ) = best_consultant( rec, inv, who );
         job.duty = 1.0f;
     } else if( rec.ai_assist > 0.0f ) {
-        const std::pair<std::pair<const item *, run_speed>, float> best = best_assistant( rec, inv, who );
+        const std::pair<std::pair<const item *, float>, float> best = best_assistant( rec, inv, who );
         if( best.second > 1.0f ) {
-            std::tie( job.model, job.speed ) = best.first;
+            std::tie( job.model, job.pace ) = best.first;
             // The model works only through the computer-work share, which it has sped up
             const float share = std::min( rec.ai_assist, 1.0f );
             job.duty = ( share / best.second ) / ( ( 1.0f - share ) + share / best.second );
@@ -296,7 +300,7 @@ int tutoring_cap( const recipe &rec, const inventory &inv, const Character &who 
     return std::min( limit, best_tutor( rec.skill_used, inv, who ).first );
 }
 
-std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inventory &inv,
+std::pair<const item *, float> best_consultant( const recipe &rec, const inventory &inv,
         const Character &who )
 {
     std::set<itype_id> listed;
@@ -305,8 +309,8 @@ std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inv
             listed.insert( tool.type );
         }
     }
-    std::pair<const item *, run_speed> best( nullptr, run_speed::unavailable );
-    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
+    std::pair<const item *, float> best( nullptr, 0.0f );
+    for( const std::pair<const item *, float> &model : runnable_models( inv, who ) ) {
         if( listed.count( model.first->typeId() ) == 0 || refuses( *model.first, rec ) ) {
             continue;
         }
@@ -326,12 +330,9 @@ std::pair<const item *, run_speed> best_consultant( const recipe &rec, const inv
 float hacking_bonus( const inventory &inv, const Character &who )
 {
     float best = 0.0f;
-    for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
-        float bonus = model.first->type->ai_model->hacking;
-        if( model.second == run_speed::slow ) {
-            bonus /= 2.0f;
-        }
-        best = std::max( best, bonus );
+    for( const std::pair<const item *, float> &model : runnable_models( inv, who ) ) {
+        // A model too slow to keep up gives only part of its help
+        best = std::max( best, model.first->type->ai_model->hacking * model.second );
     }
     if( inv.has_tools( itype_software_hacking, 1 ) ) {
         best += 1.0f;

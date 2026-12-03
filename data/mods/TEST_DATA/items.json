@@ -5586,7 +5586,7 @@
     "color": "dark_gray",
     "weight": "1 kg",
     "volume": "1 L",
-    "qualities": [ [ "MODEL_MEMORY", 8 ], [ "MODEL_MEMORY_SPILL", 40 ] ],
+    "qualities": [ [ "MODEL_MEMORY", 8 ], [ "MODEL_MEMORY_SPILL", 40 ], [ "MODEL_BANDWIDTH", 1000 ], [ "MODEL_BANDWIDTH_SPILL", 50 ] ],
     "pocket_data": [
       {
         "pocket_type": "E_FILE_STORAGE",
@@ -5608,7 +5608,7 @@
     "color": "dark_gray",
     "weight": "1 kg",
     "volume": "1 L",
-    "qualities": [ [ "MODEL_MEMORY", 1024 ] ],
+    "qualities": [ [ "MODEL_MEMORY", 1024 ], [ "MODEL_BANDWIDTH", 100000 ] ],
     "pocket_data": [
       {
         "pocket_type": "E_FILE_STORAGE",

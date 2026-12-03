@@ -6,6 +6,7 @@
 #include "calendar.h"
 #include "cata_catch.h"
 #include "item.h"
+#include "item_factory.h"
 #include "item_group.h"
 #include "itype.h"
 #include "type_id.h"
@@ -24,6 +25,8 @@ static const itype_id itype_smart_phone( "smart_phone" );
 
 static const item_group_id Item_spawn_data_compute_node_files( "compute_node_files" );
 
+static const quality_id qual_MODEL_BANDWIDTH( "MODEL_BANDWIDTH" );
+static const quality_id qual_MODEL_BANDWIDTH_SPILL( "MODEL_BANDWIDTH_SPILL" );
 static const quality_id qual_MODEL_MEMORY( "MODEL_MEMORY" );
 static const quality_id qual_MODEL_MEMORY_SPILL( "MODEL_MEMORY_SPILL" );
 
@@ -111,5 +114,23 @@ TEST_CASE( "frontier_models_turn_up_outside_lab_compute_nodes", "[ai_model]" )
          } ) {
         CAPTURE( group );
         CHECK( item_group::group_contains_item( item_group_id( group ), itype_ai_model_frontier ) );
+    }
+}
+
+TEST_CASE( "every_machine_with_model_memory_has_a_bandwidth_for_it", "[ai_model]" )
+{
+    for( const itype *type : item_controller->all() ) {
+        const auto level = [type]( const quality_id & qual ) {
+            const auto iter = type->qualities.find( qual );
+            return iter == type->qualities.end() ? 0 : iter->second;
+        };
+        if( level( qual_MODEL_MEMORY ) <= 0 ) {
+            continue;
+        }
+        CAPTURE( type->get_id().str() );
+        CHECK( level( qual_MODEL_BANDWIDTH ) > 0 );
+        if( level( qual_MODEL_MEMORY_SPILL ) > 0 ) {
+            CHECK( level( qual_MODEL_BANDWIDTH_SPILL ) > 0 );
+        }
     }
 }

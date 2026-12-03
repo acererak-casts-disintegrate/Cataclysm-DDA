@@ -1117,20 +1117,17 @@ const itype_bin &inventory::get_binned_items() const
 
     binned_items.clear();
 
-    // AI model files only count as tools if a machine here can run them
-    const ai_models::machine_memory model_memory = ai_models::best_machine_memory( *this, crafter );
-
     // HACK: Hack warning
     inventory *this_nonconst = const_cast<inventory *>( this );
-    this_nonconst->visit_items( [ this, &model_memory ]( item * e, item * ) {
+    this_nonconst->visit_items( [ this ]( item * e, item * ) {
         binned_items[ e->typeId() ].push_back( e );
         // Files on a locked device can't be used
         if( !ai_models::files_readable( *e ) ) {
             return VisitResponse::NEXT;
         }
         for( const item *it : e->softwares() ) {
-            if( it->type->ai_model &&
-                ai_models::speed_on( *it, model_memory ) == ai_models::run_speed::unavailable ) {
+            // AI model files only count as tools if a machine here can run them
+            if( it->type->ai_model && ai_models::best_pace( *it, *this, crafter ) <= 0.0f ) {
                 continue;
             }
             binned_items[it->typeId()].push_back( it );

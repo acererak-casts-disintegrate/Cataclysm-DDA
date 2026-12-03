@@ -1364,9 +1364,9 @@ See [Character](#character)
 - ```NEED_FULL_MAGAZINE``` If this recipe requires magazines, it needs one that is full.
 - ```NO_RESIZE``` This clothes you crafted spawn unfitted
 - ```SECRET``` Not automatically learned at character creation time based on high skill levels.
-- ```AI_CONSULT``` Practice recipe that consults an AI model: of the runnable AI models its tools list that don't refuse it, it uses the most accurate (then the fastest), runs at a fifth of the speed if that model only fits by overflowing into slow memory, and trains no skill.  Before its `result_eocs` run, the crafter's `ai_consult_model` variable holds that model's item id and `ai_consult_accuracy` its `accuracy` (both empty or 0 if no model could run by the time it finished).
+- ```AI_CONSULT``` Practice recipe that consults an AI model: of the runnable AI models its tools list that don't refuse it, it uses the most accurate (then the fastest), runs at that model's pace (see `MODEL_BANDWIDTH`), and trains no skill.  Before its `result_eocs` run, the crafter's `ai_consult_model` variable holds that model's item id and `ai_consult_accuracy` its `accuracy` (both empty or 0 if no model could run by the time it finished).
 - ```AI_VISION``` Every AI model an `AI_CONSULT` recipe lists must read images (`"vision": true`); checked at load.
-- ```AI_TUTORING``` Practice recipe taught by an AI model: it trains theoretical knowledge, as reading does, up to the tutoring limit of the best AI model a machine within reach can run, and runs at a fifth of the speed if that model only fits by overflowing into slow memory.
+- ```AI_TUTORING``` Practice recipe taught by an AI model: it trains theoretical knowledge, as reading does, up to the tutoring limit of the best AI model a machine within reach can run (reaching the recipe's `skill_limit` at most), at that model's pace.
 - ```RESTRICTED_KNOWLEDGE``` AI models with refusals will not act as a reference for, or speed up, this recipe (used for explosive chemistry, illegal drugs and offensive hacking; weapons and ammunition are refused by category).
 - ```AFFECTED_BY_PAIN``` 1 unit of pain decreases the speed of craft for 1%. Recommended to not use in vanilla recipes
 - ```NO_MANIP``` Manipulation score do not affect crafting this recipe

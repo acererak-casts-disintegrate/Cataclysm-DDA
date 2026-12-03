@@ -910,7 +910,7 @@ Gun mods can be defined like this:
 "power_draw": "50 mW",     // Energy consumption per second
 "ai_power_draw": "60 W",   // Energy consumption per second while an AI model runs on this machine for a craft (AI tutoring, consultations, the computer-work share of ai_assist recipes); leave unset for machines that draw their full power whenever they are switched on
 "max_operating_temperature": 35, // optional; degrees Celsius.  While active, the tool reverts to revert_to when the coolest air around it (its own tile or an adjacent passable tile, counting weather, underground temperature, fires and hot or cold air, including any it emits itself) is hotter than this.  Requires revert_to
-// Items with the AI_MODEL subtype are offline AI models.  The memory they need to run is their file's ememory_size, and a machine within reach needs that much MODEL_MEMORY (or MODEL_MEMORY plus MODEL_MEMORY_SPILL, which runs it slowly).
+// Items with the AI_MODEL subtype are offline AI models.  The memory they need to run is their file's ememory_size, and a machine within reach needs that much MODEL_MEMORY (or MODEL_MEMORY plus MODEL_MEMORY_SPILL, which runs it more slowly) and a MODEL_BANDWIDTH.
 "ai_model": {
   "coaching": 1,              // How many levels below a recipe's difficulty the model can coach a crafter through it
   "assist": 1.6,              // Speed-up of the computer-work share of "ai_assist" recipes
@@ -919,8 +919,12 @@ Gun mods can be defined like this:
   "tutors": { "electronics": 3 }, // Highest theoretical knowledge level it can tutor each skill to
   "accuracy": 80,             // Percent chance each judgement it makes in an AI_CONSULT recipe is right (default 50)
   "vision": false,            // Whether it reads images as well as text, as AI_VISION recipes require (default false)
-  "hacking": 0                // Skill levels it adds to electrohack and terminal hacking, halved if it only fits in slow memory (default 0)
+  "hacking": 0,               // Skill levels it adds to electrohack and terminal hacking, scaled by its pace (default 0)
+  "active_memory": 3          // GB read for each token generated: for a model made of many experts, only those working on each token (default: the whole ememory_size)
 },
+// A model's pace is the tokens per second its fastest powered machine within reach generates, divided by 50 and capped at 1.  Tokens per second are 0.7 x the machine's
+// MODEL_BANDWIDTH (GB/s) over active_memory, reading the share of the model that overflows into MODEL_MEMORY_SPILL at MODEL_BANDWIDTH_SPILL instead.  Pace scales AI tutoring and
+// consultation speed, how much of its "assist" a model gives, and its "hacking".
 "revert_to": "torch_done", // Transforms into item when charges are expended
 "revert_msg": "The torch fades out.", // Message, that would be printed, when revert_to is used
 "sub": "hotplate",         // optional; this tool has the same functions as another tool
