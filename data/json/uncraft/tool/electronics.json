@@ -89,5 +89,51 @@
       [ [ "scrap_aluminum", 4 ] ],
       [ [ "plastic_chunk", 2 ] ]
     ]
+  },
+  {
+    "result": "compute_node",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "skill_used": "electronics",
+    "difficulty": 3,
+    "time": "3 h",
+    "//": "A DGX H100-class server: two server processors, 32 memory sticks, six power supplies, twelve fans, switch and network boards, drives and a steel case.  Its eight accelerator modules only work on their own baseboard, so they come apart as scrap.",
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
+    "components": [
+      [ [ "processor", 2 ] ],
+      [ [ "RAM", 32 ] ],
+      [ [ "power_supply", 6 ] ],
+      [ [ "motor_tiny", 12 ] ],
+      [ [ "circuit", 12 ] ],
+      [ [ "e_scrap", 24 ] ],
+      [ [ "cable", 40 ] ],
+      [ [ "scrap_copper", 40 ] ],
+      [ [ "scrap_aluminum", 100 ] ],
+      [ [ "steel_chunk", 100 ] ],
+      [ [ "sheet_metal", 6 ] ]
+    ]
+  },
+  {
+    "result": "compute_node_uncapped",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "skill_used": "electronics",
+    "difficulty": 3,
+    "time": "3 h",
+    "//": "A DGX H100-class server: two server processors, 32 memory sticks, six power supplies, twelve fans, switch and network boards, drives and a steel case.  Its eight accelerator modules only work on their own baseboard, so they come apart as scrap.",
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
+    "components": [
+      [ [ "processor", 2 ] ],
+      [ [ "RAM", 32 ] ],
+      [ [ "power_supply", 6 ] ],
+      [ [ "motor_tiny", 12 ] ],
+      [ [ "circuit", 12 ] ],
+      [ [ "e_scrap", 24 ] ],
+      [ [ "cable", 40 ] ],
+      [ [ "scrap_copper", 40 ] ],
+      [ [ "scrap_aluminum", 100 ] ],
+      [ [ "steel_chunk", 100 ] ],
+      [ [ "sheet_metal", 6 ] ]
+    ]
   }
 ]

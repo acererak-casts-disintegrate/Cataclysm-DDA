@@ -7,6 +7,8 @@
 class Character;
 class item;
 class item_components;
+class recipe;
+class time_duration;
 template <typename E> struct enum_traits;
 
 enum class craft_flags : int {
@@ -35,4 +37,12 @@ void drop_or_handle( const item &newit, Character &p );
  * @return the number of files left on @p sources.
  */
 int move_efiles_onto( item &target, item_components &sources );
+
+/**
+ * Draws the power an AI model uses over @p elapsed of crafting @p rec from the machine running it,
+ * if that is a phone, laptop or desktop: running racks and compute nodes already draw their full
+ * power while switched on.
+ * @return false if the machine ran out of power, which stops the craft.
+ */
+bool power_ai_work( Character &crafter, const recipe &rec, const time_duration &elapsed );
 #endif // CATA_SRC_CRAFTING_H

@@ -70,7 +70,7 @@
       ],
       "palettes": [ "microlab_generic" ],
       "terrain": { "P": "t_carpet_concrete_red", "É": "t_card_science_mu" },
-      "furniture": { "Z": "f_server", ":": "f_xedra_antenna", "Ú": "f_melchior_unit" },
+      "furniture": { "Z": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ], ":": "f_xedra_antenna", "Ú": "f_melchior_unit" },
       "item": { "d": { "item": "msu14_password", "chance": 10 } },
       "computers": { "9": { "name": "MSU 14 Unit", "eocs": [ "EOC_MSU14_COMPUTER" ], "chat_topics": [ "MSU14_START" ] } }
     }

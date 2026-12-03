@@ -710,5 +710,33 @@
     "flags": [ "MERGE_EFILES", "NO_BENCH" ],
     "tools": [ [ [ "laptop", 5 ] ] ],
     "components": [ [ [ "compute_node_uncapped", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "result": "gpu_rig",
+    "category": "CC_ELECTRONIC",
+    "subcategory": "CSC_ELECTRONIC_TOOLS",
+    "skill_used": "electronics",
+    "skills_required": [ "computer", 5 ],
+    "difficulty": 7,
+    "time": "8 h",
+    "reversible": { "time": "3 h" },
+    "autolearn": [ [ "electronics", 8 ], [ "computer", 6 ] ],
+    "book_learn": [ [ "advanced_electronics", 6 ], [ "computer_science", 6 ] ],
+    "//": "Eight graphics cards on riser cables; a workstation motherboard (circuits and a processor) with 32 memory sticks (256 GB on a gaming computer's scale of 8 GB a stick); four power supplies; an open frame of steel pipe.",
+    "using": [ [ "soldering_standard", 40 ] ],
+    "proficiencies": [ { "proficiency": "prof_elec_soldering" }, { "proficiency": "prof_elec_circuits" } ],
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 }, { "id": "SAW_M", "level": 1 } ],
+    "components": [
+      [ [ "graphics_card", 8 ] ],
+      [ [ "RAM", 32 ] ],
+      [ [ "processor", 1 ] ],
+      [ [ "circuit", 4 ] ],
+      [ [ "power_supply", 4 ] ],
+      [ [ "pipe", 12 ] ],
+      [ [ "pipe_fittings", 4 ] ],
+      [ [ "cable", 60 ] ]
+    ]
   }
 ]

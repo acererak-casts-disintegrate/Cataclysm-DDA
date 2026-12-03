@@ -94,7 +94,7 @@
       },
       "furniture": {
         "A": "f_counter",
-        "M": "f_server",
+        "M": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ],
         ":": "f_xedra_antenna",
         "Ñ": "f_locker",
         "H": "f_table",

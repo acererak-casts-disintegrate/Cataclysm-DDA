@@ -3336,6 +3336,8 @@ void islot_tool::deserialize( const JsonObject &jo )
     optional( jo, was_loaded, "turns_per_charge", turns_per_charge, not_negative, 0 );
     optional( jo, was_loaded, "fuel_efficiency", fuel_efficiency, numeric_bound_reader{-1.0f}, -1.0f );
     optional( jo, was_loaded, "power_draw", power_draw, units_bound_reader<units::power> { 0_W }, 0_W );
+    optional( jo, was_loaded, "ai_power_draw", ai_power_draw, units_bound_reader<units::power> { 0_W },
+              0_W );
     if( jo.has_member( "max_operating_temperature" ) ) {
         // Degrees Celsius
         max_operating_temp = units::from_celsius( jo.get_float( "max_operating_temperature" ) );

@@ -291,6 +291,22 @@
     "qty": 80
   },
   {
+    "id": "emit_gpu_rig_heat",
+    "type": "emit",
+    "//": "3.5 kW of waste heat, on the racks' scale of 10 per 100 W",
+    "field": "fd_hot_air2",
+    "intensity": 3,
+    "qty": 350
+  },
+  {
+    "id": "emit_spot_cooler",
+    "type": "emit",
+    "//": "3.5 kW of cooling, on the computers' scale of 10 per 100 W: as strong as the vehicle cooler (-20 F at full intensity), spread as widely as a GPU rig's heat",
+    "field": "fd_cold_air2",
+    "intensity": 3,
+    "qty": 350
+  },
+  {
     "id": "emit_heater_vehicle",
     "type": "emit",
     "field": "fd_hot_air2",

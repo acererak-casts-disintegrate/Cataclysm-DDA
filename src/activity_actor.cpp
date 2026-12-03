@@ -37,6 +37,7 @@
 #include "contents_change_handler.h"
 #include "coordinates.h"
 #include "craft_command.h"
+#include "crafting.h"
 #include "creature.h"
 #include "creature_tracker.h"
 #include "debug.h"
@@ -4258,7 +4259,11 @@ void craft_activity_actor::do_turn( player_activity &act, Character &crafter )
     }
 
     if( five_percent_steps > 0 ) {
-        if( !crafter.craft_consume_tools( craft, five_percent_steps, false ) ) {
+        // Real time spent on these steps at the current speed: divide by 100 for seconds, 20 for 5%
+        const time_duration steps_time = time_duration::from_seconds( cur_total_moves / 2000 ) *
+                                         five_percent_steps;
+        if( !crafter.craft_consume_tools( craft, five_percent_steps, false ) ||
+            !power_ai_work( crafter, rec, steps_time ) ) {
             // So we don't skip over any tool comsuption
             craft.item_counter -= craft.item_counter % 500000 + 1;
             craft.erase_var( "crafter" );

@@ -279,7 +279,7 @@
       "Z": "f_control_station",
       "₸": "f_machinery_electronic",
       "≠": [ "f_foot_locker", "f_foot_locker_aluminum" ],
-      "Ø": "f_server",
+      "Ø": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ],
       "ɜ": "f_standing_tank",
       "Æ": "f_55gal_firebarrel",
       "ʉ": "f_arcfurnace_empty",

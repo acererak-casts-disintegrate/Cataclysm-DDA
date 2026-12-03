@@ -34,6 +34,8 @@
     "subtypes": [ "TOOL" ],
     "name": { "str": "smartphone" },
     "qualities": [ [ "MODEL_MEMORY", 8 ] ],
+    "//ai": "Phones run small models on their neural processors at a few watts.",
+    "ai_power_draw": "8 W",
     "material": [ { "type": "aluminum", "portion": 75 }, { "type": "plastic", "portion": 25 } ],
     "charges_per_use": 1,
     "etransfer_rate": "30 MB",
@@ -594,6 +596,8 @@
     "subtypes": [ "TOOL" ],
     "category": "tools",
     "qualities": [ [ "MODEL_MEMORY", 16 ] ],
+    "//ai": "A laptop's graphics chip at full load running a model: discrete-GPU laptops draw 35-150 W, so a full battery lasts about an hour.",
+    "ai_power_draw": "60 W",
     "name": { "str": "laptop computer" },
     "description": "A portable computer, a ubiquitous tool both before and after the cataclysm.  While you no longer have internet access, you still can load it with books and other useful software.",
     "//": "https://www.amazon.com/dp/B0D6Z664QC, battery is FRANGWAT01",
@@ -952,6 +956,89 @@
     ]
   },
   {
+    "id": "gpu_rig",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "tools",
+    "name": { "str": "GPU compute rig" },
+    "description": "Eight graphics cards on riser cables along an open frame of steel pipe, wired to a workstation motherboard with 256 GB of memory and fed by four power supplies.  The cards hold 256 GB between them, enough to run all but the very largest AI models at full speed, and those can spill over into the system memory, though they then run at a crawl.  It is the most powerful computer a survivor can build.  It draws about 3.5 kW and has no battery, so it runs only while plugged into a power source that can supply that, and it shuts itself down if the air it draws in gets hotter than 35 degrees Celsius; its own heat counts, so on a warm day it needs a cooler beside it or a cool basement.  Activate it to power it up.",
+    "//": "Eight 32 GB flagship graphics cards (575 W stock) power-limited to about 400 W each, plus about 300 W for the rest, on 256 GB of system memory: as hobbyists and small labs built for local AI before the Cataclysm.  Data-centre accelerators like a compute node's only work on their own baseboard, so this is as far as crafting goes.",
+    "symbol": "#",
+    "color": "dark_gray",
+    "price": "40000 USD",
+    "price_postapoc": "60 USD",
+    "weight": "35 kg",
+    "volume": "120 L",
+    "longest_side": "80 cm",
+    "material": [ { "type": "steel", "portion": 50 }, { "type": "aluminum", "portion": 25 }, { "type": "plastic", "portion": 25 } ],
+    "to_hit": { "grip": "none", "length": "long", "surface": "any", "balance": "clumsy" },
+    "melee_damage": { "bash": 12 },
+    "charges_per_use": 1,
+    "etransfer_rate": "100 MB",
+    "e_port": "laptop",
+    "tool_ammo": [ "battery" ],
+    "flags": [ "NO_UNLOAD", "NO_RELOAD", "WATER_BREAK", "ELECTRONIC", "ALLOWS_REMOTE_USE" ],
+    "faults": [ { "fault_group": "electronic_general" } ],
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "target": "gpu_rig_on",
+        "msg": "You power up the rig.  Its graphics card fans whine up to full speed.",
+        "active": true,
+        "menu_text": "Power up",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "4000 W" }
+    ],
+    "pocket_data": [
+      {
+        "pocket_type": "E_FILE_STORAGE",
+        "rigid": true,
+        "max_contains_volume": "1 ml",
+        "max_contains_weight": "1 g",
+        "weight_multiplier": 0.0,
+        "ememory_max": "8 TB"
+      }
+    ]
+  },
+  {
+    "id": "gpu_rig_on",
+    "copy-from": "gpu_rig",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "GPU compute rig (on)", "str_pl": "GPU compute rigs (on)" },
+    "description": "An open-frame rig of eight graphics cards, running.  Its fans whine and blow hot air in every direction.  Activate it to shut it down.",
+    "//1": "No battery, like the compute node: 7 kJ every 2 seconds is 3.5 kW straight from a linked grid or vehicle.",
+    "turns_per_charge": 2,
+    "charges_per_use": 7,
+    "emits": [ "emit_gpu_rig_heat" ],
+    "revert_to": "gpu_rig",
+    "qualities": [ [ "COMPUTE_SPEED", 4 ], [ "MODEL_MEMORY", 256 ], [ "MODEL_MEMORY_SPILL", 256 ] ],
+    "//2": "COMPUTE_SPEED between the 8-laptop rack (2) and the power-capped compute node (10).  256 GB on the cards and 256 GB of system memory: frontier-scale (512 GB) models only run slowly.",
+    "max_operating_temperature": 35,
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_gpu_rig_fans",
+          "effect": [ { "npc_make_sound": "the whine of graphics card fans.", "type": "background", "volume": 6, "ambient": true } ]
+        }
+      ]
+    },
+    "extend": { "flags": [ "LIGHT_1", "TRADER_AVOID" ] },
+    "use_action": [
+      "E_FILE_DEVICE",
+      {
+        "ammo_scale": 0,
+        "target": "gpu_rig",
+        "msg": "You shut down the rig.",
+        "menu_text": "Shut down",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "4000 W" }
+    ]
+  },
+  {
     "id": "office_pc",
     "type": "ITEM",
     "subtypes": [ "TOOL" ],
@@ -976,6 +1063,8 @@
     "melee_damage": { "bash": 8 },
     "sub": "laptop",
     "qualities": [ [ "MODEL_MEMORY", 16 ] ],
+    "//ai": "Running a model on its processor and integrated graphics keeps it near full load.",
+    "ai_power_draw": "100 W",
     "charges_per_use": 1,
     "etransfer_rate": "100 MB",
     "e_port": "laptop",
@@ -1017,6 +1106,8 @@
     "melee_damage": { "bash": 12 },
     "//2": "32 GB on its graphics card, 64 GB of system memory to overflow into.",
     "qualities": [ [ "MODEL_MEMORY", 32 ], [ "MODEL_MEMORY_SPILL", 64 ] ],
+    "//ai": "A flagship graphics card (575 W) running a model, plus the rest of the computer.",
+    "ai_power_draw": "600 W",
     "use_action": [ "E_FILE_DEVICE", "PORTABLE_GAME", { "type": "link_up", "cable_length": 3, "charge_rate": "500 W" } ],
     "pocket_data": [
       {

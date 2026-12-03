@@ -4,6 +4,7 @@
 #include <climits>
 #include <list>
 #include <set>
+#include <tuple>
 #include <utility>
 
 #include "character.h"
@@ -69,9 +70,19 @@ namespace ai_models
 {
 
 // A machine only offers its memory while it has power
-static bool machine_powered( const item &machine, const Character *who )
+bool machine_powered( const item &machine, const Character *who )
 {
     return machine.ammo_required() == 0 || machine.ammo_sufficient( who );
+}
+
+bool can_host( const item &machine, const item &model, run_speed speed )
+{
+    const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
+    if( fast <= 0 || machine.is_broken() || speed == run_speed::unavailable ) {
+        return false;
+    }
+    const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
+    return speed_on( model, machine_memory{ fast, fast + spill } ) >= speed;
 }
 
 machine_memory best_machine_memory( const inventory &inv, const Character *who )
@@ -189,12 +200,15 @@ std::vector<std::pair<const recipe *, int>> referenced_recipes( const inventory 
     return result;
 }
 
-float assist_multiplier( const recipe &rec, const inventory &inv, const Character &who )
+// The model that speeds up @p rec's computer-work share most, and by how much
+static std::pair<std::pair<const item *, run_speed>, float> best_assistant( const recipe &rec,
+        const inventory &inv, const Character &who )
 {
+    std::pair<std::pair<const item *, run_speed>, float> best( { nullptr, run_speed::unavailable },
+            1.0f );
     if( rec.ai_assist <= 0.0f ) {
-        return 1.0f;
+        return best;
     }
-    float best = 1.0f;
     for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
         if( refuses( *model.first, rec ) ) {
             continue;
@@ -203,17 +217,29 @@ float assist_multiplier( const recipe &rec, const inventory &inv, const Characte
         if( model.second == run_speed::slow ) {
             assist = 1.0f + ( assist - 1.0f ) * slow_memory_speed;
         }
-        best = std::max( best, assist );
+        if( assist > best.second ) {
+            best = { model, assist };
+        }
+    }
+    return best;
+}
+
+float assist_multiplier( const recipe &rec, const inventory &inv, const Character &who )
+{
+    const float best = best_assistant( rec, inv, who ).second;
+    if( best <= 1.0f ) {
+        return 1.0f;
     }
     // Only the computer-work share of the task speeds up
     const float share = std::min( rec.ai_assist, 1.0f );
     return 1.0f / ( ( 1.0f - share ) + share / best );
 }
 
-std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
-                                      const Character &who )
+std::pair<const item *, run_speed> best_tutor_model( const skill_id &skill, const inventory &inv,
+        const Character &who )
 {
-    std::pair<int, run_speed> best( 0, run_speed::unavailable );
+    std::pair<const item *, run_speed> best( nullptr, run_speed::unavailable );
+    int best_cap = 0;
     for( const std::pair<const item *, run_speed> &model : runnable_models( inv, who ) ) {
         const std::map<skill_id, int> &tutors = model.first->type->ai_model->tutors;
         const auto iter = tutors.find( skill );
@@ -221,12 +247,46 @@ std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &in
             continue;
         }
         // Prefer the higher cap, then the faster model
-        if( iter->second > best.first ||
-            ( iter->second == best.first && model.second > best.second ) ) {
-            best = { iter->second, model.second };
+        if( iter->second > best_cap || ( iter->second == best_cap && model.second > best.second ) ) {
+            best = model;
+            best_cap = iter->second;
         }
     }
     return best;
+}
+
+std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
+                                      const Character &who )
+{
+    const std::pair<const item *, run_speed> model = best_tutor_model( skill, inv, who );
+    if( model.first == nullptr ) {
+        return { 0, run_speed::unavailable };
+    }
+    return { model.first->type->ai_model->tutors.at( skill ), model.second };
+}
+
+ai_job current_job( const recipe &rec, const inventory &inv, const Character &who )
+{
+    ai_job job;
+    if( rec.has_flag( "AI_TUTORING" ) ) {
+        std::tie( job.model, job.speed ) = best_tutor_model( rec.skill_used, inv, who );
+        job.duty = 1.0f;
+    } else if( rec.has_flag( "AI_CONSULT" ) ) {
+        std::tie( job.model, job.speed ) = best_consultant( rec, inv, who );
+        job.duty = 1.0f;
+    } else if( rec.ai_assist > 0.0f ) {
+        const std::pair<std::pair<const item *, run_speed>, float> best = best_assistant( rec, inv, who );
+        if( best.second > 1.0f ) {
+            std::tie( job.model, job.speed ) = best.first;
+            // The model works only through the computer-work share, which it has sped up
+            const float share = std::min( rec.ai_assist, 1.0f );
+            job.duty = ( share / best.second ) / ( ( 1.0f - share ) + share / best.second );
+        }
+    }
+    if( job.model == nullptr ) {
+        job = ai_job();
+    }
+    return job;
 }
 
 int tutoring_cap( const recipe &rec, const inventory &inv, const Character &who )

@@ -137,7 +137,7 @@
     "furniture": {
       "&": "f_trashcan",
       "1": [ "f_indoor_plant", "f_indoor_plant_y" ],
-      "5": "f_server",
+      "5": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ],
       "8": "f_sample_freezer",
       "a": "f_autoclave",
       "A": "f_air_filter",

@@ -908,6 +908,7 @@ Gun mods can be defined like this:
 "initial_charges": 75,     // Charges when spawned
 "max_charges": 75,         // Maximum charges tool can hold
 "power_draw": "50 mW",     // Energy consumption per second
+"ai_power_draw": "60 W",   // Energy consumption per second while an AI model runs on this machine for a craft (AI tutoring, consultations, the computer-work share of ai_assist recipes); leave unset for machines that draw their full power whenever they are switched on
 "max_operating_temperature": 35, // optional; degrees Celsius.  While active, the tool reverts to revert_to when the coolest air around it (its own tile or an adjacent passable tile, counting weather, underground temperature, fires and hot or cold air, including any it emits itself) is hotter than this.  Requires revert_to
 // Items with the AI_MODEL subtype are offline AI models.  The memory they need to run is their file's ememory_size, and a machine within reach needs that much MODEL_MEMORY (or MODEL_MEMORY plus MODEL_MEMORY_SPILL, which runs it slowly).
 "ai_model": {

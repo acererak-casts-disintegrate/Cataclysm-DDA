@@ -433,6 +433,71 @@
     ]
   },
   {
+    "id": "spot_cooler",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "tools",
+    "name": { "str": "spot cooler" },
+    "description": "A wheeled industrial air conditioner rebuilt from the guts of a building's cooling unit: its compressor, refrigerant and coils in a sheet-metal case, with a duct to aim the cold air and a hose to vent its heat outside.  It cools the air around it by about 10 degrees Celsius, enough to keep a computer rack, a GPU rig or a power-capped compute node running on a hot day.  It draws about 1 kW and has no battery, so it runs only while plugged in.  Activate it to turn it on.",
+    "//": "Like a 12,000 BTU/h (3.5 kW of cooling) industrial spot cooler drawing 1.0-1.4 kW.  Its exhaust hose is assumed to vent outside, so it adds no heat.",
+    "symbol": ";",
+    "color": "light_cyan",
+    "price": "900 USD",
+    "price_postapoc": "20 USD",
+    "weight": "40 kg",
+    "volume": "150 L",
+    "longest_side": "100 cm",
+    "material": [ { "type": "steel", "portion": 60 }, { "type": "copper", "portion": 15 }, { "type": "plastic", "portion": 25 } ],
+    "to_hit": { "grip": "none", "length": "long", "surface": "any", "balance": "clumsy" },
+    "melee_damage": { "bash": 10 },
+    "charges_per_use": 1,
+    "tool_ammo": [ "battery" ],
+    "flags": [ "NO_UNLOAD", "NO_RELOAD", "WATER_BREAK", "ELECTRONIC", "ALLOWS_REMOTE_USE" ],
+    "faults": [ { "fault_group": "electronic_general" } ],
+    "use_action": [
+      {
+        "target": "spot_cooler_on",
+        "msg": "You switch on the spot cooler.  Its compressor thrums into life.",
+        "active": true,
+        "menu_text": "Turn on",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "1500 W" }
+    ]
+  },
+  {
+    "id": "spot_cooler_on",
+    "copy-from": "spot_cooler",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "spot cooler (on)", "str_pl": "spot coolers (on)" },
+    "description": "A spot cooler, running.  Cold air pours out of its duct.  Activate it to turn it off.",
+    "//1": "No battery, like the compute node: 1 kJ a second is 1 kW straight from a linked grid or vehicle.",
+    "turns_per_charge": 1,
+    "charges_per_use": 1,
+    "emits": [ "emit_spot_cooler" ],
+    "revert_to": "spot_cooler",
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "EOC_spot_cooler_hum",
+          "effect": [ { "npc_make_sound": "the hum of a compressor.", "type": "background", "volume": 3, "ambient": true } ]
+        }
+      ]
+    },
+    "use_action": [
+      {
+        "ammo_scale": 0,
+        "target": "spot_cooler",
+        "msg": "You switch off the spot cooler.",
+        "menu_text": "Turn off",
+        "type": "transform"
+      },
+      { "type": "link_up", "cable_length": 3, "charge_rate": "1500 W" }
+    ]
+  },
+  {
     "id": "lifestraw",
     "type": "ITEM",
     "subtypes": [ "TOOL" ],

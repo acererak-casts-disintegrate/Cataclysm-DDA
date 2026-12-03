@@ -824,7 +824,7 @@
       ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
       "palettes": [ "phavian_skyscraper_office_room_palette" ],
-      "furniture": { "f": "f_air_filter", "5": "f_server", "Ȼ": "f_counter" },
+      "furniture": { "f": "f_air_filter", "5": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ], "Ȼ": "f_counter" },
       "place_item": [
         { "item": "matrix_crystal_clairsentience", "x": 4, "y": 7, "chance": 30 },
         { "item": "matrix_crystal_telepathy", "x": 4, "y": 7, "chance": 30 }
@@ -862,7 +862,7 @@
       ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
       "palettes": [ "phavian_skyscraper_office_room_palette" ],
-      "furniture": { "f": "f_air_filter", "5": "f_server", "Ȼ": "f_counter" },
+      "furniture": { "f": "f_air_filter", "5": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ], "Ȼ": "f_counter" },
       "place_item": [
         { "item": "matrix_crystal_clairsentience", "x": 4, "y": 7, "chance": 30 },
         { "item": "matrix_crystal_telepathy", "x": 4, "y": 7, "chance": 30 }
@@ -900,7 +900,7 @@
       ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
       "palettes": [ "phavian_skyscraper_office_room_palette" ],
-      "furniture": { "5": "f_server", "f": "f_air_filter" }
+      "furniture": { "5": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ], "f": "f_air_filter" }
     }
   },
   {
@@ -924,7 +924,7 @@
       ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
       "palettes": [ "phavian_skyscraper_office_room_palette" ],
-      "furniture": { "5": "f_server", "f": "f_air_filter" }
+      "furniture": { "5": [ [ "f_server", 9 ], [ "f_compute_node", 1 ] ], "f": "f_air_filter" }
     }
   },
   {

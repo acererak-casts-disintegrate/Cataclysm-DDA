@@ -754,16 +754,28 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_decode_lab_archives",
-    "//": "Result of prac_ai_decode_lab_archives: reveals the nearest surface building of a lab (lab_stairs, lab_surface_*, lab_escape_entrance and the like), if one is within reach of the search.",
+    "//": "Result of prac_ai_decode_lab_archives: reveals the nearest classic lab (a surface building whose overmap terrain starts with lab_) and the nearest microlab (two levels down), if each is within reach of the search.",
     "effect": [
       {
         "if": { "math": [ "u_ai_consult_accuracy > 0" ] },
         "then": [
+          { "math": [ "u_ai_labs_found = 0" ] },
+          { "u_message": "The decrypted archive lists the lab network's facilities.", "type": "info" },
           {
             "u_location_variable": { "u_val": "ai_lab_site" },
             "target_params": { "om_terrain": "lab", "om_terrain_match_type": "PREFIX", "z": 0, "reveal_radius": 2 },
             "true_eocs": [ "EOC_ai_decode_lab_found" ],
-            "false_eocs": [ "EOC_ai_decode_lab_none" ]
+            "false_eocs": [ "EOC_ai_decode_site_missing" ]
+          },
+          {
+            "u_location_variable": { "u_val": "ai_microlab_site" },
+            "target_params": { "om_terrain": "microlab", "om_terrain_match_type": "PREFIX", "z": -2, "reveal_radius": 2 },
+            "true_eocs": [ "EOC_ai_decode_microlab_found" ],
+            "false_eocs": [ "EOC_ai_decode_site_missing" ]
+          },
+          {
+            "if": { "math": [ "u_ai_labs_found == 0" ] },
+            "then": { "u_message": "None of them is anywhere near here.", "type": "neutral" }
           }
         ],
         "else": { "u_message": "The model isn't running any more, so you get no answer.", "type": "bad" }
@@ -773,17 +785,20 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_ai_decode_lab_found",
-    "effect": {
-      "u_message": "The decrypted archive lists the lab network's facilities.  You mark the nearest one on your map.",
-      "type": "good"
-    }
+    "effect": [ { "math": [ "u_ai_labs_found += 1" ] }, { "u_message": "You mark the nearest lab on your map.", "type": "good" } ]
   },
   {
     "type": "effect_on_condition",
-    "id": "EOC_ai_decode_lab_none",
-    "effect": {
-      "u_message": "The decrypted archive lists the lab network's facilities, but none of them is anywhere near here.",
-      "type": "neutral"
-    }
+    "id": "EOC_ai_decode_microlab_found",
+    "effect": [
+      { "math": [ "u_ai_labs_found += 1" ] },
+      { "u_message": "You mark the nearest microlab on your map, two levels underground.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_ai_decode_site_missing",
+    "//": "A search that finds nothing needs false_eocs to fail quietly.",
+    "effect": [ { "math": [ "u_ai_labs_missing += 1" ] } ]
   }
 ]

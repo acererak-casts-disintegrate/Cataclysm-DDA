@@ -115,6 +115,9 @@ struct islot_tool {
     int charges_per_use = 0;
     int turns_per_charge = 0;
     units::power power_draw = 0_W;
+    // Extra draw while an AI model runs on this machine for a craft; 0 for machines that already
+    // draw their full power while switched on
+    units::power ai_power_draw = 0_W;
     // While active, shuts down (reverting to revert_to) when the air it draws in is hotter than this
     std::optional<units::temperature> max_operating_temp;
 

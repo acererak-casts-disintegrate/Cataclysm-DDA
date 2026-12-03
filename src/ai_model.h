@@ -69,6 +69,12 @@ struct machine_memory {
 };
 machine_memory best_machine_memory( const inventory &inv, const Character *who );
 
+/** Whether @p machine has the power to run models: no power need, or enough charge. */
+bool machine_powered( const item &machine, const Character *who );
+
+/** Whether @p machine, if powered, can run @p model at @p speed or better. */
+bool can_host( const item &machine, const item &model, run_speed speed );
+
 /** Memory a model needs to run, in GB: the size of its file. */
 double memory_needed( const item &model );
 
@@ -96,6 +102,19 @@ float assist_multiplier( const recipe &rec, const inventory &inv, const Characte
 /** Best knowledge level the models runnable in @p inv can tutor @p skill to, and how fast. */
 std::pair<int, run_speed> best_tutor( const skill_id &skill, const inventory &inv,
                                       const Character &who );
+
+/** The model runnable in @p inv that best tutors @p skill (highest limit, then fastest), or null. */
+std::pair<const item *, run_speed> best_tutor_model( const skill_id &skill, const inventory &inv,
+        const Character &who );
+
+/** The model doing a recipe's computer work, and the share of the crafting time it works. */
+struct ai_job {
+    const item *model = nullptr;
+    run_speed speed = run_speed::unavailable;
+    float duty = 0.0f;
+};
+/** The AI work @p rec puts a model in @p inv to: tutoring, a consultation or an "ai_assist" share. */
+ai_job current_job( const recipe &rec, const inventory &inv, const Character &who );
 
 /**
  * Highest theoretical knowledge an "AI_TUTORING" practice recipe can take @p who to: its skill

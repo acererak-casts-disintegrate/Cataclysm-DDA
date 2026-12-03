@@ -1031,6 +1031,49 @@ void Character::start_craft( craft_command &command, const std::optional<tripoin
         craft.tname() );
 }
 
+bool power_ai_work( Character &crafter, const recipe &rec, const time_duration &elapsed )
+{
+    const ai_models::ai_job job = ai_models::current_job( rec, crafter.crafting_inventory(), crafter );
+    if( job.model == nullptr ) {
+        return true;
+    }
+    // The machines within reach that could be running the model as it runs now
+    const std::vector<item_location> hosts = crafter.nearby( [&job, &crafter]( const item * e,
+    const item * ) {
+        return ai_models::can_host( *e, *job.model, job.speed ) &&
+               ai_models::machine_powered( *e, &crafter );
+    }, PICKUP_RANGE );
+    item_location host;
+    for( const item_location &machine : hosts ) {
+        const units::power draw = machine->type->tool ? machine->type->tool->ai_power_draw : 0_W;
+        if( draw <= 0_W ) {
+            // A running rack or node, which already draws its full power
+            return true;
+        }
+        if( !host || draw < host->type->tool->ai_power_draw ) {
+            host = machine;
+        }
+    }
+    if( !host ) {
+        return true;
+    }
+    // Battery charges are kJ
+    const double kj = units::to_watt( host->type->tool->ai_power_draw ) * job.duty *
+                      to_seconds<double>( elapsed ) / 1000.0;
+    const int wanted = roll_remainder( kj );
+    if( wanted <= 0 ) {
+        return true;
+    }
+    map &here = get_map();
+    const int used = host->ammo_consume( wanted, here, host.pos_bub( here ), &crafter );
+    if( used < wanted ) {
+        crafter.add_msg_if_player( m_bad, _( "Your %s runs out of power, and the AI model stops." ),
+                                   host->tname() );
+        return false;
+    }
+    return true;
+}
+
 bool Character::craft_skill_gain( const item &craft, const int &num_practice_ticks )
 {
     if( !craft.is_craft() ) {

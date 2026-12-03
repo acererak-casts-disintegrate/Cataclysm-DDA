@@ -8,6 +8,7 @@
 #include "cata_catch.h"
 #include "character.h"
 #include "coordinates.h"
+#include "crafting.h"
 #include "dialogue.h"
 #include "effect_on_condition.h"
 #include "flag.h"
@@ -68,18 +69,28 @@ static const itype_id itype_apple( "apple" );
 static const itype_id itype_backpack( "backpack" );
 static const itype_id itype_battery( "battery" );
 static const itype_id itype_carrot_wild( "carrot_wild" );
+static const itype_id itype_compute_node( "compute_node" );
+static const itype_id itype_compute_node_uncapped( "compute_node_uncapped" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
 static const itype_id itype_gaming_pc( "gaming_pc" );
+static const itype_id itype_gpu_rig( "gpu_rig" );
+static const itype_id itype_gpu_rig_on( "gpu_rig_on" );
 static const itype_id itype_heavy_battery_cell( "heavy_battery_cell" );
 static const itype_id itype_laptop( "laptop" );
 static const itype_id itype_mushroom( "mushroom" );
+static const itype_id itype_processor( "processor" );
 static const itype_id itype_smart_phone( "smart_phone" );
 static const itype_id itype_smart_phone_locked( "smart_phone_locked" );
+static const itype_id itype_RAM( "RAM" );
 static const itype_id itype_software_hacking( "software_hacking" );
 static const itype_id itype_test_ai_machine_big( "test_ai_machine_big" );
 static const itype_id itype_test_ai_machine_overflow( "test_ai_machine_overflow" );
 static const itype_id itype_test_storage_battery( "test_storage_battery" );
 static const itype_id itype_UPS_off( "UPS_off" );
+
+static const quality_id qual_COMPUTE_SPEED( "COMPUTE_SPEED" );
+static const quality_id qual_MODEL_MEMORY( "MODEL_MEMORY" );
+static const quality_id qual_MODEL_MEMORY_SPILL( "MODEL_MEMORY_SPILL" );
 
 static const morale_type morale_ai_chat( "morale_ai_chat" );
 static const morale_type morale_ai_company( "morale_ai_company" );
@@ -481,6 +492,120 @@ TEST_CASE( "decoding_lab_archives_marks_a_lab_on_the_map", "[ai_model]" )
     CHECK( rl_dist( omt, here_omt ) <= 3 );
     CHECK( is_ot_match( "lab", overmap_buffer.ter( omt ), ot_match_type::prefix ) );
     CHECK( overmap_buffer.seen_more_than( omt, om_vision_level::unseen ) );
+}
+
+TEST_CASE( "decoding_lab_archives_marks_a_microlab_too", "[ai_model]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    // Microlabs lie two levels down
+    const tripoint_abs_omt here_omt = you.pos_abs_omt();
+    const tripoint_abs_omt microlab_omt( here_omt.x() - 3, here_omt.y(), -2 );
+    overmap_buffer.ter_set( microlab_omt, oter_id( "microlab_generic" ) );
+    overmap_buffer.set_seen( microlab_omt, om_vision_level::unseen );
+    you.set_value( "ai_consult_accuracy", 95.0 );
+    dialogue d( get_talker_for( you ), nullptr );
+    effect_on_condition_EOC_ai_decode_lab_archives->activate( d );
+    const diag_value *site = you.maybe_get_value( "ai_microlab_site" );
+    REQUIRE( site != nullptr );
+    REQUIRE( site->is_tripoint() );
+    const tripoint_abs_omt omt = project_to<coords::omt>( site->tripoint() );
+    CHECK( omt.z() == -2 );
+    CHECK( is_ot_match( "microlab", overmap_buffer.ter( omt ), ot_match_type::prefix ) );
+    CHECK( overmap_buffer.seen_more_than( omt, om_vision_level::unseen ) );
+}
+
+TEST_CASE( "ai_work_draws_power_from_the_machine_running_the_model", "[ai_model][power]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    REQUIRE( you.wear_item( item( itype_backpack ), false ) );
+    item_location laptop = you.i_add( machine_with( itype_laptop, { itype_ai_model_general } ) );
+    REQUIRE( laptop );
+    you.invalidate_crafting_inventory();
+    const recipe &tutoring = *recipe_prac_ai_tutoring_electronics;
+    const int full = laptop->ammo_remaining();
+    REQUIRE( full == 200 );
+
+    SECTION( "half an hour of tutoring at 60 W uses 108 kJ of the laptop's battery" ) {
+        CHECK( power_ai_work( you, tutoring, 30_minutes ) );
+        CHECK( laptop->ammo_remaining() == full - 108 );
+    }
+    SECTION( "a running rack that can run the model already pays its own way" ) {
+        you.i_add( machine_with( itype_compute_rack_8_on, {} ) );
+        you.invalidate_crafting_inventory();
+        CHECK( power_ai_work( you, tutoring, 30_minutes ) );
+        CHECK( laptop->ammo_remaining() == full );
+    }
+    SECTION( "a flat battery stops the work" ) {
+        laptop->ammo_set( itype_battery, 10 );
+        you.invalidate_crafting_inventory();
+        CHECK_FALSE( power_ai_work( you, tutoring, 30_minutes ) );
+    }
+}
+
+TEST_CASE( "ai_assistance_draws_power_only_for_its_share_of_the_work", "[ai_model][power]" )
+{
+    clear_avatar();
+    const Character &you = get_player_character();
+    const inventory inv = inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_unfiltered
+    } ) );
+    const ai_models::ai_job tutoring = ai_models::current_job( *recipe_prac_ai_tutoring_electronics,
+                                       inv, you );
+    CHECK( tutoring.model != nullptr );
+    CHECK( tutoring.duty == Approx( 1.0f ) );
+    // The coilgun's 15% computer share, sped up 1.6 times by the unfiltered model
+    const ai_models::ai_job assist = ai_models::current_job( *recipe_coilgun, inv, you );
+    REQUIRE( assist.model != nullptr );
+    CHECK( assist.duty == Approx( ( 0.15f / 1.6f ) / ( 0.85f + 0.15f / 1.6f ) ) );
+    // A filtered model refuses the weapon, so nothing runs
+    const inventory filtered = inventory_of( machine_with( itype_compute_rack_8_on, {
+        itype_ai_model_general
+    } ) );
+    CHECK( ai_models::current_job( *recipe_coilgun, filtered, you ).model == nullptr );
+}
+
+TEST_CASE( "the_gpu_rig_sits_between_the_racks_and_the_lab_compute_node", "[ai_model]" )
+{
+    const item rig( itype_gpu_rig_on );
+    const int fast = rig.get_quality( qual_MODEL_MEMORY, false );
+    const int total = fast + rig.get_quality( qual_MODEL_MEMORY_SPILL, false );
+    CHECK( fast == 256 );
+    CHECK( total == 512 );
+    CHECK( rig.get_quality( qual_COMPUTE_SPEED, false ) == 4 );
+    using ai_models::run_speed;
+    // Large models run at full speed; frontier-scale ones only by spilling into system memory
+    CHECK( ai_models::speed_on( item( itype_ai_model_large ), { fast, total } ) == run_speed::fast );
+    CHECK( ai_models::speed_on( item( itype_ai_model_frontier ), { fast, total } ) == run_speed::slow );
+    CHECK( ai_models::speed_on( item( itype_ai_model_lab ), { fast, total } ) == run_speed::slow );
+    // Switched off, it offers nothing
+    CHECK( item( itype_gpu_rig ).get_quality( qual_MODEL_MEMORY, false ) <= 0 );
+}
+
+TEST_CASE( "a_lab_compute_node_comes_apart_into_a_bounty_of_hardware", "[ai_model]" )
+{
+    for( const itype_id &node : {
+             itype_compute_node, itype_compute_node_uncapped
+         } ) {
+        CAPTURE( node.str() );
+        const recipe &dismantle = recipe_dictionary::get_uncraft( node );
+        REQUIRE( dismantle.result() == node );
+        int ram = 0;
+        int processors = 0;
+        for( const std::vector<item_comp> &alternatives :
+             dismantle.disassembly_requirements().get_components() ) {
+            for( const item_comp &comp : alternatives ) {
+                ram += comp.type == itype_RAM ? comp.count : 0;
+                processors += comp.type == itype_processor ? comp.count : 0;
+            }
+        }
+        // Enough memory for a GPU rig, but its accelerators are only good for scrap
+        CHECK( ram == 32 );
+        CHECK( processors == 2 );
+    }
 }
 
 TEST_CASE( "locked_phones_cannot_run_ai_models", "[ai_model]" )

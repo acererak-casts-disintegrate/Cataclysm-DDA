@@ -40,7 +40,10 @@ static const itype_id itype_compute_rack_4( "compute_rack_4" );
 static const itype_id itype_compute_rack_4_on( "compute_rack_4_on" );
 static const itype_id itype_compute_rack_8( "compute_rack_8" );
 static const itype_id itype_compute_rack_8_on( "compute_rack_8_on" );
+static const itype_id itype_gpu_rig( "gpu_rig" );
+static const itype_id itype_gpu_rig_on( "gpu_rig_on" );
 static const itype_id itype_software_lab_data( "software_lab_data" );
+static const itype_id itype_spot_cooler_on( "spot_cooler_on" );
 static const itype_id itype_test_storage_battery( "test_storage_battery" );
 
 static const recipe_id recipe_compute_node_uncapped( "compute_node_uncapped" );
@@ -141,7 +144,8 @@ TEST_CASE( "compute_machines_shut_down_when_their_intake_air_is_too_hot",
     const std::vector<std::pair<itype_id, itype_id>> machines = {
         { itype_compute_rack_4_on, itype_compute_rack_4 },
         { itype_compute_rack_8_on, itype_compute_rack_8 },
-        { itype_compute_node_on, itype_compute_node }
+        { itype_compute_node_on, itype_compute_node },
+        { itype_gpu_rig_on, itype_gpu_rig }
     };
     for( const std::pair<itype_id, itype_id> &machine : machines ) {
         CAPTURE( machine.first.str() );
@@ -153,6 +157,23 @@ TEST_CASE( "compute_machines_shut_down_when_their_intake_air_is_too_hot",
         CHECK( run_one_turn( machine.first, 30.0f, true ) == machine.first );
         CHECK( run_one_turn( machine.first, 40.0f, true ) == machine.second );
     }
+}
+
+TEST_CASE( "a_spot_cooler_keeps_a_rack_running_on_a_hot_day", "[compute_rack][thermal]" )
+{
+    item &rack = place_machine( itype_compute_rack_8_on, true );
+    map &here = get_map();
+    // A running spot cooler beside the rack, on the same grid
+    const tripoint_bub_ms cooler_pos = machine_pos() + tripoint_rel_ms( 0, 1, 0 );
+    item &cooler = here.add_item( cooler_pos, item( itype_spot_cooler_on ) );
+    REQUIRE( cooler.link_to( here.veh_at( grid_battery_pos() ), link_state::automatic ).success() );
+    cooler.active = true;
+    scoped_outdoor_temperature temperature( units::from_celsius( 30.0f ) );
+    cooler.process( here, nullptr, cooler_pos );
+    REQUIRE( cooler.typeId() == itype_spot_cooler_on );
+    // 30 C plus the rack's own 11 C would shut it down; the cooler's air cancels that heat beside it
+    rack.process( here, nullptr, machine_pos() );
+    CHECK( rack.typeId() == itype_compute_rack_8_on );
 }
 
 TEST_CASE( "dismantling_a_lab_compute_node_yields_it_with_its_files", "[compute_rack]" )
@@ -205,6 +226,16 @@ TEST_CASE( "compute_machines_run_on_cable_power", "[compute_rack][power]" )
         const cable_run run = run_on_cable( itype_compute_node_on, 100 );
         CHECK( run.still_running );
         CHECK( run.drawn_from_grid == 300 );
+    }
+    SECTION( "the GPU rig has no battery and draws its 3.5 kW from the grid" ) {
+        const cable_run run = run_on_cable( itype_gpu_rig_on, 100 );
+        CHECK( run.still_running );
+        CHECK( run.drawn_from_grid == 350 );
+    }
+    SECTION( "the spot cooler has no battery and draws its 1 kW from the grid" ) {
+        const cable_run run = run_on_cable( itype_spot_cooler_on, 100 );
+        CHECK( run.still_running );
+        CHECK( run.drawn_from_grid == 100 );
     }
     SECTION( "the racks' cables keep their batteries topped up" ) {
         for( const itype_id &rack : {
@@ -272,6 +303,7 @@ TEST_CASE( "compute_jobs_run_faster_on_faster_machines", "[compute_rack][craftin
     REQUIRE( rack_4 > 0.0f );
     CHECK( compute_job_speed( itype_id::NULL_ID() ) == Approx( rack_4 ) );
     CHECK( compute_job_speed( itype_compute_rack_8_on ) == Approx( rack_4 * 2 ) );
+    CHECK( compute_job_speed( itype_gpu_rig_on ) == Approx( rack_4 * 4 ) );
     CHECK( compute_job_speed( itype_compute_node_on ) == Approx( rack_4 * 10 ) );
     CHECK( compute_job_speed( itype_compute_node_uncapped_on ) == Approx( rack_4 * 30 ) );
     // A switched-off machine does not count
