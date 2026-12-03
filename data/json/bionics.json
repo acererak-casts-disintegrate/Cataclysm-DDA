@@ -55,6 +55,35 @@
     "passive_pseudo_items": [ "integrated_ar" ]
   },
   {
+    "id": "bio_inference_coprocessor",
+    "type": "bionic",
+    "name": { "str": "Inference Coprocessor" },
+    "description": "A flat neural processor with 16 GB of fast memory, laid against the muscles of your back behind a broad heat spreader so your blood can carry its warmth away.  While active, it runs small AI models stored on your Integrated AR System, or on any device within reach, and shows their answers on your overlay, drawing power steadily.  It needs the Integrated AR System as its display and storage.",
+    "//": "A luxury consumer implant: 16 GB at 120 GB/s, like a high-end phone's memory, drawing about 2 W.  Implants are held to about 1-2 C of tissue heating, roughly 40-80 mW per square centimetre, so 2 W needs a spreader of 25-50 square centimetres: a module in the back, not the eye.",
+    "occupied_bodyparts": [ [ "torso", 4 ] ],
+    "required_bionic": "bio_ar",
+    "available_upgrades": [ "bio_inference_coprocessor_mil" ],
+    "toggled_pseudo_items": [ "inference_coprocessor" ],
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ],
+    "react_cost": "2 J",
+    "time": "1 s"
+  },
+  {
+    "id": "bio_inference_coprocessor_mil",
+    "type": "bionic",
+    "name": { "str": "Military Inference Coprocessor" },
+    "description": "A military neural processor with 32 GB of fast memory and a wider memory bus, built to run the mid-sized AI models field units used, and to keep running when hit.  It sits against the muscles of your back behind a broad heat spreader, but at full power it runs hot enough that you feel it on a warm day.  While active, it runs models stored on your Integrated AR System, or on any device within reach, and shows their answers on your overlay, drawing power steadily.  It needs the Integrated AR System as its display and storage, and replaces a civilian Inference Coprocessor if you have one.",
+    "//": "Military: 32 GB at 200 GB/s, drawing about 5 W, warming the body slightly while active.  It upgrades the civilian coprocessor in one operation, so the two can't both be installed.",
+    "occupied_bodyparts": [ [ "torso", 6 ] ],
+    "required_bionic": "bio_ar",
+    "upgraded_bionic": "bio_inference_coprocessor",
+    "toggled_pseudo_items": [ "inference_coprocessor_mil" ],
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ],
+    "react_cost": "5 J",
+    "time": "1 s",
+    "enchantments": [ { "condition": "ACTIVE", "mutations": [ "INFERENCE_COPROCESSOR_HEAT" ] } ]
+  },
+  {
     "id": "bio_armor_arms",
     "type": "bionic",
     "name": { "str": "Subcutaneous Protective Mesh - Arms" },

@@ -87,6 +87,30 @@
     "difficulty": 6
   },
   {
+    "id": "bio_inference_coprocessor",
+    "copy-from": "bionic_general_npc_usable",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Inference Coprocessor CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "A luxury bionic module that lets its user run small AI models inside their own body, through an Integrated AR System.",
+    "price": "15 kUSD",
+    "weight": "150 g",
+    "difficulty": 6
+  },
+  {
+    "id": "bio_inference_coprocessor_mil",
+    "copy-from": "bionic_general_npc_usable",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Military Inference Coprocessor CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "A military bionic module that lets its user run mid-sized AI models inside their own body, through an Integrated AR System.  It replaces a civilian Inference Coprocessor.",
+    "price": "40 kUSD",
+    "weight": "250 g",
+    "difficulty": 8
+  },
+  {
     "id": "bio_armor_arms",
     "copy-from": "bionic_general_npc_usable",
     "type": "ITEM",

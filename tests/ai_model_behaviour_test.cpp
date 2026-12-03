@@ -4,6 +4,7 @@
 
 #include "ai_model.h"
 #include "avatar.h"
+#include "bionics.h"
 #include "calendar.h"
 #include "cata_catch.h"
 #include "character.h"
@@ -35,6 +36,11 @@
 #include "units.h"
 #include "veh_appliance.h"
 #include "vpart_position.h"
+
+static const bionic_id bio_ar( "bio_ar" );
+static const bionic_id bio_inference_coprocessor( "bio_inference_coprocessor" );
+static const bionic_id bio_inference_coprocessor_mil( "bio_inference_coprocessor_mil" );
+static const bionic_id bio_power_storage( "bio_power_storage" );
 
 static const effect_on_condition_id
 effect_on_condition_EOC_ai_chat_companion( "EOC_ai_chat_companion" );
@@ -69,6 +75,8 @@ static const itype_id itype_ai_model_workstation( "ai_model_workstation" );
 static const itype_id itype_apple( "apple" );
 static const itype_id itype_backpack( "backpack" );
 static const itype_id itype_battery( "battery" );
+static const itype_id itype_bio_inference_coprocessor( "bio_inference_coprocessor" );
+static const itype_id itype_bio_inference_coprocessor_mil( "bio_inference_coprocessor_mil" );
 static const itype_id itype_carrot_wild( "carrot_wild" );
 static const itype_id itype_compute_node( "compute_node" );
 static const itype_id itype_compute_node_on( "compute_node_on" );
@@ -78,6 +86,8 @@ static const itype_id itype_gaming_pc( "gaming_pc" );
 static const itype_id itype_gpu_rig( "gpu_rig" );
 static const itype_id itype_gpu_rig_on( "gpu_rig_on" );
 static const itype_id itype_heavy_battery_cell( "heavy_battery_cell" );
+static const itype_id itype_inference_coprocessor( "inference_coprocessor" );
+static const itype_id itype_integrated_ar( "integrated_ar" );
 static const itype_id itype_laptop( "laptop" );
 static const itype_id itype_mushroom( "mushroom" );
 static const itype_id itype_processor( "processor" );
@@ -108,6 +118,8 @@ static const recipe_id recipe_prac_ai_tutoring_electronics( "prac_ai_tutoring_el
 
 static const skill_id skill_chemistry( "chemistry" );
 static const skill_id skill_electronics( "electronics" );
+
+static const trait_id trait_INFERENCE_COPROCESSOR_HEAT( "INFERENCE_COPROCESSOR_HEAT" );
 
 static const vpart_id vpart_ap_test_storage_battery( "ap_test_storage_battery" );
 
@@ -768,4 +780,82 @@ TEST_CASE( "ai_symptom_answers_stay_the_same_for_the_same_model", "[ai_model]" )
     CHECK( findings() == Approx( 0.0 ) );
     CHECK( you.maybe_get_value( "ai_caught_flu" )->dbl() == Approx( 0.0 ) );
     CHECK( you.maybe_get_value( "ai_missed_flu" )->dbl() == Approx( 0.0 ) );
+}
+
+TEST_CASE( "inference_coprocessors_need_the_ar_system_and_replace_each_other",
+           "[ai_model][bionics]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    const item basic( itype_bio_inference_coprocessor );
+    const item military( itype_bio_inference_coprocessor_mil );
+    // Without the AR system for a display and storage, neither installs
+    CHECK_FALSE( you.is_installable( &basic, true ).success() );
+    CHECK_FALSE( you.is_installable( &military, true ).success() );
+    you.add_bionic( bio_ar );
+    CHECK( you.is_installable( &basic, true ).success() );
+    CHECK( you.is_installable( &military, true ).success() );
+    // The military one replaces the civilian one in one operation, so they can't both be installed
+    CHECK( bio_inference_coprocessor_mil->upgraded_bionic == bio_inference_coprocessor );
+    you.add_bionic( bio_inference_coprocessor_mil );
+    CHECK_FALSE( you.is_installable( &basic, true ).success() );
+}
+
+// Installs the AR system and a coprocessor of @p coprocessor in @p you, charged, with @p model on
+// the AR system's storage. @return the coprocessor.
+static bionic &install_coprocessor( avatar &you, const bionic_id &coprocessor,
+                                    const itype_id &model )
+{
+    you.add_bionic( bio_power_storage );
+    you.add_bionic( bio_ar );
+    you.add_bionic( coprocessor );
+    bionic &installed = you.bionic_at_index( you.get_bionics().size() - 1 );
+    REQUIRE( installed.id == coprocessor );
+    you.set_power_level( you.get_max_power_level() );
+    item *ar = nullptr;
+    you.visit_items( [&ar]( item * it, item * ) {
+        if( it->typeId() == itype_integrated_ar ) {
+            ar = it;
+            return VisitResponse::ABORT;
+        }
+        return VisitResponse::NEXT;
+    } );
+    REQUIRE( ar != nullptr );
+    REQUIRE( ar->put_in( item( model ), pocket_type::E_FILE_STORAGE ).success() );
+    you.invalidate_crafting_inventory();
+    return installed;
+}
+
+TEST_CASE( "an_active_inference_coprocessor_runs_models_inside_you", "[ai_model][bionics]" )
+{
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+
+    SECTION( "the civilian coprocessor runs a general model off the AR system" ) {
+        bionic &coprocessor = install_coprocessor( you, bio_inference_coprocessor,
+                              itype_ai_model_general );
+        // Switched off, nothing can run the model
+        CHECK( ai_models::runnable_models( you.crafting_inventory(), you ).empty() );
+        REQUIRE( you.activate_bionic( coprocessor ) );
+        you.invalidate_crafting_inventory();
+        const std::vector<std::pair<const item *, float>> models = ai_models::runnable_models(
+                    you.crafting_inventory(), you );
+        REQUIRE( models.size() == 1 );
+        // 16 GB at 120 GB/s: about 17 tokens a second for a 5 GB model
+        CHECK( models.front().second == Approx( ai_models::pace( 0.7 * 120 / 5 ) ) );
+        // Its own power draw covers the work
+        CHECK( power_ai_work( you, *recipe_prac_ai_tutoring_electronics, 30_minutes ) );
+    }
+    SECTION( "only the military coprocessor holds a midsize model, and it runs warm" ) {
+        bionic &coprocessor = install_coprocessor( you, bio_inference_coprocessor_mil,
+                              itype_ai_model_workstation );
+        REQUIRE( you.activate_bionic( coprocessor ) );
+        you.recalculate_enchantment_cache();
+        you.invalidate_crafting_inventory();
+        CHECK( ai_models::runnable_models( you.crafting_inventory(), you ).size() == 1 );
+        CHECK( you.has_trait( trait_INFERENCE_COPROCESSOR_HEAT ) );
+        CHECK( ai_models::tokens_per_second( item( itype_inference_coprocessor ),
+                                             item( itype_ai_model_workstation ) ) == 0.0 );
+    }
 }

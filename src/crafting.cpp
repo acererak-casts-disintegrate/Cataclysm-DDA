@@ -1064,6 +1064,13 @@ bool power_ai_work( Character &crafter, const recipe &rec, const time_duration &
     if( host && ( !host->type->tool || host->type->tool->ai_power_draw <= 0_W ) ) {
         return true;
     }
+    // So does an active bionic coprocessor
+    for( const item *pseudo : crafter.get_pseudo_items() ) {
+        if( ai_models::tokens_per_second( *pseudo, *job.model ) >= host_speed &&
+            ai_models::tokens_per_second( *pseudo, *job.model ) > 0.0 ) {
+            return true;
+        }
+    }
     if( !host ) {
         return true;
     }
