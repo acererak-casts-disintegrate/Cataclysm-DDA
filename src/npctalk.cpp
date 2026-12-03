@@ -4281,7 +4281,10 @@ talk_effect_fun_t::func f_location_variable( const JsonObject &jo, std::string_v
         const tripoint_abs_ms abs_ms( target_pos );
         map *here_ptr = &get_map();
         std::unique_ptr<map> distant_map = std::make_unique<map>();
-        if( !here_ptr->inbounds( abs_ms ) ) {
+        // Only a search of the terrain, or a random spot around the target, needs its map; loading
+        // one would generate a far-off overmap tile for nothing
+        const bool needs_map = search_target.has_value() || dov_max_radius.evaluate( d ) > 0;
+        if( needs_map && !here_ptr->inbounds( abs_ms ) ) {
             distant_map->load( project_to<coords::sm>( abs_ms ), false );
             here_ptr = distant_map.get();
         }

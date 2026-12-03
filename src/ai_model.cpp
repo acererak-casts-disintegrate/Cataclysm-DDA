@@ -92,18 +92,20 @@ double memory_read_per_token( const item &model )
 
 double tokens_per_second( const item &machine, const item &model )
 {
-    const int fast = machine.get_quality( qual_MODEL_MEMORY, false );
+    const int fast = machine.get_quality_nonrecursive( qual_MODEL_MEMORY, false );
     if( fast <= 0 || machine.is_broken() ) {
         return 0.0;
     }
-    const int spill = std::max( 0, machine.get_quality( qual_MODEL_MEMORY_SPILL, false ) );
+    const int spill = std::max( 0, machine.get_quality_nonrecursive( qual_MODEL_MEMORY_SPILL, false ) );
     const double needed = memory_needed( model );
     if( needed > fast + spill ) {
         return 0.0;
     }
-    const double fast_bandwidth = std::max( 1, machine.get_quality( qual_MODEL_BANDWIDTH, false ) );
-    const double spill_bandwidth = std::max( 1, machine.get_quality( qual_MODEL_BANDWIDTH_SPILL,
-                                   false ) );
+    const double fast_bandwidth = std::max( 1, machine.get_quality_nonrecursive( qual_MODEL_BANDWIDTH,
+                                            false ) );
+    const double spill_bandwidth = std::max( 1,
+                                   machine.get_quality_nonrecursive( qual_MODEL_BANDWIDTH_SPILL,
+                                           false ) );
     // Each token reads its share of the model from fast memory and the rest from slow memory
     const double spilled = needed > fast ? ( needed - fast ) / needed : 0.0;
     const double seconds_per_token = memory_read_per_token( model ) *
@@ -122,7 +124,8 @@ float best_pace( const item &model, const inventory &inv, const Character *who )
     float best = 0.0f;
     for( const std::list<item> *stack : inv.const_slice() ) {
         const item &machine = stack->front();
-        if( machine.get_quality( qual_MODEL_MEMORY, false ) <= 0 || !machine_powered( machine, who ) ) {
+        if( machine.get_quality_nonrecursive( qual_MODEL_MEMORY, false ) <= 0 ||
+            !machine_powered( machine, who ) ) {
             continue;
         }
         best = std::max( best, pace( tokens_per_second( machine, model ) ) );

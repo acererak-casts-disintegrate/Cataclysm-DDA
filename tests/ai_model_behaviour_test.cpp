@@ -668,8 +668,8 @@ TEST_CASE( "a_lab_compute_node_comes_apart_into_a_bounty_of_hardware", "[ai_mode
         REQUIRE( dismantle.result() == node );
         int ram = 0;
         int processors = 0;
-        for( const std::vector<item_comp> &alternatives :
-             dismantle.disassembly_requirements().get_components() ) {
+        const requirement_data parts = dismantle.disassembly_requirements();
+        for( const std::vector<item_comp> &alternatives : parts.get_components() ) {
             for( const item_comp &comp : alternatives ) {
                 ram += comp.type == itype_RAM ? comp.count : 0;
                 processors += comp.type == itype_processor ? comp.count : 0;
