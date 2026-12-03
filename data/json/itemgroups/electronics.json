@@ -329,8 +329,11 @@
     "id": "home_gaming_pc",
     "type": "item_group",
     "subtype": "collection",
-    "//": "A gaming computer on a bedroom desk, with its owner's files.",
-    "entries": [ { "item": "gaming_pc", "contents-group": "gaming_pc_efiles" } ]
+    "//": "A gaming computer on a bedroom desk, with its owner's files, and sometimes an external drive of downloaded AI models beside it.",
+    "entries": [
+      { "item": "gaming_pc", "contents-group": "gaming_pc_efiles" },
+      { "item": "portable_hard_drive", "prob": 10, "contents-group": "ai_model_hoard" }
+    ]
   },
   {
     "id": "internet_cafe_pc",
@@ -351,7 +354,8 @@
       { "item": "ai_model_unfiltered", "prob": 10 },
       { "item": "ai_model_vision", "prob": 10 },
       { "item": "ai_model_companion", "prob": 10 },
-      { "item": "ai_model_large", "prob": 3 }
+      { "item": "ai_model_large", "prob": 3 },
+      { "item": "ai_model_frontier", "prob": 2 }
     ]
   }
 ]

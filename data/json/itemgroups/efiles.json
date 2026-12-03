@@ -153,12 +153,39 @@
     "id": "lab_ai_models",
     "type": "item_group",
     "subtype": "distribution",
-    "//": "Larger AI models on lab laptops, kept off small storage devices they would not fit on.",
+    "//": "Larger AI models on lab laptops (1 TB), kept off small storage devices they would not fit on.",
     "entries": [
       { "item": "ai_model_large", "prob": 40 },
       { "item": "ai_model_vision", "prob": 30 },
       { "item": "ai_model_lab", "prob": 10 },
+      { "item": "ai_model_frontier", "prob": 10 },
       { "item": "ai_model_coding", "prob": 15 }
+    ]
+  },
+  {
+    "id": "ai_model_hoard",
+    "type": "item_group",
+    "subtype": "collection",
+    "//": "An enthusiast's archive of downloaded model weights on a 2 TB portable drive, kept whether or not their own computer could run them.  At most 648 GB, so it always fits.",
+    "entries": [
+      { "item": "ai_model_large", "prob": 60 },
+      { "item": "ai_model_frontier", "prob": 30 },
+      { "item": "ai_model_workstation", "prob": 40 },
+      { "item": "ai_model_unfiltered", "prob": 20 },
+      { "item": "ai_model_coding", "prob": 20 },
+      { "item": "ai_model_vision", "prob": 20 }
+    ]
+  },
+  {
+    "id": "lab_ai_archive",
+    "type": "item_group",
+    "subtype": "collection",
+    "//": "Model weights a lab kept on a 2 TB portable drive for its researchers.  At most 1106 GB, so it always fits.",
+    "entries": [
+      { "item": "ai_model_frontier", "prob": 50 },
+      { "item": "ai_model_large", "prob": 40 },
+      { "item": "ai_model_vision", "prob": 30 },
+      { "item": "ai_model_lab", "prob": 10 }
     ]
   }
 ]

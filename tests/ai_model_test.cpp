@@ -68,7 +68,7 @@ TEST_CASE( "ai_models_spawn_only_on_devices_with_room_for_them", "[ai_model]" )
     for( const char *group : {
              "SUS_office_desk", "science", "hospital_lab", "mechanics", "army_personal_locker",
              "electronics", "consumer_electronics", "elecsto_pcs", "home_gaming_pc", "compute_node_files",
-             "efiles_software", "ID_supplies", "tools_robotics"
+             "efiles_software", "ID_supplies", "tools_robotics", "ai_model_hoard", "lab_ai_archive"
          } ) {
         check_no_overfull_devices( item_group_id( group ) );
     }
@@ -100,5 +100,16 @@ TEST_CASE( "machines_have_model_memory", "[ai_model]" )
         const item it( machine.first );
         CHECK( it.get_quality( qual_MODEL_MEMORY, false ) == machine.second.first );
         CHECK( std::max( 0, it.get_quality( qual_MODEL_MEMORY_SPILL, false ) ) == machine.second.second );
+    }
+}
+
+TEST_CASE( "frontier_models_turn_up_outside_lab_compute_nodes", "[ai_model]" )
+{
+    // So a GPU rig has something big to run without first finding a node
+    for( const char *group : {
+             "lab_ai_models", "lab_ai_archive", "ai_model_hoard", "gaming_pc_efiles"
+         } ) {
+        CAPTURE( group );
+        CHECK( item_group::group_contains_item( item_group_id( group ), itype_ai_model_frontier ) );
     }
 }
