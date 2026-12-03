@@ -31,6 +31,7 @@ static const itype_id itype_test_storage_battery( "test_storage_battery" );
 
 static const item_group_id Item_spawn_data_SUS_office_desk( "SUS_office_desk" );
 static const item_group_id Item_spawn_data_consumer_electronics( "consumer_electronics" );
+static const item_group_id Item_spawn_data_elecsto_diy( "elecsto_diy" );
 static const item_group_id Item_spawn_data_elecsto_pcs( "elecsto_pcs" );
 static const item_group_id Item_spawn_data_home_gaming_pc( "home_gaming_pc" );
 static const item_group_id Item_spawn_data_internet_cafe_pc( "internet_cafe_pc" );
@@ -50,6 +51,9 @@ TEST_CASE( "desktop_pcs_spawn_where_expected", "[desktop_pc]" )
     }
     CHECK( item_group::group_contains_item( Item_spawn_data_home_gaming_pc, itype_gaming_pc ) );
     CHECK( item_group::group_contains_item( Item_spawn_data_internet_cafe_pc, itype_gaming_pc ) );
+    // Electronics shops sell graphics cards on their own, beside the prebuilt machines and parts
+    CHECK( item_group::group_contains_item( Item_spawn_data_elecsto_pcs, itype_graphics_card ) );
+    CHECK( item_group::group_contains_item( Item_spawn_data_elecsto_diy, itype_graphics_card ) );
 }
 
 TEST_CASE( "desktop_pcs_stand_in_for_laptops_and_break_down_into_parts", "[desktop_pc]" )
