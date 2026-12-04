@@ -1795,6 +1795,9 @@ msgstr "An AI model judged this <good>safe to eat</good>.  Such judgements are o
 msgid "This food is <bad>unappetizing</bad> in a way that <bad>can't be covered up by most cooking</bad>."
 msgstr "This food is <bad>unappetising</bad> in a way that <bad>can't be covered up by most cooking</bad>."
 
+msgid "This weapon <bad>kicks hard enough</bad> that every shot <bad>tires your arms</bad>, more so the more strength it needs."
+msgstr "This weapon <bad>kicks hard enough</bad> that every shot <bad>tyres your arms</bad>, more so the more strength it needs."
+
 msgid "This piece of armor is an energy barrier and will break after absorbing a certain amount of damage."
 msgstr "This piece of armour is an energy barrier and will break after absorbing a certain amount of damage."
 
@@ -4519,6 +4522,9 @@ msgstr "Jacketed 10mm Auto ammunition with a 180gr hollow point bullet, intended
 
 msgid "'Full House' 10mm Auto ammunition with a 140gr solid copper penetrator projectile, for hunting or self-defense from dangerous game.  The 10mm Auto cartridge is a rather powerful handgun round and the progenitor to the more popular .40 S&W."
 msgstr "'Full House' 10mm Auto ammunition with a 140gr solid copper penetrator projectile, for hunting or self-defence from dangerous game.  The 10mm Auto cartridge is a rather powerful handgun round and the progenitor to the more popular .40 S&W."
+
+msgid "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminum armature that carries the firing current between the rails."
+msgstr "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminium armature that carries the firing current between the rails."
 
 msgid "A .22 caliber cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 msgstr "A .22 calibre cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
@@ -9693,6 +9699,9 @@ msgstr "The MP5/10 served the FBI briefly alongside their 10mm Auto pistols, add
 
 msgid "A modernized, match-grade variant of the venerable M1911 chambered in hard-hitting 10mm Auto.  Early variants were known to crack frames; modern 1911s, like this one, are slotted to prevent such crack formation."
 msgstr "A modernised, match-grade variant of the venerable M1911 chambered in hard-hitting 10mm Auto.  Early variants were known to crack frames; modern 1911s, like this one, are slotted to prevent such crack formation."
+
+msgid "A highly advanced infantry weapon that drives a conductive armature down a pair of copper rails with a pulse of current, launching a dense projectile at about 1,200 meters per second.  Markings and serials imply it was manufactured by Heckler & Koch, but the maturity of the implemented technologies makes such a claim suspect.  Powered by UPS."
+msgstr "A highly advanced infantry weapon that drives a conductive armature down a pair of copper rails with a pulse of current, launching a dense projectile at about 1,200 metres per second.  Markings and serials imply it was manufactured by Heckler & Koch, but the maturity of the implemented technologies makes such a claim suspect.  Powered by UPS."
 
 msgid "Utilizing a powerful and unusual caliber, the Rivtech RM120c caseless pump-action shotgun was designed for hunting big game, with durability and ease of use as priorities."
 msgstr "Utilising a powerful and unusual calibre, the Rivtech RM120c caseless pump-action shotgun was designed for hunting big game, with durability and ease of use as priorities."
@@ -21414,6 +21423,21 @@ msgstr "A subsonic XM730 dart built around a hardened steel penetrator.  It does
 msgid "Pressurized and cryo-cooled rods of solidified hydrogen, used within plasma weapons or portable powerplants."
 msgstr "Pressurised and cryo-cooled rods of solidified hydrogen, used within plasma weapons or portable powerplants."
 
+msgid "A finger-length piece cut from a rebar rail, sharpened at the tip and wrapped in a band of copper or aluminum to carry a railgun's firing current.  It is too short to ride rifle-length rails; it is made to be rammed down a rail handcannon."
+msgstr "A finger-length piece cut from a rebar rail, sharpened at the tip and wrapped in a band of copper or aluminium to carry a railgun's firing current.  It is too short to ride rifle-length rails; it is made to be rammed down a rail handcannon."
+
+msgid "A finger-length piece cut from a forged steel rail, sharpened at the tip and wrapped in a band of copper or aluminum to carry a railgun's firing current.  The harder, truer steel holds its point through armor better than rebar.  It is made to be rammed down a rail handcannon."
+msgstr "A finger-length piece cut from a forged steel rail, sharpened at the tip and wrapped in a band of copper or aluminium to carry a railgun's firing current.  The harder, truer steel holds its point through armour better than rebar.  It is made to be rammed down a rail handcannon."
+
+msgid "A 12mm railgun projectile made by hand: a filed steel core pressed into an aluminum armature cut from scrap.  It fits H&K railgun magazines, but it is lighter, less true and less dense than the factory round."
+msgstr "A 12mm railgun projectile made by hand: a filed steel core pressed into an aluminium armature cut from scrap.  It fits H&K railgun magazines, but it is lighter, less true and less dense than the factory round."
+
+msgid "A military 12mm railgun projectile with a tungsten alloy core in place of steel, seated in an aluminum armature.  The denser core punches through armor far better, at the cost of a little damage to soft targets."
+msgstr "A military 12mm railgun projectile with a tungsten alloy core in place of steel, seated in an aluminium armature.  The denser core punches through armour far better, at the cost of a little damage to soft targets."
+
+msgid "A slender tungsten alloy rod in a segmented aluminum armature and sabot, made for military railguns.  The sabot petals fall away at the muzzle and leave the dense rod to punch through armor.  It fits any gun that fires rail stakes."
+msgstr "A slender tungsten alloy rod in a segmented aluminium armature and sabot, made for military railguns.  The sabot petals fall away at the muzzle and leave the dense rod to punch through armour.  It fits any gun that fires rail stakes."
+
 msgid "A synthetic jacket adorned with the logos and colors of some defunct corporation.  Impermeable, but not very warm."
 msgstr "A synthetic jacket adorned with the logos and colours of some defunct corporation.  Impermeable, but not very warm."
 
@@ -21587,6 +21611,15 @@ msgstr "Crown jewel of Shikishima Armories, and possible product of unsanctioned
 
 msgid "A heavy plasma railgun that easily defeats most forms of conventional armor and flash-incinerates anything  behind it.  Its large size and liability to overheat make it unsuitable for infantry use, but it is a common sight on military vehicles and in the hands of power-armored troops, especially when heavy armor is expected."
 msgstr "A heavy plasma railgun that easily defeats most forms of conventional armour and flash-incinerates anything  behind it.  Its large size and liability to overheat make it unsuitable for infantry use, but it is a common sight on military vehicles and in the hands of power-armoured troops, especially when heavy armour is expected."
+
+msgid "A prototype military sidearm that fires the 12mm projectiles of H&K's railguns from a pair of short copper rails, driven by a dense capacitor pack in the grip.  The short rails launch them far slower than a rifle-length railgun, but still fast enough to punch through body armor that would stop a handgun bullet.  It cracks sharply with every shot.  Powered by UPS."
+msgstr "A prototype military sidearm that fires the 12mm projectiles of H&K's railguns from a pair of short copper rails, driven by a dense capacitor pack in the grip.  The short rails launch them far slower than a rifle-length railgun, but still fast enough to punch through body armour that would stop a handgun bullet.  It cracks sharply with every shot.  Powered by UPS."
+
+msgid "A prototype military railgun built to kill light armored vehicles and heavy robots: a long pair of copper rails in a superalloy box beam, a five-round box of rail projectiles and a capacitor bank that takes most of a heavy battery's charge for every shot.  It fires tungsten rail penetrators at about 1,400 meters per second, or improvised rail stakes more slowly.  It is meant to be fired from a bipod or a rest.  Powered by UPS."
+msgstr "A prototype military railgun built to kill light armoured vehicles and heavy robots: a long pair of copper rails in a superalloy box beam, a five-round box of rail projectiles and a capacitor bank that takes most of a heavy battery's charge for every shot.  It fires tungsten rail penetrators at about 1,400 metres per second, or improvised rail stakes more slowly.  It is meant to be fired from a bipod or a rest.  Powered by UPS."
+
+msgid "Two long copper rails bolted into a steel I-beam, a five-stake hopper and a bank of salvaged capacitors the size of a footlocker, built to be mounted on a vehicle or a rest.  It drives rail stakes at about 1,000 meters per second, as fast as crude sliding contacts allow, and swallows enough charge for each shot to flatten a car battery in six.  Most of that is lost as heat and a blinding muzzle arc, so it is loud and wears its rails quickly.  Powered by UPS or a vehicle's batteries."
+msgstr "Two long copper rails bolted into a steel I-beam, a five-stake hopper and a bank of salvaged capacitors the size of a footlocker, built to be mounted on a vehicle or a rest.  It drives rail stakes at about 1,000 metres per second, as fast as crude sliding contacts allow, and swallows enough charge for each shot to flatten a car battery in six.  Most of that is lost as heat and a blinding muzzle arc, so it is loud and wears its rails quickly.  Powered by UPS or a vehicle's batteries."
 
 msgid "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armor, so the M2101 is more often used during policing and peacekeeping operations."
 msgstr "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armour, so the M2101 is more often used during policing and peacekeeping operations."

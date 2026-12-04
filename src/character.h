@@ -3183,6 +3183,9 @@ class Character : public Creature, public visitable
         /**Handles overheat mechanics for guns, returns true if the gun cant fire due to overheat effects*/
         bool handle_gun_overheat( item &it );
 
+        /** Wears the rails of a railgun after a shot, pitting them and then burning them out */
+        void handle_rail_wear( item &it );
+
         /** Get maximum recoil penalty due to vehicle motion */
         double recoil_vehicle() const;
 

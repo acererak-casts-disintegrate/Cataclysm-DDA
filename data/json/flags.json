@@ -2015,6 +2015,11 @@
     "info": "This gear <bad>prevents</bad> you from <info>speaking</info>."
   },
   {
+    "id": "HEAVY_RECOIL",
+    "type": "json_flag",
+    "info": "This weapon <bad>kicks hard enough</bad> that every shot <bad>tires your arms</bad>, more so the more strength it needs."
+  },
+  {
     "id": "IRREPLACEABLE_CONSUMABLE",
     "type": "json_flag"
   },

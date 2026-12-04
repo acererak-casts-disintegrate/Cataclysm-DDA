@@ -4,7 +4,7 @@
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
     "name": { "str_sp": "H&K 12mm" },
-    "description": "A Heckler & Koch 12mm projectile, to be used in H&K railguns.  It's made of ferromagnetic metal, probably cobalt.",
+    "description": "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminum armature that carries the firing current between the rails.",
     "ascii_picture": "12mm",
     "weight": "11 g",
     "volume": "250 ml",

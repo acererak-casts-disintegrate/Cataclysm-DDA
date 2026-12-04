@@ -5619,5 +5619,48 @@
         "ememory_max": "2 TB"
       }
     ]
+  },
+  {
+    "id": "test_railgun",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "name": { "str": "TEST railgun" },
+    "description": "A railgun whose rails wear out in ten shots, with a heavy kick that tires the arms.",
+    "weight": "2 kg",
+    "volume": "1 L",
+    "longest_side": "40 cm",
+    "price": "100 USD",
+    "material": [ "steel" ],
+    "symbol": "(",
+    "color": "light_gray",
+    "ammo": [ "nail" ],
+    "skill": "pistol",
+    "ranged_damage": { "damage_type": "bullet", "amount": 20 },
+    "dispersion": 100,
+    "durability": 10,
+    "min_strength": 4,
+    "energy_drain": "1 kJ",
+    "rail_life": 10,
+    "valid_mod_locations": [ [ "rail inserts", 1 ] ],
+    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "NEVER_JAMS", "HEAVY_RECOIL" ],
+    "faults": [ { "fault": "fault_gun_rails_pitted" }, { "fault": "fault_gun_rails_burnt_out" } ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "nail": 10 } } ]
+  },
+  {
+    "id": "test_rail_insert",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "name": { "str": "TEST rail insert" },
+    "description": "Rail inserts that halve rail wear.",
+    "weight": "100 g",
+    "volume": "50 ml",
+    "price": "10 USD",
+    "material": [ "steel" ],
+    "symbol": ":",
+    "color": "light_gray",
+    "location": "rail inserts",
+    "mod_targets": [ "test_railgun" ],
+    "install_time": "1 m",
+    "rail_wear_multiplier": 0.5
   }
 ]

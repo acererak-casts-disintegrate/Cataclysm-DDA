@@ -155,6 +155,7 @@ static const fault_id fault_overheat_venting( "fault_overheat_venting" );
 
 static const flag_id json_flag_CANNOT_MOVE( "CANNOT_MOVE" );
 static const flag_id json_flag_FILTHY( "FILTHY" );
+static const flag_id json_flag_HEAVY_RECOIL( "HEAVY_RECOIL" );
 
 static const material_id material_budget_steel( "budget_steel" );
 static const material_id material_case_hardened_steel( "case_hardened_steel" );
@@ -907,6 +908,37 @@ bool Character::handle_gun_damage( item &it )
 // Guns melt with whichever fault of this type they list, so a mod can give its guns a melting
 // fault that only its own repairs remove
 static const std::string fault_type_gun_overheat_melting( "gun_overheat_melting" );
+// Railguns pit their rails with whichever fault of this type they list
+static const std::string fault_type_gun_rail_wear( "gun_rail_wear" );
+
+void Character::handle_rail_wear( item &it )
+{
+    if( !it.is_gun() || it.type->gun->rail_life <= 0 ) {
+        return;
+    }
+    // Stored in hundredths of a percent; see item::gun_rail_wear()
+    static constexpr double full = 10000.0;
+    static constexpr double pitted = full / 2.0;
+    const double before = it.get_var( "rail_wear", 0.0 );
+    if( before >= full ) {
+        return;
+    }
+    const double after = std::min( full, before + full * it.gun_rail_wear_multiplier() /
+                                   it.type->gun->rail_life );
+    it.set_var( "rail_wear", after );
+
+    if( after >= full ) {
+        if( !it.faults_potential_of_type( fault_type_gun_overheat_melting ).empty() ) {
+            add_msg_if_player( m_bad, _( "With a last crackle of arcing, the rails of your %s burn out." ),
+                               it.tname() );
+            it.set_random_fault_of_type( fault_type_gun_overheat_melting, false, false );
+        }
+    } else if( after >= pitted && !it.has_fault_of_type( fault_type_gun_rail_wear ) &&
+               !it.faults_potential_of_type( fault_type_gun_rail_wear ).empty() ) {
+        add_msg_if_player( m_bad, _( "Arcing has pitted the rails of your %s." ), it.tname() );
+        it.set_random_fault_of_type( fault_type_gun_rail_wear, false, false );
+    }
+}
 
 bool Character::handle_gun_overheat( item &it )
 {
@@ -1079,6 +1111,10 @@ int Character::fire_gun( map &here, const tripoint_bub_ms &target, int shots, it
                                   get_option<int>( "PLAYER_MAX_STAMINA_BASE" ) ) );
         }
 
+        // A burst stops once a shot has ruined the gun, as when the last one burnt out its rails
+        if( curshot > 0 && gun.has_fault_flag( "RUINED_GUN" ) ) {
+            break;
+        }
         if( !handle_gun_damage( gun ) ) {
             break;
         }
@@ -1187,6 +1223,13 @@ int Character::fire_gun( map &here, const tripoint_bub_ms &target, int shots, it
                           gun.tname(), units::to_joule( energ_req ), units::to_joule( drained ) );
                 break;
             }
+        }
+
+        handle_rail_wear( gun );
+        // Guns that kick too hard to brace against tire the arms with every shot
+        if( gun.has_flag( json_flag_HEAVY_RECOIL ) ) {
+            burn_energy_arms( - gun.get_min_str() * static_cast<int>( 0.02f *
+                              get_option<int>( "PLAYER_MAX_STAMINA_BASE" ) ) );
         }
 
         if( !current_ammo.is_null() ) {
@@ -2417,9 +2460,15 @@ item::sound_data item::gun_noise( const bool burst ) const
         // Grenade launchers
         return { 8, _( "Thunk!" ) };
 
-    } else if( at.count( ammo_12mm ) || at.count( ammo_metal_rail ) ) {
-        // Railguns
-        return { 24, _( "tz-CRACKck!" ) };
+    } else if( type->gun->rail_life > 0 || at.count( ammo_12mm ) || at.count( ammo_metal_rail ) ) {
+        // Railguns crack with the projectile's sonic boom and the arc as it leaves the rails.  Their
+        // ammunition has no propellant, so only the gun and its mods change how loud they are.
+        int rail_noise = 24 + type->gun->loudness;
+        for( const item *mod : gunmods() ) {
+            rail_noise += mod->type->gunmod->loudness;
+            rail_noise *= mod->type->gunmod->loudness_multiplier;
+        }
+        return { std::max( rail_noise, 0 ), _( "tz-CRACKck!" ) };
 
     } else if( at.count( ammo_flammable ) || at.count( ammo_66mm ) || at.count( ammo_120mm ) ||
                at.count( ammo_84x246mm ) || at.count( ammo_m235 ) || at.count( ammo_atgm ) ||

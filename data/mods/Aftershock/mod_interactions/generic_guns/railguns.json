@@ -1,0 +1,105 @@
+[
+  {
+    "id": "afs_rail_pistol",
+    "copy-from": "afs_rail_pistol",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "//": "Generic Guns turns 12mm into its generic railgun ammo, and the G80 magazine into its railgun rifle magazine.",
+    "ammo": [ "ammo_railgun" ]
+  },
+  {
+    "id": "afs_rail_carbine",
+    "copy-from": "afs_rail_carbine",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "ammo": [ "ammo_railgun" ],
+    "pocket_data": [
+      {
+        "pocket_type": "MAGAZINE_WELL",
+        "magazine_well": "250 ml",
+        "item_restriction": [ "rifle_rail_mag" ],
+        "default_magazine": "rifle_rail_mag"
+      }
+    ]
+  },
+  {
+    "id": "afs_rail_carbine_makeshift",
+    "copy-from": "afs_rail_carbine_makeshift",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "ammo": [ "ammo_railgun" ]
+  },
+  {
+    "id": "afs_rail_pistol_mag",
+    "copy-from": "afs_rail_pistol_mag",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "ammo_type": [ "ammo_railgun" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_railgun": 8 } } ]
+  },
+  {
+    "id": "afs_rail_mag_makeshift",
+    "copy-from": "afs_rail_mag_makeshift",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "ammo_type": [ "ammo_railgun" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_railgun": 5 } } ]
+  },
+  {
+    "id": "afs_12mm_handmade",
+    "copy-from": "afs_12mm_handmade",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "ammo_type": "ammo_railgun"
+  },
+  {
+    "id": "afs_12mm_tungsten",
+    "copy-from": "afs_12mm_tungsten",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "ammo_type": "ammo_railgun"
+  },
+  {
+    "id": "rifle_rail",
+    "copy-from": "rifle_rail",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "//": "The railgun rifle replaces the G80, so Aftershock's railgun mods fit it as they fit the G80.",
+    "extend": { "valid_mod_locations": [ [ "capacitor", 1 ], [ "muzzle shunt", 1 ], [ "rail inserts", 1 ], [ "augment", 1 ] ] }
+  },
+  {
+    "id": "afs_rail_overdrive",
+    "copy-from": "afs_rail_overdrive",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "rifle_rail" ] }
+  },
+  {
+    "id": "afs_rail_pulse_network",
+    "copy-from": "afs_rail_pulse_network",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "rifle_rail" ] }
+  },
+  {
+    "id": "afs_rail_muzzle_shunt",
+    "copy-from": "afs_rail_muzzle_shunt",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "rifle_rail" ] }
+  },
+  {
+    "id": "afs_rail_refractory_inserts",
+    "copy-from": "afs_rail_refractory_inserts",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "rifle_rail" ] }
+  },
+  {
+    "id": "afs_rail_augment",
+    "copy-from": "afs_rail_augment",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "rifle_rail" ] }
+  }
+]

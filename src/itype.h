@@ -842,6 +842,12 @@ struct islot_gun : common_ranged_data {
     double overheat_threshold = -1.0;
 
     /**
+    * Used in railguns. Shots that wear a new set of rails out, at the standard wear rate.
+    * Each shot adds 1/rail_life of wear, scaled by mods; 0 means the gun has no rails to wear.
+    */
+    int rail_life = 0;
+
+    /**
     *  Multiplier of the chance for the gun to jam.
     */
     double gun_jam_mult = 1.0;
@@ -1003,6 +1009,9 @@ struct islot_gunmod : common_ranged_data {
     //Manipulation of generated heat by fixed values and percentages
     double heat_per_shot_modifier = 0;
     float heat_per_shot_multiplier = 1.0f;
+
+    /** Multiplies how much rail wear each shot of a railgun causes */
+    float rail_wear_multiplier = 1.0f;
 };
 
 struct islot_magazine {

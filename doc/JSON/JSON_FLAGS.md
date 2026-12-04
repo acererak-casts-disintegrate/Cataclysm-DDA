@@ -930,6 +930,7 @@ These can be applied to guns or gunmods, adding different effects to the guns.
 - ```EASY_CLEAN``` This weapon is relatively simple, and you spend half as time to clean and lube it.
 - ```FIRE_TWOHAND``` Gun can only be fired if player has two free hands.
 - ```FOLDED_STOCK``` Decrease the length of the gun for 20 cm.  Same as `COLLAPSED_STOCK`.
+- ```HEAVY_RECOIL``` Every shot tires the shooter's arms, costing 2% of base stamina for each point of the gun's `min_strength`.
 - ```INSTALL_DIFFICULT``` This gunmod is difficult to install, and potentially you can damage your gun if you fail.
 - ```IRREMOVABLE``` Makes so that the gunmod cannot be removed.
 - ```IS_ARMOR``` This gunmod can use armor syntax and can be worn (same as weapon you install this mod).

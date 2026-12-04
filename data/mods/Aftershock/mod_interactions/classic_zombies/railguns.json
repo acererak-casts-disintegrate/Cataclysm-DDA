@@ -1,0 +1,29 @@
+[
+  {
+    "type": "ITEM_BLACKLIST",
+    "//": "Classic Zombies blacklists the G80 railgun and its 12mm ammunition, so Aftershock's railguns go too.",
+    "whitelist": false,
+    "items": [
+      "afs_rail_pistol",
+      "afs_rail_carbine",
+      "afs_rail_carbine_makeshift",
+      "afs_rail_handcannon",
+      "afs_rail_pistol_mag",
+      "afs_rail_mag_makeshift",
+      "afs_12mm_handmade",
+      "afs_12mm_tungsten",
+      "afs_rail_stub_rebar",
+      "afs_rail_stub_steel",
+      "afs_rail_overdrive",
+      "afs_rail_pulse_network",
+      "afs_rail_cooling_jacket",
+      "afs_rail_muzzle_shunt",
+      "afs_rail_refractory_inserts",
+      "afs_rail_augment",
+      "afs_rail_amr",
+      "afs_rail_amr_mag",
+      "afs_rail_penetrator",
+      "afs_rail_cannon"
+    ]
+  }
+]
