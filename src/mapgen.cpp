@@ -128,7 +128,7 @@ static const furn_str_id furn_f_vending_reinforced_networked( "f_vending_reinfor
 static const furn_str_id furn_f_vending_reinforced_off( "f_vending_reinforced_off" );
 static const furn_str_id furn_f_wreckage( "f_wreckage" );
 
-static const item_group_id Item_spawn_data_ammo_rare( "ammo_rare" );
+static const item_group_id Item_spawn_data_ammo_milspec( "ammo_milspec" );
 static const item_group_id Item_spawn_data_bed( "bed" );
 static const item_group_id Item_spawn_data_bionics( "bionics" );
 static const item_group_id Item_spawn_data_bionics_common( "bionics_common" );
@@ -138,7 +138,7 @@ static const item_group_id Item_spawn_data_cloning_vat( "cloning_vat" );
 static const item_group_id Item_spawn_data_dissection( "dissection" );
 static const item_group_id Item_spawn_data_dresser( "dresser" );
 static const item_group_id Item_spawn_data_goo( "goo" );
-static const item_group_id Item_spawn_data_guns_rare( "guns_rare" );
+static const item_group_id Item_spawn_data_guns_milspec( "guns_milspec" );
 static const item_group_id Item_spawn_data_lab_dorm( "lab_dorm" );
 static const item_group_id Item_spawn_data_mut_lab( "mut_lab" );
 static const item_group_id Item_spawn_data_teleport( "teleport" );
@@ -7066,11 +7066,11 @@ void map::draw_lab( mapgendata &dat )
                         line( this, ter_t_reinforced_glass, point_bub_ms( SEEX + 2, SEEY - 2 ), point_bub_ms( SEEX + 2,
                                 SEEY + 1 ),
                               dat.zlevel() );
-                        place_items( Item_spawn_data_ammo_rare, 96,
+                        place_items( Item_spawn_data_ammo_milspec, 96,
                                      point_bub_ms( SEEX - 2, SEEY - 1 ),
                                      point_bub_ms( SEEX + 1, SEEY - 1 ), abs_sub.z(), false,
                                      calendar::start_of_cataclysm );
-                        place_items( Item_spawn_data_guns_rare, 96, point_bub_ms( SEEX - 2, SEEY ),
+                        place_items( Item_spawn_data_guns_milspec, 96, point_bub_ms( SEEX - 2, SEEY ),
                                      point_bub_ms( SEEX + 1, SEEY ), abs_sub.z(), false,
                                      calendar::start_of_cataclysm );
                         spawn_item( point_bub_ms( SEEX + 1, SEEY ), itype_plut_cell, rng( 1, 10 ) );
