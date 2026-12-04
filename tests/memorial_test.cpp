@@ -9,15 +9,19 @@
 #include "avatar.h"
 #include "bodypart.h"
 #include "cata_catch.h"
+#include "cata_scope_helpers.h"
 #include "cata_utility.h"
 #include "character_id.h"
 #include "debug_menu.h"
 #include "event.h"
 #include "event_bus.h"
 #include "filesystem.h"
+#include "magic.h"
 #include "make_static.h"
 #include "memorial_logger.h"
 #include "mutation.h"
+#include "pimpl.h"
+#include "player_difficulty.h"
 #include "player_helpers.h"
 #include "profession.h"
 #include "stats_tracker.h"
@@ -30,6 +34,9 @@ static const mutation_category_id mutation_category_URSINE( "URSINE" );
 static const skill_id skill_driving( "driving" );
 
 static const spell_id spell_pain_damage( "pain_damage" );
+static const spell_id spell_test_spell_trait_shared( "test_spell_trait_shared" );
+
+static const trait_id trait_spell_source_test_1( "spell_source_test_1" );
 
 static const trap_str_id tr_pit( "tr_pit" );
 
@@ -343,4 +350,49 @@ TEST_CASE( "memorial_log_dumping", "[memorial]" )
     std::istringstream is( json_value );
     logger.load( is );
     CHECK( logger.dump() == expected_output );
+}
+
+// The avatar gets its ID when the game starts.  During character creation it has the same invalid
+// ID as temporary characters, such as the copy the difficulty summary builds on every redraw, and
+// their events filled memorials with thousands of "Learned the spell" lines before the journey began.
+TEST_CASE( "memorial_ignores_character_creation", "[memorial]" )
+{
+    memorial_logger &m = get_memorial();
+    avatar &u = get_avatar();
+    clear_avatar();
+    const character_id real_id = u.getID();
+    REQUIRE( real_id.is_valid() );
+
+    u.setID( character_id(), true );
+    on_out_of_scope restore_avatar( [&u, real_id]() {
+        u.setID( real_id, true );
+        clear_avatar();
+        get_memorial().clear();
+    } );
+    m.clear();
+
+    SECTION( "a trait picked for the avatar" ) {
+        u.toggle_trait( trait_spell_source_test_1 );
+        REQUIRE( u.magic->knows_spell( spell_test_spell_trait_shared ) );
+        CHECK( m.dump().empty() );
+    }
+
+    SECTION( "the copy the difficulty summary builds" ) {
+        u.toggle_trait( trait_spell_source_test_1 );
+        m.clear();
+        for( int redraw = 0; redraw < 3; ++redraw ) {
+            player_difficulty::getInstance().difficulty_to_string( u );
+        }
+        CHECK( m.dump().empty() );
+    }
+
+    u.toggle_trait( trait_spell_source_test_1 );
+    REQUIRE_FALSE( u.magic->knows_spell( spell_test_spell_trait_shared ) );
+    u.setID( real_id, true );
+
+    // Once the game has started the same trait is logged.
+    m.clear();
+    u.toggle_trait( trait_spell_source_test_1 );
+    CHECK( m.dump().find( "Learned the spell" ) != std::string::npos );
+    u.toggle_trait( trait_spell_source_test_1 );
 }

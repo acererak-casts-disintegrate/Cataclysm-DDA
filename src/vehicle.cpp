@@ -194,6 +194,23 @@ void DefaultRemovePartHandler::removed( map *here, vehicle &veh, const int part 
         here->get_abs( part_pos ), "vp_" + vp.info().id.str() );
 }
 
+void MapgenRemovePartHandler::removed( map *here, vehicle &veh, const int part )
+{
+    here->dirty_vehicle_list.insert( &veh );
+    // Newly generated maps are built on a map other than the reality bubble, so this handler
+    // runs during ordinary play too.  Like DefaultRemovePartHandler, keep the map's vehicle cache
+    // in step, or later lookups find a part that is gone: burning a tile under a destroyed swivel
+    // chair kept bashing the chair and never finished.  Mapgen also removes parts from vehicles
+    // it has not put on the map, such as one being merged into a wreck it overlaps, so only
+    // touch the cache where it points at this vehicle.
+    const tripoint_bub_ms part_pos = veh.bub_part_pos( *here, veh.part( part ) );
+    if( veh_pointer_or_null( here->veh_at( part_pos ) ) != &veh ) {
+        return;
+    }
+    here->clear_vehicle_point_from_cache( &veh, part_pos );
+    here->add_vehicle_to_cache( &veh );
+}
+
 // Vehicle stack methods.
 vehicle_stack::vehicle_stack( vehicle &veh, vehicle_part &vp ) :
     item_stack( &vp.items ), veh( veh ), vp( vp ) {}
@@ -3035,12 +3052,13 @@ int vehicle::part_with_feature( int part, vpart_bitflags flag, bool unbroken,
     }
 
     const vehicle_part &vp = this->part( part );
-    if( vp.info().has_flag( flag ) && !( unbroken && vp.is_broken() ) ) {
+    // A removed part may still be named by a cache that has not caught up; it is not there.
+    if( !vp.removed && vp.info().has_flag( flag ) && !( unbroken && vp.is_broken() ) ) {
         return part;
     }
     for( const int p : parts_at_relative( vp.mount, /* use_cache = */ true, include_fake ) ) {
         const vehicle_part &vp_here = this->part( p );
-        if( vp_here.info().has_flag( flag ) && !( unbroken && vp_here.is_broken() ) ) {
+        if( !vp_here.removed && vp_here.info().has_flag( flag ) && !( unbroken && vp_here.is_broken() ) ) {
             return p;
         }
     }

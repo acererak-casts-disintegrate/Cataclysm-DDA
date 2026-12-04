@@ -128,7 +128,7 @@ static const furn_str_id furn_f_vending_reinforced_networked( "f_vending_reinfor
 static const furn_str_id furn_f_vending_reinforced_off( "f_vending_reinforced_off" );
 static const furn_str_id furn_f_wreckage( "f_wreckage" );
 
-static const item_group_id Item_spawn_data_ammo_rare( "ammo_rare" );
+static const item_group_id Item_spawn_data_ammo_milspec( "ammo_milspec" );
 static const item_group_id Item_spawn_data_bed( "bed" );
 static const item_group_id Item_spawn_data_bionics( "bionics" );
 static const item_group_id Item_spawn_data_bionics_common( "bionics_common" );
@@ -138,7 +138,7 @@ static const item_group_id Item_spawn_data_cloning_vat( "cloning_vat" );
 static const item_group_id Item_spawn_data_dissection( "dissection" );
 static const item_group_id Item_spawn_data_dresser( "dresser" );
 static const item_group_id Item_spawn_data_goo( "goo" );
-static const item_group_id Item_spawn_data_guns_rare( "guns_rare" );
+static const item_group_id Item_spawn_data_guns_milspec( "guns_milspec" );
 static const item_group_id Item_spawn_data_lab_dorm( "lab_dorm" );
 static const item_group_id Item_spawn_data_mut_lab( "mut_lab" );
 static const item_group_id Item_spawn_data_teleport( "teleport" );
@@ -3627,6 +3627,8 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
             apply_action act_furn = apply_action::act_unknown;
             apply_action act_trap = apply_action::act_unknown;
             apply_action act_item = apply_action::act_unknown;
+            // Set when dismantling meets furniture that can be neither deconstructed nor bashed
+            bool kept_undismantlable_furniture = false;
 
             // shorthand flags
             if( dat.has_flag( jmapgen_flags::allow_terrain_under_other_data ) ) {
@@ -3699,6 +3701,9 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
                             }
                             dat.m.spawn_items( p, item_group::items_from( furn_bash->drop_group, calendar::turn ) );
                         } else {
+                            // Nothing to dismantle it into, as with rubble, so it stays where it is.
+                            // The mapgen asked for furniture to be dealt with, so this is no error.
+                            kept_undismantlable_furniture = true;
                             break;
                         }
                     }
@@ -3726,7 +3731,8 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
             if( chosen_id != terrain_here ) {
                 std::string error;
                 trap_str_id trap_here = dat.m.tr_at( p ).id;
-                if( act_furn != apply_action::act_ignore && dat.m.furn( p ) != furn_str_id::NULL_ID() ) {
+                if( act_furn != apply_action::act_ignore && !kept_undismantlable_furniture &&
+                    dat.m.furn( p ) != furn_str_id::NULL_ID() ) {
                     // NOLINTNEXTLINE(cata-translate-string-literal)
                     error = string_format( "furniture was %s", dat.m.furn( p ).id().str() );
                 } else if( act_trap != apply_action::act_ignore && !trap_here.is_null() &&
@@ -5615,6 +5621,24 @@ mapgen_phase jmapgen_setmap::phase() const
     return mapgen_phase::default_;
 }
 
+// Bashes a tile until nothing bashable is left, as burning does.  One bash is not enough, but a
+// tile that never stops being bashable (a bash cycle, or a vehicle cache that has not caught up)
+// must not hang mapgen.
+static void burn_by_bashing( map &m, const tripoint_bub_ms &p )
+{
+    constexpr int max_bashes = 25;
+    for( int bashes = 0; m.is_bashable( p ); ++bashes ) {
+        if( bashes == max_bashes ) {
+            debugmsg( "Burning %s at %s in mapgen: still bashable after %d bashes (terrain %s, "
+                      "furniture %s, vehicle %s)", m.tername( p ), p.to_string(), max_bashes,
+                      m.ter( p ).id().str(), m.furn( p ).id().str(),
+                      m.veh_at( p ) ? m.veh_at( p )->vehicle().disp_name() : "none" );
+            return;
+        }
+        m.bash( p, 9999, true );
+    }
+}
+
 /*
  * (set|line|square)_(ter|furn|trap|radiation); simple (x, y, int) or (x1,y1,x2,y2, int) functions
  * TODO: optimize, though gcc -O2 optimizes enough that splitting the switch has no effect
@@ -5702,17 +5726,13 @@ bool jmapgen_setmap::apply( const mapgendata &dat, const tripoint_rel_ms &offset
                 const ter_str_id &ter = m.ter( target_pos ).id();
                 if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE ) ||
                     ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_HARD ) ) {
-                    while( m.is_bashable( target_pos ) ) { // one is not enough
-                        m.bash( target_pos, 9999, true );
-                    }
+                    burn_by_bashing( m, target_pos );
                     if( one_in( 5 ) && !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {
                         // This gives very little *wood* ash because the terrain is not flagged as flammable
                         m.spawn_item( target_pos, itype_ash, 1, rng( 1, 10 ) );
                     }
                 } else if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_ASH ) ) {
-                    while( m.is_bashable( target_pos ) ) {
-                        m.bash( target_pos, 9999, true );
-                    }
+                    burn_by_bashing( m, target_pos );
                     if( !m.is_open_air( target_pos ) ) {
                         m.furn_set( target_pos, furn_f_ash );
                         if( !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {
@@ -7060,11 +7080,11 @@ void map::draw_lab( mapgendata &dat )
                         line( this, ter_t_reinforced_glass, point_bub_ms( SEEX + 2, SEEY - 2 ), point_bub_ms( SEEX + 2,
                                 SEEY + 1 ),
                               dat.zlevel() );
-                        place_items( Item_spawn_data_ammo_rare, 96,
+                        place_items( Item_spawn_data_ammo_milspec, 96,
                                      point_bub_ms( SEEX - 2, SEEY - 1 ),
                                      point_bub_ms( SEEX + 1, SEEY - 1 ), abs_sub.z(), false,
                                      calendar::start_of_cataclysm );
-                        place_items( Item_spawn_data_guns_rare, 96, point_bub_ms( SEEX - 2, SEEY ),
+                        place_items( Item_spawn_data_guns_milspec, 96, point_bub_ms( SEEX - 2, SEEY ),
                                      point_bub_ms( SEEX + 1, SEEY ), abs_sub.z(), false,
                                      calendar::start_of_cataclysm );
                         spawn_item( point_bub_ms( SEEX + 1, SEEY ), itype_plut_cell, rng( 1, 10 ) );

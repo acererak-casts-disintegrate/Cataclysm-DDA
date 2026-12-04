@@ -436,6 +436,13 @@ void memorial_logger::notify( const cata::event &e )
 {
     Character &player_character = get_player_character();
     character_id avatar_id = player_character.getID();
+    // The avatar gets its ID when the game starts.  Until then, during character creation,
+    // its ID is the same invalid one that temporary characters have, such as the copy the
+    // difficulty summary builds on every redraw, so their events would be logged as the
+    // avatar's.  Nothing before the game starts belongs in the memorial.
+    if( !avatar_id.is_valid() ) {
+        return;
+    }
     std::string &avatar_name = player_character.name;
     switch( e.type() ) {
         case event_type::activates_artifact: {

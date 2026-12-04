@@ -1,0 +1,17 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "test_dismantle_furniture_under_terrain",
+    "//": "Same clearing flags as the crater layouts: keep traps and items, dismantle furniture.",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "...",
+        "   ",
+        "   "
+      ],
+      "terrain": { ".": "t_dirt" },
+      "flags": [ "ALLOW_TERRAIN_UNDER_OTHER_DATA", "DISMANTLE_FURNITURE_BEFORE_PLACING_TERRAIN" ]
+    }
+  }
+]
