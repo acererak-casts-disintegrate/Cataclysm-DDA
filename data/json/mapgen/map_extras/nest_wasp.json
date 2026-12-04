@@ -30,7 +30,7 @@
         "                        ",
         "                        "
       ],
-      "terrain": { ".": "t_roof_paper" }
+      "ter_furn_transforms": { ".": { "transform": "open_air_to_paper_roof" } }
     }
   },
   {
@@ -70,5 +70,11 @@
       "place_monster": [ { "group": "GROUP_WASP_NEST", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 5, 15 ] } ],
       "place_nested": [ { "chunks": [ "mx_nest_wasp_roof" ], "x": 0, "y": 0, "z": 1 } ]
     }
+  },
+  {
+    "type": "ter_furn_transform",
+    "id": "open_air_to_paper_roof",
+    "//": "Nest roofs laid one level up only replace open air, so a nest under a skyway or upper floor leaves that floor alone.",
+    "terrain": [ { "result": "t_roof_paper", "valid_terrain": [ "t_open_air", "t_open_air_rooved", "t_open_air_rooved_outside" ] } ]
   }
 ]

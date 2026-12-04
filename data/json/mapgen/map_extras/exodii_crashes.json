@@ -161,7 +161,7 @@
         "RRRRRR",
         "RRRRRR"
       ],
-      "terrain": { "R": "t_metal_roof" }
+      "ter_furn_transforms": { "R": { "transform": "open_air_to_metal_roof" } }
     }
   },
   {
@@ -215,7 +215,7 @@
         "RRRRRR",
         " RRRR "
       ],
-      "terrain": { "R": "t_metal_roof" }
+      "ter_furn_transforms": { "R": { "transform": "open_air_to_metal_roof" } }
     }
   },
   {
@@ -320,7 +320,7 @@
         "RRR",
         "RRR"
       ],
-      "terrain": { "R": "t_metal_roof" }
+      "ter_furn_transforms": { "R": { "transform": "open_air_to_metal_roof" } }
     }
   },
   {
@@ -394,5 +394,11 @@
         " ": [ { "item": "recycle_steel", "chance": 20 } ]
       }
     }
+  },
+  {
+    "type": "ter_furn_transform",
+    "id": "open_air_to_metal_roof",
+    "//": "Roofs laid one level up only replace open air, so a pod landing under an upper floor leaves that floor alone.",
+    "terrain": [ { "result": "t_metal_roof", "valid_terrain": [ "t_open_air", "t_open_air_rooved", "t_open_air_rooved_outside" ] } ]
   }
 ]

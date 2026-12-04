@@ -335,7 +335,8 @@
         "RRRRRR",
         "RRRRRR"
       ],
-      "terrain": { "R": "t_glass_roof" }
+      "terrain": { "R": "t_glass_roof" },
+      "flags": [ "ALLOW_TERRAIN_UNDER_OTHER_DATA" ]
     }
   },
   {

@@ -30,7 +30,7 @@
         "                        ",
         "                        "
       ],
-      "terrain": { ".": [ "t_roof_paper" ] }
+      "ter_furn_transforms": { ".": { "transform": "open_air_to_paper_roof" } }
     }
   },
   {
