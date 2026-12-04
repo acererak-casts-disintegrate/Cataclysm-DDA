@@ -453,6 +453,8 @@ A blanket policy can be set using one of these three (mutually exclusive) shorth
   an error.
 - `DISMANTLE_ALL_BEFORE_PLACING_TERRAIN` causes any furniture to be deconstructed or bashed, while
   traps are disarmed.  The outputs, along with any other preexisting items, are then retained.
+  Furniture that can be neither deconstructed nor bashed, such as rubble, is left in place without
+  an error.  The same applies to `DISMANTLE_FURNITURE_BEFORE_PLACING_TERRAIN`.
 - `ERASE_ALL_BEFORE_PLACING_TERRAIN` removes all preexisting furniture, traps and items before
   changing the terrain.
 

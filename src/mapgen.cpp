@@ -3627,6 +3627,8 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
             apply_action act_furn = apply_action::act_unknown;
             apply_action act_trap = apply_action::act_unknown;
             apply_action act_item = apply_action::act_unknown;
+            // Set when dismantling meets furniture that can be neither deconstructed nor bashed
+            bool kept_undismantlable_furniture = false;
 
             // shorthand flags
             if( dat.has_flag( jmapgen_flags::allow_terrain_under_other_data ) ) {
@@ -3699,6 +3701,9 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
                             }
                             dat.m.spawn_items( p, item_group::items_from( furn_bash->drop_group, calendar::turn ) );
                         } else {
+                            // Nothing to dismantle it into, as with rubble, so it stays where it is.
+                            // The mapgen asked for furniture to be dealt with, so this is no error.
+                            kept_undismantlable_furniture = true;
                             break;
                         }
                     }
@@ -3726,7 +3731,8 @@ class jmapgen_terrain : public jmapgen_piece_with_has_vehicle_collision
             if( chosen_id != terrain_here ) {
                 std::string error;
                 trap_str_id trap_here = dat.m.tr_at( p ).id;
-                if( act_furn != apply_action::act_ignore && dat.m.furn( p ) != furn_str_id::NULL_ID() ) {
+                if( act_furn != apply_action::act_ignore && !kept_undismantlable_furniture &&
+                    dat.m.furn( p ) != furn_str_id::NULL_ID() ) {
                     // NOLINTNEXTLINE(cata-translate-string-literal)
                     error = string_format( "furniture was %s", dat.m.furn( p ).id().str() );
                 } else if( act_trap != apply_action::act_ignore && !trap_here.is_null() &&
