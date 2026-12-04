@@ -5621,6 +5621,24 @@ mapgen_phase jmapgen_setmap::phase() const
     return mapgen_phase::default_;
 }
 
+// Bashes a tile until nothing bashable is left, as burning does.  One bash is not enough, but a
+// tile that never stops being bashable (a bash cycle, or a vehicle cache that has not caught up)
+// must not hang mapgen.
+static void burn_by_bashing( map &m, const tripoint_bub_ms &p )
+{
+    constexpr int max_bashes = 25;
+    for( int bashes = 0; m.is_bashable( p ); ++bashes ) {
+        if( bashes == max_bashes ) {
+            debugmsg( "Burning %s at %s in mapgen: still bashable after %d bashes (terrain %s, "
+                      "furniture %s, vehicle %s)", m.tername( p ), p.to_string(), max_bashes,
+                      m.ter( p ).id().str(), m.furn( p ).id().str(),
+                      m.veh_at( p ) ? m.veh_at( p )->vehicle().disp_name() : "none" );
+            return;
+        }
+        m.bash( p, 9999, true );
+    }
+}
+
 /*
  * (set|line|square)_(ter|furn|trap|radiation); simple (x, y, int) or (x1,y1,x2,y2, int) functions
  * TODO: optimize, though gcc -O2 optimizes enough that splitting the switch has no effect
@@ -5708,17 +5726,13 @@ bool jmapgen_setmap::apply( const mapgendata &dat, const tripoint_rel_ms &offset
                 const ter_str_id &ter = m.ter( target_pos ).id();
                 if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE ) ||
                     ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_HARD ) ) {
-                    while( m.is_bashable( target_pos ) ) { // one is not enough
-                        m.bash( target_pos, 9999, true );
-                    }
+                    burn_by_bashing( m, target_pos );
                     if( one_in( 5 ) && !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {
                         // This gives very little *wood* ash because the terrain is not flagged as flammable
                         m.spawn_item( target_pos, itype_ash, 1, rng( 1, 10 ) );
                     }
                 } else if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_ASH ) ) {
-                    while( m.is_bashable( target_pos ) ) {
-                        m.bash( target_pos, 9999, true );
-                    }
+                    burn_by_bashing( m, target_pos );
                     if( !m.is_open_air( target_pos ) ) {
                         m.furn_set( target_pos, furn_f_ash );
                         if( !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {

@@ -2572,10 +2572,7 @@ class MapgenRemovePartHandler : public RemovePartHandler
         void set_floor_cache_dirty( const int /*z*/ ) override {
             // Ignored for now. We don't initialize the floor cache in mapgen anyway.
         }
-        void removed( map *here, vehicle &veh, const int /*part*/ ) override {
-            // TODO: check if this is necessary, it probably isn't during mapgen
-            here->dirty_vehicle_list.insert( &veh );
-        }
+        void removed( map *here, vehicle &veh, int part ) override;
         void spawn_animal_from_part( item &/*base*/, map */*here*/,
                                      const tripoint_bub_ms &/*loc*/ ) override {
             debugmsg( "Tried to spawn animal from vehicle part during mapgen!" );
