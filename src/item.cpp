@@ -3429,6 +3429,18 @@ void item::gun_info( const item *mod, std::vector<iteminfo> &info, const iteminf
                            units::display( mod->get_gun_energy_drain() ) ) );
     }
 
+    if( mod->type->gun->rail_life > 0 && parts->test( iteminfo_parts::AMMO_UPSCOST ) ) {
+        const double wear_multiplier = mod->gun_rail_wear_multiplier();
+        const int rail_life = wear_multiplier > 0.0 ?
+                              static_cast<int>( std::round( mod->type->gun->rail_life / wear_multiplier ) ) : 0;
+        if( rail_life > 0 ) {
+            info.emplace_back( "AMMO", _( "Rail life: " ), _( "<num> shots" ), iteminfo::no_flags,
+                               rail_life );
+        }
+        info.emplace_back( "AMMO", _( "Rail wear: " ), _( "<num>%" ), iteminfo::lower_is_better,
+                           static_cast<int>( std::round( mod->gun_rail_wear() * 100.0 ) ) );
+    }
+
     if( parts->test( iteminfo_parts::GUN_AIMING_STATS ) ) {
         insert_separation_line( info );
         for( const aim_type &type : player_character.get_aim_types( *mod ) ) {
@@ -3634,6 +3646,10 @@ void item::gunmod_info( std::vector<iteminfo> &info, const iteminfo_query *parts
             info.emplace_back( "GUNMOD", string_format( _( "Ammo: <stat>%s</stat>" ),
                                at->name() ) );
         }
+    }
+    if( mod.rail_wear_multiplier != 1.0f && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
+        info.emplace_back( "GUNMOD", _( "Rail wear multiplier: " ), "",
+                           iteminfo::lower_is_better | iteminfo::is_decimal, mod.rail_wear_multiplier );
     }
     if( mod.reload_modifier != 0 && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
         info.emplace_back( "GUNMOD", _( "Reload modifier: " ), _( "<num>%" ),
@@ -11105,6 +11121,42 @@ int item::min_cycle_recoil() const
     return to_cycle;
 }
 
+// Rail wear is stored as an item variable from 0 to this value, in hundredths of a percent, so
+// that fault fixes, which round variables they multiply, can scale it without losing it
+static constexpr double rail_wear_full = 10000.0;
+// Share of a railgun's damage lost to arcing when its rails are burnt out
+static constexpr double rail_wear_damage_loss = 0.2;
+
+double item::gun_rail_wear() const
+{
+    if( !is_gun() || type->gun->rail_life <= 0 ) {
+        return 0.0;
+    }
+    return std::clamp( get_var( "rail_wear", 0.0 ) / rail_wear_full, 0.0, 1.0 );
+}
+
+double item::gun_rail_wear_multiplier() const
+{
+    double multiplier = 1.0;
+    if( !is_gun() ) {
+        return multiplier;
+    }
+    for( const item *mod : gunmods() ) {
+        multiplier *= mod->type->gunmod->rail_wear_multiplier;
+    }
+    return multiplier;
+}
+
+static void apply_rail_wear_to_damage( damage_instance &di, double rail_wear )
+{
+    if( rail_wear <= 0.0 ) {
+        return;
+    }
+    for( damage_unit &du : di ) {
+        du.amount *= static_cast<float>( 1.0 - rail_wear_damage_loss * rail_wear );
+    }
+}
+
 int item::gun_dispersion( bool with_ammo, bool with_scaling ) const
 {
     if( !is_gun() ) {
@@ -11119,6 +11171,11 @@ int item::gun_dispersion( bool with_ammo, bool with_scaling ) const
     dispersion_sum = std::max( dispersion_sum, 0 );
     if( with_ammo && has_ammo() ) {
         dispersion_sum += ammo_data()->ammo->dispersion_considering_length( barrel_length() );
+    }
+    // Pitted rails throw the armature off line, up to doubling dispersion when burnt out
+    const double rail_wear = gun_rail_wear();
+    if( rail_wear > 0.0 ) {
+        dispersion_sum = static_cast<int>( std::round( dispersion_sum * ( 1.0 + rail_wear ) ) );
     }
     if( !with_scaling ) {
         return dispersion_sum;
@@ -11187,6 +11244,7 @@ damage_instance item::gun_damage( bool with_ammo, bool shot ) const
             du.amount = std::max<float>( 1.0f, damage_adjusted_gun_damage( du.amount ) );
         }
     }
+    apply_rail_wear_to_damage( ret, gun_rail_wear() );
 
     return ret;
 }
@@ -11215,6 +11273,7 @@ damage_instance item::gun_damage( itype_id ammo ) const
             du.amount = std::max<float>( 1.0f, damage_adjusted_gun_damage( du.amount ) );
         }
     }
+    apply_rail_wear_to_damage( ret, gun_rail_wear() );
 
     return ret;
 }

@@ -2842,6 +2842,14 @@ class item : public visitable
          */
         int gun_dispersion( bool with_ammo = true, bool with_scaling = true ) const;
         /**
+         * Rail wear of a railgun, from 0 (new rails) to 1 (burnt out). 0 for other items.
+         */
+        double gun_rail_wear() const;
+        /**
+         * Product of the rail wear multipliers of this gun's mods. 1 on non-gun items.
+         */
+        double gun_rail_wear_multiplier() const;
+        /**
          * Summed shot spread from mods. Return 0 on non-gun items.
          */
         float gun_shot_spread_multiplier() const;

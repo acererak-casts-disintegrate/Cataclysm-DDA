@@ -1,0 +1,39 @@
+[
+  {
+    "id": "afs_rail_pistol_mag",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "looks_like": "glockmag",
+    "name": { "str": "RG-7 8-round rail pistol magazine" },
+    "description": "A compact box magazine for the RG-7 rail pistol, holding eight 12mm railgun projectiles.",
+    "weight": "110 g",
+    "volume": "130 ml",
+    "price": "90 USD",
+    "price_postapoc": "8 USD",
+    "material": [ "steel", "plastic" ],
+    "symbol": "#",
+    "color": "dark_gray",
+    "ammo_type": [ "12mm" ],
+    "flags": [ "MAG_COMPACT" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "12mm": 8 } } ]
+  },
+  {
+    "id": "afs_rail_mag_makeshift",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "looks_like": "nailmag",
+    "name": { "str": "makeshift 5-round railgun magazine" },
+    "description": "A crude sheet-metal box magazine that feeds five 12mm railgun projectiles into a makeshift rail carbine.",
+    "weight": "90 g",
+    "volume": "150 ml",
+    "price": "15 USD",
+    "price_postapoc": "2 USD",
+    "reload_time": 150,
+    "material": [ "steel" ],
+    "symbol": "#",
+    "color": "brown",
+    "ammo_type": [ "12mm" ],
+    "flags": [ "MAG_COMPACT" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "12mm": 5 } } ]
+  }
+]

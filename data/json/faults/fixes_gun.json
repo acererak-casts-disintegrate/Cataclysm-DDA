@@ -112,5 +112,90 @@
     "success_msg": "You lubricate the %s.",
     "requirements": [ [ "gun_lubrication", 1 ] ],
     "time_save_profs": { "prof_gun_cleaning": 0.5 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_dress",
+    "name": "Dress rails",
+    "success_msg": "You file the pits and gouges out of the rails of your %s and polish them smooth.",
+    "time": "45 m",
+    "faults_removed": [ "fault_gun_rails_pitted" ],
+    "skills": { "mechanics": 2 },
+    "//": "Takes off the worst of the wear; worn rails pit again sooner each time.",
+    "adjust_variables_multiply": { "rail_wear": 0.6 },
+    "requirements": [ { "qualities": [ { "id": "FILE", "level": 1 }, { "id": "SCREW", "level": 1 } ] } ],
+    "time_save_profs": { "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_compact",
+    "name": "Replace rails",
+    "success_msg": "You cut out the burnt rails of your %s, fit new copper rails and true the bore.",
+    "time": "2 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_compact", "fault_gun_rails_pitted" ],
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0 },
+    "requirements": [
+      [ "soldering_standard", 5 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 2, "LIST" ] ], [ [ "plastic_chunk", 1 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace",
+    "name": "Replace rails",
+    "success_msg": "You cut out the burnt rails of your %s, fit new copper rails and true the bore.",
+    "time": "3 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out", "fault_gun_rails_pitted" ],
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0 },
+    "requirements": [
+      [ "soldering_standard", 10 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 4, "LIST" ] ], [ [ "plastic_chunk", 2 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_heavy",
+    "name": "Replace rails",
+    "success_msg": "You cut out the burnt rails of your %s, fit new copper rails and true the bore.",
+    "time": "6 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_heavy", "fault_gun_rails_pitted" ],
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0 },
+    "requirements": [
+      [ "soldering_standard", 20 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 8, "LIST" ] ], [ [ "plastic_chunk", 4 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
   }
 ]

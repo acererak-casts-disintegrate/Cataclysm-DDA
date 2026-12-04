@@ -3,8 +3,11 @@ from ..write_text import write_text
 
 
 def parse_magazine(json, origin):
-    write_text(json["name"], origin, comment="Magazine name", plural=True)
-    name = get_singular_name(json["name"])
+    # Mod overrides that copy an item to extend it may leave out its name
+    name = json.get("id", "")
+    if "name" in json:
+        write_text(json["name"], origin, comment="Magazine name", plural=True)
+        name = get_singular_name(json["name"])
 
     if "description" in json:
         write_text(json["description"], origin,

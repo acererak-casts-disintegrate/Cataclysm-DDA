@@ -798,6 +798,7 @@ Guns can be defined like this:
 "heat_per_shot": 10,       // Each shot from this weapon adds this amount of heat
 "cooling_value": 3,        // Amount of heat value, that is reduced every turn
 "overheat_threshold": 100, // Heat value, at which fault may occur, see #Item faults; values below zero mean item won't be able to fault
+"rail_life": 1400,         // Railguns only: shots that wear out new rails. Each shot adds 1/rail_life of wear, scaled by mods' rail_wear_multiplier; worn rails spread shots up to twice as wide and lose up to a fifth of their damage, pit at half wear (a fault of type gun_rail_wear from the gun's list) and burn out at full wear (a gun_overheat_melting fault). The wear is the item variable "rail_wear", from 0 to 10000. Guns with rail_life crack at 24 plus their loudness
 "ammo_to_fire" 1,          // Amount of ammo used
 "modes": [ [ "DEFAULT", "semi-auto", 1 ], [ "AUTO", "auto", 4 ] ], // Firing modes on this gun, DEFAULT,AUTO, or MELEE followed by the name of the mode displayed in game, and finally the number of shots of the mod.
 "reload": 450,             // Amount of time to reload, 100 = 1 second = 1 "turn"
@@ -857,6 +858,7 @@ Gun mods can be defined like this:
 "cooling_value_multiplier": 0.5,      // Multiply gun's "cooling_value" by this number; works the same as overheat_threshold_multiplier
 "heat_per_shot_modifier":  -2,        //  Add a flat amount to gun's "heat_per_shot"; works the same as overheat_threshold_modifier
 "heat_per_shot_multiplier": 2.0,      // Multiply the gun's "heat_per_shot" by this number; works the same as overheat_threshold_multiplier
+"rail_wear_multiplier": 0.5,          // Multiply the rail wear each shot of a railgun causes; see the gun's "rail_life"
 "is_bayonet": true,     // Optional, if true, the melee damage of this item is added to the base damage of the gun. Defaults to false.
 "blacklist_slot": [ "rail", "underbarrel" ],      // prevents installation of the gunmod if the specified slot(s) are present on the gun.
 "blacklist_mod": [ "m203", "m320" ],      // prevents installation of the gunmod if the specified mods(s) are present on the gun.

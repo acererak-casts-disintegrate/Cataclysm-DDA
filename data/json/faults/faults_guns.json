@@ -85,5 +85,44 @@
     "name": { "str": "Double feed" },
     "description": "Magazine of the gun tried to put two rounds in the chamber at once.",
     "item_prefix": "jammed"
+  },
+  {
+    "id": "fault_gun_rails_pitted",
+    "type": "fault",
+    "//": "Rail wear applies a random fault of this type from a railgun's fault list once the rails are half worn.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_burnt_out_compact",
+    "type": "fault",
+    "//": "Rail wear applies this melting fault when the rails wear out, and overheating can apply it too.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the short rails of this compact railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
+  },
+  {
+    "id": "fault_gun_rails_burnt_out",
+    "type": "fault",
+    "//": "Rail wear applies this melting fault when the rails wear out, and overheating can apply it too.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the rails of this railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
+  },
+  {
+    "id": "fault_gun_rails_burnt_out_heavy",
+    "type": "fault",
+    "//": "Rail wear applies this melting fault when the rails wear out, and overheating can apply it too.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the long, heavy rails of this railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
   }
 ]

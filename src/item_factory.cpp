@@ -3107,6 +3107,7 @@ void islot_gun::deserialize( const JsonObject &jo )
               100.0 );
     optional( jo, was_loaded, "overheat_threshold", overheat_threshold, numeric_bound_reader<double> {-1.0},
               -1.0 );
+    optional( jo, was_loaded, "rail_life", rail_life, not_negative, 0 );
     optional( jo, was_loaded, "gun_jam_mult", gun_jam_mult, not_negative_float, 1.0 );
     optional( jo, was_loaded, "valid_mod_locations", valid_mod_locations,
               weighted_string_id_reader<gunmod_location, int> {0} );
@@ -3526,6 +3527,8 @@ void islot_gunmod::deserialize( const JsonObject &jo )
     optional( jo, was_loaded, "cooling_value_multiplier", cooling_value_multiplier, 1.0f );
     optional( jo, was_loaded, "heat_per_shot_modifier", heat_per_shot_modifier );
     optional( jo, was_loaded, "heat_per_shot_multiplier", heat_per_shot_multiplier, 1.0f );
+    optional( jo, was_loaded, "rail_wear_multiplier", rail_wear_multiplier, numeric_bound_reader<float> {0.0f},
+              1.0f );
     optional( jo, was_loaded, "mode_modifier", mode_modifier, gun_modes_reader{} );
     optional( jo, was_loaded, "reload_modifier", reload_modifier );
     optional( jo, was_loaded, "min_str_required_mod", min_str_required_mod );
