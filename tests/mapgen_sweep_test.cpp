@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <chrono>
 #include <cstdlib>
 #include <fstream>
 #include <set>
@@ -7,6 +9,7 @@
 #include "calendar.h"
 #include "cata_catch.h"
 #include "city.h"
+#include "clzones.h"
 #include "coordinates.h"
 #include "debug.h"
 #include "map.h"
@@ -27,9 +30,27 @@ static int sweep_env_int( const char *name, int fallback )
     return value == nullptr ? fallback : std::atoi( value );
 }
 
-// SWEEP_ONLY may list several comma-separated parts of ids.
+// SWEEP_ONLY may list several comma-separated parts of ids; SWEEP_ONLY_FILE names a file of
+// exact ids, one per line.
 static bool sweep_matches( const char *only, const std::string &id )
 {
+    static const std::set<std::string> exact_ids = []() {
+        std::set<std::string> ids;
+        if( const char *path = std::getenv( "SWEEP_ONLY_FILE" ) ) {
+            std::ifstream in( path );
+            std::string line;
+            while( std::getline( in, line ) ) {
+                if( !line.empty() ) {
+                    ids.insert( line );
+                }
+            }
+        }
+        return ids;
+    }
+    ();
+    if( !exact_ids.empty() && exact_ids.count( id ) == 0 ) {
+        return false;
+    }
     if( only == nullptr ) {
         return true;
     }
@@ -66,15 +87,34 @@ static std::string sweep_one_line( std::string text )
 // items or furniture their host placed first.  SWEEP_PHASE=specials or terrain runs one phase;
 // SWEEP_START skips that many entries of it, to resume after a crash; SWEEP_ONLY limits it to
 // ids containing any of its comma-separated parts.
+// Known noise from running specials out of context: "mapgen params expected but no overmap
+// special found" for open_air, field or solid_earth (argument slots left by an earlier special
+// at that spot), and "No such parameter" from specials whose parameters come from a parent
+// special, such as microlab connectors.
 TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
 {
     const int iterations = sweep_env_int( "SWEEP_N", 10 );
+    // SWEEP_BUDGET_MS stops a special's iterations once they have taken that long, after at
+    // least SWEEP_N_MIN of them, so large specials do not swamp a long run.
+    const int budget_ms = sweep_env_int( "SWEEP_BUDGET_MS", 0 );
+    const int min_iterations = sweep_env_int( "SWEEP_N_MIN", 1 );
     const int start = sweep_env_int( "SWEEP_START", 0 );
     const char *only = std::getenv( "SWEEP_ONLY" );
     const char *phase_env = std::getenv( "SWEEP_PHASE" );
     const std::string phase = phase_env == nullptr ? "" : phase_env;
     const bool run_specials = phase.empty() || phase == "specials";
     const bool run_terrain = phase.empty() || phase == "terrain";
+    // SWEEP_SHARD=k/n sweeps only every nth entry starting at k, to run n processes in parallel.
+    int shard = 0;
+    int shards = 1;
+    if( const char *shard_env = std::getenv( "SWEEP_SHARD" ) ) {
+        const std::string shard_text = shard_env;
+        const size_t slash = shard_text.find( '/' );
+        if( slash != std::string::npos ) {
+            shard = std::atoi( shard_text.substr( 0, slash ).c_str() );
+            shards = std::max( 1, std::atoi( shard_text.substr( slash + 1 ).c_str() ) );
+        }
+    }
     const char *out_path = std::getenv( "SWEEP_OUT" );
     std::ofstream out( out_path == nullptr ? "mapgen_sweep.tsv" : out_path, std::ios::app );
     REQUIRE( out.good() );
@@ -91,6 +131,9 @@ TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
     const int reset_radius = 15;
 
     const auto reset_area = [&]() {
+        // Mapgen adds zones to the global zone manager; left alone they pile up over thousands
+        // of generations and make every rotation slower.
+        zone_manager::get_manager().clear();
         om->clear_overmap_special_placements();
         om->clear_mon_groups();
         for( int x = -reset_radius; x <= reset_radius; ++x ) {
@@ -131,12 +174,20 @@ TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
     for( size_t i = 0; i < specials.size(); ++i ) {
         const overmap_special &special = specials[i];
         const bool sweep_this = run_specials && static_cast<int>( i ) >= start &&
-                                sweep_matches( only, special.id.str() );
+                                static_cast<int>( i ) % shards == shard && sweep_matches( only, special.id.str() );
         if( !sweep_this && !run_terrain ) {
             continue;
         }
         const int tries = sweep_this ? iterations : 1;
+        const auto started = std::chrono::steady_clock::now();
+        int iterations_done = 0;
         for( int iteration = 0; iteration < tries; ++iteration ) {
+            if( budget_ms > 0 && iteration >= min_iterations &&
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now() - started ).count() > budget_ms ) {
+                break;
+            }
+            iterations_done = iteration + 1;
             reset_area();
             std::vector<tripoint_om_omt> placed;
             const std::string placement_messages = capture_debugmsg_during( [&]() {
@@ -158,7 +209,9 @@ TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
             }
         }
         if( sweep_this ) {
-            out << "done\tspecial\t" << i << '\t' << special.id.str() << '\n';
+            out << "done\tspecial\t" << i << '\t' << special.id.str() << '\t'
+                << std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now() - started ).count() << "ms\t" << iterations_done << '\n';
             out.flush();
         }
     }
@@ -174,7 +227,7 @@ TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
             continue;
         }
         ++loose_index;
-        if( ( !phase.empty() && loose_index < start ) ||
+        if( ( !phase.empty() && loose_index < start ) || loose_index % shards != shard ||
             !sweep_matches( only, type.str() ) ) {
             continue;
         }
