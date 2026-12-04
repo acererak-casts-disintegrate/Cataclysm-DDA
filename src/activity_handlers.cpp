@@ -1498,10 +1498,6 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
     }
     item &target = *act->targets[0];
     const fault_id fault_id( act->name );
-    if( target.faults.count( fault_id ) == 0 ) {
-        debugmsg( "item %s does not have fault %s", target.tname(), fault_id.str() );
-        return;
-    }
     if( act->str_values.empty() ) {
         debugmsg( "missing fault_fix_id for ACT_MEND_ITEM." );
         return;
@@ -1512,6 +1508,12 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
         return;
     }
     const fault_fix &fix = *fix_id;
+    // Preventive fixes may be done on an item that could have the fault but doesn't yet
+    if( target.faults.count( fault_id ) == 0 &&
+        !( fix.preventive && target.faults_potential().count( fault_id ) ) ) {
+        debugmsg( "item %s does not have fault %s", target.tname(), fault_id.str() );
+        return;
+    }
     const requirement_data &reqs = fix.get_requirements();
     const inventory &inv = you->crafting_inventory();
     if( !reqs.can_make_with_inventory( inv, is_crafting_component ) ) {

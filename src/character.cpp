@@ -6613,18 +6613,33 @@ void Character::mend_item( item_location &&obj, bool interactive )
     };
 
     std::vector<mending_option> mending_options;
+    std::set<fault_fix_id> listed_fixes;
+    const auto add_mending_option = [&]( const fault_id & f, const fault_fix & fix ) {
+        mending_option opt{ f, fix, true };
+        for( const auto &[skill_id, level] : fix.skills ) {
+            if( get_greater_skill_or_knowledge_level( skill_id ) < level ) {
+                opt.doable = false;
+                break;
+            }
+        }
+        opt.doable &= fix.get_requirements().can_make_with_inventory( inv, is_crafting_component );
+        mending_options.emplace_back( opt );
+        listed_fixes.emplace( fix.id );
+    };
     for( const fault_id &f : obj->faults ) {
         for( const fault_fix_id &fix_id : f->get_fixes() ) {
-            const fault_fix &fix = *fix_id;
-            mending_option opt{ f, fix, true };
-            for( const auto &[skill_id, level] : fix.skills ) {
-                if( get_greater_skill_or_knowledge_level( skill_id ) < level ) {
-                    opt.doable = false;
-                    break;
-                }
+            add_mending_option( f, *fix_id );
+        }
+    }
+    // Preventive fixes can also be done before the faults they fix appear, once each
+    for( const fault_id &f : obj->faults_potential() ) {
+        if( obj->has_fault( f ) ) {
+            continue;
+        }
+        for( const fault_fix_id &fix_id : f->get_fixes() ) {
+            if( fix_id->preventive && !listed_fixes.count( fix_id ) ) {
+                add_mending_option( f, *fix_id );
             }
-            opt.doable &= fix.get_requirements().can_make_with_inventory( inv, is_crafting_component );
-            mending_options.emplace_back( opt );
         }
     }
 
@@ -6666,7 +6681,10 @@ void Character::mend_item( item_location &&obj, bool interactive )
             auto tools = reqs.get_folded_tools_list( fold_width, col, inv );
             auto comps = reqs.get_folded_components_list( fold_width, col, inv, is_crafting_component );
 
-            std::string descr = word_rewrap( obj.get_item()->get_fault_description( opt.fault ), 80 ) + "\n\n";
+            std::string descr = obj->has_fault( opt.fault ) ?
+                                word_rewrap( obj.get_item()->get_fault_description( opt.fault ), 80 ) + "\n\n" :
+                                word_rewrap( _( "Preventive maintenance, before any of the faults it fixes appear." ),
+                                             80 ) + "\n\n";
             for( const fault_id &fid : fix.faults_removed ) {
                 if( obj->has_fault( fid ) ) {
                     descr += string_format( _( "Removes fault: <color_green>%s</color>\n" ), fid->name() );

@@ -3099,6 +3099,11 @@ void item::ammo_info( std::vector<iteminfo> &info, const iteminfo_query *parts, 
     }
 }
 
+// Rail wear is stored as an item variable from 0 to this value, in hundredths of a percent, so
+// that fault fixes, which round variables they multiply, can scale it without losing it. So is
+// rail stock, what dressing has left of new rails: they burn out once the wear reaches it.
+static constexpr double rail_wear_full = 10000.0;
+
 void item::gun_info( const item *mod, std::vector<iteminfo> &info, const iteminfo_query *parts,
                      int /* batch */, bool /* debug */ ) const
 {
@@ -3430,9 +3435,12 @@ void item::gun_info( const item *mod, std::vector<iteminfo> &info, const iteminf
     }
 
     if( mod->type->gun->rail_life > 0 && parts->test( iteminfo_parts::AMMO_UPSCOST ) ) {
+        // Shots that wear out the rails as they are, so dressed rails show their shorter life
         const double wear_multiplier = mod->gun_rail_wear_multiplier();
+        const double rail_stock = std::max( 1.0, mod->get_var( "rail_stock", rail_wear_full ) );
         const int rail_life = wear_multiplier > 0.0 ?
-                              static_cast<int>( std::round( mod->type->gun->rail_life / wear_multiplier ) ) : 0;
+                              static_cast<int>( std::round( mod->type->gun->rail_life * rail_stock / rail_wear_full /
+                                                wear_multiplier ) ) : 0;
         if( rail_life > 0 ) {
             info.emplace_back( "AMMO", _( "Rail life: " ), _( "<num> shots" ), iteminfo::no_flags,
                                rail_life );
@@ -11121,10 +11129,6 @@ int item::min_cycle_recoil() const
     return to_cycle;
 }
 
-// Rail wear is stored as an item variable from 0 to this value, in hundredths of a percent, so
-// that fault fixes, which round variables they multiply, can scale it without losing it. So is
-// rail stock, what dressing has left of new rails: they burn out once the wear reaches it.
-static constexpr double rail_wear_full = 10000.0;
 // Share of a railgun's damage lost to arcing when its rails are burnt out
 static constexpr double rail_wear_damage_loss = 0.2;
 

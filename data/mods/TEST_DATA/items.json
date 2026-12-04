@@ -5662,5 +5662,45 @@
     "mod_targets": [ "test_railgun" ],
     "install_time": "1 m",
     "rail_wear_multiplier": 0.5
+  },
+  {
+    "id": "test_fault_worn_part",
+    "type": "fault",
+    "fault_type": "test_wear",
+    "name": { "str": "TEST worn part" },
+    "description": "A fault that only the TEST maintained widget lists."
+  },
+  {
+    "type": "fault_fix",
+    "id": "test_fix_worn_part_preventive",
+    "name": "TEST replace part",
+    "success_msg": "You replace the worn part of your %s.",
+    "time": "1 m",
+    "faults_removed": [ "test_fault_worn_part" ],
+    "preventive": true,
+    "set_variables": { "wear": 0 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "test_fix_worn_part",
+    "name": "TEST patch part",
+    "success_msg": "You patch the worn part of your %s.",
+    "time": "1 m",
+    "faults_removed": [ "test_fault_worn_part" ],
+    "set_variables": { "wear": 1 }
+  },
+  {
+    "id": "test_maintained_widget",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "name": { "str": "TEST maintained widget" },
+    "description": "A widget whose worn part can be replaced before it fails.",
+    "weight": "100 g",
+    "volume": "100 ml",
+    "price": "10 USD",
+    "material": [ "steel" ],
+    "symbol": ";",
+    "color": "light_gray",
+    "faults": [ { "fault": "test_fault_worn_part" } ]
   }
 ]

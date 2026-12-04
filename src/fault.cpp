@@ -286,6 +286,7 @@ void fault_fix::load( const JsonObject &jo, std::string_view )
     optional( jo, was_loaded, "faults_added", faults_added );
     optional( jo, was_loaded, "mod_damage", mod_damage );
     optional( jo, was_loaded, "mod_degradation", mod_degradation );
+    optional( jo, was_loaded, "preventive", preventive, false );
     optional( jo, was_loaded, "time_save_profs", time_save_profs );
     optional( jo, was_loaded, "time_save_flags", time_save_flags );
 

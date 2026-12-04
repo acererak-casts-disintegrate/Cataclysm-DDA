@@ -11,11 +11,13 @@
 #include "character_attire.h"
 #include "coordinates.h"
 #include "damage.h"
+#include "debug.h"
 #include "fault.h"
 #include "flag.h"
 #include "item.h"
 #include "item_factory.h"
 #include "item_location.h"
+#include "iteminfo_query.h"
 #include "itype.h"
 #include "map.h"
 #include "map_helpers.h"
@@ -32,12 +34,16 @@
 static const activity_id ACT_MEND_ITEM( "ACT_MEND_ITEM" );
 
 static const fault_fix_id fault_fix_mend_gun_rails_dress( "mend_gun_rails_dress" );
+static const fault_fix_id fault_fix_test_fix_worn_part( "test_fix_worn_part" );
+static const fault_fix_id
+fault_fix_test_fix_worn_part_preventive( "test_fix_worn_part_preventive" );
 
 static const fault_id fault_gun_rails_burnt_out( "fault_gun_rails_burnt_out" );
 static const fault_id fault_gun_rails_burnt_out_heavy( "fault_gun_rails_burnt_out_heavy" );
 static const fault_id fault_gun_rails_pitted( "fault_gun_rails_pitted" );
 static const fault_id fault_gun_rails_pitted_heavy( "fault_gun_rails_pitted_heavy" );
 static const fault_id fault_overheat_safety( "fault_overheat_safety" );
+static const fault_id fault_test_fault_worn_part( "test_fault_worn_part" );
 
 static const itype_id itype_12mm( "12mm" );
 static const itype_id itype_UPS_off( "UPS_off" );
@@ -64,6 +70,7 @@ static const itype_id itype_nail( "nail" );
 static const itype_id itype_rebar_rail( "rebar_rail" );
 static const itype_id itype_screwdriver( "screwdriver" );
 static const itype_id itype_steel_rail( "steel_rail" );
+static const itype_id itype_test_maintained_widget( "test_maintained_widget" );
 static const itype_id itype_test_rail_insert( "test_rail_insert" );
 static const itype_id itype_test_railgun( "test_railgun" );
 
@@ -254,6 +261,8 @@ TEST_CASE( "railguns_are_offered_only_their_own_rail_repairs", "[gun][rail_wear]
                 for( const fault_id &removed : fix->faults_removed ) {
                     CHECK( potential.count( removed ) == 1 );
                 }
+                // Rails can be replaced before they pit, but there is nothing to dress until then
+                CHECK( fix->preventive == ( fix->name.translated() == "Replace rails" ) );
             }
         }
     }
@@ -336,6 +345,57 @@ TEST_CASE( "dressing_rails_with_no_recorded_stock_leaves_it_unset", "[gun][rail_
     CHECK_FALSE( gun->has_fault( fault_gun_rails_pitted ) );
     CHECK_FALSE( gun->has_var( "rail_stock" ) );
     CHECK( gun->gun_rail_wear() == Approx( 0.3 ) );
+}
+
+TEST_CASE( "preventive_fixes_can_be_done_before_the_fault_appears", "[fault][rail_wear]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    item_location widget = you.i_add( item( itype_test_maintained_widget ) );
+    REQUIRE( widget );
+    REQUIRE( widget->faults.empty() );
+    widget->set_var( "wear", 5 );
+
+    SECTION( "only the preventive fix is offered on a sound item" ) {
+        you.mend_item( item_location( widget ), false );
+        REQUIRE( you.activity.id() == ACT_MEND_ITEM );
+        REQUIRE( you.activity.str_values.size() == 1 );
+        CHECK( you.activity.str_values[0] == fault_fix_test_fix_worn_part_preventive.str() );
+        activity_handlers::mend_item_finish( &you.activity, &you );
+        CHECK( widget->get_var( "wear", -1 ) == 0 );
+        CHECK( widget->faults.empty() );
+    }
+
+    SECTION( "a fix that isn't preventive needs the fault" ) {
+        const std::string error = capture_debugmsg_during( [&]() {
+            finish_mending( you, widget, fault_test_fault_worn_part, fault_fix_test_fix_worn_part );
+        } );
+        CHECK_THAT( error, Catch::Contains( "does not have fault" ) );
+        CHECK( widget->get_var( "wear", -1 ) == 5 );
+        REQUIRE( widget->set_fault( fault_test_fault_worn_part, false, false ) );
+        finish_mending( you, widget, fault_test_fault_worn_part, fault_fix_test_fix_worn_part );
+        CHECK( widget->get_var( "wear", -1 ) == 1 );
+        CHECK( widget->faults.empty() );
+    }
+}
+
+TEST_CASE( "the_rail_life_shown_shrinks_as_the_rails_are_dressed", "[gun][rail_wear]" )
+{
+    const auto shown_rail_life = []( const item & gun ) {
+        std::vector<iteminfo> info;
+        gun.info( info, &iteminfo_query::all, 1 );
+        for( const iteminfo &line : info ) {
+            if( line.sName == "Rail life: " ) {
+                return static_cast<int>( line.dValue );
+            }
+        }
+        return -1;
+    };
+    item gun( itype_hk_g80 );
+    const int rail_life = gun.type->gun->rail_life;
+    CHECK( shown_rail_life( gun ) == rail_life );
+    gun.set_var( "rail_stock", 8500 );
+    CHECK( shown_rail_life( gun ) == Approx( rail_life * 0.85 ).margin( 1 ) );
 }
 
 TEST_CASE( "ruined_or_overheated_railguns_do_not_fire", "[gun][rail_wear]" )
