@@ -64,5 +64,28 @@
     "price": "120 USD",
     "price_postapoc": "20 USD",
     "damage": { "damage_type": "bullet", "amount": 45, "armor_penetration": 60 }
+  },
+  {
+    "id": "afs_rail_penetrator",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "looks_like": "rebar_rail",
+    "name": { "str": "tungsten rail penetrator" },
+    "description": "A slender tungsten alloy rod in a segmented aluminum armature and sabot, made for military railguns.  The sabot petals fall away at the muzzle and leave the dense rod to punch through armor.  It fits any gun that fires rail stakes.",
+    "weight": "120 g",
+    "volume": "150 ml",
+    "count": 5,
+    "stack_size": 5,
+    "price": "400 USD",
+    "price_postapoc": "40 USD",
+    "material": [ "steel", "aluminum" ],
+    "symbol": "=",
+    "color": "dark_gray",
+    "ammo_type": "metal_rail",
+    "range": 40,
+    "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 55 },
+    "dispersion": 10,
+    "recoil": 6000,
+    "loudness": 0
   }
 ]

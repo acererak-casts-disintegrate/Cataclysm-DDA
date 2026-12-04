@@ -35,5 +35,22 @@
     "ammo_type": [ "12mm" ],
     "flags": [ "MAG_COMPACT" ],
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "12mm": 5 } } ]
+  },
+  {
+    "id": "afs_rail_amr_mag",
+    "type": "ITEM",
+    "subtypes": [ "MAGAZINE" ],
+    "looks_like": "m107a1mag",
+    "name": { "str": "RG-40 5-round rail magazine" },
+    "description": "A long, heavy box magazine for the RG-40 anti-materiel railgun, holding five rail projectiles side by side.",
+    "weight": "650 g",
+    "volume": "1800 ml",
+    "price": "200 USD",
+    "price_postapoc": "15 USD",
+    "material": [ "superalloy", "plastic" ],
+    "symbol": "#",
+    "color": "dark_gray",
+    "ammo_type": [ "metal_rail" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "metal_rail": 5 } } ]
   }
 ]

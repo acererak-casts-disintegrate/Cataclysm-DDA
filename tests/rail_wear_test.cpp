@@ -25,10 +25,13 @@ static const fault_id fault_gun_rails_pitted( "fault_gun_rails_pitted" );
 
 static const itype_id itype_12mm( "12mm" );
 static const itype_id itype_UPS_off( "UPS_off" );
+static const itype_id itype_afs_rail_amr( "afs_rail_amr" );
+static const itype_id itype_afs_rail_cannon( "afs_rail_cannon" );
 static const itype_id itype_afs_rail_carbine( "afs_rail_carbine" );
 static const itype_id itype_afs_rail_carbine_makeshift( "afs_rail_carbine_makeshift" );
 static const itype_id itype_afs_rail_handcannon( "afs_rail_handcannon" );
 static const itype_id itype_afs_rail_muzzle_shunt( "afs_rail_muzzle_shunt" );
+static const itype_id itype_afs_rail_penetrator( "afs_rail_penetrator" );
 static const itype_id itype_afs_rail_pistol( "afs_rail_pistol" );
 static const itype_id itype_afs_rail_stub_rebar( "afs_rail_stub_rebar" );
 static const itype_id itype_afs_rail_stub_steel( "afs_rail_stub_steel" );
@@ -36,6 +39,7 @@ static const itype_id itype_afs_rebar_rifle( "afs_rebar_rifle" );
 static const itype_id itype_coilgun( "coilgun" );
 static const itype_id itype_debug_backpack( "debug_backpack" );
 static const itype_id itype_heavy_plus_battery_cell( "heavy_plus_battery_cell" );
+static const itype_id itype_heavy_rail_rifle( "heavy_rail_rifle" );
 static const itype_id itype_hk_g80( "hk_g80" );
 static const itype_id itype_nail( "nail" );
 static const itype_id itype_test_rail_insert( "test_rail_insert" );
@@ -190,6 +194,9 @@ TEST_CASE( "aftershock_railguns_match_their_design", "[gun][rail_wear]" )
         { itype_afs_rail_carbine_makeshift, itype_12mm, 37, 30, 30_kJ, 50 },
         { itype_afs_rail_handcannon, itype_afs_rail_stub_rebar, 67, 33, 188_kJ, 80 },
         { itype_afs_rail_handcannon, itype_afs_rail_stub_steel, 67, 48, 188_kJ, 80 },
+        { itype_afs_rail_amr, itype_afs_rail_penetrator, 189, 70, 294_kJ, 24 },
+        { itype_afs_rail_cannon, itype_afs_rail_penetrator, 189, 63, 590_kJ, 60 },
+        { itype_heavy_rail_rifle, itype_afs_rail_penetrator, 110, 55, 100_kJ, 24 },
     };
     for( const railgun_design &design : designs ) {
         CAPTURE( design.gun.str(), design.ammo.str() );

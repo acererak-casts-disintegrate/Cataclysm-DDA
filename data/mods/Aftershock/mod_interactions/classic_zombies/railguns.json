@@ -19,7 +19,11 @@
       "afs_rail_cooling_jacket",
       "afs_rail_muzzle_shunt",
       "afs_rail_refractory_inserts",
-      "afs_rail_augment"
+      "afs_rail_augment",
+      "afs_rail_amr",
+      "afs_rail_amr_mag",
+      "afs_rail_penetrator",
+      "afs_rail_cannon"
     ]
   }
 ]

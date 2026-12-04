@@ -21435,6 +21435,9 @@ msgstr "A 12mm railgun projectile made by hand: a filed steel core pressed into 
 msgid "A military 12mm railgun projectile with a tungsten alloy core in place of steel, seated in an aluminum armature.  The denser core punches through armor far better, at the cost of a little damage to soft targets."
 msgstr "A military 12mm railgun projectile with a tungsten alloy core in place of steel, seated in an aluminium armature.  The denser core punches through armour far better, at the cost of a little damage to soft targets."
 
+msgid "A slender tungsten alloy rod in a segmented aluminum armature and sabot, made for military railguns.  The sabot petals fall away at the muzzle and leave the dense rod to punch through armor.  It fits any gun that fires rail stakes."
+msgstr "A slender tungsten alloy rod in a segmented aluminium armature and sabot, made for military railguns.  The sabot petals fall away at the muzzle and leave the dense rod to punch through armour.  It fits any gun that fires rail stakes."
+
 msgid "A synthetic jacket adorned with the logos and colors of some defunct corporation.  Impermeable, but not very warm."
 msgstr "A synthetic jacket adorned with the logos and colours of some defunct corporation.  Impermeable, but not very warm."
 
@@ -21611,6 +21614,12 @@ msgstr "A heavy plasma railgun that easily defeats most forms of conventional ar
 
 msgid "A prototype military sidearm that fires the 12mm projectiles of H&K's railguns from a pair of short copper rails, driven by a dense capacitor pack in the grip.  The short rails launch them far slower than a rifle-length railgun, but still fast enough to punch through body armor that would stop a handgun bullet.  It cracks sharply with every shot.  Powered by UPS."
 msgstr "A prototype military sidearm that fires the 12mm projectiles of H&K's railguns from a pair of short copper rails, driven by a dense capacitor pack in the grip.  The short rails launch them far slower than a rifle-length railgun, but still fast enough to punch through body armour that would stop a handgun bullet.  It cracks sharply with every shot.  Powered by UPS."
+
+msgid "A prototype military railgun built to kill light armored vehicles and heavy robots: a long pair of copper rails in a superalloy box beam, a five-round box of rail projectiles and a capacitor bank that takes most of a heavy battery's charge for every shot.  It fires tungsten rail penetrators at about 1,400 meters per second, or improvised rail stakes more slowly.  It is meant to be fired from a bipod or a rest.  Powered by UPS."
+msgstr "A prototype military railgun built to kill light armoured vehicles and heavy robots: a long pair of copper rails in a superalloy box beam, a five-round box of rail projectiles and a capacitor bank that takes most of a heavy battery's charge for every shot.  It fires tungsten rail penetrators at about 1,400 metres per second, or improvised rail stakes more slowly.  It is meant to be fired from a bipod or a rest.  Powered by UPS."
+
+msgid "Two long copper rails bolted into a steel I-beam, a five-stake hopper and a bank of salvaged capacitors the size of a footlocker, built to be mounted on a vehicle or a rest.  It drives rail stakes at about 1,000 meters per second, as fast as crude sliding contacts allow, and swallows enough charge for each shot to flatten a car battery in six.  Most of that is lost as heat and a blinding muzzle arc, so it is loud and wears its rails quickly.  Powered by UPS or a vehicle's batteries."
+msgstr "Two long copper rails bolted into a steel I-beam, a five-stake hopper and a bank of salvaged capacitors the size of a footlocker, built to be mounted on a vehicle or a rest.  It drives rail stakes at about 1,000 metres per second, as fast as crude sliding contacts allow, and swallows enough charge for each shot to flatten a car battery in six.  Most of that is lost as heat and a blinding muzzle arc, so it is loud and wears its rails quickly.  Powered by UPS or a vehicle's batteries."
 
 msgid "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armor, so the M2101 is more often used during policing and peacekeeping operations."
 msgstr "The standard issue combat shotgun of Marine Corps and military police units.  Shot shells have poor performance against modern combat armour, so the M2101 is more often used during policing and peacekeeping operations."

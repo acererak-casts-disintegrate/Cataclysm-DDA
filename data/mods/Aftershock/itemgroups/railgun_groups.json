@@ -32,10 +32,21 @@
   },
   {
     "type": "item_group",
+    "id": "nested_afs_rail_amr",
+    "subtype": "collection",
+    "ammo": 100,
+    "entries": [
+      { "item": "afs_rail_amr", "charges": [ 0, 5 ] },
+      { "item": "afs_rail_amr_mag" },
+      { "item": "afs_rail_penetrator", "charges": [ 4, 10 ] }
+    ]
+  },
+  {
+    "type": "item_group",
     "id": "guns_rifle_milspec",
     "copy-from": "guns_rifle_milspec",
     "subtype": "distribution",
-    "extend": { "entries": [ { "group": "nested_afs_rail_carbine", "prob": 3 } ] }
+    "extend": { "entries": [ { "group": "nested_afs_rail_carbine", "prob": 3 }, { "group": "nested_afs_rail_amr", "prob": 1 } ] }
   },
   {
     "type": "item_group",
@@ -49,7 +60,13 @@
     "id": "guns_energy",
     "copy-from": "guns_energy",
     "subtype": "distribution",
-    "extend": { "entries": [ { "group": "nested_afs_rail_carbine", "prob": 3 }, { "group": "nested_afs_rail_pistol", "prob": 3 } ] }
+    "extend": {
+      "entries": [
+        { "group": "nested_afs_rail_carbine", "prob": 3 },
+        { "group": "nested_afs_rail_pistol", "prob": 3 },
+        { "group": "nested_afs_rail_amr", "prob": 1 }
+      ]
+    }
   },
   {
     "type": "item_group",
@@ -57,5 +74,12 @@
     "copy-from": "mine_equipment",
     "//": "The mining rod launcher's only loot group was never placed anywhere.",
     "extend": { "items": [ { "group": "afs_exo_mining", "prob": 1 }, { "item": "mining_rod", "prob": 3, "count": [ 2, 6 ] } ] }
+  },
+  {
+    "type": "item_group",
+    "id": "ammo_rifle_milspec",
+    "copy-from": "ammo_rifle_milspec",
+    "subtype": "distribution",
+    "extend": { "entries": [ { "item": "afs_rail_penetrator", "prob": 1, "charges": [ 2, 5 ] } ] }
   }
 ]
