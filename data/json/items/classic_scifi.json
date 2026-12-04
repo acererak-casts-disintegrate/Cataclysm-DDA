@@ -408,7 +408,7 @@
     "weight": "11500 g",
     "volume": "4500 ml",
     "price": "900000 cent",
-    "to_hit": -1,
+    "to_hit": { "grip": "solid", "length": "short", "surface": "any", "balance": "uneven" },
     "material": [ "steel", "plastic" ],
     "symbol": "(",
     "color": "dark_gray",
