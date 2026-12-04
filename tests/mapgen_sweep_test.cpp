@@ -2,6 +2,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -237,6 +238,68 @@ TEST_CASE( "mapgen_debugmsg_sweep", "[.][mapgen_sweep]" )
             generate_columns( "terrain", type.str(), { centre }, iteration );
         }
         out << "done\tterrain\t" << loose_index << '\t' << type.str() << '\n';
+        out.flush();
+    }
+}
+
+// Hidden diagnostic, the in-context counterpart of mapgen_debugmsg_sweep.  It generates
+// SWEEP_OVERMAPS ordinary overmaps (default 4, in a row east from SWEEP_OM_X, SWEEP_OM_Y,
+// default 1, 1) as a new game would, finds every map column
+// holding an overmap terrain whose type id contains one of SWEEP_ONLY's comma-separated parts,
+// generates each such column SWEEP_N times (default 3) without saving it, and appends a count
+// line per terrain type and every debug message to SWEEP_OUT.  Use it to check whether a
+// problem the sweep found also happens with real neighbours, predecessors and arguments.
+TEST_CASE( "mapgen_debugmsg_world_sweep", "[.][mapgen_sweep]" )
+{
+    const int overmaps = sweep_env_int( "SWEEP_OVERMAPS", 4 );
+    const int iterations = sweep_env_int( "SWEEP_N", 3 );
+    const char *only = std::getenv( "SWEEP_ONLY" );
+    REQUIRE( only != nullptr );
+    const char *out_path = std::getenv( "SWEEP_OUT" );
+    std::ofstream out( out_path == nullptr ? "mapgen_world_sweep.tsv" : out_path, std::ios::app );
+    REQUIRE( out.good() );
+
+    for( int i = 0; i < overmaps; ++i ) {
+        // Far from the origin this world generator places ocean, so stay near it.
+        const point_abs_om om_point( sweep_env_int( "SWEEP_OM_X", 1 ) + i, sweep_env_int( "SWEEP_OM_Y",
+                                     1 ) );
+        overmap &om = overmap_buffer.get( om_point );
+        std::map<std::string, int> found;
+        std::set<point_om_omt> columns;
+        for( int x = 0; x < OMAPX; ++x ) {
+            for( int y = 0; y < OMAPY; ++y ) {
+                for( int z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; ++z ) {
+                    const tripoint_om_omt p( x, y, z );
+                    const std::string type = om.ter( p )->get_type_id().str();
+                    if( sweep_matches( only, type ) ) {
+                        ++found[type];
+                        columns.insert( p.xy() );
+                    }
+                }
+            }
+        }
+        for( const std::pair<const std::string, int> &type_count : found ) {
+            out << "found\t" << om_point.to_string() << '\t' << type_count.first << '\t'
+                << type_count.second << '\n';
+        }
+        for( const point_om_omt &column : columns ) {
+            const tripoint_abs_omt where = om.global_base_point() +
+                                           tripoint_rel_omt( column.x(), column.y(), 0 );
+            for( int iteration = 0; iteration < iterations; ++iteration ) {
+                zone_manager::get_manager().clear();
+                const std::string messages = capture_debugmsg_during( [&where]() {
+                    smallmap tm;
+                    tm.generate( where, calendar::turn, false, true );
+                    tm.delete_unmerged_submaps();
+                } );
+                if( !messages.empty() ) {
+                    out << "world\t" << om_point.to_string() << '\t'
+                        << om.ter( tripoint_om_omt( column, 0 ) ).id().str() << '\t' << iteration << '\t'
+                        << sweep_one_line( messages ) << '\n';
+                }
+            }
+        }
+        out << "done\tovermap\t" << i << '\t' << om_point.to_string() << '\t' << columns.size() << '\n';
         out.flush();
     }
 }
