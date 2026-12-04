@@ -5,6 +5,7 @@
   * [Dependencies](#dependencies)
   * [Make flags](#make-flags)
   * [Compiling localization files](#compiling-localization-files)
+* [Dev containers](#dev-containers)
 * [Fedora](#fedora)
   * [ncurses builds](#ncurses-builds)
   * [SDL builds](#sdl-builds)
@@ -22,7 +23,6 @@
 * [Windows](#windows)
   * [Building with Visual Studio](#building-with-visual-studio)
   * [Building with MSYS2](#building-with-msys2)
-  * [Building with CYGWIN](#building-with-cygwin)
   * [Building with Clang and MinGW64](#building-with-clang-and-mingw64)
 * [BSDs](#bsds)
   * [FreeBSD](#freebsd)
@@ -39,7 +39,7 @@ To build Cataclysm from source you will need at least a C++ compiler, some basic
 You have three major choices here: GCC, Clang and MXE.
 
   * GCC is almost always the default on Linux systems so it's likely you already have it
-  * Clang is usually faster than GCC, so it's worth installing if you plan to keep up with the latest experimentals
+  * Clang is usually faster than GCC, so it's worth installing if you rebuild often
   * MXE is a cross-compiler, so of any importance only if you plan to compile for Windows on your Linux machine
 
 (Note that your distro may have separate packages e.g. `gcc` only includes the C compiler and for C++ you'll need to install `g++`.)
@@ -54,7 +54,7 @@ Most distros seem to package essential build tools as either a single package (D
 
 Besides the essentials you will need `git`.
 
-If you plan on keeping up with experimentals you should also install `ccache`, which  will considerably speed-up partial builds.
+If you plan to rebuild often you should also install `ccache`, which  will considerably speed-up partial builds.
 
 ## Dependencies
 
@@ -117,6 +117,16 @@ If you want to compile localization files for specific languages, you can add th
     make LANGUAGES="zh_CN zh_TW"
 
 You can get the language ID from the filenames of `*.po` in `lang/po` directory. Setting `LOCALIZE=1` only may not tell `make` to compile those localization files for you.
+
+# Dev containers
+
+The [`.devcontainer/`](../../.devcontainer) folder holds three Ubuntu 22.04 containers for Visual Studio Code's Dev Containers extension (or any tool that reads `devcontainer.json`). Open the repository in VS Code, choose **Reopen in Container**, then pick one:
+
+* **Standard** (`.devcontainer/devcontainer.json`): the SDL, sound and `astyle` packages for the [Debian](#debian) builds below.
+* **Standard + Qt5** (`.devcontainer/graphical/`): adds Qt 5 for the Object Creator (`make object_creator`).
+* **Cross-Compile w32** (`.devcontainer/cross-compile/`): adds CMake, Qt 5 and an MXE toolchain for [cross-compiling to Windows](#cross-compile-to-windows-from-linux). Building MXE makes the first start slow; comment out the sections of its `Dockerfile` you don't need.
+
+On Linux hosts your user must be in the `docker` group. Inside the container, build with `make` as on Debian.
 
 # Accelerating Linux builds with llama
 
@@ -631,13 +641,7 @@ For an alternative setup using [CMake](../../CMakeLists.txt), please read [COMPI
 
 See [COMPILING-MSYS.md](COMPILING-MSYS.md) for instructions on how to set up and use a build environment using MSYS2 on windows.
 
-MSYS2 strikes a balance between a native Windows application and a UNIX-like environment. There's some command-line tools that our project uses (notably our JSON linter) that are harder to use without a command-line environment such as what MSYS2 or CYGWIN provide.
-
-## Building with CYGWIN
-
-See [COMPILING-CYGWIN.md](COMPILING-CYGWIN.md) for instructions on how to set up and use a build environment using CYGWIN on windows.
-
-CYGWIN attempts to more fully emulate a POSIX environment, to be "more unix" than MSYS2. It is a little less modern in some respects, and lacks the convenience of the MSYS2 package manager.
+MSYS2 strikes a balance between a native Windows application and a UNIX-like environment. There's some command-line tools that our project uses (notably our JSON linter) that are harder to use without a command-line environment such as the one MSYS2 provides.
 
 ## Building with Clang and MinGW64
 

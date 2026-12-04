@@ -1,11 +1,14 @@
 # Lore - CDDA Faction Lore and Design Document
 
+> [!IMPORTANT]
+> **Not authoritative; to be revised.** This page was inherited from the official project and records its faction lore and plans as of 0.I, not this fork's. It has been trimmed where it contradicts [CHANGES.md](../../CHANGES.md), chiefly the Exodii, but has not been rewritten. Where it disagrees with the game data or CHANGES.md, they win. Open points include Melchior's and Balthazar's brief self-awareness, which sits uneasily with this fork's realistic, non-sentient AI.
+
 
 #### Seriously, spoiler alert.
 CDDA tells stories using unreliable narrators and a found footage style.  Knowing too much of the lore can ruin your experience.  Don't read this unless you plan to contribute, please!  If you do read this and don't plan to contribute, don't come complaining to me that it's not written in a compelling style, you're reading our napkin-notes my friend.
 
 # CDDA Faction Lore and Design Goals: Deep Dive
-This document will outline deep design concepts and lore for existing and planned factions, both human and alien.  Due to the infrequency of updates to design docs, I will not be distinguishing from what is planned for addition and what is already in the game; if something noted here is inconsistent with content in the game, it is worth checking with core developers to get an idea of which direction we plan to go in.
+This document will outline deep design concepts and lore for existing and planned factions, both human and alien.  Due to the infrequency of updates to design docs, I will not be distinguishing from what is planned for addition and what is already in the game; if something noted here is inconsistent with content in the game, the game is correct.
 
 ## Table of Contents
 
@@ -55,7 +58,7 @@ Survive through trade.  Form friendly mutually beneficial relationships with oth
 In the early to mid game, a key priority of the Merchants should be to build a self-sufficient defensible base.  While they don't require the player's aid for that, they may value the player as an experienced consultant.
 
 #### Attitudes
-Allied to the Old Guard as the last remnants of military force and organized government.  The Tacoma Commune is an allied off-shoot.  Trades with the Robofac, Exodii, random scavengers, New England Church Community, the Great Library, the Campus, the Brotherhood of the Tentacle, Strongarm Survivalists, Marloss Evangelists, and Fence Men.  Preyed on by the Hell's Raiders.  Distrusted by Isherwood Farm; would probably trade with them if they'd allow it.
+Allied to the Old Guard as the last remnants of military force and organized government.  The Tacoma Commune is an allied off-shoot.  Trades with the Robofac, random scavengers, New England Church Community, the Great Library, the Campus, the Brotherhood of the Tentacle, Strongarm Survivalists, Marloss Evangelists, and Fence Men.  Preyed on by the Hell's Raiders.  Distrusted by Isherwood Farm; would probably trade with them if they'd allow it.
 
 Opposed to Mycus, triffids, zombies, and nether creatures, though has no ability to take the fight to them and can barely defend itself against zombie hordes.
 
@@ -306,7 +309,7 @@ Most missions involve helping with various tasks around the camp, and later pers
 ### "The Blob", XE-037
 
 **Discovery**: 
-The blob came to CDDA-Earth as the consequence of scientists exploring dimensions without knowing the risks.  There may have been some encouragement from otherdimensional forces.  See [the Background document](./lore-background.md) for full details.
+The blob came to CDDA-Earth as the consequence of scientists exploring dimensions without knowing the risks.  There may have been some encouragement from otherdimensional forces.
 
 #### Description 
 The Blob is a dispersed intelligence vastly greater than anything conceivable to a human mind.  To it, we are as significant as individual cells of a body.  Human researchers obtained samples of the Blob.  While XEDRA experimented on it, it passively observed them and then decided Earth was a worthwhile location to add to its dispersed body.  So, with less effort than a human takes to scratch its ear, the Blob rolled into our world and made us part of it.  Individual samples of XE-037 are not composed of matter as we understand it, and can only be detected by the gaps it leaves in real matter where it displaces it.  Really, it is all one vast single interconnected unit weaving in and out of undetectable extra dimensions.
@@ -322,7 +325,6 @@ Many find the idea of an inscrutable god consuming our world to be difficult to 
 - the blob is unintelligent.  Really, it is very intelligent, but it is an intelligent being that is in another room playing video games, and we are the leftover crust of a sandwich it ate a while ago, sitting on the counter.  It cares so little about us that it may as well not be considered to think.  The only time this would change is if its grasp on our world was somehow threatened, which should never happen in the scope of CDDA.
 
 **Ubiquitous, reanimatory, mutagenic**  
-See [Effects of Blob Infection](./design-doc.md#effects-of-blob-infection) for more information.
 
 The groundwater is infected with XE-037.  Every creature on Earth is contaminated.  In larger mammals, this contamination allows XE-037 to reanimate us after we die, becoming zombies.  In insects, it causes mutation to larger forms.  What exactly it does can vary seemingly at random from a human perspective.
 
@@ -415,59 +417,7 @@ The possibilities are functionally endless here.  The netherum should be full of
 
 ### The Exodii
 
-See [the Technology document](./technology.md) for more details on how Exodii technology works, both practically and (non-canonically) some of the theory ideas for how it could function.
-
-#### Description
-The Exodii are a group of interdimensional humans from other versions of Earth that have been consumed by the blob.  They use a combination of cybernetics and portal technology to leave a world as it is becoming uninhabitable, to travel to a new one and continue the cycle.  They are non-hostile and willing to trade, but not as benign as they may appear on the surface.  These alternate Earths all diverge from our timeline, usually at some point after the appearance of the various Homo species of hominids.   Each group of Exodii is called a node and is led independently, but if two nodes cross paths they are likely to share knowledge and trade for necessary materials.  Survivors will have significant difficulties locating a member who speaks a language even close to English.  A survivor's first encounter with Exodii will likely be watching a heavy combat cyborg that looks like a slightly larger than human sized mech using large bore ranged weapons and literally pulping zombies at both range and with its metallic feet and hands.
-
-It is important to understand that, while the Exodii have a lot of information on their technology, they do not have a complete understanding of the vast majority of it.  Altering and fabricating new things is generally beyond their ability, but they do have 3D printers and limited nanofabs to allow them to recreate some of the complex stuff they already have designs for.  They should be thought of as similar to a player faction that has lasted for centuries, with all the limitations that go along with that.
-
-##### Culture
-Despite the differences in appearance across the group they make a universal use of cybernetic devices.  Exodii can communicate, despite their different backgrounds and languages, through a virtual world they share in their 'downtime'.  Older Exodii tend to consider this more reality than the bleak reality they live in, despite the fact that it's roughly early 2000s level technology by our standards.  Their quarters are spartan and all extravagance occurs in their VR escapes.  Complex topics of conversation between Exodii without compatible languages sometimes must be carried out through VR or at least using it as a back-end, which means there can sometimes be issues with language barriers in the physical world.
-
-The Exodii come from a wide variety of cultures, and newer members will not necessarily share the group culture of the Node, although they've all been selected for compatibility before conversion.  As a whole, though, the Node tends to view the Cataclysm and zombies as a permanent inevitability.  They refer to the zombifying agent as the "Enemy" and, in some cases, have a sort of religious combination of hatred and reverence for it.  They are aware that mutations stem from the Enemy, and have a combination of very practical distrust of them (bear in mind that almost any 3-meter-tall furry clawed monstrosity is *not* a survivor who wishes to trade) and cultural hatred of the idea of sharing the power the Enemy offers.  Under no circumstances will Exodii tolerate or work with post-threshold or visible mutants; even humanlike mutants (eg alphas) will be shunned if their nature is exposed.
-
-Of note, due to the limits of the virtual world they inhabit, the Exodii are always interested in new entertainment media from worlds they visit.
-
-#### Structure
-There are two distinct castes among the Exodii.  They don't really have names within the faction, but for the purposes of the design doc I will call them "citizens" and "non-citizens".  Citizens are the "true" Exodii, humans with fully functioning intelligence that have been converted into cyborgs to allow transport through the Exodii portal system, which is moderately hostile to insufficiently shielded organic material.  Non-citizens are the "support" Exodii, the workers, quadrupeds, and other similar robot-like frames.  They have a human brain for central processing, but it is damaged and not at full capacity, usually by blob psychosis.  While the non-citizens have access to some Exodii perks, they are not treated like nor considered to be Exodii by the citizens.  In addition to these two, there are a number of human brains not connected to robotic bodies, used as computers and for data storage.  Some of these are Exodii citizens who prefer spending most of their time in a virtual world; some are too heavily damaged to even control a body and have just been repurposed as wetware.
-
-There is a single gestalt semi-artificial intelligence as part of this Exodii node, nicknamed the "Great Grey".  It is an overlay of multiple brain-computers, networked and communicating with each other.  It serves as something of a data repository.  Most of its time is spent doing translation and data-sifting.
-
-#### Goals
-The Exodii only care about survival.  They will stay on CDDA-Earth as long as possible to gather rare resources: a modern tech world is rare and desirable, and a good chance for them to stock up on stuff that is hard to find elsewhere, like plastics and petrochemicals.  The Exodii have no homes to return to on this interdimensional journey.  Every place they have come from is further along its post Cataclysm path into a world of the undead and mutants than our Earth.   On this Earth since they have arrived almost immediately after the portal storm they will seek to obtain useful technological items they can integrate into their tech base, unmutated survivors who might come with them when this world becomes too dangerous and other resources of use to an armed  interdimensional refugee camp.
-
-Of note, the Exodii are not at all interested in trying to "beat" the zombie plague.  They have seen that tried countless times on countless worlds and are still here, wandering.  They consider it a fruitless waste of resources.
-
-#### Size
-The Exodii exist across multiple dimensions in uncounted numbers.  This particular node consists of a few dozen citizen-level Exodii, dozens to hundreds of non-citizens, and an unspecified number of disembodied brains being used for data storage and computers.
-
-#### Attitudes
-The Exodii are friendly towards any human faction that is friendly to them, initially.  They are happy to trade resources with anyone that will use them to combat the Enemy, but are cautious about sharing anything rare until they have some confidence you won't just go die and lose it.  Some faction interactions of note:
-
-* **Hub01**: Upon learning the nature of Hub01, the Exodii will be unwilling to engage with them further, and will establish a plan to flee the dimension if conflict arises.  They have met entities like Melchior in the past and consider them high-priority danger.
-* **Hell's Raiders**: Player interaction may be important here, and form the key difference between whether the Hell's Raiders become trade allies with the Exodii, seeking more cybernetics for themselves, or attempt to betray them and steal their tech.  The Exodii are experienced with factions like this; betrayal will not end well for the Raiders.
-* **Yrax**: The Exodii have encountered Yrax before, and consider them fascinating.  They would love more information about them, but have never gotten far.  The Yrax, in turn, are utterly uninterested in the Exodii.
-* **Triffids**: While the Exodii have encountered a wide range of things in the multiverse, none of the Exodii in this node have met them before.  They might be kind of interested in observing them, from a distance, mostly out of curiosity and to make sure they're prepared in case of conflict.
-* **Mi-Go**: The Exodii have no real beef with the Mi-Go and would engage and trade with them if the Mi-Go allowed it.  However, the Mi-Go despise Exodii tech, which means any trade has to be through intermediaries.
-
-#### Bases
-The Exodii have a single primary castle with several associated nearby outbuildings that forms the core of their base.  They used their best navigational tools to get this to our world intact.  Many of their secondary nodes have been transported to our world with cheaper, simpler beacons that scattered them randomly throughout the landscape.
-
-In addition to their own base, scattered safehouses, and resource deposits, there are Exodii-associated "labyrinthine structures".  These are netherum constructs they intentionally create, using the netherum's copying properties, by passing purpose-built buildings through the same netherum sector and letting it linger there for some time.  When arriving in a low-tech world these structures can be valuable sources of basic resources structurally copied from the 'seed'.  They are also terrifying places of shifting terrain and chaotic monsters, as well as potentially powerful and dangerous netherum artifacts.  On CDDA-Earth the Exodii have little interest in these structures since there is no shortage of basic materials in safer places, but players will probably find them challenging and interesting ways to obtain advanced tools and CBMs.
-
-#### Trade/Economics
-In general the Exodii are set to gather as many resources as they can hoard.  They are particularly interested in petrochemical products and metals, since they are hard to find in lower tech worlds, and in entertainment media.  They also like getting "Rosetta stones" like translators and dictionaries, which may help their own efforts to understand each other.  They have a particular passion for quality 'how to' videos, which can be understood without as much language comprehension and can be converted to Exodii-compatible video formats through the time honoured technique of playing them on a TV and recording the output with a camera.
-
-The Exodii can produce all low-end CBMs and most mid-to-high tier CBMs on their base, given precursors.  Exodii frames and bodies are also in their manufacturing range, and several other mundane items.  They struggle with producing things in bulk, so bullets and ammo are a constant problem.  External facilities grant them resmelting and reforging capacity for metal reclamation, although again, throughput is a limiting factor.
-
-##### Trade with player
-Of note, the Exodii have just come from a medieval world and are happy to sell a few of the collected arms and armour to the player.  Additionally, they can share their "how to" knowledge and sell the player blueprints for custom-made survivor armour, the "nomad" armour line.  They will collect and sell parts for this on occasion to make crafting easier.
-
-CBM access through the Exodii store will be gated based on time since meeting the Exodii and level of trust.  Some rare CBMs should never be purchaseable and should only be available through certain quests, although these should be in the minority.  Of note these rare CBMs should be gated into choices, so you can only have CBM A or B, but not both.
-
-#### Missions
-The Exodii have plenty of their own capacity to do fetch-and-carry or kill quests.  The role of the player is, first and foremost, to function as a local guide.  That means that most Exodii quests should generally fall into the "help us find/understand something in your world" vein, initially, and later "help us make contact with friendly factions".  Individual Exodii may have other, simpler requests: for example, Rubik (the trade front end person) would specifically like some entertainment items they value and would dearly love some tinned eels.
+In this fork the Exodii are a baseless scavenger faction. Their castle, safehouse, warehouse, NPCs, trade, missions and castle scenario are gone, and they appear only at rare crashed-pod sites in the wild, so the official project's lore for their base, CBM store, faction relations and quests no longer applies. The premise the remaining content uses is unchanged: they are interdimensional humans from other versions of Earth consumed by the blob, who use cybernetics and portal technology to move from world to world. This section will be rewritten.
 
 ### The Yrax
 
@@ -496,7 +446,7 @@ It is unlikely, but possible, that the player may stumble across items of intere
 ### Mi-Go
 
 **Discovery**  
-The mi-go have been known to humans, and vice versa, for some time.  At least a few specimens have been captured from crashed ships.  See [the Background document](./lore-background.md) for some details.
+The mi-go have been known to humans, and vice versa, for some time.  At least a few specimens have been captured from crashed ships.
 
 **General Description**  
 Mi-go are extraterrestrial, and possibly extradimensional, aliens.  They have a few different subtypes, which may represent castes or subspecies or simply professions.  All of them parrot speech, and seem to be able to parrot shared experiences, but this is not completely universal.  It is assumed they either have a hive mind, or access to some sort of shared network consciousness.

@@ -231,7 +231,7 @@ When defining the JSON mapgen for such terrain, you must define several
 instances, for each type of connection that might exist.  Each gets a suffix
 added to the `overmap_terrain` id.  The suffixes are: `_end`, `_straight`,
 `_curved`, `_tee`, `_four_way`.  For an example, see the definitions for `ants`
-in [`ants.json`](../data/json/mapgen/bugs/ants.json).
+in [`ants.json`](../../data/json/mapgen/bugs/ants.json).
 
 ### Define mapgen "weight"
 
@@ -718,7 +718,7 @@ The special custom flag "ACTIVATE_ON_PLACE" causes the item to be activated as i
 
 Example:
 ```jsonc
-"faction_owner": [ { "id": "exodii", "x": [ 5, 17 ], "y": [ 5, 18 ] } ],
+"faction_owner": [ { "id": "free_merchants", "x": [ 5, 17 ], "y": [ 5, 18 ] } ],
 ```
 
 | Field  | Description

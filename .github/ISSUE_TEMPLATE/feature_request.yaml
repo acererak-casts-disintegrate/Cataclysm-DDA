@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Note that CDDA is an open source project, meaning anybody can contribute. Please consider reading the contribution guide (https://github.com/CleverRaven/Cataclysm-DDA/wiki/Guide-to-adding-new-content-to-CDDA-for-first-time-contributors) and see if you could implement your idea yourself. A lot of CDDA is written in JSON, which is essentially plain-text code anybody can edit.  
+        This is an unofficial fork of Cataclysm: Dark Days Ahead with its own design (see CHANGES.md), so explain how your idea fits this fork. Anybody can contribute: see doc/CONTRIBUTING.md and doc/MODDING.md (https://github.com/acererak-casts-disintegrate/Cataclysm-DDA/blob/0.I-custom/doc/MODDING.md) and consider implementing your idea yourself. A lot of the game is written in JSON, which is essentially plain-text code anybody can edit.
  
   - type: markdown
     attributes:

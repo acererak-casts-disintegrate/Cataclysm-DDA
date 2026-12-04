@@ -39,7 +39,7 @@ On Windows, there is an [AStyle extension for Visual Studio 2019](https://github
 
 2. Go to `Tools` - `Options` - `AStyle Formatter` - `General`.
 
-3. Import `https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/msvc-full-features/AStyleExtension-Cataclysm-DDA.cfg` on `Export/Import` tab using `Import` button:
+3. Import `msvc-full-features/AStyleExtension-Cataclysm-DDA.cfg` from your checkout on `Export/Import` tab using `Import` button:
 
 ![image](https://user-images.githubusercontent.com/16213433/54817923-1d85c200-4ca9-11e9-95ac-e1f84394429b.png)
 
@@ -66,10 +66,11 @@ In addition to the usual means of creating a `tags` file via e.g. [`ctags`](http
 
 ## clang-tidy
 
-Cataclysm has a [clang-tidy configuration file](../.clang-tidy) and if you have
+Cataclysm has a [clang-tidy configuration file](../../.clang-tidy) and if you have
 `clang-tidy` available you can run it to perform static analysis of the
-codebase.  We test with `clang-tidy` from LLVM 18.0.0 with CI, so for the most
-consistent results, you might want to use that version.
+codebase.  This fork's CI does not run `clang-tidy`; the configuration and the
+scripts below were last used with LLVM 18, so for the most consistent results,
+you might want to use that version.
 
 To run it, you have a few options.
 
@@ -94,26 +95,25 @@ We have written our own clang-tidy checks in a custom plugin.  Unfortunately,
 `clang-tidy` as distributed by LLVM doesn't support plugins, so making this
 work requires some extra steps.
 
-#### Extreme tl;dr for Ubuntu Focal (including WSL)
-The following set of commands should take you from zero to running clang-tidy equivalent to the CI job. This will lint all sources in a random order.
+#### Extreme tl;dr for Ubuntu (including WSL)
+The following set of commands should take you from zero to running clang-tidy with the custom checks. This will lint all sources in a random order. It needs an Ubuntu release that packages LLVM 18; on an older one, add the LLVM 18 source first (see below).
 ```sh
 sudo apt install build-essential cmake clang-18 libclang-18-dev llvm-18 llvm-18-dev llvm-18-tools pip
 sudo pip install compiledb lit
 test -f /usr/bin/python || sudo ln -s /usr/bin/python3 /usr/bin/python
-# The following command invokes clang-tidy exactly like CI does
+# The following commands build the plugin and run clang-tidy over the sources
 COMPILER=clang++-18 CLANG=clang++-18 CMAKE=1 CATA_CLANG_TIDY=plugin TILES=1 LOCALIZE=0 ./build-scripts/clang-tidy-build.sh
 COMPILER=clang++-18 CLANG=clang++-18 CMAKE=1 CATA_CLANG_TIDY=plugin TILES=1 LOCALIZE=0 ./build-scripts/clang-tidy-run.sh
 ```
 
-#### Ubuntu Focal
+#### Older Ubuntu releases
 
-If you are on Ubuntu Focal then you might be able to get it working the same
-way our CI does.  Add the LLVM 18 Focal source [listed
-here](https://apt.llvm.org/) to your `sources.list`, install the needed packages (`clang-18
+If your Ubuntu release doesn't package LLVM 18, add the LLVM 18 source for
+your release [listed here](https://apt.llvm.org/) to your `sources.list`, install the needed packages (`clang-18
 libclang-18-dev llvm-18-dev llvm-18-tools`), and build Cataclysm with CMake,
 adding `-DCATA_CLANG_TIDY_PLUGIN=ON`.
 
-[apt.llvm.org](apt.llvm.org) also has an automated install script.
+[apt.llvm.org](https://apt.llvm.org/) also has an automated install script.
 
 #### Other Linux distributions
 
@@ -174,7 +174,7 @@ lit -v build/tools/clang-tidy-plugin/test
 
 If you just want to run the default clang-tidy checks, and skip the cata-specific ones, the easiest way is probably to install Clang Power Tools visual studio extension (in the `Extensions` > `Manage extensions..` menu).
 
-Otherwise it is probably faster and easier to install WSL and follow the steps described above in [Extreme tl;dr for Ubuntu Focal (including WSL)](<#extreme-tldr-for-ubuntu-focal-including-wsl>). However building on windows is still possible.
+Otherwise it is probably faster and easier to install WSL and follow the steps described above in [Extreme tl;dr for Ubuntu (including WSL)](<#extreme-tldr-for-ubuntu-including-wsl>). However building on windows is still possible.
 
 You will need:
 - windows powershell console
@@ -200,8 +200,8 @@ The rough outline of the process is:
 
 First of all you would need a working LLVM. You *might* be able to [download it](https://github.com/llvm/llvm-project/releases) from llvm-project github (look for file named something like `clang+llvm-19.1.5-x86_64-pc-windows-msvc.tar.xz`), and it *might* work, but there is no guarantee. I suggest you try it, and skip to the next section. If it works for you - great! You just saved yourself several hours of building it from source, if not - read on.
 
-Ideally you should try to match the llvm version you download with the one that we build the CI against, as different versions yield slightly different results. And also there is no stability promise so that the checks that compile against llvm-17 might stop doing so in llvm-20.
-At the time of writing we are building against llvm-17, if you are reading this in the future, check [the CI definition](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/.github/workflows/clang-tidy.yml) to know what's current.
+Ideally you should match the LLVM version you download with the one the commands above use, as different versions yield slightly different results. And also there is no stability promise so that the checks that compile against llvm-17 might stop doing so in llvm-20.
+The commands above use LLVM 18. This fork's CI doesn't run clang-tidy, so no version is tested continuously.
 
 
 The instruction for building LLVM can be found at https://clang.llvm.org/get_started.html, but duplicating here with some emphasis.
@@ -410,7 +410,7 @@ CataAnalyzer.exe -p .\out\build\cata-clang-tidy\ --header-filter='nothing'  src\
 
 ##### Build LLVM
 
-It is probably faster and easier to install WSL and follow the steps described above in [Extreme tl;dr for Ubuntu Focal (including WSL)](<#extreme-tldr-for-ubuntu-focal-including-wsl>).
+It is probably faster and easier to install WSL and follow the steps described above in [Extreme tl;dr for Ubuntu (including WSL)](<#extreme-tldr-for-ubuntu-including-wsl>).
 
 To build LLVM natively on Windows, you'll first need to get some tools installed.
 - Cmake

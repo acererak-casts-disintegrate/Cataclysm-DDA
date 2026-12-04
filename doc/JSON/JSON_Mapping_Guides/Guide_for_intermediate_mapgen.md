@@ -113,7 +113,7 @@ Note the ID is now `nested_mapgen_id` and the object uses a new entry `mapgensiz
 
 * `mapgensize`:  Nested mapgen can be any size from 1x1 to 24x24 but it must be square.  You don't have to use every row or column of the `rows` entry.  Any unused portions will fall back to the main mapgen.
 
-* `flags`:  More information about mapgen flags can be found in [doc/JSON/MAPGEN.md](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/MAPGEN.md#clearing-flags-for-layered-mapgens)
+* `flags`:  More information about mapgen flags can be found in [doc/JSON/MAPGEN.md](../MAPGEN.md#clearing-flags-for-layered-mapgens)
 
 * `terrain` & `furniture`: If you don't want to overwrite existing terrain and furniture from the main mapgen you can use a combination of `t_null` and `f_null`. ` ` is `t_null` and `f_null` by default. For example in the above example, there's a green carpet in 1/2 the map and the rest picks up the floor of the mapgen (indoor concrete). `f_clear` can also be used to remove existing furniture without replacing it.
 
@@ -599,7 +599,7 @@ An example:  each x coordinate encompasses one OMT from a segment of the mall.
 
 * Nested maps of all sorts can be used in a merged map, but they can't cross boundary lines (the nested map will be cut off at the boundary).
 
-* More information about monster spawning can be found in [doc/JSON/MAPGEN.md](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/MAPGEN.md#spawn-item-or-monster-groups-with-place_groups)
+* More information about monster spawning can be found in [doc/JSON/MAPGEN.md](../MAPGEN.md#spawn-an-entire-group-of-monsters-with-place_monsters)
 
 Note: set point type entries (see the example below) don't work well with merged maps and the issue has been reported.  If you use this entry, the points will be repeated in every OMT in your merged map.
 
