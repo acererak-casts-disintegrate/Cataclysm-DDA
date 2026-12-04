@@ -1536,6 +1536,10 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
         target.set_var( var_name, var_value );
     }
     for( const auto &[var_name, var_value] : fix.adjust_variables_multiply ) {
+        // A variable the item doesn't have stays unset rather than becoming 0
+        if( !target.has_var( var_name ) ) {
+            continue;
+        }
         const double var_value_multiplier = var_value;
         const double var_oldvalue = target.get_var( var_name, 0.0 );
         target.set_var( var_name, std::round( var_oldvalue * var_value_multiplier ) );

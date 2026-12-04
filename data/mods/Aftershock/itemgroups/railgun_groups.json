@@ -72,8 +72,8 @@
     "type": "item_group",
     "id": "mine_equipment",
     "copy-from": "mine_equipment",
-    "//": "The mining rod launcher's only loot group was never placed anywhere.",
-    "extend": { "items": [ { "group": "afs_exo_mining", "prob": 1 }, { "item": "mining_rod", "prob": 3, "count": [ 2, 6 ] } ] }
+    "//": "Outside this, the mining rod launcher only turns up inside the rare full exosuit worker cache (afs_exosuit_worker).  Rods are counted by charges, so a count would spawn whole stacks of ten.",
+    "extend": { "items": [ { "group": "afs_exo_mining", "prob": 1 }, { "item": "mining_rod", "prob": 3, "charges": [ 2, 6 ] } ] }
   },
   {
     "type": "item_group",

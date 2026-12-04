@@ -11122,7 +11122,8 @@ int item::min_cycle_recoil() const
 }
 
 // Rail wear is stored as an item variable from 0 to this value, in hundredths of a percent, so
-// that fault fixes, which round variables they multiply, can scale it without losing it
+// that fault fixes, which round variables they multiply, can scale it without losing it. So is
+// rail stock, what dressing has left of new rails: they burn out once the wear reaches it.
 static constexpr double rail_wear_full = 10000.0;
 // Share of a railgun's damage lost to arcing when its rails are burnt out
 static constexpr double rail_wear_damage_loss = 0.2;
@@ -11132,7 +11133,8 @@ double item::gun_rail_wear() const
     if( !is_gun() || type->gun->rail_life <= 0 ) {
         return 0.0;
     }
-    return std::clamp( get_var( "rail_wear", 0.0 ) / rail_wear_full, 0.0, 1.0 );
+    const double stock = std::max( 1.0, get_var( "rail_stock", rail_wear_full ) );
+    return std::clamp( get_var( "rail_wear", 0.0 ) / stock, 0.0, 1.0 );
 }
 
 double item::gun_rail_wear_multiplier() const

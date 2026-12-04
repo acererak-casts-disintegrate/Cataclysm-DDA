@@ -911,29 +911,56 @@ static const std::string fault_type_gun_overheat_melting( "gun_overheat_melting"
 // Railguns pit their rails with whichever fault of this type they list
 static const std::string fault_type_gun_rail_wear( "gun_rail_wear" );
 
+// Rail wear and rail stock are stored in hundredths of a percent; see item::gun_rail_wear().
+// Rail stock is what dressing has left of new rails: each dressing files them thinner, and they
+// pit at half their stock and burn out once the wear reaches it.
+static constexpr double rail_wear_full = 10000.0;
+
+static double rail_stock( const item &it )
+{
+    return std::max( 1.0, it.get_var( "rail_stock", rail_wear_full ) );
+}
+
+// Burnt-out rails, whether worn out or melted by overheating, count as fully worn and are past
+// pitting, so the only fix left to offer is replacing them
+static void burn_out_rails( item &it )
+{
+    if( !it.is_gun() || it.type->gun->rail_life <= 0 ||
+        !it.has_fault_of_type( fault_type_gun_overheat_melting ) ) {
+        return;
+    }
+    it.set_var( "rail_wear", rail_stock( it ) );
+    while( it.has_fault_of_type( fault_type_gun_rail_wear ) ) {
+        it.remove_single_fault_of_type( fault_type_gun_rail_wear );
+    }
+}
+
 void Character::handle_rail_wear( item &it )
 {
     if( !it.is_gun() || it.type->gun->rail_life <= 0 ) {
         return;
     }
-    // Stored in hundredths of a percent; see item::gun_rail_wear()
-    static constexpr double full = 10000.0;
-    static constexpr double pitted = full / 2.0;
+    // Recorded before any dressing, which can only thin a stock the gun already has
+    if( !it.has_var( "rail_stock" ) ) {
+        it.set_var( "rail_stock", rail_wear_full );
+    }
+    const double stock = rail_stock( it );
     const double before = it.get_var( "rail_wear", 0.0 );
-    if( before >= full ) {
+    if( before >= stock ) {
         return;
     }
-    const double after = std::min( full, before + full * it.gun_rail_wear_multiplier() /
+    const double after = std::min( stock, before + rail_wear_full * it.gun_rail_wear_multiplier() /
                                    it.type->gun->rail_life );
     it.set_var( "rail_wear", after );
 
-    if( after >= full ) {
+    if( after >= stock ) {
         if( !it.faults_potential_of_type( fault_type_gun_overheat_melting ).empty() ) {
             add_msg_if_player( m_bad, _( "With a last crackle of arcing, the rails of your %s burn out." ),
                                it.tname() );
             it.set_random_fault_of_type( fault_type_gun_overheat_melting, false, false );
+            burn_out_rails( it );
         }
-    } else if( after >= pitted && !it.has_fault_of_type( fault_type_gun_rail_wear ) &&
+    } else if( after >= stock / 2.0 && !it.has_fault_of_type( fault_type_gun_rail_wear ) &&
                !it.faults_potential_of_type( fault_type_gun_rail_wear ).empty() ) {
         add_msg_if_player( m_bad, _( "Arcing has pitted the rails of your %s." ), it.tname() );
         it.set_random_fault_of_type( fault_type_gun_rail_wear, false, false );
@@ -980,6 +1007,7 @@ bool Character::handle_gun_overheat( item &it )
             add_msg_if_player( m_bad, _( "Your %s detonates!" ),
                                it.tname() );
             it.set_random_fault_of_type( fault_type_gun_overheat_melting );
+            burn_out_rails( it );
             explosion_handler::explosion( this, this->pos_bub(), 1200, 0.4 );
             return false;
         } else if( !it.faults_potential_of_type( fault_type_gun_overheat_melting ).empty() &&
@@ -987,6 +1015,7 @@ bool Character::handle_gun_overheat( item &it )
             add_msg_if_player( m_bad, _( "Acrid smoke pours from your %s as its internals fuse together." ),
                                it.tname() );
             it.set_random_fault_of_type( fault_type_gun_overheat_melting );
+            burn_out_rails( it );
             return false;
         } else if( it.faults_potential().count( fault_overheat_venting ) && fault_roll > 2 ) {
             map &here = get_map();
@@ -1072,6 +1101,11 @@ int Character::fire_gun( map &here, const tripoint_bub_ms &target, int shots, it
 
     if( shots <= 0 ) {
         debugmsg( "Attempted to fire zero or negative shots using %s", gun.tname() );
+        return 0;
+    }
+
+    // The aiming activity refuses these with a message, but turrets and NPCs fire directly
+    if( gun.has_fault_flag( "RUINED_GUN" ) || gun.has_fault_flag( "OVERHEATED_GUN" ) ) {
         return 0;
     }
 
@@ -1226,8 +1260,9 @@ int Character::fire_gun( map &here, const tripoint_bub_ms &target, int shots, it
         }
 
         handle_rail_wear( gun );
-        // Guns that kick too hard to brace against tire the arms with every shot
-        if( gun.has_flag( json_flag_HEAVY_RECOIL ) ) {
+        // Guns that kick too hard to brace against tire the arms with every shot, unless a
+        // vehicle mount takes the kick
+        if( gun.has_flag( json_flag_HEAVY_RECOIL ) && !gun.has_flag( flag_VEHICLE ) ) {
             burn_energy_arms( - gun.get_min_str() * static_cast<int>( 0.02f *
                               get_option<int>( "PLAYER_MAX_STAMINA_BASE" ) ) );
         }

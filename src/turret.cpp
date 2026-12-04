@@ -245,6 +245,10 @@ turret_data::status turret_data::query() const
 
     const item &gun = part->base;
 
+    if( gun.has_fault_flag( "RUINED_GUN" ) || gun.has_fault_flag( "OVERHEATED_GUN" ) ) {
+        return status::inoperable;
+    }
+
     if( uses_vehicle_tanks_or_batteries() ) {
         if( veh->fuel_left( here, ammo_current() ) < gun.ammo_required() ) {
             return status::no_ammo;
