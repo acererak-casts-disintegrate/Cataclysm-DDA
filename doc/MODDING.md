@@ -6,8 +6,7 @@ The majority of modding is done by editing JSON files. An in-depth review of all
 
 ## Other guides
 
-You might want to read the [Guide to adding new content to CDDA for first time
-contributors](https://github.com/CleverRaven/Cataclysm-DDA/wiki/Guide-to-adding-new-content-to-CDDA-for-first-time-contributors) on the CDDA wiki.
+[DEVELOPER_FAQ.md](DEVELOPER_FAQ.md) answers common questions about adding content, and [JSON/JSON_INHERITANCE.md](JSON/JSON_INHERITANCE.md) explains `copy-from`, which most mods rely on. This fork keeps the 0.I data format, so guides written for newer versions of the official game may describe fields it doesn't have.
 
 ## The basics
 

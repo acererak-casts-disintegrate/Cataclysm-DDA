@@ -16,25 +16,27 @@ To that end, we aim to support GCC and clang up to the newest stable versions
 and back to those shipping in any supported version of a popular distribution
 or relevant development environment, including Ubuntu, Debian, MSYS, and XCode.
 
-In practice, compiler support is often determined by what is covered in our
-automated testing[^1].
+In practice, compiler support is set by what this fork's CI builds:
+
+* Clang 13 on Ubuntu 22.04, the oldest supported Clang, built and tested by
+  [`matrix.yml`](../../.github/workflows/matrix.yml).
+* Ubuntu 22.04's default GCC, which builds the Linux release package in
+  [`release.yml`](../../.github/workflows/release.yml).
+* MSVC on Windows Server 2022, built and tested by
+  [`msvc-full-features.yml`](../../.github/workflows/msvc-full-features.yml)
+  and used for the Windows release packages.
+* The XCode on GitHub's macOS 15 runners[^1], which builds the macOS release
+  packages for macOS 10.15 or later.
+* The system compilers of FreeBSD and OpenBSD (Clang) and NetBSD (GCC), built
+  and tested by [`bsd.yml`](../../.github/workflows/bsd.yml).
+
+GCC 9.3, the oldest GCC in the table, is not tested by CI.
 
 [^1]: [GitHub Actions Runner Images](https://github.com/actions/runner-images?tab=readme-ov-file#available-images)
 
-At the time of writing:
-* Focal is about to end general support, so we aim to support the next oldest
-  Ubuntu LTS (Jammy).  Jammy [defaults to g++
-  11.2](https://packages.ubuntu.com/jammy/g++) and [clang
-  14](https://packages.ubuntu.com/jammy/clang).
-* Debian stable is Bookworm, and [defaults to g++
-  12.2](https://packages.debian.org/bookworm/g++).
-* Oldest [supported Fedora](https://fedoraproject.org/wiki/Releases) is 40,
-  which uses [gcc
-  14.0](https://fedoraproject.org/wiki/Changes/GNUToolchainF40).
-* MSYS [offers gcc 12.2](https://packages.msys2.org/base).
-* macOS 10.15+ (macOS Catalina) has 96.0% [market
-  share](https://gs.statcounter.com/os-version-market-share/macos/desktop/worldwide)[^2]
-  and that corresponds to [XCode 11.4](https://xcodereleases.com/).
+macOS 10.15+ (macOS Catalina) had 96.0% [market
+share](https://gs.statcounter.com/os-version-market-share/macos/desktop/worldwide)[^2]
+when it became the minimum, and that corresponds to [XCode 11.4](https://xcodereleases.com/).
 
 [^2]: [macOS releases past 10.15 series can not be estimated faithfully](https://bugs.webkit.org/show_bug.cgi?id=216593)
 
@@ -77,8 +79,9 @@ Since macOS can be harder to update we have active developers and users on
 unsupported versions of macOS we would like to support.  To support a reasonable
 number of users we aim to support at least 95% of users by macOS market share.
 
-At time of writing, the oldest relevant compiler is XCode 10.1, the latest
-supported on macOS 10.13, which is based on LLVM 6.
+The game targets macOS 10.15 or later (`-mmacosx-version-min=10.15` in the
+[`Makefile`](../../Makefile)), so the oldest relevant compiler is XCode 11.4.
+Versions older than the one on GitHub's runners are not tested.
 
 To monitor macOS market share we have a helper script in
 tools/macos-market-share.py.  Download the CSV-formatted data from

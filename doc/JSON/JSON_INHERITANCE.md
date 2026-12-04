@@ -164,14 +164,14 @@ vehicle_part
 ```
 
 To find out if a type supports `copy-from`, you need to know if it has implemented generic_factory.  To find out if this is the case, do the following:
-* Open [init.cpp](https://github.com/CleverRaven/Cataclysm-DDA/tree/master/src/init.cpp)
+* Open [init.cpp](../../src/init.cpp)
 * Find the line that mentions your type, for example `add( "gate", &gates::load );`.
 * Copy the load function, in this case it would be *gates::load*.
-* Use this in [the search bar on github](https://github.com/CleverRaven/Cataclysm-DDA/search?q=%22gates%3A%3Aload%22&unscoped_q=%22gates%3A%3Aload%22&type=Code) to find the file that contains *gates::load* (Note, you cannot search for ":" in file finder.  The search will simply ignore this symbol.).
-* In the search results you find [gates.cpp](https://github.com/CleverRaven/Cataclysm-DDA/tree/master/src/gates.cpp). open it.
+* Search the source for it, for example with `grep -rn "gates::load" src/`, to find the file that contains *gates::load*.
+* In the search results you find [gates.cpp](../../src/gates.cpp). open it.
 * In gates.cpp, find the generic_factory line, it looks like this: `generic_factory<gate_data> gates_data( "gate type", "handle", "other_handles" );`.
 * Since the generic_factory line is present, you can now conclude that it supports `copy-from`.
-* If you don't find generic_factory present, it does not support copy-from, as is the case for type vitamin (repeat the above steps and find that [vitamin.cpp](https://github.com/CleverRaven/Cataclysm-DDA/tree/master/src/vitamin.cpp) does not contain generic_factory).
+* If you don't find generic_factory present, it does not support copy-from, as is the case for type vitamin (repeat the above steps and find that [vitamin.cpp](../../src/vitamin.cpp) does not contain generic_factory).
 
 
 ## Behavior

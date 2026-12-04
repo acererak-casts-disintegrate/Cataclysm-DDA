@@ -1,8 +1,7 @@
 # Translating Cataclysm: DDA
 
 * [Translators](#translators)
-  * [Getting Started](#getting-started)
-  * [Glossary](#glossary)
+  * [British English](#british-english)
   * [Grammatical gender](#grammatical-gender)
   * [Tips](#tips)
 * [Developers](#developers)
@@ -13,96 +12,11 @@
 
 ## Translators
 
-The official location for translating Cataclysm: DDA is the
-[Transifex translations project][1].
+The translations in `lang/po/` other than British English were inherited from the official project, whose translators work on Transifex. This fork does not update them, so any text it adds or changes shows in American English in those languages. Fixes to a catalogue can be sent as a pull request that changes its file in `lang/po/`; edit it with a gettext editor such as [Poedit](https://poedit.net/) and see [Manual updates](#manual-updates) to test it.
 
-Some of the currently supported languages are:
+### British English
 
-* Arabic
-* Bulgarian
-* Chinese (Simplified)
-* Chinese (Traditional)
-* Dutch
-* French
-* German
-* Italian (Italy)
-* Japanese
-* Korean
-* Polish
-* Portuguese (Brazil)
-* Russian
-* Serbian
-* Spanish (Argentina)
-* Spanish (Spain)
-* Turkish
-
-Don't see your language in the list above? You can add it into the project at
-Transifex!
-
-If you have any questions or comments about translation, feel free to post in
-the [Translations Team Discussion][2] subforum.
-
-### Getting Started
-
-To begin translating, head over the [translation project][1] and click on the
-"Help Translate Cataclysm: DDA" button.
-This should take you to a page where you can either create a free account on
-Transifex, or login using GitHub, Google+ or LinkedIn.
-
-![Start translating](img/translating-start.png)
-
-After you've created your account, return to the [translation project][1] and
-click on the "Join team" button.
-This will open a window where you can choose the language you are interested on
-translating, so pick one and click the "Join" button.
-
-![Join project](img/translating-join.png)
-
-After this, the most straightforward thing to do is to reload the page,
-which should redirect you to the translation project's dashboard.
-Here, you can click the "Languages" link on the sidebar to see the list of
-supported languages and the current progress of the translation effort.
-
-Note that you can request for the inclusion of additional languages,
-if the one you are interested in is not available on the list.
-
-![Language list](img/translating-list.png)
-
-From this list, you can click on the language of your choice, and then click on
-the "Translate" to get started right away. Otherwise, you can click on any
-other language and click on the "Join team" button, if you are interested in
-translating for that language as well.
-
-After clicking on the "Translate" button, you will be taken to the web editor.
-To begin, you need to choose a resource to translate. Most of the in-game text
-is contained in the `master-cataclysm-dda` resource, so click on it to start.
-
-![Choose a resource](img/translating-resource.png)
-
-At this point, the editor should show you the list of text available for
-translation, now you only need to click on the string you want to translate and
-type your translation on the translation area on the right side of the screen.
-Click on the "Save" button when you are satisfied with your translation.
-
-![Web editor](img/translating-editor.png)
-
-See [Transifex's documentation][3] for more information.
-
-### Glossary
-
-This glossary is intended to help explain some CDDA-specific terms and their
-etymology in order to help translations.
-
-* **Exodii**: The Exodii are a bunch of humans from another dimension.  When
-  the Blob invaded their world, they managed to acquire enough technology to
-  open portals of their own, and now they portal to worlds that have been
-  attacked by the Blob and try to rescue survivors.  Exodii is a horrible
-  mangling of "Exodus" - the word literally means leaving or going out and has
-  connotations of forced emigration and refugees.  The Exodii are the people of
-  an Exodus.  While Exodus is a Latin word and "ii" to indicate a plural is a
-  Latin thing, but this isn't actually the [correct Latin
-  plural](https://www.latin-is-simple.com/en/vocabulary/noun/9294/) for this
-  word.
+British English (`en_GB`) is the one translation this fork maintains. It is generated from the game's American English text, never edited by hand: after changing player-facing text, run `lang/update_en_GB.sh` and commit `lang/po/en_GB.po`. [`lang/en_GB/README.md`](../lang/en_GB/README.md) describes what it changes and how to adjust its word lists.
 
 ### Grammatical gender
 
@@ -141,13 +55,9 @@ and the use of tags like `<name>`, which shouldn't be translated.
 Information about these and any other issues specific to individual languages,
 can be found in Cataclysm: DDA's [language notes folder][4].
 
-General notes for all translators are in `README_all_translators.txt`,
+General notes for all translators are in `README_all_translators.md`,
 and notes specific to a language may be stored as `<lang_id>.txt`,
 for example `de.txt` for German.
-
-Cataclysm: DDA has more than 50000 translatable strings, including all mods shipped
-with the game but don't be discouraged. The more translators there are, the easier it
-becomes 😄.
 
 ## Developers
 
@@ -361,8 +271,9 @@ See the [gettext manual][6] for more information.
 
 ### Automated updates
 
-Under normal circumstances the translation files are updated automatically by a
-weekly GitHub workflow called `pull-translations`.
+No workflow pulls translations into this fork. The British English workflow,
+[`.github/workflows/en_GB.yml`](../.github/workflows/en_GB.yml), warns when
+`lang/po/en_GB.po` is out of date with the game's text.
 
 ### Manual updates
 
@@ -373,7 +284,7 @@ There are scripts available for these, so usually the process will be as follows
 1. Download the translations in `.po` format.
 2. Put them in `lang/incoming/`, ensuring they are named consistently with the files in `lang/po/`.
 3. Run `lang/update_pot.sh` to update `lang/po/cataclysm-dda.pot`.
-4. Run `lang/merge_po.sh` to update `lang/po/*.po`. (This is only used to test translations locally as the project now uses Transifex for translation)
+4. Run `lang/merge_po.sh` to update `lang/po/*.po`.
 
     This will also merge the translations from `lang/incoming/`.
 
@@ -397,12 +308,8 @@ We also store some statistics for how complete each translation is, in
 `src/lang_stats.inc`.  This can be used for example to show end users some
 information about the translations.
 
-These stats are also normally updated by the GitHub workflow, but can be
-updated by hand via `lang/update_stats.sh`.
+Update them by hand with `lang/update_stats.sh`.
 
-[1]: https://www.transifex.com/cataclysm-dda-translators/cataclysm-dda/
-[2]: https://discourse.cataclysmdda.org/c/game-talk/translations-team-discussion
-[3]: https://docs.transifex.com/
 [4]: ../lang/notes
 [5]: https://www.gnu.org/software/gettext/
 [6]: https://www.gnu.org/software/gettext/manual/index.html

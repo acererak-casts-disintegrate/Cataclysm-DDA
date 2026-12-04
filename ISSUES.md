@@ -1,59 +1,23 @@
 # Issues
 
-## How to create new issues properly
+This repository is an unofficial fork of Cataclysm: Dark Days Ahead. Report problems with it here, never to the official project's issue tracker, forums or Discord: its developers have no involvement with this fork.
 
-GitHub issues are used for everything from bug reporting to suggesting long-term ideas. You can make everything run much smoother by following some simple rules.
+## Bug reports
 
-### Rule zero
+Before you submit a bug, search the existing issues to see if it has been reported already. Give the issue a meaningful title, and use the bug report form, which asks for:
 
-Always give your issue a meaningful title as this is the first thing anyone will see.
+- A description of the problem written so that anyone can recreate it.
+- The game report from `Esc` → **Debug Menu** → **Info** → **Generate game report**, which gives your OS, game version, interface (tiles or terminal), language and mods. If you can't open the game, give those by hand; the version is the release name or the commit shown on the main menu.
+- A save file when the bug depends on game state: `Esc` → **Debug Menu** → **Info** → **Generate minimized save archive**.
 
-Note: `[CR]` and `[WIP]` "tags" are meaningful only for PRs. All open issues by definition are request for comments and work in progress.
+Screenshots help when something is best explained visually. Bonus points for checking whether the bug still happens on the latest release or `0.I-custom` build, and whether it happens on only one OS.
 
-### Bug reports
+Report a bug here even if it looks like it comes from the official game: this fork is based on 0.I-1, and the official project's tracker is for its own versions.
 
-Before you submit a bug always search the current list of issues to see if it has been reported already.
+## Suggestions
 
-Your bug report has to include:
+Search first: if something like your idea has already been proposed, join that discussion. Otherwise use the feature request form. This fork's design differs from the official game's (see [CHANGES.md](CHANGES.md)), so explain how the idea fits this fork, not the official game.
 
-- On what OS did you experience the problem (Windows, Linux, OS X etc.)
-- What version were you playing:
- - Tiles or Curses (text-based)
- - Version string (preferably full version e.g. "0.C-4547-g3f1c109", or Jenkins build number e.g. 3245)
-- Description of the problem written in a way that enables anyone to try and recreate it
+## Working on an issue
 
-Your bug report may include:
-
-- Screenshot(s) as some things are best explained visually
-- Save file (e.g. link to a dropbox upload)
-
-Bonus points for:
-
-- Checking if the bug exists under latest experimental build
-- Checking if it is OS specific
-
-The OS and CDDA version are very important - with the pace of changes here it is possible the bug you have encountered has already been fixed. After that reproducibility is the key, so write your report with all the necessary details.
-
-### Enhancements and addition ideas
-
-We have hundreds of issues open - most of them are ideas and suggestions. If you have a general idea or anything that can't be easily described in terms of *current* code changes you'd be better off suggesting it in the appropriate section of [the forum](https://discourse.cataclysmdda.org/). You'll also get much broader exposure for your idea there. After developing a polished idea on the forum, it should be easy to make a GitHub issue for it.
-
-Please first search if something like what you have on mind has been already proposed. If so, feel free to join the discussion! If your idea is related but sufficiently different, open a new issue and refer to the older discussion (use GitHub's `#issue_number` reference system).
-
-Remember to take part in the discussion of your suggestions.
-
-### Labels
-
-You can update issues with labels using comment-commands. First, open a PR adding your username to a list of allowed users [here](.github/comment-commands.yml), under the `active` section. Then you can add labels to issues, such as marking them confirmed with `/confirmed`, or requesting help with `/help-wanted`. A list of comments you can use is under the `keywords` section [here](.github/comment-commands.yml), and what each of these comment-commands do is described [here](.github/workflows/comment-commands.yml).
-
-### Questions
-
-You should direct your questions to the forum or ask on IRC. You should also read the included documentation and additional text files, e.g. [COMPILING.md](doc/c++/COMPILING.md) if you have problems building.
-
-## Bounties
-
-Placing a bounty *does not* necessarily mean that change will be incorporated into the main game. Please coordinate in the issue you intend to place a bounty on to determine if it is a change the project will accept, and keep in mind that placing a bounty will not confer special status on the issue. A good way of thinking about bounties is as encouragement for contributors to work on a particular issue, and certainly not as "paying for features".
-
-## Issue resolution
-
-We do not assign people to issues. If you plan to work on a bug fix or a validated idea feel free to just comment about that. Actual PRs are of much greater value than any assignments. In general the first correct PR about something will be the PR that will get merged, but remember: we are using Git - you can collaborate with someone else easily by sending them patches or PRs against their PR branch.
+Issues are not assigned. If you plan to work on one, say so in a comment, then see [doc/CONTRIBUTING.md](doc/CONTRIBUTING.md). For build problems, read [doc/c++/COMPILING.md](doc/c++/COMPILING.md) first.

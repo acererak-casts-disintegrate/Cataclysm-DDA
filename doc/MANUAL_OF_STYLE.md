@@ -2,8 +2,8 @@
 
 Follow these conventions when adding or editing in-game text. Theses conventions apply to the default US English language, translations should follow guidelines from [/lang/notes/](../lang/notes) if there are any for the language in question, which can be different that the ones here.
 
-1. Use US English spelling.
-   1. The exception here is for some character dialogs, as some characters can use other than US English dialects. For example, Exodii/Rubik uses [Cockney dialect](https://en.wikipedia.org/wiki/Cockney) in combination of [Early Modern English](https://en.wikipedia.org/wiki/Early_Modern_English).
+1. Use US English spelling.  The British English option is generated from it by `lang/update_en_GB.sh` (see [`lang/en_GB/README.md`](../lang/en_GB/README.md)), so don't write British spellings into the game's text.
+   1. The exception here is for some character dialogue, as some characters speak dialects other than US English.  Text that must stay as written in every English variant goes in `lang/en_GB/keep.txt`.
 3. Use double sentence spacing after periods.  This means that a period that ends a sentence should be followed by two spaces.  If the sentence is the last in the block of text, there should be no spaces following it.
    1. Translations may not always use two spaces, so make sure to use a translation wrapper, `_(" ")`, when appending spaces in code.
 4. Use second person point of view (eg. "you").

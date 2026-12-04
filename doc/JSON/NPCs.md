@@ -112,8 +112,8 @@ Controls consumption of shopkeeper's stock of items (simulates purchase by other
       "condition": { "compare_string": [ "yes", { "npc_val": "bool_dinner_hammer_eater" } ] }
     },
     { "category": "ammo", "rate": 10 },
-    { "group": "EXODII_basic_trade", "rate": 100 }
-    { "group": "EXODII_basic_trade", "category": "ammo", "rate": 200 }
+    { "group": "NC_EVAC_SHOPKEEP_misc", "rate": 100 },
+    { "group": "NC_EVAC_SHOPKEEP_misc", "category": "ammo", "rate": 200 }
   ]
 ```
 `condition` is checked with avatar as alpha and npc as beta. See [Player or NPC conditions](#player-or-npc-conditions).
@@ -131,7 +131,7 @@ Specifies blacklist of items that shopkeeper will not accept for trade.  Format 
       "message": "<npcname> hates this item"
     },
     { "category": "ammo" },
-    { "group": "EXODII_basic_trade" }
+    { "group": "NC_EVAC_SHOPKEEP_misc" }
   ]
 ```
 
@@ -978,7 +978,7 @@ Condition | Type | Description
 `"has_available_mission" or "u_has_available_mission" or "npc_has_available_mission"` | simple string | `true` if u or the NPC has one job available for the player character.
 `"has_many_available_missions"` | simple string | `true` if the NPC has several jobs available for the player character.
 `"mission_goal" or "npc_mission_goal" or "u_mission_goal"` | string or [variable object](#variable-object) | `true` if u or the NPC's current mission has the same goal as `mission_goal`.
-`"u_has_activity" or "npc_has_activity" | simple string | `true` if the [selected talker](EFFECT_ON_CONDITION.md#alpha-and-beta-talkers) is currently performing an [activity](PLAYER_ACTIVITY.md).
+`"u_has_activity" or "npc_has_activity" | simple string | `true` if the [selected talker](EFFECT_ON_CONDITION.md#alpha-and-beta-talkers) is currently performing an [activity](../PLAYER_ACTIVITY.md).
 `"u_is_travelling" or "npc_is_travelling" | simple string | `true` if the [selected talker](EFFECT_ON_CONDITION.md#alpha-and-beta-talkers) has a current destination. Note that this just checks the destination exists, not whether u or npc is actively moving to it.
 `"mission_complete" or "npc_mission_complete" or "u_mission_complete"` | simple string | `true` if u or the NPC has completed the other's current mission.
 `"mission_incomplete" or "npc_mission_incomplete" or "u_mission_incomplete"` | simple string | `true` if u or the NPC hasn't completed the other's current mission.
