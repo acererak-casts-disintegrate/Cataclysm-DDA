@@ -64,7 +64,7 @@
     "ammo_effects": [ "TRAIL" ],
     "flags": [ "USE_UPS" ],
     "melee_damage": { "bash": 10 },
-    "faults": [ { "fault": "fault_gun_rails_pitted" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
+    "faults": [ { "fault": "fault_gun_rails_pitted_heavy" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
   },
   {
     "id": "afs_railbow",

@@ -1,10 +1,14 @@
 [
   {
     "id": "hk_g80",
-    "copy-from": "gun_base",
+    "//": "Not copied from gun_base: a fault list adds to inherited faults, and gun_base's cartridge, fouling and chamber faults don't apply.",
     "looks_like": "modular_ar15",
     "type": "ITEM",
     "subtypes": [ "GUN" ],
+    "reload_noise_volume": 10,
+    "handling": 20,
+    "symbol": "(",
+    "color": "light_gray",
     "name": { "str": "H&K G80 railgun" },
     "description": "A highly advanced infantry weapon that drives a conductive armature down a pair of copper rails with a pulse of current, launching a dense projectile at about 1,200 meters per second.  Markings and serials imply it was manufactured by Heckler & Koch, but the maturity of the implemented technologies makes such a claim suspect.  Powered by UPS.",
     "weight": "3914 g",
@@ -17,6 +21,7 @@
     "ammo": [ "12mm" ],
     "skill": "rifle",
     "range": 60,
+    "ranged_damage": { "damage_type": "bullet", "amount": 0 },
     "dispersion": 45,
     "durability": 8,
     "energy_drain": "21 kJ",

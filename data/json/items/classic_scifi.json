@@ -436,7 +436,7 @@
     "energy_drain": "100 kJ",
     "rail_life": 1404,
     "longest_side": "110 cm",
-    "faults": [ { "fault": "fault_gun_rails_pitted" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
+    "faults": [ { "fault": "fault_gun_rails_pitted_heavy" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
   },
   {
     "id": "laser_cannon",
@@ -583,7 +583,9 @@
     "count": 10,
     "ammo_type": "metal_rail",
     "range": 40,
-    "damage": { "damage_type": "stab", "amount": 70, "armor_penetration": 25 },
+    "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 25 },
+    "//": "Recoil scaled from the tungsten rail penetrator's by momentum at equal muzzle energy, the square root of the mass ratio.",
+    "recoil": 8400,
     "dispersion": 150,
     "effects": [ "RECYCLED", "NON_FOULING" ],
     "melee_damage": { "bash": 5, "cut": 1 }
@@ -668,7 +670,7 @@
     "color": "light_gray",
     "dispersion": 0,
     "effects": [ "NEVER_MISFIRES", "NON_FOULING" ],
-    "relative": { "range": 10, "damage": { "damage_type": "stab", "amount": -5, "armor_penetration": 15 } },
+    "relative": { "range": 10, "damage": { "damage_type": "bullet", "amount": -5, "armor_penetration": 15 } },
     "melee_damage": { "bash": 4, "cut": 2 }
   },
   {

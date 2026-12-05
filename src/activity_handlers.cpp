@@ -1498,10 +1498,6 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
     }
     item &target = *act->targets[0];
     const fault_id fault_id( act->name );
-    if( target.faults.count( fault_id ) == 0 ) {
-        debugmsg( "item %s does not have fault %s", target.tname(), fault_id.str() );
-        return;
-    }
     if( act->str_values.empty() ) {
         debugmsg( "missing fault_fix_id for ACT_MEND_ITEM." );
         return;
@@ -1512,6 +1508,12 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
         return;
     }
     const fault_fix &fix = *fix_id;
+    // Preventive fixes may be done on an item that could have the fault but doesn't yet
+    if( target.faults.count( fault_id ) == 0 &&
+        !( fix.preventive && target.faults_potential().count( fault_id ) ) ) {
+        debugmsg( "item %s does not have fault %s", target.tname(), fault_id.str() );
+        return;
+    }
     const requirement_data &reqs = fix.get_requirements();
     const inventory &inv = you->crafting_inventory();
     if( !reqs.can_make_with_inventory( inv, is_crafting_component ) ) {
@@ -1536,6 +1538,10 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
         target.set_var( var_name, var_value );
     }
     for( const auto &[var_name, var_value] : fix.adjust_variables_multiply ) {
+        // A variable the item doesn't have stays unset rather than becoming 0
+        if( !target.has_var( var_name ) ) {
+            continue;
+        }
         const double var_value_multiplier = var_value;
         const double var_oldvalue = target.get_var( var_name, 0.0 );
         target.set_var( var_name, std::round( var_oldvalue * var_value_multiplier ) );

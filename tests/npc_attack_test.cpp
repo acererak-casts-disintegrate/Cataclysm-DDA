@@ -29,6 +29,9 @@ class Creature;
 
 static const faction_id faction_your_followers( "your_followers" );
 
+static const fault_id fault_gun_rails_burnt_out( "fault_gun_rails_burnt_out" );
+static const fault_id fault_overheat_safety( "fault_overheat_safety" );
+
 static const itype_id itype_combat_exoskeleton_medium( "combat_exoskeleton_medium" );
 static const itype_id itype_combat_exoskeleton_medium_on( "combat_exoskeleton_medium_on" );
 static const itype_id itype_heavy_battery_cell( "heavy_battery_cell" );
@@ -153,6 +156,25 @@ TEST_CASE( "NPC_faces_zombies", "[npc_attack]" )
                     const std::shared_ptr<npc_attack> &attack = main_npc.get_current_attack();
                     npc_attack_gun *ranged_attack = dynamic_cast<npc_attack_gun *>( attack.get() );
                     CHECK( !ranged_attack );
+                }
+            }
+            WHEN( "NPC's gun is ruined or locked out by its overheat safety" ) {
+                main_npc.rules.set_flag( ally_rule::use_guns );
+                main_npc.rules.clear_flag( ally_rule::use_silent );
+
+                THEN( "NPC doesn't try to fire it" ) {
+                    for( const fault_id &fault : {
+                             fault_gun_rails_burnt_out, fault_overheat_safety
+                         } ) {
+                        CAPTURE( fault.str() );
+                        item_location gun = main_npc.get_wielded_item();
+                        REQUIRE( gun->set_fault( fault, true, false ) );
+                        main_npc.evaluate_best_attack( zombie );
+                        const std::shared_ptr<npc_attack> &attack = main_npc.get_current_attack();
+                        npc_attack_gun *ranged_attack = dynamic_cast<npc_attack_gun *>( attack.get() );
+                        CHECK( !ranged_attack );
+                        gun->remove_fault( fault );
+                    }
                 }
             }
         }

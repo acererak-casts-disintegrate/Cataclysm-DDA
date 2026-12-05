@@ -681,6 +681,8 @@ class turret_data
             invalid,
             no_ammo,
             no_power,
+            // ruined, or locked out by its overheat safety
+            inoperable,
             ready
         };
 

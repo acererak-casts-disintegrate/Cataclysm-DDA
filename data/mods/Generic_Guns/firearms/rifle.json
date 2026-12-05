@@ -136,7 +136,7 @@
     "subtypes": [ "GUN" ],
     "name": "railgun rifle",
     "ammo": [ "ammo_railgun" ],
-    "description": "A handheld railgun which magnetically propels a ferromagnetic projectile using an alternating current.  Powered by UPS.",
+    "description": "A handheld railgun which drives a conductive armature down a pair of copper rails with a pulse of current, launching a dense projectile at high velocity.  Powered by UPS.",
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",

@@ -600,7 +600,7 @@
     "id": "afs_exo_mining",
     "type": "item_group",
     "subtype": "collection",
-    "entries": [ { "item": "exo_rod_launcher" }, { "item": "mining_rod", "count": [ 4, 10 ] } ]
+    "entries": [ { "item": "exo_rod_launcher" }, { "item": "mining_rod", "charges": [ 4, 10 ] } ]
   },
   {
     "id": "afs_exo_service",

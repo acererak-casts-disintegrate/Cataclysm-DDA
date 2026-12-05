@@ -487,9 +487,11 @@ void npc_attack_gun::use( npc &source, const tripoint_bub_ms &location ) const
 
 bool npc_attack_gun::can_use( const npc &source ) const
 {
-    // can't attack with something you can't wield or which lacks ammo.
+    // can't attack with something you can't wield, which lacks ammo, or which is ruined or
+    // locked out by its overheat safety.
     return ( source.is_wielding( *gunmode ) || source.can_wield( *gunmode ).success() )
-           && gun.has_ammo();
+           && gun.has_ammo() && !gun.has_fault_flag( "RUINED_GUN" ) &&
+           !gun.has_fault_flag( "OVERHEATED_GUN" );
 }
 
 int npc_attack_gun::base_time_penalty( const npc &source ) const

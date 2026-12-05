@@ -82,7 +82,7 @@
     "symbol": "=",
     "color": "dark_gray",
     "ammo_type": "metal_rail",
-    "range": 40,
+    "range": 60,
     "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 55 },
     "dispersion": 10,
     "recoil": 6000,

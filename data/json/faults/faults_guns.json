@@ -87,12 +87,30 @@
     "item_prefix": "jammed"
   },
   {
-    "id": "fault_gun_rails_pitted",
+    "id": "fault_gun_rails_pitted_compact",
     "type": "fault",
-    "//": "Rail wear applies a random fault of this type from a railgun's fault list once the rails are half worn.",
+    "//": "Rail wear applies a random fault of this type from a railgun's fault list once the rails are half worn.  Each size of railgun has its own, so that only its own rail replacement is offered.",
     "fault_type": "gun_rail_wear",
     "name": { "str": "Pitted rails" },
-    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time.",
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_pitted",
+    "type": "fault",
+    "//": "Pitted rails of standard railguns; see fault_gun_rails_pitted_compact.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_pitted_heavy",
+    "type": "fault",
+    "//": "Pitted rails of heavy railguns; see fault_gun_rails_pitted_compact.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
     "item_prefix": "pitted"
   },
   {

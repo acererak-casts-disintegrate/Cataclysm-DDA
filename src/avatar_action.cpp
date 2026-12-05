@@ -825,6 +825,13 @@ bool avatar_action::fire_turret_manual( avatar &you, map &m, turret_data &turret
         case turret_data::status::no_power:
             add_msg( m_bad, _( "The %s is not powered." ), turret.name() );
             return false;
+        case turret_data::status::inoperable:
+            if( turret.base()->has_fault_flag( "RUINED_GUN" ) ) {
+                add_msg( m_bad, _( "The %s is broken and won't fire until it is mended." ), turret.name() );
+            } else {
+                add_msg( m_bad, _( "The %s is too hot to fire until it cools down." ), turret.name() );
+            }
+            return false;
         case turret_data::status::ready:
             break;
         default:
