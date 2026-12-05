@@ -45,16 +45,24 @@ void clear_vehicles( map *target )
     }
 }
 
-void clear_radiation()
+void clear_radiation( const int zlevel )
 {
     map &here = get_map();
     const int mapsize = here.getmapsize() * SEEX;
-    for( int z = -1; z <= OVERMAP_HEIGHT; ++z ) {
-        for( int x = 0; x < mapsize; ++x ) {
-            for( int y = 0; y < mapsize; ++y ) {
-                here.set_radiation( tripoint_bub_ms{ x, y, z}, 0 );
+    for( int x = 0; x < mapsize; ++x ) {
+        for( int y = 0; y < mapsize; ++y ) {
+            const tripoint_bub_ms p{ x, y, zlevel };
+            if( here.get_radiation( p ) != 0 ) {
+                here.set_radiation( p, 0 );
             }
         }
+    }
+}
+
+void clear_radiation()
+{
+    for( int z = -OVERMAP_DEPTH; z <= OVERMAP_HEIGHT; ++z ) {
+        clear_radiation( z );
     }
 }
 
@@ -151,6 +159,7 @@ void clear_map( int zmin, int zmax )
     // tests use for now.
     for( int z = zmin; z <= zmax; ++z ) {
         clear_fields( z );
+        clear_radiation( z );
     }
     clear_zones();
     clear_npcs();
@@ -200,6 +209,7 @@ void build_test_map( const ter_id &terrain )
         here.trap_set( p, trap_id( "tr_null" ) );
         here.i_clear( p );
     }
+    clear_radiation( 0 );
 
     here.invalidate_map_cache( 0 );
     here.build_map_cache( 0, true );
