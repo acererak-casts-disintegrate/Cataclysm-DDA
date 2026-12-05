@@ -6340,11 +6340,15 @@ bool overmap::build_lab(
                 // make an ants lab if it's a basic lab and ants were there before.
                 if( prefix.empty() && check_ot( "ants", ot_match_type::type, cand ) ) {
                     // skip over a queen's chamber.
-                    if( ter( cand )->get_type_id() != oter_type_ants_queen ) {
-                        ter_set( cand, labt_ants );
+                    if( ter( cand )->get_type_id() == oter_type_ants_queen ) {
+                        continue;
                     }
-                } else {
+                    ter_set( cand, labt_ants );
+                } else if( ter( cand ) == get_default_terrain( cand.z() ) ) {
                     ter_set( cand, labt );
+                } else {
+                    // Don't overwrite existing underground specials (e.g. LIXA, microlabs, other labs).
+                    continue;
                 }
                 generated_lab.push_back( cand );
                 // add new candidates, don't backtrack
@@ -6369,11 +6373,11 @@ bool overmap::build_lab(
     if( generate_stairs && !generated_lab.empty() ) {
         std::shuffle( generated_lab.begin(), generated_lab.end(), rng_get_engine() );
 
-        // we want a spot where labs are above, but we'll settle for the last element if necessary.
-        tripoint_om_omt lab_pos;
-        for( tripoint_om_omt elem : generated_lab ) {
-            lab_pos = elem;
-            if( ter( lab_pos + tripoint::above ) == labt ) {
+        // we want a spot where labs are above, falling back to p (below lab_core) if none exist.
+        tripoint_om_omt lab_pos = p;
+        for( const tripoint_om_omt &elem : generated_lab ) {
+            if( ter( elem + tripoint::above ) == labt ) {
+                lab_pos = elem;
                 break;
             }
         }
@@ -6382,14 +6386,17 @@ bool overmap::build_lab(
 
     ter_set( p, labt_core );
     int numstairs = 0;
-    if( s > 0 ) { // Build stairs going down
+    if( s > 0 && p.z() > -OVERMAP_DEPTH ) { // Build stairs going down
         while( !one_in( 6 ) ) {
             tripoint_om_omt stair;
             int tries = 0;
             do {
                 stair = p + point( rng( -s, s ), rng( -s, s ) );
                 tries++;
-            } while( ( ter( stair ) != labt && ter( stair ) != labt_ants ) && tries < 15 );
+            } while( tries < 15 &&
+                     ( ( ter( stair ) != labt && ter( stair ) != labt_ants ) ||
+                       ( ter( stair + tripoint::below ) != get_default_terrain( stair.z() - 1 ) &&
+                         !( prefix.empty() && check_ot( "ants", ot_match_type::type, stair + tripoint::below ) ) ) ) );
             if( tries < 15 ) {
                 if( ter( stair ) == labt_ants ) {
                     ter_set( stair, labt_ants_stairs );
@@ -6429,17 +6436,18 @@ bool overmap::build_lab(
                 }
             }
         } while( tries < 50 && (
-                     ter( train ) == labt ||
-                     ter( train ) == labt_stairs ||
-                     ter( train ) == labt_finale ||
+                     ter( train ) != get_default_terrain( train.z() ) ||
                      adjacent_labs != 1 ) );
         if( tries < 50 ) {
-            lab_train_points->push_back( train.xy() ); // possible train depot
             // next is rail connection
             for( const point &offset : four_adjacent_offsets ) {
                 if( is_ot_match( "lab", ter( train + offset ), ot_match_type::contains ) &&
                     !is_ot_match( "lab_subway", ter( train + offset ), ot_match_type::contains ) ) {
-                    lab_train_points->push_back( train.xy() - offset );
+                    const tripoint_om_omt track = train - offset;
+                    if( ter( track ) == get_default_terrain( track.z() ) ) {
+                        lab_train_points->push_back( train.xy() ); // possible train depot
+                        lab_train_points->push_back( track.xy() );
+                    }
                     break;
                 }
             }
@@ -6465,8 +6473,7 @@ bool overmap::build_lab(
                 }
             }
         } while( tries < 50 && (
-                     ter( cell ) == labt_stairs ||
-                     ter( cell ) == labt_finale ||
+                     ( ter( cell ) != get_default_terrain( cell.z() ) && ter( cell ) != labt ) ||
                      ter( cell + point::south ) != labt ||
                      adjacent_labs != 1 ) );
         if( tries < 50 ) {

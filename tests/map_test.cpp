@@ -328,3 +328,29 @@ TEST_CASE( "active_monster_drops", "[active_item][map]" )
     }
     CHECK( dropped_bag.empty() );
 }
+
+TEST_CASE( "clear_map_clears_radiation", "[map]" )
+{
+    map &here = get_map();
+    clear_map();
+
+    const tripoint_bub_ms p0( 60, 60, 0 );
+    const tripoint_bub_ms p1( 60, 60, -1 );
+    const tripoint_bub_ms p2( 60, 60, -2 );
+    here.set_radiation( p0, 35 );
+    here.set_radiation( p1, 20 );
+    here.set_radiation( p2, 15 );
+    REQUIRE( here.get_radiation( p0 ) == 35 );
+    REQUIRE( here.get_radiation( p1 ) == 20 );
+    REQUIRE( here.get_radiation( p2 ) == 15 );
+
+    clear_map();
+    CHECK( here.get_radiation( p0 ) == 0 );
+    CHECK( here.get_radiation( p1 ) == 0 );
+    CHECK( here.get_radiation( p2 ) == 0 );
+
+    here.set_radiation( p0, 25 );
+    REQUIRE( here.get_radiation( p0 ) == 25 );
+    build_test_map( ter_id( "t_grass" ) );
+    CHECK( here.get_radiation( p0 ) == 0 );
+}

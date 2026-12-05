@@ -40,6 +40,7 @@
 #include "game.h"
 #include "json.h"
 #include "map.h"
+#include "map_helpers.h"
 #include "messages.h"
 #include "options.h"
 #include "overmap.h"
@@ -162,6 +163,7 @@ static void init_global_game_state( const std::vector<mod_id> &mods,
     map &here = get_map();
     // TODO: fix point types
     here.load( tripoint_abs_sm( here.get_abs_sub() ), false );
+    clear_radiation();
     get_avatar().move_to( tripoint_abs_ms::zero );
 
     get_weather().update_weather();
