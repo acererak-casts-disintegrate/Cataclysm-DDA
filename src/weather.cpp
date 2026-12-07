@@ -195,6 +195,8 @@ weather_sum sum_conditions( const time_point &start, const time_point &end,
     weather_sum data;
 
     weather_manager &weather = get_weather();
+    const weather_generator wgen = weather.get_cur_weather_gen();
+    const oter_id &cur_om_ter = overmap_buffer.ter( project_to<coords::omt>( location ) );
     for( time_point t = start; t < end; t += tick_size ) {
         const time_duration diff = end - t;
         if( diff < 10_turns ) {
@@ -205,12 +207,23 @@ weather_sum sum_conditions( const time_point &start, const time_point &end,
             tick_size = 1_minutes;
         }
 
-        weather_type_id wtype = current_weather( location, t );
+        const w_point w = wgen.get_weather( location, t, g->get_seed() );
+        weather_type_id wtype = weather.weather_override != WEATHER_NULL ?
+                                weather.weather_override : wgen.get_weather_conditions( w );
         proc_weather_sum( wtype, data, t, tick_size );
-        data.wind_amount += get_local_windpower( weather.windspeed,
-                            overmap_buffer.ter( project_to<coords::omt>( location ) ),
-                            location,
-                            weather.winddirection, false ) * to_turns<int>( tick_size );
+
+        const int sample_windspeed = weather.windspeed_override ?
+                                     *weather.windspeed_override : static_cast<int>( w.windpower );
+        const int sample_winddir = weather.wind_direction_override ?
+                                   *weather.wind_direction_override : w.winddirection;
+        const int open_wind = get_open_windpower( sample_windspeed, cur_om_ter, location );
+        const int local_wind = get_local_windpower( sample_windspeed, cur_om_ter, location,
+                               sample_winddir, false );
+        const int64_t tick_turns = to_turns<int64_t>( tick_size );
+        data.open_wind_amount += open_wind * tick_turns;
+        if( local_wind > sample_windspeed / 10.0 ) {
+            data.wind_amount += local_wind * tick_turns;
+        }
     }
     return data;
 }
@@ -782,6 +795,19 @@ int get_local_humidity( double humidity, const weather_type_id &weather, bool sh
     return tmphumidity;
 }
 
+int get_open_windpower( int windpower, const oter_id &omter, const tripoint_abs_ms &location )
+{
+    // Over map terrain may modify the effect of wind.
+    if( ( omter->get_type_id() == oter_type_forest ) ||
+        ( omter->get_type_id() == oter_type_forest_water ) ) {
+        windpower = windpower / 2;
+    }
+    if( location.z() > 0 ) {
+        windpower = windpower + ( location.z() * std::min( 5, windpower ) );
+    }
+    return windpower;
+}
+
 int get_local_windpower( int windpower, const oter_id &omter, const tripoint_abs_ms &location,
                          const int &winddirection, bool sheltered )
 {
@@ -791,17 +817,10 @@ int get_local_windpower( int windpower, const oter_id &omter, const tripoint_abs
     if( sheltered ) {
         return 0;
     }
+    windpower = get_open_windpower( windpower, omter, location );
     rl_vec2d windvec = convert_wind_to_coord( winddirection );
     const tripoint_bub_ms triblocker( get_map().get_bub( location ) + point( windvec.x,
                                       windvec.y ) );
-    // Over map terrain may modify the effect of wind.
-    if( ( omter->get_type_id() == oter_type_forest ) ||
-        ( omter->get_type_id() == oter_type_forest_water ) ) {
-        windpower = windpower / 2;
-    }
-    if( location.z() > 0 ) {
-        windpower = windpower + ( location.z() * std::min( 5, windpower ) );
-    }
     // An adjacent wall will block wind
     if( is_wind_blocker( triblocker ) ) {
         windpower = windpower / 10;

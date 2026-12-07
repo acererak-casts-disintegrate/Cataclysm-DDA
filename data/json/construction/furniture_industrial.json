@@ -9,5 +9,28 @@
     "components": [ [ [ "cable", 4 ] ] ],
     "pre_special": "check_empty",
     "post_terrain": "f_ground_cable"
+  },
+  {
+    "type": "construction",
+    "id": "constr_repair_wind_turbine_generator",
+    "group": "repair_wind_turbine_generator",
+    "category": "REPAIR",
+    "required_skills": [ [ "mechanics", 5 ], [ "electronics", 5 ] ],
+    "time": "240 m",
+    "qualities": [ [ { "id": "WRENCH", "level": 2 } ], [ { "id": "SCREW", "level": 1 } ] ],
+    "tools": [ [ [ "pliers", -1 ], [ "multitool", -1 ], [ "pliers_locking", -1 ], [ "toolset", -1 ] ] ],
+    "using": [ [ "welding_standard", 60 ], [ "soldering_standard", 40 ] ],
+    "components": [
+      [ [ "cable", 200 ] ],
+      [ [ "power_supply", 4 ] ],
+      [ [ "amplifier", 4 ], [ "circuit", 4 ] ],
+      [ [ "bearing", 12 ] ],
+      [ [ "nuts_bolts", 20 ] ],
+      [ [ "motor_oil", 2000 ] ]
+    ],
+    "pre_terrain": "f_wind_turbine_generator_broken",
+    "post_terrain": "f_null",
+    "post_special": "done_wind_turbine_generator",
+    "activity_level": "BRISK_EXERCISE"
   }
 ]

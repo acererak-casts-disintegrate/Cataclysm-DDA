@@ -114,6 +114,8 @@ static const efftype_id effect_winded( "winded" );
 
 static const fault_id fault_engine_immobiliser( "fault_engine_immobiliser" );
 
+static const furn_str_id furn_f_wind_turbine_rotor( "f_wind_turbine_rotor" );
+
 static const itype_id fuel_type_animal( "animal" );
 static const itype_id fuel_type_battery( "battery" );
 static const itype_id fuel_type_mana( "mana" );
@@ -2088,6 +2090,9 @@ bool vehicle::merge_vehicle_parts( map *here, vehicle *veh )
                 veh->remove_remote_part( *here, part );
                 continue;
             }
+            if( const std::optional<vpart_reference> remote = veh->get_remote_part( *here, part ) ) {
+                remote->part().target.second = pos_abs();
+            }
         }
         point_abs_ms part_loc = veh->mount_to_tripoint_abs( part.mount ).xy();
 
@@ -2214,7 +2219,8 @@ bool vehicle::is_powergrid() const
     }
 
     return  !solar_panels.empty() || !reactors.empty() || !wind_turbines.empty() ||
-            !water_wheels.empty() || !alternators.empty() || !batteries.empty() || has_tag( flag_WIRING );
+            !conduit_links.empty() || !water_wheels.empty() || !alternators.empty() ||
+            !batteries.empty() || has_tag( flag_WIRING );
 }
 
 /**
@@ -5500,20 +5506,57 @@ units::power vehicle::total_solar_epower( map &here ) const
     return epower * intensity;
 }
 
+static bool has_intact_wind_turbine_rotor( const tripoint_abs_ms &gen_pos )
+{
+    const tripoint_abs_omt omt = project_to<coords::omt>( gen_pos );
+    const tripoint_abs_sm base_sm = project_to<coords::sm>( omt );
+    const furn_id rotor_id = furn_f_wind_turbine_rotor.id();
+    for( int sx = 0; sx < 2; ++sx ) {
+        for( int sy = 0; sy < 2; ++sy ) {
+            const submap *sm = MAPBUFFER.lookup_submap( base_sm + tripoint_rel_sm( sx, sy, 0 ) );
+            if( sm == nullptr || sm->is_uniform() ) {
+                continue;
+            }
+            for( int x = 0; x < SEEX; ++x ) {
+                for( int y = 0; y < SEEY; ++y ) {
+                    if( sm->get_furn( point_sm_ms( x, y ) ) == rotor_id ) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
 units::power vehicle::total_wind_epower( map &here ) const
 {
     const oter_id &cur_om_ter = overmap_buffer.ter( pos_abs_omt() );
     weather_manager &weather = get_weather();
-    const w_point weatherPoint = *weather.weather_precise;
     units::power epower = 0_W;
     for( const int p : wind_turbines ) {
         const vehicle_part &vp = parts[p];
         const tripoint_bub_ms pos = bub_part_pos( here, vp );
-        if( vp.is_unavailable() || !is_sm_tile_outside( here.get_abs( pos ) ) ) {
+        const tripoint_abs_ms abs_pos = here.get_abs( pos );
+        if( vp.is_unavailable() ) {
+            continue;
+        }
+        if( vp.info().has_flag( VPFLAG_UTILITY_WIND_TURBINE ) ) {
+            if( !has_intact_wind_turbine_rotor( abs_pos ) ) {
+                continue;
+            }
+            const int windpower = get_open_windpower( weather.windspeed, cur_om_ter, abs_pos );
+            if( windpower <= 0 ) {
+                continue;
+            }
+            epower += part_epower( vp ) * windpower;
+            continue;
+        }
+        if( !is_sm_tile_outside( abs_pos ) ) {
             continue;
         }
 
-        int windpower = get_local_windpower( weather.windspeed, cur_om_ter, here.get_abs( pos ),
+        int windpower = get_local_windpower( weather.windspeed, cur_om_ter, abs_pos,
                                              weather.winddirection, false );
         if( windpower <= ( weather.windspeed / 10.0 ) ) {
             continue;
@@ -5782,6 +5825,114 @@ vehicle *vehicle::find_vehicle_using_parts( const map &here,  const tripoint_abs
     return nullptr;
 }
 
+static bool is_sm_tile_power_conduit( const tripoint_abs_ms &pos )
+{
+    if( pos.z() < -OVERMAP_DEPTH || pos.z() > OVERMAP_HEIGHT ) {
+        return false;
+    }
+    tripoint_abs_sm smp;
+    point_sm_ms_ib p;
+    std::tie( smp, p ) = project_remain<coords::sm>( pos );
+    const submap *sm = MAPBUFFER.lookup_submap( smp );
+    if( sm == nullptr ) {
+        return false;
+    }
+    return sm->get_furn( p ).obj().has_flag( ter_furn_flag::TFLAG_POWER_CONDUIT ) ||
+           sm->get_ter( p ).obj().has_flag( ter_furn_flag::TFLAG_POWER_CONDUIT );
+}
+
+template<typename Vehicle>
+static std::vector<Vehicle *> find_conduit_linked_vehicles( const map &here, Vehicle *veh )
+{
+    std::vector<Vehicle *> results;
+    if( veh->conduit_links.empty() ) {
+        return results;
+    }
+
+    static const std::array<tripoint_rel_ms, 4> cardinal_offsets = { {
+            tripoint_rel_ms( 1, 0, 0 ),
+            tripoint_rel_ms( -1, 0, 0 ),
+            tripoint_rel_ms( 0, 1, 0 ),
+            tripoint_rel_ms( 0, -1, 0 )
+        }
+    };
+    static const std::array<tripoint_rel_ms, 7> probe_offsets = { {
+            tripoint_rel_ms::zero,
+            tripoint_rel_ms( 1, 0, 0 ),
+            tripoint_rel_ms( -1, 0, 0 ),
+            tripoint_rel_ms( 0, 1, 0 ),
+            tripoint_rel_ms( 0, -1, 0 ),
+            tripoint_rel_ms( 0, 0, 1 ),
+            tripoint_rel_ms( 0, 0, -1 )
+        }
+    };
+
+    auto try_add_vehicle_at = [&]( const tripoint_abs_ms & p ) {
+        Vehicle *cand = vehicle::find_vehicle_using_parts( here, p );
+        if( cand == nullptr || cand == veh || cand->conduit_links.empty() ) {
+            return;
+        }
+        for( const int idx : cand->conduit_links ) {
+            const vehicle_part &cvp = cand->part( idx );
+            if( !cvp.is_unavailable() && cand->abs_part_pos( cvp ) == p ) {
+                if( std::find( results.begin(), results.end(), cand ) == results.end() ) {
+                    results.push_back( cand );
+                }
+                return;
+            }
+        }
+    };
+
+    auto check_tile_and_neighbors = [&]( const tripoint_abs_ms & c ) {
+        try_add_vehicle_at( c );
+        for( const tripoint_rel_ms &off : cardinal_offsets ) {
+            try_add_vehicle_at( c + off );
+        }
+    };
+
+    std::vector<tripoint_abs_ms> seed_conduits;
+    for( const int part_idx : veh->conduit_links ) {
+        const vehicle_part &vp = veh->part( part_idx );
+        if( vp.is_unavailable() ) {
+            continue;
+        }
+        const tripoint_abs_ms p = veh->abs_part_pos( vp );
+        for( const tripoint_rel_ms &off : probe_offsets ) {
+            const tripoint_abs_ms probe = p + off;
+            if( is_sm_tile_power_conduit( probe ) &&
+                std::find( seed_conduits.begin(), seed_conduits.end(), probe ) == seed_conduits.end() ) {
+                seed_conduits.push_back( probe );
+            }
+        }
+    }
+
+    for( const tripoint_abs_ms &seed : seed_conduits ) {
+        check_tile_and_neighbors( seed );
+        // Walk upward through an unbroken vertical column of POWER_CONDUIT tiles.
+        for( int z = seed.z() + 1; z <= OVERMAP_HEIGHT; ++z ) {
+            const tripoint_abs_ms cur( seed.xy(), z );
+            if( is_sm_tile_power_conduit( cur ) ) {
+                check_tile_and_neighbors( cur );
+            } else {
+                try_add_vehicle_at( cur );
+                break;
+            }
+        }
+        // Walk downward through an unbroken vertical column of POWER_CONDUIT tiles.
+        for( int z = seed.z() - 1; z >= -OVERMAP_DEPTH; --z ) {
+            const tripoint_abs_ms cur( seed.xy(), z );
+            if( is_sm_tile_power_conduit( cur ) ) {
+                check_tile_and_neighbors( cur );
+            } else {
+                try_add_vehicle_at( cur );
+                break;
+            }
+        }
+    }
+
+    return results;
+}
+
 template<typename Vehicle> // Templated to support const and non-const vehicle*
 std::map<Vehicle *, float> vehicle::search_connected_vehicles( const map &here, Vehicle *start )
 {
@@ -5815,6 +5966,15 @@ std::map<Vehicle *, float> vehicle::search_connected_vehicles( const map &here, 
 
             const float loss = units::to_kilowatt<float>( vpi.epower ) / 100.0f;
             const float new_dist = loss + distances[veh];
+            if( distances[v_next] > new_dist ) {
+                distances[v_next] = new_dist;
+                queue.emplace_back( v_next );
+            }
+        }
+
+        for( Vehicle *const v_next : find_conduit_linked_vehicles( here, veh ) ) {
+            distances.insert( { v_next, infinity_distance } );
+            const float new_dist = distances[veh];
             if( distances[v_next] > new_dist ) {
                 distances[v_next] = new_dist;
                 queue.emplace_back( v_next );
@@ -5858,6 +6018,14 @@ void vehicle::get_connected_vehicles( const map &here, std::unordered_set<vehicl
         if( v_next == nullptr ) {
             continue;
         }
+        if( dest.find( v_next ) != dest.end() ) {
+            continue; // Already found
+        }
+        dest.insert( v_next );
+        v_next->get_connected_vehicles( here, dest );
+    }
+
+    for( vehicle *const v_next : find_conduit_linked_vehicles( here, this ) ) {
         if( dest.find( v_next ) != dest.end() ) {
             continue; // Already found
         }
@@ -6631,6 +6799,7 @@ void vehicle::refresh( const bool remove_fakes )
     reactors.clear();
     solar_panels.clear();
     wind_turbines.clear();
+    conduit_links.clear();
     sails.clear();
     water_wheels.clear();
     funnels.clear();
@@ -6737,6 +6906,9 @@ void vehicle::refresh( const bool remove_fakes )
         }
         if( vpi.has_flag( "WIND_TURBINE" ) ) {
             wind_turbines.push_back( p );
+        }
+        if( vpi.has_flag( VPFLAG_CONDUIT_LINK ) ) {
+            conduit_links.push_back( p );
         }
         if( vpi.has_flag( "WIND_POWERED" ) ) {
             sails.push_back( p );
@@ -8469,9 +8641,28 @@ void vehicle::update_time( map &here, const time_point &update_to )
         }
     }
     if( !wind_turbines.empty() ) {
-        // TODO: use accum_weather wind data to backfill wind turbine
-        // generation capacity.
-        units::power epower = total_wind_epower( here );
+        units::power epower = 0_W;
+        if( elapsed <= 10_minutes ) {
+            epower = total_wind_epower( here );
+        } else {
+            const double elapsed_turns = to_turns<double>( elapsed );
+            const double avg_local_wind = accum_weather.wind_amount / elapsed_turns;
+            const double avg_open_wind = accum_weather.open_wind_amount / elapsed_turns;
+            for( const int p : wind_turbines ) {
+                const vehicle_part &vp = parts[p];
+                if( vp.is_unavailable() ) {
+                    continue;
+                }
+                const tripoint_abs_ms abs_pos = abs_part_pos( vp );
+                if( vp.info().has_flag( VPFLAG_UTILITY_WIND_TURBINE ) ) {
+                    if( has_intact_wind_turbine_rotor( abs_pos ) && avg_open_wind > 0.0 ) {
+                        epower += part_epower( vp ) * avg_open_wind;
+                    }
+                } else if( is_sm_tile_outside( abs_pos ) && avg_local_wind > 0.0 ) {
+                    epower += part_epower( vp ) * avg_local_wind;
+                }
+            }
+        }
         int energy_bat = power_to_energy_bat( epower, elapsed );
         if( energy_bat > 0 ) {
             add_msg_debug( debugmode::DF_VEHICLE, "%s got %d kJ energy from wind turbines", name, energy_bat );

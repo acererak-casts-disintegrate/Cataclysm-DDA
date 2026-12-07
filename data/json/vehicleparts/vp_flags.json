@@ -708,5 +708,15 @@
     "id": "NEEDS_WHEEL_MOUNT_CONCRETE_MIX",
     "type": "json_flag",
     "requires_flag": "WHEEL_MOUNT_CONCRETE_MIX"
+  },
+  {
+    "id": "CONDUIT_LINK",
+    "type": "json_flag",
+    "info": "Connects electrically to other conduit-linked appliances across Z-levels through an unbroken vertical electrical conduit."
+  },
+  {
+    "id": "UTILITY_WIND_TURBINE",
+    "type": "json_flag",
+    "info": "Generates utility-scale wind power from an intact external wind turbine rotor assembly, unaffected by nacelle walls."
   }
 ]
