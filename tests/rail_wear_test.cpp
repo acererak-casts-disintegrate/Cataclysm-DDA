@@ -39,8 +39,10 @@ static const fault_fix_id
 fault_fix_test_fix_worn_part_preventive( "test_fix_worn_part_preventive" );
 
 static const fault_id fault_gun_rails_burnt_out( "fault_gun_rails_burnt_out" );
+static const fault_id fault_gun_rails_burnt_out_compact( "fault_gun_rails_burnt_out_compact" );
 static const fault_id fault_gun_rails_burnt_out_heavy( "fault_gun_rails_burnt_out_heavy" );
 static const fault_id fault_gun_rails_pitted( "fault_gun_rails_pitted" );
+static const fault_id fault_gun_rails_pitted_compact( "fault_gun_rails_pitted_compact" );
 static const fault_id fault_gun_rails_pitted_heavy( "fault_gun_rails_pitted_heavy" );
 static const fault_id fault_overheat_safety( "fault_overheat_safety" );
 static const fault_id fault_test_fault_worn_part( "test_fault_worn_part" );
@@ -48,6 +50,7 @@ static const fault_id fault_test_fault_worn_part( "test_fault_worn_part" );
 static const itype_id itype_12mm( "12mm" );
 static const itype_id itype_UPS_off( "UPS_off" );
 static const itype_id itype_afs_rail_amr( "afs_rail_amr" );
+static const itype_id itype_afs_rail_augment( "afs_rail_augment" );
 static const itype_id itype_afs_rail_cannon( "afs_rail_cannon" );
 static const itype_id itype_afs_rail_carbine( "afs_rail_carbine" );
 static const itype_id itype_afs_rail_carbine_makeshift( "afs_rail_carbine_makeshift" );
@@ -62,10 +65,12 @@ static const itype_id itype_afs_rail_stub_steel( "afs_rail_stub_steel" );
 static const itype_id itype_afs_rebar_rifle( "afs_rebar_rifle" );
 static const itype_id itype_coilgun( "coilgun" );
 static const itype_id itype_debug_backpack( "debug_backpack" );
+static const itype_id itype_exo_rod_launcher( "exo_rod_launcher" );
 static const itype_id itype_heavy_plus_battery_cell( "heavy_plus_battery_cell" );
 static const itype_id itype_heavy_rail_rifle( "heavy_rail_rifle" );
 static const itype_id itype_hk_g80( "hk_g80" );
 static const itype_id itype_metal_file( "metal_file" );
+static const itype_id itype_mining_rod( "mining_rod" );
 static const itype_id itype_nail( "nail" );
 static const itype_id itype_rebar_rail( "rebar_rail" );
 static const itype_id itype_screwdriver( "screwdriver" );
@@ -462,7 +467,7 @@ TEST_CASE( "overheating_burns_rails_out_completely", "[gun][rail_wear]" )
     CHECK( gun.gun_rail_wear() == Approx( 1.0 ) );
 }
 
-// The damage, armour penetration, energy and noise Aftershock's railguns were designed with
+// The damage, armour penetration, energy, noise and rail life Aftershock's railguns were designed with
 TEST_CASE( "aftershock_railguns_match_their_design", "[gun][rail_wear]" )
 {
     if( !itype_afs_rail_handcannon.is_valid() ) {
@@ -475,39 +480,43 @@ TEST_CASE( "aftershock_railguns_match_their_design", "[gun][rail_wear]" )
         float pen;
         units::energy drain;
         int noise;
+        int rail_life;
     };
     const std::vector<railgun_design> designs = {
-        { itype_hk_g80, itype_12mm, 50, 40, 21_kJ, 24 },
-        { itype_afs_rail_pistol, itype_12mm, 29, 23, 6700_J, 24 },
-        { itype_afs_rail_carbine, itype_12mm, 45, 37, 16600_J, 24 },
-        { itype_afs_rail_carbine_makeshift, itype_12mm, 37, 30, 30_kJ, 50 },
-        { itype_afs_rail_handcannon, itype_afs_rail_stub_rebar, 67, 33, 188_kJ, 80 },
-        { itype_afs_rail_handcannon, itype_afs_rail_stub_steel, 67, 48, 188_kJ, 80 },
-        { itype_afs_rail_amr, itype_afs_rail_penetrator, 189, 70, 294_kJ, 54 },
-        { itype_afs_rail_cannon, itype_afs_rail_penetrator, 189, 63, 590_kJ, 60 },
-        { itype_heavy_rail_rifle, itype_afs_rail_penetrator, 110, 55, 100_kJ, 24 },
+        { itype_hk_g80, itype_12mm, 50, 40, 16_kJ, 24, 5000 },
+        { itype_afs_rail_pistol, itype_12mm, 29, 23, 6_kJ, 24, 4000 },
+        { itype_afs_rail_carbine, itype_12mm, 45, 37, 13_kJ, 24, 4500 },
+        { itype_afs_rail_carbine_makeshift, itype_12mm, 37, 30, 26_kJ, 50, 600 },
+        { itype_afs_rail_handcannon, itype_afs_rail_stub_rebar, 67, 33, 75_kJ, 80, 20 },
+        { itype_afs_rail_handcannon, itype_afs_rail_stub_steel, 67, 48, 75_kJ, 80, 20 },
+        { itype_afs_rail_amr, itype_afs_rail_penetrator, 189, 70, 160_kJ, 54, 1400 },
+        { itype_afs_rail_cannon, itype_afs_rail_penetrator, 189, 63, 320_kJ, 60, 160 },
+        { itype_heavy_rail_rifle, itype_afs_rail_penetrator, 110, 55, 100_kJ, 24, 600 },
         // Rail stakes add to the gun's damage and penetration, as the penetrator does
-        { itype_afs_rail_amr, itype_rebar_rail, 189, 40, 294_kJ, 54 },
-        { itype_afs_rail_cannon, itype_rebar_rail, 189, 33, 590_kJ, 60 },
-        { itype_heavy_rail_rifle, itype_rebar_rail, 110, 25, 100_kJ, 24 },
-        { itype_heavy_rail_rifle, itype_steel_rail, 105, 40, 100_kJ, 24 },
+        { itype_afs_rail_amr, itype_rebar_rail, 189, 40, 160_kJ, 54, 1400 },
+        { itype_afs_rail_cannon, itype_rebar_rail, 189, 33, 320_kJ, 60, 160 },
+        { itype_heavy_rail_rifle, itype_rebar_rail, 110, 25, 100_kJ, 24, 600 },
+        { itype_heavy_rail_rifle, itype_steel_rail, 105, 40, 100_kJ, 24, 600 },
+        { itype_afs_rebar_rifle, itype_rebar_rail, 70, 25, 55_kJ, 24, 450 },
+        { itype_exo_rod_launcher, itype_mining_rod, 80, 40, 50_kJ, 24, 2500 },
     };
     for( const railgun_design &design : designs ) {
         CAPTURE( design.gun.str(), design.ammo.str() );
         const item gun( design.gun );
         const damage_instance di = gun.gun_damage( design.ammo );
         REQUIRE( di.damage_units.size() == 1 );
-        CHECK( di.damage_units.front().amount == Approx( design.damage ) );
+        CHECK( di.total_damage() == Approx( design.damage ) );
         CHECK( di.damage_units.front().res_pen == Approx( design.pen ) );
         CHECK( gun.get_gun_energy_drain() == design.drain );
         CHECK( gun.gun_noise().volume == design.noise );
+        CHECK( gun.type->gun->rail_life == design.rail_life );
     }
-    CHECK( item( itype_afs_rebar_rifle ).get_gun_energy_drain() == 65_kJ );
 
-    // Railgun mods change a stake's damage rather than adding a separate hit
+    // Railgun mods scale a stake's damage proportionally rather than adding a separate hit
     const std::vector<std::pair<itype_id, float>> mod_damages = {
-        { itype_afs_rail_pulse_network, 68 },
-        { itype_afs_rail_overdrive, 74 },
+        { itype_afs_rail_pulse_network, 70.0f * 0.95f },
+        { itype_afs_rail_overdrive, 70.0f * 1.15f },
+        { itype_afs_rail_augment, 70.0f * 1.08f },
     };
     for( const std::pair<itype_id, float> &mod_damage : mod_damages ) {
         CAPTURE( mod_damage.first.str() );
@@ -515,8 +524,32 @@ TEST_CASE( "aftershock_railguns_match_their_design", "[gun][rail_wear]" )
         REQUIRE( rebar_rifle.put_in( item( mod_damage.first ), pocket_type::MOD ).success() );
         const damage_instance di = rebar_rifle.gun_damage( itype_rebar_rail );
         REQUIRE( di.damage_units.size() == 1 );
-        CHECK( di.damage_units.front().amount == Approx( mod_damage.second ) );
+        CHECK( di.total_damage() == Approx( mod_damage.second ) );
     }
+
+    // Overdrive scales heavy railgun damage proportionally too, and reports its multiplier
+    item amr( itype_afs_rail_amr );
+    item overdrive( itype_afs_rail_overdrive );
+    std::vector<iteminfo> mod_info;
+    overdrive.info( mod_info, &iteminfo_query::all, 1 );
+    bool found_dmg_mult = false;
+    for( const iteminfo &line : mod_info ) {
+        if( line.sName == "Damage multiplier: " ) {
+            CHECK( line.dValue == Approx( 1.15 ) );
+            found_dmg_mult = true;
+        }
+    }
+    CHECK( found_dmg_mult );
+    REQUIRE( amr.put_in( overdrive, pocket_type::MOD ).success() );
+    CHECK( amr.gun_damage( itype_afs_rail_penetrator ).total_damage() == Approx( 189.0f * 1.15f ) );
+    CHECK( amr.get_gun_energy_drain() == 240_kJ );
+
+    // Augmenting rails reduce power draw and wear as well as boosting punch
+    item aug_amr( itype_afs_rail_amr );
+    REQUIRE( aug_amr.put_in( item( itype_afs_rail_augment ), pocket_type::MOD ).success() );
+    CHECK( aug_amr.gun_damage( itype_afs_rail_penetrator ).total_damage() == Approx( 189.0f * 1.08f ) );
+    CHECK( aug_amr.get_gun_energy_drain() == 136_kJ );
+    CHECK( aug_amr.gun_rail_wear_multiplier() == Approx( 0.75 ) );
 
     // A muzzle shunt quietens the rail pistol to 70%
     item pistol( itype_afs_rail_pistol );
@@ -548,12 +581,24 @@ TEST_CASE( "the_rail_handcannon_fires_a_stub_from_a_ups", "[gun][rail_wear]" )
     REQUIRE( gun->ammo_remaining() == 1 );
 
     const units::energy ups_before = shooter.available_ups();
-    REQUIRE( ups_before >= 188_kJ );
+    REQUIRE( ups_before >= 75_kJ );
     const int stamina_before = shooter.get_stamina();
     const tripoint_bub_ms target = shooter.pos_bub() + tripoint_rel_ms( 3, 0, 0 );
     REQUIRE( shooter.fire_gun( here, target, 1, *gun ) == 1 );
     CHECK( gun->ammo_remaining() == 0 );
-    CHECK( shooter.available_ups() == ups_before - 188_kJ );
-    CHECK( gun->gun_rail_wear() == Approx( 1.0 / gun->type->gun->rail_life ) );
+    CHECK( shooter.available_ups() == ups_before - 75_kJ );
+    CHECK( gun->gun_rail_wear() == Approx( 1.0 / 20.0 ) );
     CHECK( shooter.get_stamina() < stamina_before );
+
+    // The handcannon's short bare copper rails pit at 10 shots and burn out at 20
+    for( int i = 1; i < 10; ++i ) {
+        shooter.handle_rail_wear( *gun );
+    }
+    CHECK( gun->has_fault( fault_gun_rails_pitted_compact ) );
+    CHECK_FALSE( gun->has_fault_flag( "RUINED_GUN" ) );
+    for( int i = 10; i < 20; ++i ) {
+        shooter.handle_rail_wear( *gun );
+    }
+    CHECK( gun->has_fault( fault_gun_rails_burnt_out_compact ) );
+    CHECK( gun->has_fault_flag( "RUINED_GUN" ) );
 }

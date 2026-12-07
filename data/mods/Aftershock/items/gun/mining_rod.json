@@ -19,7 +19,7 @@
     "dispersion": 45,
     "durability": 8,
     "energy_drain": "50 kJ",
-    "rail_life": 2127,
+    "rail_life": 2500,
     "reload": 2000,
     "clip_size": 1,
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "metal_rail": 1 } } ],

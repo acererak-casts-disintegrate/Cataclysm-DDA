@@ -434,7 +434,7 @@
     "melee_damage": { "bash": 12 },
     "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "metal_rail": 10 } } ],
     "energy_drain": "100 kJ",
-    "rail_life": 1404,
+    "rail_life": 600,
     "longest_side": "110 cm",
     "faults": [ { "fault": "fault_gun_rails_pitted_heavy" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
   },
