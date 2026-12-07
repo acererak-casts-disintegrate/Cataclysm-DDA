@@ -84,6 +84,12 @@
     "components": [ [ [ "scrap_copper", 1 ], [ "copper", 50 ] ] ]
   },
   {
+    "id": "rail_alloy_reinforcement",
+    "type": "requirement",
+    "//": "High-grade alloy or hardened steel stock used to reinforce copper-alloy railgun rails.",
+    "components": [ [ [ "alloy_sheet", 1 ], [ "qt_steel_chunk", 1 ], [ "ch_steel_chunk", 1 ], [ "hc_steel_chunk", 2 ] ] ]
+  },
+  {
     "id": "plant_cordage",
     "type": "requirement",
     "//": "Fibrous plant material for basket weaving or rope making.",

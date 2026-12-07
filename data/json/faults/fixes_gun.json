@@ -229,5 +229,206 @@
       }
     ],
     "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_dress_compact_alloy",
+    "name": "Dress rails",
+    "success_msg": "You file the pits and gouges out of the rails of your %s and polish them smooth.",
+    "time": "45 m",
+    "faults_removed": [ "fault_gun_rails_pitted_compact_alloy" ],
+    "skills": { "mechanics": 2 },
+    "//": "See mend_gun_rails_dress_compact.",
+    "adjust_variables_multiply": { "rail_wear": 0.6, "rail_stock": 0.85 },
+    "requirements": [ { "qualities": [ { "id": "FILE", "level": 1 }, { "id": "SCREW", "level": 1 } ] } ],
+    "time_save_profs": { "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_dress_alloy",
+    "name": "Dress rails",
+    "success_msg": "You file the pits and gouges out of the rails of your %s and polish them smooth.",
+    "time": "45 m",
+    "faults_removed": [ "fault_gun_rails_pitted_alloy" ],
+    "skills": { "mechanics": 2 },
+    "//": "See mend_gun_rails_dress_compact.",
+    "adjust_variables_multiply": { "rail_wear": 0.6, "rail_stock": 0.85 },
+    "requirements": [ { "qualities": [ { "id": "FILE", "level": 1 }, { "id": "SCREW", "level": 1 } ] } ],
+    "time_save_profs": { "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_dress_heavy_alloy",
+    "name": "Dress rails",
+    "success_msg": "You file the pits and gouges out of the rails of your %s and polish them smooth.",
+    "time": "45 m",
+    "faults_removed": [ "fault_gun_rails_pitted_heavy_alloy" ],
+    "skills": { "mechanics": 2 },
+    "//": "See mend_gun_rails_dress_compact.",
+    "adjust_variables_multiply": { "rail_wear": 0.6, "rail_stock": 0.85 },
+    "requirements": [ { "qualities": [ { "id": "FILE", "level": 1 }, { "id": "SCREW", "level": 1 } ] } ],
+    "time_save_profs": { "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_compact_alloy",
+    "name": "Replace rails (alloy)",
+    "success_msg": "You cut out the old rails of your %s, fit new reinforced copper-alloy rails and true the bore.",
+    "time": "3 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_compact_alloy", "fault_gun_rails_pitted_compact_alloy" ],
+    "//": "Full-life alloy replacement for compact military/industrial railguns.  Preventive so worn or copper-fitted rails can be restored to 100% stock before they pit.",
+    "preventive": true,
+    "skills": { "fabrication": 6, "electronics": 4 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 10000 },
+    "requirements": [
+      [ "soldering_standard", 5 ],
+      [ "welding_standard", 5 ],
+      [ "rail_alloy_reinforcement", 1 ],
+      {
+        "qualities": [
+          { "id": "SAW_M_FINE", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 2, "LIST" ] ], [ [ "plastic_chunk", 1 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8, "prof_metalworking": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_alloy",
+    "name": "Replace rails (alloy)",
+    "success_msg": "You cut out the old rails of your %s, fit new reinforced copper-alloy rails and true the bore.",
+    "time": "4 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_alloy", "fault_gun_rails_pitted_alloy" ],
+    "//": "Full-life alloy replacement for standard military/industrial railguns; see mend_gun_rails_replace_compact_alloy.",
+    "preventive": true,
+    "skills": { "fabrication": 6, "electronics": 4 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 10000 },
+    "requirements": [
+      [ "soldering_standard", 10 ],
+      [ "welding_standard", 10 ],
+      [ "rail_alloy_reinforcement", 2 ],
+      {
+        "qualities": [
+          { "id": "SAW_M_FINE", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 4, "LIST" ] ], [ [ "plastic_chunk", 2 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8, "prof_metalworking": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_heavy_alloy",
+    "name": "Replace rails (alloy)",
+    "success_msg": "You cut out the old rails of your %s, fit new reinforced copper-alloy rails and true the bore.",
+    "time": "8 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_heavy_alloy", "fault_gun_rails_pitted_heavy_alloy" ],
+    "//": "Full-life alloy replacement for heavy military/industrial railguns; see mend_gun_rails_replace_compact_alloy.",
+    "preventive": true,
+    "skills": { "fabrication": 6, "electronics": 4 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 10000 },
+    "requirements": [
+      [ "soldering_standard", 20 ],
+      [ "welding_standard", 20 ],
+      [ "rail_alloy_reinforcement", 4 ],
+      {
+        "qualities": [
+          { "id": "SAW_M_FINE", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 8, "LIST" ] ], [ [ "plastic_chunk", 4 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8, "prof_metalworking": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_compact_alloy_copper",
+    "name": "Replace rails (copper)",
+    "success_msg": "You cut out the old rails of your %s and fit field-expedient copper rails.  They will carry a shot, but will wear out far sooner than alloy rails.",
+    "time": "2 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_compact_alloy", "fault_gun_rails_pitted_compact_alloy" ],
+    "//": "Field-expedient scrap-copper replacement for compact alloy-rail railguns: sets rail_stock to 2500 (25% of alloy rail life).  Alloy rails can be refitted later to restore 100% stock.",
+    "preventive": true,
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 2500 },
+    "requirements": [
+      [ "soldering_standard", 5 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 2, "LIST" ] ], [ [ "plastic_chunk", 1 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_alloy_copper",
+    "name": "Replace rails (copper)",
+    "success_msg": "You cut out the old rails of your %s and fit field-expedient copper rails.  They will carry a shot, but will wear out far sooner than alloy rails.",
+    "time": "3 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_alloy", "fault_gun_rails_pitted_alloy" ],
+    "//": "Field-expedient scrap-copper replacement for standard alloy-rail railguns; see mend_gun_rails_replace_compact_alloy_copper.",
+    "preventive": true,
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 2500 },
+    "requirements": [
+      [ "soldering_standard", 10 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 4, "LIST" ] ], [ [ "plastic_chunk", 2 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
+  },
+  {
+    "type": "fault_fix",
+    "id": "mend_gun_rails_replace_heavy_alloy_copper",
+    "name": "Replace rails (copper)",
+    "success_msg": "You cut out the old rails of your %s and fit field-expedient copper rails.  They will carry a shot, but will wear out far sooner than alloy rails.",
+    "time": "6 h",
+    "faults_removed": [ "fault_gun_rails_burnt_out_heavy_alloy", "fault_gun_rails_pitted_heavy_alloy" ],
+    "//": "Field-expedient scrap-copper replacement for heavy alloy-rail railguns; see mend_gun_rails_replace_compact_alloy_copper.",
+    "preventive": true,
+    "skills": { "fabrication": 4, "electronics": 3 },
+    "set_variables": { "rail_wear": 0, "rail_stock": 2500 },
+    "requirements": [
+      [ "soldering_standard", 20 ],
+      {
+        "qualities": [
+          { "id": "SAW_M", "level": 1 },
+          { "id": "FILE", "level": 1 },
+          { "id": "HAMMER", "level": 2 },
+          { "id": "SCREW", "level": 1 },
+          { "id": "WRENCH", "level": 1 }
+        ],
+        "components": [ [ [ "copper_scrap_equivalent", 8, "LIST" ] ], [ [ "plastic_chunk", 4 ] ] ]
+      }
+    ],
+    "time_save_profs": { "prof_elec_soldering": 0.8, "prof_electromagnetics": 0.8, "prof_gunsmithing_basic": 0.8 }
   }
 ]

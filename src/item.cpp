@@ -3618,6 +3618,14 @@ void item::gunmod_info( std::vector<iteminfo> &info, const iteminfo_query *parts
         info.emplace_back( "GUNMOD", _( "Damage: " ), "", iteminfo::show_plus,
                            total_damage );
     }
+    float dmg_mult = 1.0f;
+    for( const damage_unit &du : mod.damage.damage_units ) {
+        dmg_mult *= du.unconditional_damage_mult;
+    }
+    if( dmg_mult != 1.0f && parts->test( iteminfo_parts::GUNMOD_DAMAGE ) ) {
+        info.emplace_back( "GUNMOD", _( "Damage multiplier: " ), "",
+                           iteminfo::is_decimal, dmg_mult );
+    }
     int pierce = get_ranged_pierce( mod );
     if( get_ranged_pierce( mod ) != 0 && parts->test( iteminfo_parts::GUNMOD_ARMORPIERCE ) ) {
         info.emplace_back( "GUNMOD", _( "Armor-pierce: " ), "", iteminfo::show_plus,

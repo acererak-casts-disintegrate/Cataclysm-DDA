@@ -26,7 +26,7 @@
       "afs_rail_cannon"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 5 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": 4, "armor_penetration": 4 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 1.15, "armor_penetration": 5 },
     "range_modifier": 4,
     "energy_drain_multiplier": 1.5,
     "heat_per_shot_multiplier": 1.5,
@@ -59,7 +59,7 @@
       "afs_rail_cannon"
     ],
     "min_skills": [ [ "weapon", 1 ], [ "electronics", 5 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": -2 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 0.95 },
     "energy_drain_multiplier": 0.8,
     "heat_per_shot_multiplier": 0.8,
     "rail_wear_multiplier": 0.85
@@ -122,7 +122,7 @@
     "type": "ITEM",
     "subtypes": [ "GUNMOD" ],
     "name": { "str": "set of refractory rail inserts", "str_pl": "sets of refractory rail inserts" },
-    "description": "Strips of a tungsten-copper composite let into the contact faces of a railgun's rails.  The refractory metal resists the arcing and molten armature metal that erode copper rails, so the rails last about twice as long, though the inserts are a little more resistive and waste some power.",
+    "description": "Heavy strips of vacuum-cast carbide and tungsten-copper composite let into the contact faces of a railgun's rails.  The refractory liners resist arcing and molten armature erosion, roughly doubling the rails' life, though their higher electrical resistance costs a little more power.",
     "weight": "600 g",
     "volume": "100 ml",
     "integral_volume": "50 ml",
@@ -153,7 +153,7 @@
     "type": "ITEM",
     "subtypes": [ "GUNMOD" ],
     "name": { "str": "pair of augmenting rails", "str_pl": "pairs of augmenting rails" },
-    "description": "A second pair of rails bolted alongside a railgun's own and wired in series with them.  Their field adds to the push on the armature without more current through it, so the projectile hits harder and the main rails arc less, but the extra copper is heavy and makes the gun clumsier.",
+    "description": "A second pair of rails bolted alongside a railgun's own and wired in series with them.  Their magnetic field adds to the push on the armature at lower drive current, so the projectile hits harder while the gun draws less power, runs cooler and arcs less, at the cost of heavy extra copper up front.",
     "weight": "1500 g",
     "volume": "600 ml",
     "integral_volume": "300 ml",
@@ -174,8 +174,10 @@
       "afs_rail_cannon"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 5 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": 4 },
-    "rail_wear_multiplier": 0.8,
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 1.08 },
+    "energy_drain_multiplier": 0.85,
+    "heat_per_shot_multiplier": 0.85,
+    "rail_wear_multiplier": 0.75,
     "handling_modifier": -4
   }
 ]
