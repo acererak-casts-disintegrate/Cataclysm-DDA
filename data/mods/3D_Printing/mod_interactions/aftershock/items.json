@@ -5,12 +5,14 @@
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
     "name": { "str": "7x30mm printed coilgun dart" },
-    "description": "A 7x30mm coilgun dart sintered from steel powder by an advanced 3D printer.  Its fins and body are close to the factory dart's, but sintered steel is porous and the surface is rough, so it flies less true and hits less hard.",
+    "description": "A 7x30mm coilgun dart sintered from plain steel powder by an advanced 3D printer.  Its fins and body closely match the factory dart's profile, but without a tungsten core the lighter, slightly porous steel dart carries less subsonic punch and flies less true.",
+    "weight": "9 g",
     "price": "1 USD",
     "price_postapoc": "1 USD",
     "range": 26,
-    "damage": { "damage_type": "bullet", "amount": 21, "armor_penetration": 3 },
+    "damage": { "damage_type": "bullet", "amount": 18, "armor_penetration": 3 },
     "dispersion": 48,
+    "recoil": 360,
     "recovery_chance": 25
   }
 ]

@@ -74,7 +74,7 @@
     "subtypes": [ "GUN" ],
     "name": { "str": "electromagnetic compound bow" },
     "description": "A heavily reinforced compound bow fitted with parallel superalloy acceleration rails, a bank of high-density capacitors, and an inductive firing trigger.  Drawing the limbs takes real strength, and at release a connected UPS dumps a heavy pulse of current into the rails, flinging the arrow past the speed of sound.  The rails need a metal shaft to work on, so it only shoots metal arrows, and it alone can fire ferromagnetic sabot arrows.",
-    "//": "Electromagnetic boost over compbow_high's 12: 30 stab, 6 armor penetration (as 7.62x51mm), multiplied by the arrow as for any bow. 20 kJ a shot, between the railgun's 5 kJ and the laser rifle's 40 kJ.",
+    "//": "Electromagnetic boost over compbow_high's 12: 30 stab, 6 armor penetration (as 7.62x51mm), multiplied by the arrow as for any bow. 20 kJ a shot, between the G80 railgun's 16 kJ and the laser rifle's 40 kJ.",
     "price": "3 kUSD",
     "price_postapoc": "150 USD",
     "weight": "3450 g",

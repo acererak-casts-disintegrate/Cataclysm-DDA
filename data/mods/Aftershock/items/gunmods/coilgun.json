@@ -21,14 +21,17 @@
       "afs_smart_coilgun_pdw",
       "afs_coilgun_lmg",
       "afs_coilgun_marksman",
+      "afs_scattercoiler",
+      "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
       "afs_xm730_pistol",
       "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": 2, "armor_penetration": 2 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 1.15, "armor_penetration": 2 },
     "range_modifier": 2,
+    "loudness_multiplier": 1.25,
     "energy_drain_multiplier": 1.5,
     "heat_per_shot_multiplier": 1.5
   },
@@ -49,6 +52,7 @@
     "color": "light_gray",
     "location": "capacitor",
     "mod_targets": [
+      "coilgun",
       "afs_coilgun_pistol",
       "afs_coilgun_machine_pistol",
       "afs_coilgun_pdw",
@@ -63,7 +67,7 @@
       "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": -1 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 0.92 },
     "energy_drain_multiplier": 0.75,
     "heat_per_shot_multiplier": 0.8
   },
@@ -84,6 +88,7 @@
     "color": "light_gray",
     "location": "capacitor",
     "mod_targets": [
+      "coilgun",
       "afs_coilgun_pistol",
       "afs_coilgun_machine_pistol",
       "afs_coilgun_pdw",
@@ -98,7 +103,7 @@
       "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": -1 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 0.92 },
     "range_modifier": -2,
     "loudness_multiplier": 0.6
   },
@@ -124,13 +129,15 @@
       "afs_smart_coilgun_pdw",
       "afs_coilgun_lmg",
       "afs_coilgun_marksman",
+      "afs_scattercoiler",
+      "afs_scattercoiler_auto",
       "afs_coilgun_turret",
       "afs_xm730_carbine",
       "afs_xm730_pistol",
       "afs_xm730s_whisper"
     ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
-    "damage_modifier": { "damage_type": "bullet", "amount": -2 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 0.85 },
     "range_modifier": -2,
     "loudness_multiplier": 0.7,
     "energy_drain_multiplier": 0.75,
@@ -150,7 +157,7 @@
     "subtypes": [ "GUNMOD" ],
     "name": { "str": "coilgun power selector (boost)", "str_pl": "coilgun power selectors (boost)" },
     "description": "A rotary selector and step-down capacitor board that lets you switch a coilgun between a quiet, frugal low-power setting and a hotter boost setting in the field.  Neither setting matches a dedicated regulator or overdrive bank, but you don't have to pick one before leaving base.  Currently set to boost.",
-    "damage_modifier": { "damage_type": "bullet", "amount": 1, "armor_penetration": 1 },
+    "damage_modifier": { "damage_type": "bullet", "constant_damage_multiplier": 1.1, "armor_penetration": 1 },
     "range_modifier": 1,
     "loudness_multiplier": 1.15,
     "energy_drain_multiplier": 1.35,
@@ -301,6 +308,7 @@
     "color": "light_gray",
     "location": "muzzle coil",
     "mod_targets": [
+      "coilgun",
       "afs_coilgun_pistol",
       "afs_coilgun_machine_pistol",
       "afs_coilgun_pdw",
@@ -332,7 +340,7 @@
     "symbol": ":",
     "color": "light_gray",
     "location": "muzzle coil",
-    "mod_targets": [ "afs_coilgun_pdw", "afs_coilgun_lmg", "afs_coilgun_marksman", "afs_coilgun_turret" ],
+    "mod_targets": [ "coilgun", "afs_coilgun_pdw", "afs_coilgun_lmg", "afs_coilgun_marksman", "afs_coilgun_turret" ],
     "min_skills": [ [ "weapon", 2 ], [ "electronics", 4 ] ],
     "damage_modifier": { "damage_type": "heat", "amount": 3 },
     "ammo_effects": [ "INCENDIARY" ],
@@ -345,7 +353,7 @@
     "type": "ITEM",
     "subtypes": [ "GUNMOD" ],
     "name": { "str": "coilgun optical stage-timing array" },
-    "description": "Optical interrupters and a timing board mounted along a makeshift coilgun's barrel so each coil shuts off the instant the projectile passes, instead of running on a fixed timer.  Eliminating magnetic suck-back tightens dispersion, stretches range slightly and trims wasted heat for a tiny sensor power draw.",
+    "description": "Optical interrupters and a timing board mounted along a makeshift coilgun's barrel so each coil shuts off the instant the projectile passes, instead of running on a fixed timer.  Eliminating magnetic suck-back tightens dispersion, stretches range slightly and trims wasted power and heat.",
     "weight": "180 g",
     "volume": "150 ml",
     "integral_volume": "50 ml",
@@ -357,6 +365,7 @@
     "color": "light_gray",
     "location": "coil timing",
     "mod_targets": [
+      "coilgun",
       "afs_coilgun_pistol",
       "afs_coilgun_machine_pistol",
       "afs_coilgun_lmg",
@@ -368,7 +377,7 @@
     "dispersion_modifier": -35,
     "range_modifier": 2,
     "heat_per_shot_multiplier": 0.9,
-    "energy_drain_multiplier": 1.05
+    "energy_drain_multiplier": 0.95
   },
   {
     "id": "afs_coil_feed_assist",
@@ -387,6 +396,7 @@
     "color": "light_gray",
     "location": "feed",
     "mod_targets": [
+      "coilgun",
       "afs_coilgun_pistol",
       "afs_coilgun_machine_pistol",
       "afs_coilgun_pdw",
