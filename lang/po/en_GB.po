@@ -21414,11 +21414,11 @@ msgstr "A moulded plastic sabot with a steel armature cup at its base, packed wi
 msgid "A molded plastic sabot with a steel armature cup at its base, packed with hardened steel flechettes that spread less and pierce more than shot."
 msgstr "A moulded plastic sabot with a steel armature cup at its base, packed with hardened steel flechettes that spread less and pierce more than shot."
 
-msgid "A precision-machined, heat-treated steel dart with stabilizing fins, made for the XM730 coilguns.  It leaves the barrel below the speed of sound, so it makes almost no noise."
-msgstr "A precision-machined, heat-treated steel dart with stabilising fins, made for the XM730 coilguns.  It leaves the barrel below the speed of sound, so it makes almost no noise."
+msgid "A precision-machined 7x30mm finned dart for the XM730 coilguns: a heavy sintered tungsten-alloy core inside a ferromagnetic steel jacket.  The dense core delivers strong punch below the speed of sound, while the full-caliber nose deforms on impact rather than overpenetrating."
+msgstr "A precision-machined 7x30mm finned dart for the XM730 coilguns: a heavy sintered tungsten-alloy core inside a ferromagnetic steel jacket.  The dense core delivers strong punch below the speed of sound, while the full-calibre nose deforms on impact rather than overpenetrating."
 
-msgid "A subsonic XM730 dart built around a hardened steel penetrator.  It does a little less damage than the standard dart but punches through armor far better."
-msgstr "A subsonic XM730 dart built around a hardened steel penetrator.  It does a little less damage than the standard dart but punches through armour far better."
+msgid "A subsonic XM730 dart built around a narrow, solid tungsten-carbide penetrator rod inside a thin ferromagnetic steel drive-jacket.  On hitting armor the jacket strips away and concentrates the dart's energy onto the slender carbide rod, punching far deeper at the cost of a smaller wound channel."
+msgstr "A subsonic XM730 dart built around a narrow, solid tungsten-carbide penetrator rod inside a thin ferromagnetic steel drive-jacket.  On hitting armour the jacket strips away and concentrates the dart's energy onto the slender carbide rod, punching far deeper at the cost of a smaller wound channel."
 
 msgid "Pressurized and cryo-cooled rods of solidified hydrogen, used within plasma weapons or portable powerplants."
 msgstr "Pressurised and cryo-cooled rods of solidified hydrogen, used within plasma weapons or portable powerplants."

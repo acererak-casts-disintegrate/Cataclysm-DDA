@@ -34,9 +34,9 @@
     "charges": 20,
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
-    "using": [ [ "3d_printing_metal", 5 ] ],
+    "using": [ [ "3d_printing_metal", 4 ] ],
     "tools": [ [ [ "afs_xm730_carbine", -1 ], [ "afs_xm730_pistol", -1 ], [ "afs_coil_dart_std", -1 ], [ "afs_coil_dart_ap", -1 ] ] ],
-    "components": [ [ [ "scrap", 5 ] ] ],
+    "components": [ [ [ "scrap", 4 ] ] ],
     "ai_assist": 0.2
   },
   {
@@ -54,9 +54,9 @@
     "charges": 10,
     "book_learn": [ [ "advanced_electronics", 6 ] ],
     "autolearn": false,
-    "using": [ [ "3d_printing_metal", 3 ], [ "soldering_standard", 5 ] ],
+    "using": [ [ "3d_printing_metal", 2 ], [ "soldering_standard", 5 ] ],
     "tools": [ [ [ "afs_xm730s_whisper", -1 ] ] ],
-    "components": [ [ [ "scrap", 3 ] ], [ [ "e_scrap", 2 ] ] ],
+    "components": [ [ [ "scrap", 2 ] ], [ [ "e_scrap", 2 ] ] ],
     "ai_assist": 0.2
   },
   {

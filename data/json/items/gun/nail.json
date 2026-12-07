@@ -51,6 +51,7 @@
     "range": 12,
     "ranged_damage": { "damage_type": "bullet", "amount": 1 },
     "dispersion": 180,
+    "recoil": 60,
     "durability": 5,
     "loudness": 9,
     "energy_drain": "2 kJ",
