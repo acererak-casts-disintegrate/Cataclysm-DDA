@@ -48,8 +48,8 @@
     "flags": [ "USE_UPS", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE", "ALLOWS_BODY_BLOCK", "OVERHEATS" ],
     "faults": [
       { "fault": "fault_overheat_safety" },
-      { "fault": "fault_gun_rails_pitted_compact" },
-      { "fault": "fault_gun_rails_burnt_out_compact" }
+      { "fault": "fault_gun_rails_pitted_compact_alloy" },
+      { "fault": "fault_gun_rails_burnt_out_compact_alloy" }
     ],
     "melee_damage": { "bash": 7 }
   },
@@ -107,8 +107,8 @@
     "flags": [ "USE_UPS", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
     "faults": [
       { "fault": "fault_overheat_safety" },
-      { "fault": "fault_gun_rails_pitted" },
-      { "fault": "fault_gun_rails_burnt_out" }
+      { "fault": "fault_gun_rails_pitted_alloy" },
+      { "fault": "fault_gun_rails_burnt_out_alloy" }
     ],
     "melee_damage": { "bash": 10 }
   },
@@ -252,8 +252,8 @@
     "flags": [ "USE_UPS", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS", "HEAVY_RECOIL" ],
     "faults": [
       { "fault": "fault_overheat_safety" },
-      { "fault": "fault_gun_rails_pitted_heavy" },
-      { "fault": "fault_gun_rails_burnt_out_heavy" }
+      { "fault": "fault_gun_rails_pitted_heavy_alloy" },
+      { "fault": "fault_gun_rails_burnt_out_heavy_alloy" }
     ],
     "melee_damage": { "bash": 14 }
   },

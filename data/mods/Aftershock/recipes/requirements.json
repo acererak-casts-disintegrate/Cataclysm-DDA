@@ -39,6 +39,21 @@
     "components": [ [ [ "afs_material_3", 2 ] ] ]
   },
   {
+    "id": "rail_alloy_reinforcement",
+    "type": "requirement",
+    "//": "High-grade alloy, carbide or hardened steel stock used to reinforce copper-alloy railgun rails.",
+    "components": [
+      [
+        [ "afs_material_1", 1 ],
+        [ "afs_material_2", 1 ],
+        [ "alloy_sheet", 1 ],
+        [ "qt_steel_chunk", 1 ],
+        [ "ch_steel_chunk", 1 ],
+        [ "hc_steel_chunk", 2 ]
+      ]
+    ]
+  },
+  {
     "id": "ai_camera",
     "type": "requirement",
     "//": "The atomic smartphone's camera can show an AI model what you're looking at.",

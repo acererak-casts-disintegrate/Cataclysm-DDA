@@ -142,5 +142,62 @@
     "description": "Arcing and heat have eroded the long, heavy rails of this railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again.",
     "item_prefix": "burnt-out",
     "flags": [ "RUINED_GUN" ]
+  },
+  {
+    "id": "fault_gun_rails_pitted_compact_alloy",
+    "type": "fault",
+    "//": "Pitted rails of compact alloy-rail railguns; see fault_gun_rails_pitted_compact.  Separate from bare-copper faults so military/industrial railguns offer both alloy and field-expedient copper rail replacements.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_pitted_alloy",
+    "type": "fault",
+    "//": "Pitted rails of standard alloy-rail railguns; see fault_gun_rails_pitted_compact_alloy.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_pitted_heavy_alloy",
+    "type": "fault",
+    "//": "Pitted rails of heavy alloy-rail railguns; see fault_gun_rails_pitted_compact_alloy.",
+    "fault_type": "gun_rail_wear",
+    "name": { "str": "Pitted rails" },
+    "description": "Arcing between the rails and the armatures driven along them has pitted and gouged the rails.  Shots spread wider and lose some of their force, and the wear grows with every shot.  Dressing the rails smooth buys them time, but each dressing files them thinner.",
+    "item_prefix": "pitted"
+  },
+  {
+    "id": "fault_gun_rails_burnt_out_compact_alloy",
+    "type": "fault",
+    "//": "Burnt-out rails of compact alloy-rail railguns; offers full-life alloy replacement or short-lived copper stopgap.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the short rails of this compact railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again; reinforced alloy rails restore full service life, while bare copper rails serve only as a short-lived stopgap.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
+  },
+  {
+    "id": "fault_gun_rails_burnt_out_alloy",
+    "type": "fault",
+    "//": "Burnt-out rails of standard alloy-rail railguns; offers full-life alloy replacement or short-lived copper stopgap.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the rails of this railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again; reinforced alloy rails restore full service life, while bare copper rails serve only as a short-lived stopgap.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
+  },
+  {
+    "id": "fault_gun_rails_burnt_out_heavy_alloy",
+    "type": "fault",
+    "//": "Burnt-out rails of heavy alloy-rail railguns; offers full-life alloy replacement or short-lived copper stopgap.",
+    "fault_type": "gun_overheat_melting",
+    "name": { "str": "Burnt-out rails" },
+    "description": "Arcing and heat have eroded the long, heavy rails of this railgun until they can no longer carry an armature down the bore.  They must be cut out and replaced before it will fire again; reinforced alloy rails restore full service life, while bare copper rails serve only as a short-lived stopgap.",
+    "item_prefix": "burnt-out",
+    "flags": [ "RUINED_GUN" ]
   }
 ]
