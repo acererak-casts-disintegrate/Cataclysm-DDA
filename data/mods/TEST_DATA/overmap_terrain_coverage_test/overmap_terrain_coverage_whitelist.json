@@ -49,7 +49,9 @@
       "pottery_cottage_field_roof",
       "pottery_cottage_field",
       "pottery_cottage_basement",
-      "riverside_dwelling\\d?(_roof)?"
+      "riverside_dwelling\\d?(_roof)?",
+      "deserter_city_.*",
+      "shipwreck_river_[1-4]"
     ]
   }
 ]
