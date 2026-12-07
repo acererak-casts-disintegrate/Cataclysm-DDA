@@ -2299,6 +2299,7 @@ class vehicle
         std::vector<int> reactors; // NOLINT(cata-serialize)
         std::vector<int> solar_panels; // NOLINT(cata-serialize)
         std::vector<int> wind_turbines; // NOLINT(cata-serialize)
+        std::vector<int> conduit_links; // NOLINT(cata-serialize)
         std::vector<int> water_wheels; // NOLINT(cata-serialize)
         std::vector<int> sails; // NOLINT(cata-serialize)
         std::vector<int> funnels; // NOLINT(cata-serialize)

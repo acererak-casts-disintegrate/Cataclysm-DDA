@@ -1095,5 +1095,73 @@
       { "item": "rock", "count": [ 6, 12 ] }
     ],
     "variants": [ { "symbols": "o", "symbols_broken": "x" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_wind_turbine_generator",
+    "name": { "str": "wind turbine generator" },
+    "looks_like": "f_active_backup_generator",
+    "categories": [ "energy" ],
+    "color": "yellow",
+    "broken_color": "red",
+    "location": "structure",
+    "damage_modifier": 80,
+    "durability": 400,
+    "description": "A repaired utility wind turbine generator coupled to the spinning rotor shaft.  It feeds wind power down the tower's electrical conduit to the ground switchgear, or directly into any cable plugged into it.",
+    "//": "Matches Cataclysm: Bright Nights' 603 W/(m/s) (~270 W/mph) output for utility wind turbines.",
+    "epower": "270 W",
+    "item": "wind_turbine_generator",
+    "requirements": {
+      "repair": {
+        "skills": [ [ "mechanics", 5 ], [ "electronics", 5 ] ],
+        "time": "60 m",
+        "using": [ [ "repair_welding_standard", 5 ], [ "soldering_standard", 10 ] ]
+      }
+    },
+    "flags": [ "WIND_TURBINE", "UTILITY_WIND_TURBINE", "CONDUIT_LINK", "OBSTACLE", "WALL_MOUNTED", "NO_UNINSTALL", "APPLIANCE" ],
+    "breaks_into": [
+      { "item": "lc_steel_lump", "count": [ 2, 4 ] },
+      { "item": "lc_steel_chunk", "count": [ 4, 8 ] },
+      { "item": "scrap_copper", "count": [ 10, 20 ] },
+      { "item": "cable", "charges": [ 100, 200 ] },
+      { "item": "e_scrap", "count": [ 4, 8 ] },
+      { "item": "pipe", "count": [ 1, 2 ] },
+      { "item": "bearing", "charges": [ 4, 10 ] }
+    ],
+    "damage_reduction": { "all": 30 },
+    "variants": [ { "symbols": "&", "symbols_broken": "X" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_wind_turbine_switchgear",
+    "name": { "str": "wind turbine switchgear" },
+    "looks_like": "t_switchgear_l",
+    "categories": [ "energy" ],
+    "color": "i_light_gray",
+    "broken_color": "dark_gray",
+    "location": "structure",
+    "damage_modifier": 80,
+    "durability": 200,
+    "description": "A heavy switchgear panel at the base of a wind turbine tower, bridged via the shaft's vertical electrical conduit to the nacelle generator above.  Connect batteries, wall wiring, or cables here to draw power.",
+    "item": "wind_turbine_switchgear",
+    "requirements": {
+      "removal": { "skills": [ [ "mechanics", 2 ] ], "time": "15 m", "using": [ [ "vehicle_wrench_2", 1 ] ] },
+      "repair": { "skills": [ [ "electronics", 4 ] ], "time": "30 m", "using": [ [ "soldering_standard", 10 ] ] }
+    },
+    "flags": [ "CONDUIT_LINK", "OBSTACLE", "WALL_MOUNTED", "SMASH_REMOVE", "APPLIANCE" ],
+    "breaks_into": [
+      { "item": "RAM", "count": [ 2, 6 ] },
+      { "item": "cable", "charges": [ 4, 24 ] },
+      { "item": "small_lcd_screen", "count": [ 6, 12 ] },
+      { "item": "e_scrap", "count": [ 16, 24 ] },
+      { "item": "circuit", "count": [ 12, 30 ] },
+      { "item": "power_supply", "count": [ 6, 8 ] },
+      { "item": "amplifier", "count": [ 6, 8 ] },
+      { "item": "plastic_chunk", "count": [ 2, 4 ] },
+      { "item": "scrap", "count": [ 8, 16 ] },
+      { "item": "sheet_metal", "count": [ 2, 4 ] }
+    ],
+    "damage_reduction": { "all": 20 },
+    "variants": [ { "symbols": "H", "symbols_broken": "#" } ]
   }
 ]

@@ -2,6 +2,7 @@
 #ifndef CATA_SRC_WEATHER_H
 #define CATA_SRC_WEATHER_H
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -111,7 +112,8 @@ struct weather_sum {
     int rain_amount = 0;
     float sunlight = 0.0f;
     float radiant_exposure = 0.0f; // J/m2
-    int wind_amount = 0;
+    int64_t wind_amount = 0;
+    int64_t open_wind_amount = 0;
 };
 bool is_creature_outside( const Creature &target );
 void wet_character( Character &target, int amount );
@@ -138,6 +140,8 @@ units::temperature_delta get_local_windchill( units::temperature temperature, do
 
 int get_local_humidity( double humidity, const weather_type_id &weather, bool sheltered = false );
 
+// Returns windspeed (mph) adjusted for overmap terrain and altitude, ignoring adjacent blockers
+int get_open_windpower( int windpower, const oter_id &omter, const tripoint_abs_ms &location );
 // Returns windspeed (mph) after being modified by local cover
 int get_local_windpower( int windpower, const oter_id &omter, const tripoint_abs_ms &location,
                          const int &winddirection,

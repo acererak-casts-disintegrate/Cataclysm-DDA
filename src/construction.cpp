@@ -153,6 +153,7 @@ static const trait_id trait_STOCKY_TROGLO( "STOCKY_TROGLO" );
 static const trap_str_id tr_firewood_source( "tr_firewood_source" );
 static const trap_str_id tr_practice_target( "tr_practice_target" );
 
+static const vpart_id vpart_ap_wind_turbine_generator( "ap_wind_turbine_generator" );
 static const vpart_id vpart_frame( "frame" );
 
 static const vproto_id vehicle_prototype_none( "none" );
@@ -200,6 +201,7 @@ static void done_trunk_plank( const tripoint_bub_ms &, Character & );
 static void done_grave( const tripoint_bub_ms &, Character & );
 static void done_vehicle( const tripoint_bub_ms &, Character & );
 static void done_appliance( const tripoint_bub_ms &, Character & );
+static void done_wind_turbine_generator( const tripoint_bub_ms &, Character & );
 static void done_wiring( const tripoint_bub_ms &, Character & );
 static void done_deconstruct( const tripoint_bub_ms &, Character & );
 static void done_digormine_stair( const tripoint_bub_ms &, bool, Character & );
@@ -1795,6 +1797,12 @@ void construct::done_appliance( const tripoint_bub_ms &p, Character &who )
     place_appliance( here, p, vpart, who, base );
 }
 
+void construct::done_wind_turbine_generator( const tripoint_bub_ms &p, Character &who )
+{
+    map &here = get_map();
+    place_appliance( here, p, vpart_ap_wind_turbine_generator, who );
+}
+
 void construct::done_deconstruct( const tripoint_bub_ms &p, Character &player_character )
 {
     map &here = get_map();
@@ -2310,6 +2318,7 @@ void load_construction( const JsonObject &jo )
             { "done_grave", construct::done_grave },
             { "done_vehicle", construct::done_vehicle },
             { "done_appliance", construct::done_appliance },
+            { "done_wind_turbine_generator", construct::done_wind_turbine_generator },
             { "done_wiring", construct::done_wiring },
             { "done_deconstruct", construct::done_deconstruct },
             { "done_dig_grave", construct::done_dig_grave },

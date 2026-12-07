@@ -389,5 +389,35 @@
     "price_postapoc": "25 USD",
     "symbol": "o",
     "color": "brown"
+  },
+  {
+    "type": "ITEM",
+    "category": "other",
+    "id": "wind_turbine_generator",
+    "name": { "str": "wind turbine generator assembly", "str_pl": "wind turbine generator assemblies" },
+    "description": "The heavy industrial generator and gearbox assembly from a utility wind turbine nacelle.",
+    "weight": "2000 kg",
+    "material": [ "steel", "copper" ],
+    "volume": "1000 L",
+    "longest_side": "200 cm",
+    "price": "50 kUSD",
+    "price_postapoc": "100 USD",
+    "symbol": "&",
+    "color": "yellow"
+  },
+  {
+    "type": "ITEM",
+    "category": "other",
+    "id": "wind_turbine_switchgear",
+    "name": { "str": "wind turbine switchgear panel" },
+    "description": "A heavy switchgear panel from the base of a wind turbine tower.",
+    "weight": "250 kg",
+    "material": [ "steel", "plastic", "copper" ],
+    "volume": "300 L",
+    "longest_side": "150 cm",
+    "price": "5 kUSD",
+    "price_postapoc": "40 USD",
+    "symbol": "H",
+    "color": "i_light_gray"
   }
 ]
