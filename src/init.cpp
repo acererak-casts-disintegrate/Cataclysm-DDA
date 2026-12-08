@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "achievement.h"
@@ -24,6 +25,7 @@
 #include "butchery_requirements.h"
 #include "cata_assert.h"
 #include "cata_scope_helpers.h"
+#include "cata_utility.h"
 #include "character_modifier.h"
 #include "city.h"
 #include "climbing.h"
@@ -542,32 +544,43 @@ void DynamicDataLoader::load_mod_interaction_files_from_path( const cata_path &p
                  "Can't load additional data after finalization.  Must be unloaded first." );
 
     std::vector<mod_id> &loaded_mods = world_generator->active_world->active_mod_order;
-    std::multimap<mod_id, cata_path> files;
+    std::multimap<std::pair<std::size_t, std::string>, cata_path> files;
 
     if( dir_exist( path.get_unrelative_path() ) ) {
 
         // obtain folders within mod_interactions to see if they match loaded mod ids
+        // folder names may list multiple comma-separated mod ids (e.g. "aftershock,3d_printing"),
+        // in which case every listed mod must be loaded
         const std::vector<cata_path> interaction_folders = get_directories( path, false );
 
         for( const cata_path &f : interaction_folders ) {
-            const mod_id associated_mod = mod_id( f.get_unrelative_path().filename().string() );
-            bool is_mod_loaded = std::find( loaded_mods.begin(), loaded_mods.end(),
-                                            associated_mod ) != loaded_mods.end();
+            const std::string folder_name = f.get_unrelative_path().filename().string();
+            const std::vector<std::string> required_mods = string_split( folder_name, ',' );
+            const bool all_mods_loaded = !required_mods.empty() &&
+                                         std::all_of( required_mods.begin(), required_mods.end(),
+            [&loaded_mods]( const std::string & name ) {
+                if( name.empty() ) {
+                    return false;
+                }
+                const mod_id associated_mod( name );
+                return std::find( loaded_mods.begin(), loaded_mods.end(),
+                                  associated_mod ) != loaded_mods.end();
+            } );
 
-            if( is_mod_loaded ) {
+            if( all_mods_loaded ) {
                 const std::vector<cata_path> interaction_files = get_files_from_path( ".json", f, true, true );
-                for( const cata_path &path : interaction_files ) {
-                    files.emplace( associated_mod, path );
+                for( const cata_path &interaction_file : interaction_files ) {
+                    files.emplace( std::make_pair( required_mods.size(), folder_name ), interaction_file );
                 }
             }
         }
     }
-    // iterate over each file
-    for( const std::pair<const mod_id, cata_path> &file : files ) {
+    // iterate over each file (single-mod interactions before multi-mod interactions)
+    for( const std::pair<const std::pair<std::size_t, std::string>, cata_path> &file : files ) {
         try {
             // parse it
             JsonValue jsin = json_loader::from_path( file.second );
-            load_all_from_json( jsin, string_format( "%s#%s", src, file.first.str() ), path, file.second );
+            load_all_from_json( jsin, string_format( "%s#%s", src, file.first.second ), path, file.second );
         } catch( const JsonError &err ) {
             throw std::runtime_error( err.what() );
         }

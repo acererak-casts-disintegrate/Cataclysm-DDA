@@ -88,10 +88,16 @@ for r, d, f in os.walk('data/mods'):
         continue
     add_mods([ident])
     for mod in os.scandir(os.path.join(r, 'mod_interactions')):
-        ident = os.path.basename(mod.path)
-        if ident in obsolete_mods:
+        if not mod.is_dir():
             continue
-        mods_this_time.append(os.path.basename(mod.path))
+        interaction_mods = [m for m in os.path.basename(mod.path).split(',')
+                            if m]
+        if not interaction_mods or any(m in obsolete_mods
+                                       for m in interaction_mods):
+            continue
+        for m in interaction_mods:
+            if m not in mods_this_time:
+                mods_this_time.append(m)
     print(','.join(mods_this_time))
     mods_this_time.clear()
 
