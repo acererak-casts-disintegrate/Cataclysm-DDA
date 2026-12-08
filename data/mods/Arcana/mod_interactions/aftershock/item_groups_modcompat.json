@@ -4,5 +4,30 @@
     "copy-from": "afs_weapons_rare",
     "type": "item_group",
     "extend": { "items": [ { "group": "lab_magitech_weaponry", "prob": 5 } ] }
+  },
+  {
+    "type": "item_group",
+    "id": "nested_arcana_bloodseeker_casualty",
+    "subtype": "collection",
+    "ammo": 100,
+    "entries": [
+      { "item": "arcana_bloodseeker_pdw", "damage": [ 1, 4 ], "charges": [ 10, 40 ] },
+      { "item": "afs_nailmag_small" },
+      { "item": "nail", "charges": [ 15, 50 ] }
+    ]
+  },
+  {
+    "id": "sanguine_cult_casualties_fresh",
+    "copy-from": "sanguine_cult_casualties_fresh",
+    "type": "item_group",
+    "subtype": "collection",
+    "extend": { "entries": [ { "group": "nested_arcana_bloodseeker_casualty", "prob": 4 } ] }
+  },
+  {
+    "id": "NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc",
+    "copy-from": "NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc",
+    "type": "item_group",
+    "subtype": "collection",
+    "extend": { "items": [ { "item": "arcana_bloodseeker_pdw", "prob": 12 } ] }
   }
 ]

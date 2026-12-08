@@ -58,5 +58,21 @@
     "activity_level": "LIGHT_EXERCISE",
     "tools": [ [ [ "hexenhammer", -1 ] ] ],
     "components": [ [ [ "alloy_sheet", 1 ] ], [ [ "essence_dull", 50 ] ] ]
+  },
+  {
+    "result": "arcana_bloodseeker_pdw",
+    "type": "uncraft",
+    "skill_used": "magic",
+    "difficulty": 5,
+    "time": "50 m",
+    "activity_level": "LIGHT_EXERCISE",
+    "tools": [ [ [ "hexenhammer", -1 ] ] ],
+    "components": [
+      [ [ "silver_small", 35 ] ],
+      [ [ "scrap", 6 ] ],
+      [ [ "copper", 10 ] ],
+      [ [ "e_scrap", 4 ] ],
+      [ [ "essence_dull", 60 ] ]
+    ]
   }
 ]

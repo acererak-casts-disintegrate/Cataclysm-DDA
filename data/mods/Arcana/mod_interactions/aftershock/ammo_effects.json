@@ -1,0 +1,7 @@
+[
+  {
+    "id": "ARCANA_BLOODSEEKER_SHOT",
+    "type": "ammo_effect",
+    "eoc": [ "EOC_ARCANA_BLOODSEEKER_WRONGNESS" ]
+  }
+]

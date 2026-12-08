@@ -111,6 +111,7 @@ This fork is based on the 0.I stable release (0.I-1). It carries forward the cha
   * Green light trails for wraithslayer bolts.
   * Refreshed sprites for the DeadPeople-based tilesets.
   * Chaosvolt's later rebalancing of several Arcana monsters and of the gold and silver in some crafted items.
+* **Bloodseeker PDW (with Aftershock).** A Sanguine magitech upgrade to Aftershock's smart coilgun PDW, built with the Sanguine Codex and lab journal-Quinn. It replaces the salvaged muzzle coils with a silver-inlaid summoning aperture powered by a UPS (9 kJ a shot) and catalysed by the coils' waste heat, so it runs colder while dragging a fleeting shard from Beyond the Veil into each nail. The bound shard steers the projectile mid-flight (-90% dispersion, +40% weakpoint accuracy, full friendly-fire avoidance, longer range) and adds a small armour-piercing cold hit (1 damage, AP 5) as it feeds on the target's warmth, at the cost of accumulating morale dread (-1 per shot, capped at -25, or -10 for Sanguine-aligned or desensitised characters). It accepts the smart coilgun PDW's Aftershock coilgun mods, can be purified with a hexenhammer, and turns up rarely on post-Cataclysm Sanguine casualties and in Horace Blackwell's trade stock.
 
 ## 3D Printing
 

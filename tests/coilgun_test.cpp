@@ -1,16 +1,38 @@
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "avatar.h"
+#include "calendar.h"
 #include "cata_catch.h"
+#include "character_attire.h"
+#include "coordinates.h"
 #include "damage.h"
 #include "item.h"
+#include "item_group.h"
+#include "item_location.h"
 #include "itype.h"
+#include "magic_enchantment.h"
+#include "map.h"
+#include "map_helpers.h"
+#include "morale_types.h"
+#include "player_helpers.h"
 #include "pocket_type.h"
+#include "point.h"
 #include "ret_val.h"
 #include "type_id.h"
 #include "units.h"
 
+static const damage_type_id damage_bullet( "bullet" );
+static const damage_type_id damage_cold( "cold" );
+
+static const item_group_id item_group_NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc(
+    "NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc" );
+static const item_group_id item_group_sanguine_cult_casualties_fresh(
+    "sanguine_cult_casualties_fresh" );
+
+static const itype_id itype_UPS_off( "UPS_off" );
 static const itype_id itype_afs_coil_canister_flechette( "afs_coil_canister_flechette" );
 static const itype_id itype_afs_coil_canister_shot( "afs_coil_canister_shot" );
 static const itype_id itype_afs_coil_canister_slug( "afs_coil_canister_slug" );
@@ -21,8 +43,11 @@ static const itype_id itype_afs_coil_dart_improvised( "afs_coil_dart_improvised"
 static const itype_id itype_afs_coil_dart_printed( "afs_coil_dart_printed" );
 static const itype_id itype_afs_coil_dart_std( "afs_coil_dart_std" );
 static const itype_id itype_afs_coil_feed_assist( "afs_coil_feed_assist" );
+static const itype_id itype_afs_coil_heatsink( "afs_coil_heatsink" );
+static const itype_id itype_afs_coil_liquid_loop( "afs_coil_liquid_loop" );
 static const itype_id itype_afs_coil_optical_timing( "afs_coil_optical_timing" );
 static const itype_id itype_afs_coil_overdrive( "afs_coil_overdrive" );
+static const itype_id itype_afs_coil_phase_sleeve( "afs_coil_phase_sleeve" );
 static const itype_id itype_afs_coil_power_selector( "afs_coil_power_selector" );
 static const itype_id itype_afs_coil_power_selector_boost( "afs_coil_power_selector_boost" );
 static const itype_id itype_afs_coil_pulse_shaper( "afs_coil_pulse_shaper" );
@@ -41,10 +66,22 @@ static const itype_id itype_afs_smart_coilgun_pdw( "afs_smart_coilgun_pdw" );
 static const itype_id itype_afs_xm730_carbine( "afs_xm730_carbine" );
 static const itype_id itype_afs_xm730_pistol( "afs_xm730_pistol" );
 static const itype_id itype_afs_xm730s_whisper( "afs_xm730s_whisper" );
+static const itype_id itype_arcana_bloodseeker_pdw( "arcana_bloodseeker_pdw" );
+static const itype_id itype_blood_athame( "blood_athame" );
 static const itype_id itype_coilgun( "coilgun" );
 static const itype_id itype_combatnail( "combatnail" );
+static const itype_id itype_debug_backpack( "debug_backpack" );
+static const itype_id itype_essence_blood( "essence_blood" );
+static const itype_id itype_heavy_plus_battery_cell( "heavy_plus_battery_cell" );
+static const itype_id itype_manual_shrike( "manual_shrike" );
 static const itype_id itype_nail( "nail" );
+static const itype_id itype_nailmag( "nailmag" );
 static const itype_id itype_shotcanister_bearing( "shotcanister_bearing" );
+
+static const morale_type morale_arcana_bloodseeker( "morale_arcana_bloodseeker" );
+
+static const trait_id trait_PROF_SANGUINE( "PROF_SANGUINE" );
+static const trait_id trait_PSYCHOPATH( "PSYCHOPATH" );
 
 TEST_CASE( "core_coilgun_matches_design", "[gun][coilgun]" )
 {
@@ -165,3 +202,120 @@ TEST_CASE( "aftershock_coilgun_mods_scale_proportionally_and_fit_core_coilgun",
     REQUIRE( base.put_in( item( itype_afs_coil_spin_stabilizer ), pocket_type::MOD ).success() );
     REQUIRE( base.put_in( item( itype_afs_coil_feed_assist ), pocket_type::MOD ).success() );
 }
+
+TEST_CASE( "arcana_bloodseeker_pdw_matches_design", "[gun][coilgun][arcana]" )
+{
+    if( !itype_arcana_bloodseeker_pdw.is_valid() ) {
+        return; // Arcana + Aftershock not both loaded
+    }
+
+    const item gun( itype_arcana_bloodseeker_pdw );
+    CHECK( gun.get_gun_energy_drain() == 9_kJ );
+    CHECK( gun.type->gun->range == 16 );
+    CHECK( gun.type->gun->heat_per_shot == Approx( 1.5 ) );
+    CHECK( gun.type->gun->cooling_value == Approx( 4.0 ) );
+    CHECK( gun.gun_noise().volume == 8 );
+
+    // Base nail + cold warmth-feeding rider (1 cold, AP 5)
+    const damage_instance di = gun.gun_damage( itype_combatnail );
+    REQUIRE( di.damage_units.size() == 2 );
+    CHECK( di.type_damage( damage_bullet ) == Approx( 9.0f ) );
+    CHECK( di.type_arpen( damage_bullet ) == Approx( 4.0f ) );
+    CHECK( di.type_damage( damage_cold ) == Approx( 1.0f ) );
+    CHECK( di.type_arpen( damage_cold ) == Approx( 5.0f ) );
+
+    // Overdrive scales bullet damage without disturbing the 1 cold rider
+    item modded( itype_arcana_bloodseeker_pdw );
+    REQUIRE( modded.put_in( item( itype_afs_coil_overdrive ), pocket_type::MOD ).success() );
+    const damage_instance modded_di = modded.gun_damage( itype_combatnail );
+    CHECK( modded_di.type_damage( damage_bullet ) == Approx( 9.0f * 1.15f ) );
+    CHECK( modded_di.type_damage( damage_cold ) == Approx( 1.0f ) );
+    CHECK( modded_di.type_arpen( damage_cold ) == Approx( 5.0f ) );
+    CHECK( modded.get_gun_energy_drain() == 13500_J );
+
+    // All compatible Aftershock smart coilgun PDW mods fit
+    const std::vector<itype_id> mods = {
+        itype_afs_coil_overdrive,
+        itype_afs_coil_regulator,
+        itype_afs_coil_pulse_shaper,
+        itype_afs_coil_power_selector,
+        itype_afs_coil_power_selector_boost,
+        itype_afs_coil_heatsink,
+        itype_afs_coil_phase_sleeve,
+        itype_afs_coil_liquid_loop,
+        itype_afs_coil_feed_assist,
+    };
+    for( const itype_id &mod_id : mods ) {
+        CAPTURE( mod_id.str() );
+        item candidate( itype_arcana_bloodseeker_pdw );
+        CHECK( candidate.put_in( item( mod_id ), pocket_type::MOD ).success() );
+    }
+
+    // Guidance enchantment when wielded: -90% dispersion (not stacked with base -50%),
+    // +40% weakpoint accuracy, and full 1.0 friendly-fire avoidance
+    auto equip_and_load = []( avatar & shooter ) {
+        clear_map();
+        clear_avatar();
+        shooter.worn.wear_item( shooter, item( itype_debug_backpack ), false, false );
+        item ups( itype_UPS_off );
+        item cell( itype_heavy_plus_battery_cell );
+        cell.ammo_set( cell.ammo_default() );
+        REQUIRE( ups.put_in( cell, pocket_type::MAGAZINE_WELL ).success() );
+        shooter.i_add( ups );
+
+        item bloodseeker( itype_arcana_bloodseeker_pdw );
+        item mag( itype_nailmag );
+        mag.ammo_set( itype_nail, 50 );
+        REQUIRE( bloodseeker.put_in( mag, pocket_type::MAGAZINE_WELL ).success() );
+        REQUIRE( shooter.wield( bloodseeker ) );
+        shooter.recalculate_enchantment_cache();
+    };
+
+    map &here = get_map();
+    avatar &shooter = get_avatar();
+    equip_and_load( shooter );
+
+    CHECK( shooter.enchantment_cache->modify_value(
+               enchant_vals::mod::WEAPON_DISPERSION, 1.0 ) == Approx( 0.1 ) );
+    CHECK( shooter.enchantment_cache->modify_value(
+               enchant_vals::mod::WEAKPOINT_ACCURACY, 100.0 ) == Approx( 140.0 ) );
+    CHECK( shooter.enchantment_cache->modify_value(
+               enchant_vals::mod::AVOID_FRIENDRY_FIRE, 0.0 ) == Approx( 1.0 ) );
+
+    // Firing stacks wrongness morale -1 per shot up to -25 for standard characters
+    const tripoint_bub_ms target = shooter.pos_bub() + tripoint_rel_ms( 5, 0, 0 );
+    item_location wielded = shooter.get_wielded_item();
+    REQUIRE( wielded );
+    REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+    CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -1 );
+    for( int i = 0; i < 30; ++i ) {
+        REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+    }
+    CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -25 );
+
+    // Sanguine-aligned and desensitized characters cap at -10 instead of -25
+    for( const trait_id &trait : std::vector<trait_id> { trait_PROF_SANGUINE, trait_PSYCHOPATH } ) {
+        CAPTURE( trait.str() );
+        equip_and_load( shooter );
+        shooter.toggle_trait( trait );
+        wielded = shooter.get_wielded_item();
+        REQUIRE( wielded );
+        for( int i = 0; i < 15; ++i ) {
+            REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+        }
+        CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -10 );
+    }
+
+    // Loot group extensions include Bloodseeker PDW while preserving base entries
+    CHECK( item_group::group_contains_item(
+               item_group_sanguine_cult_casualties_fresh, itype_arcana_bloodseeker_pdw ) );
+    CHECK( item_group::group_contains_item(
+               item_group_sanguine_cult_casualties_fresh, itype_blood_athame ) );
+    CHECK( item_group::group_contains_item(
+               item_group_NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc, itype_arcana_bloodseeker_pdw ) );
+    CHECK( item_group::group_contains_item(
+               item_group_NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc, itype_manual_shrike ) );
+    CHECK( item_group::group_contains_item(
+               item_group_NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc, itype_essence_blood ) );
+}
+
