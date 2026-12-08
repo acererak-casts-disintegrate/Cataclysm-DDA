@@ -1,0 +1,28 @@
+[
+  {
+    "type": "recipe",
+    "result": "arcana_sanctified_coiler_slug",
+    "activity_level": "MODERATE_EXERCISE",
+    "category": "CC_ARCANA",
+    "subcategory": "CSC_ARCANA_AMMO",
+    "skill_used": "magic",
+    "difficulty": 5,
+    "skills_required": [ [ "fabrication", 4 ], [ "gun", 2 ] ],
+    "//": "Forge and swage four ferromagnetic steel cores (144 g finished), cast and fit thick silver jackets (100 g silver), engrave the wards, and consecrate the batch.",
+    "time": "45 m",
+    "charges": 4,
+    "batch_time_factors": [ 80, 4 ],
+    "autolearn": false,
+    "book_learn": [ [ "book_hexenhammer", 4 ], [ "book_syncretism", 4 ] ],
+    "proficiencies": [ { "proficiency": "prof_metalworking" } ],
+    "using": [ [ "blacksmithing_standard", 2 ], [ "steel_chunk_any", 1 ], [ "arcana_essence_exclude_blood", 1 ] ],
+    "qualities": [ { "id": "FILE", "level": 1 }, { "id": "CHISEL", "level": 1 } ],
+    "tools": [
+      [ [ "swage", -1 ] ],
+      [ [ "crucible", -1 ], [ "crucible_clay", -1 ] ],
+      [ [ "candle_warding_active", -1 ] ],
+      [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ]
+    ],
+    "components": [ [ [ "silver_small", 20 ] ] ]
+  }
+]

@@ -29,5 +29,39 @@
     "type": "item_group",
     "subtype": "collection",
     "extend": { "items": [ { "item": "arcana_bloodseeker_pdw", "prob": 12 } ] }
+  },
+  {
+    "type": "item_group",
+    "id": "nested_arcana_sanctified_scattercoiler_casualty",
+    "subtype": "distribution",
+    "entries": [
+      {
+        "item": "afs_scattercoiler",
+        "ammo-item": "arcana_sanctified_coiler_slug",
+        "charges": [ 1, 4 ],
+        "damage": [ 1, 3 ],
+        "prob": 70
+      },
+      {
+        "item": "afs_scattercoiler_auto",
+        "ammo-item": "arcana_sanctified_coiler_slug",
+        "charges": [ 3, 10 ],
+        "damage": [ 1, 3 ],
+        "prob": 30
+      }
+    ]
+  },
+  {
+    "id": "cleansing_flame_casualties_basement",
+    "copy-from": "cleansing_flame_casualties_basement",
+    "type": "item_group",
+    "subtype": "collection",
+    "extend": { "entries": [ { "group": "nested_arcana_sanctified_scattercoiler_casualty", "prob": 5 } ] }
+  },
+  {
+    "id": "arcana_purifying_shot_group",
+    "copy-from": "arcana_purifying_shot_group",
+    "type": "item_group",
+    "extend": { "items": [ [ "arcana_sanctified_coiler_slug", 2 ] ] }
   }
 ]

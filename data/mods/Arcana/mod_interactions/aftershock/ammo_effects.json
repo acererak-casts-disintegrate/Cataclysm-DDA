@@ -3,5 +3,11 @@
     "id": "ARCANA_BLOODSEEKER_SHOT",
     "type": "ammo_effect",
     "eoc": [ "EOC_ARCANA_BLOODSEEKER_WRONGNESS" ]
+  },
+  {
+    "id": "ARCANA_SANCTIFIED_COILER_SLUG",
+    "type": "ammo_effect",
+    "spell_data": { "id": "arcana_sanctified_slug_consecrate" },
+    "always_cast_spell": true
   }
 ]
