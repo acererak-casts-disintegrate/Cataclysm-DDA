@@ -56,8 +56,10 @@
 #include "gun_mode.h"
 #include "inventory.h"
 #include "item.h"
+#include "item_contents.h"
 #include "item_factory.h"
 #include "item_location.h"
+#include "item_pocket.h"
 #include "itype.h"
 #include "iuse.h"
 #include "iuse_actor.h"
@@ -85,6 +87,7 @@
 #include "pathfinding.h"
 #include "pimpl.h"
 #include "player_activity.h"
+#include "pocket_type.h"
 #include "point.h"
 #include "projectile.h"
 #include "ranged.h"
@@ -2229,6 +2232,18 @@ item_location npc::find_usable_ammo( const item_location &weap ) const
     return const_cast<npc *>( this )->find_usable_ammo( weap );
 }
 
+// NPCs should only reload ammo/magazine pockets, not pour drinks into
+// watertight container pockets (e.g. a coffeemaker or survivor mess kit).
+static bool accepts_ammo_in_magazine_pocket( const item &target, const item &ammo )
+{
+    for( const item_pocket *pocket : target.get_contents().get_all_reloadable_pockets() ) {
+        if( !pocket->is_type( pocket_type::CONTAINER ) && pocket->can_reload_with( ammo, true ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
 item::reload_option npc::select_ammo( const item_location &base, bool, bool empty )
 {
     if( !base ) {
@@ -2237,6 +2252,11 @@ item::reload_option npc::select_ammo( const item_location &base, bool, bool empt
 
     std::vector<item::reload_option> ammo_list;
     list_ammo( base, ammo_list, empty );
+
+    ammo_list.erase( std::remove_if( ammo_list.begin(), ammo_list.end(),
+    []( const item::reload_option & opt ) {
+        return !opt.target || !opt.ammo || !accepts_ammo_in_magazine_pocket( *opt.target, *opt.ammo );
+    } ), ammo_list.end() );
 
     if( ammo_list.empty() ) {
         return item::reload_option();
@@ -5418,9 +5438,8 @@ void npc::do_reload( const item_location &it )
     item &target = const_cast<item &>( *reload_opt.target );
     item_location &usable_ammo = reload_opt.ammo;
 
-    int qty = std::max( 1, std::min( usable_ammo->charges,
-                                     it->ammo_capacity( usable_ammo->ammo_data()->ammo->type ) - it->ammo_remaining( ) ) );
-    int reload_time = item_reload_cost( *it, *usable_ammo, qty );
+    const int qty = reload_opt.qty();
+    const int reload_time = item_reload_cost( target, *usable_ammo, qty );
     // TODO: Consider printing this info to player too
     const std::string ammo_name = usable_ammo->tname();
     if( !target.reload( *this, std::move( usable_ammo ), qty ) ) {

@@ -52,10 +52,20 @@ static const efftype_id effect_sleep( "sleep" );
 static const item_group_id Item_spawn_data_SUS_trash_forest_manmade( "SUS_trash_forest_manmade" );
 static const item_group_id Item_spawn_data_test_NPC_guns( "test_NPC_guns" );
 
+static const itype_id itype_9mm( "9mm" );
 static const itype_id itype_M24( "M24" );
 static const itype_id itype_bat( "bat" );
+static const itype_id itype_butane( "butane" );
+static const itype_id itype_butane_can( "butane_can" );
+static const itype_id itype_coffeemaker( "coffeemaker" );
+static const itype_id itype_cola( "cola" );
 static const itype_id itype_debug_backpack( "debug_backpack" );
+static const itype_id itype_glock_19( "glock_19" );
+static const itype_id itype_glockmag( "glockmag" );
+static const itype_id itype_lamp_oil( "lamp_oil" );
 static const itype_id itype_leather_belt( "leather_belt" );
+static const itype_id itype_ref_lighter_butane( "ref_lighter_butane" );
+static const itype_id itype_survivor_mess_kit( "survivor_mess_kit" );
 
 static const trait_id trait_WEB_WEAVER( "WEB_WEAVER" );
 
@@ -681,4 +691,70 @@ TEST_CASE( "npc_prefers_guns", "[npc_ai]" )
 
     CAPTURE( hostile.get_wielded_item().get_item()->tname() );
     REQUIRE( hostile.get_wielded_item().get_item()->is_gun() );
+}
+
+TEST_CASE( "npc_reload_ignores_container_liquids_and_reloads_magazines", "[npc_ai][reload]" )
+{
+    g->faction_manager_ptr->create_if_needed();
+    clear_map();
+    clear_avatar();
+    set_time_to_day();
+
+    Character &player_character = get_player_character();
+    npc &guy = spawn_npc( player_character.pos_bub().xy() + point( 0, 3 ), "thug" );
+    guy.clear_worn();
+    guy.invalidate_crafting_inventory();
+    guy.inv->clear();
+    guy.remove_weapon();
+    guy.wear_item( item( itype_debug_backpack ) );
+
+    SECTION( "coffeemaker with a non-ammo drink is not treated as reloadable" ) {
+        item_location maker = guy.i_add( item( itype_coffeemaker ) );
+        guy.i_add( item( itype_cola ).in_its_container() );
+
+        CHECK( !guy.select_ammo( maker ) );
+        CHECK( !guy.find_reloadable() );
+    }
+
+    SECTION( "survivor mess kit ignores drinks and reloads its lamp oil pocket" ) {
+        item_location kit = guy.i_add( item( itype_survivor_mess_kit ) );
+        guy.i_add( item( itype_cola ).in_its_container() );
+
+        CHECK( !guy.select_ammo( kit ) );
+        CHECK( !guy.find_reloadable() );
+
+        guy.i_add( item( itype_lamp_oil, calendar::turn_zero, 200 ).in_its_container() );
+
+        item::reload_option opt = guy.select_ammo( kit );
+        REQUIRE( opt );
+        CHECK( opt.ammo->typeId() == itype_lamp_oil );
+
+        guy.do_reload( kit );
+        CHECK( kit->ammo_remaining() == 200 );
+    }
+
+    SECTION( "tool with magazine well reloads its fuel canister" ) {
+        item_location lighter = guy.i_add( item( itype_ref_lighter_butane ) );
+        item can( itype_butane_can );
+        can.ammo_set( itype_butane, 400 );
+        guy.i_add( can );
+
+        guy.do_reload( lighter );
+        CHECK( lighter->ammo_remaining() == 400 );
+    }
+
+    SECTION( "gun reloads spare magazine and tops up inserted magazine" ) {
+        item_location gun = guy.i_add( item( itype_glock_19 ) );
+        item mag( itype_glockmag );
+        mag.ammo_set( itype_9mm, 5 );
+        guy.i_add( mag );
+
+        guy.do_reload( gun );
+        REQUIRE( gun->magazine_current() != nullptr );
+        CHECK( gun->ammo_remaining() == 5 );
+
+        guy.i_add( item( itype_9mm, calendar::turn_zero, 20 ) );
+        guy.do_reload( gun );
+        CHECK( gun->ammo_remaining() == 15 );
+    }
 }
