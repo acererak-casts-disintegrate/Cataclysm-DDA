@@ -1,0 +1,101 @@
+[
+  {
+    "result": "9mmfmj_steel",
+    "copy-from": "ammo_cartridge",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 2 ] ], [ [ "gunpowder_pistol", 3 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_pistol", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "380_FMJ_steel",
+    "copy-from": "ammo_cartridge",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 2 ] ], [ [ "gunpowder_pistol", 3 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_pistol", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "40fmj_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 4 ] ], [ [ "gunpowder_pistol", 3 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_pistol", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "45_acp_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 4 ] ], [ [ "gunpowder_pistol", 3 ] ], [ [ "copper", 2 ] ], [ [ "steel_casing_pistol", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "38_fmj_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 2 ] ], [ [ "gunpowder_pistol", 3 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_pistol", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "30carbine_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 2 ] ], [ [ "gunpowder_rifle", 10 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "223_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 1 ] ], [ [ "gunpowder_rifle", 15 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "762_m87_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 3 ] ], [ [ "gunpowder_rifle", 15 ] ], [ [ "copper", 2 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "545_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 1 ] ], [ [ "gunpowder_rifle", 13 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "308_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 3 ] ], [ [ "gunpowder_large_rifle", 28 ] ], [ [ "copper", 1 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  },
+  {
+    "result": "762_54R_steel",
+    "type": "uncraft",
+    "activity_level": "MODERATE_EXERCISE",
+    "time": "5 s",
+    "qualities": [ { "id": "PULL", "level": 1 } ],
+    "components": [ [ [ "lead", 3 ] ], [ [ "gunpowder_large_rifle", 29 ] ], [ [ "copper", 2 ] ], [ [ "steel_casing_rifle", 1 ] ] ],
+    "//": "The Berdan-primed steel case comes out intact but can't be reloaded."
+  }
+]

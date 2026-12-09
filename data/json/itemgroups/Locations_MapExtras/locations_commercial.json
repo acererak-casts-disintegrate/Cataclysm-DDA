@@ -479,6 +479,7 @@
       [ "briefcase", 5 ],
       [ "puller", 5 ],
       [ "press", 5 ],
+      [ "case_tumbler", 3 ],
       [ "vac_sealer", 10 ],
       [ "gasoline_lantern", 5 ],
       [ "electric_lantern", 8 ],

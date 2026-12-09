@@ -106,6 +106,8 @@ static const ammo_effect_str_id ammo_effect_NO_ITEM_DAMAGE( "NO_ITEM_DAMAGE" );
 static const ammo_effect_str_id ammo_effect_PLASMA( "PLASMA" );
 static const ammo_effect_str_id ammo_effect_SHATTER_SELF( "SHATTER_SELF" );
 static const ammo_effect_str_id ammo_effect_SHOT( "SHOT" );
+static const ammo_effect_str_id ammo_effect_SINTERED_CASE( "SINTERED_CASE" );
+static const ammo_effect_str_id ammo_effect_STEEL_CASE( "STEEL_CASE" );
 static const ammo_effect_str_id ammo_effect_TANGLE( "TANGLE" );
 static const ammo_effect_str_id ammo_effect_WHIP( "WHIP" );
 static const ammo_effect_str_id ammo_effect_WIDE( "WIDE" );
@@ -858,6 +860,19 @@ bool Character::handle_gun_damage( item &it )
                                    it.tname() );
             it.set_fault( fault_gun_chamber_spent );
             // Don't return false in this case; this shot happens, follow-up ones won't.
+        } else if( it.has_ammo() && it.faults_potential().count( fault_gun_chamber_spent ) &&
+                   ( curammo_effects.count( ammo_effect_STEEL_CASE ) ||
+                     curammo_effects.count( ammo_effect_SINTERED_CASE ) ) ) {
+            // Steel cases spring back less than brass and cling to the chamber walls; fouling makes
+            // it worse.  Sintered cases are rough and porous, so they stick and tear far more often.
+            const double base_chance = curammo_effects.count( ammo_effect_SINTERED_CASE ) ? 0.01 : 0.0005;
+            const double fouling_mult = 1.0 + 3.0 * std::min( dirt_dbl, 7150.0 ) / 7150.0;
+            if( x_in_y( base_chance * fouling_mult, 1.0 ) ) {
+                add_msg_player_or_npc( m_bad, _( "Your %s fails to extract the spent case!" ),
+                                       _( "<npcname>'s %s fails to extract the spent case!" ),
+                                       it.tname() );
+                it.set_fault( fault_gun_chamber_spent );
+            }
         }
         // These are the dirtying/fouling mechanics
         if( !curammo_effects.count( ammo_effect_NON_FOULING ) && !it.has_flag( flag_NON_FOULING ) ) {
@@ -865,6 +880,13 @@ bool Character::handle_gun_damage( item &it )
                 dirtadder = curammo_effects.count( ammo_effect_BLACKPOWDER ) * ( 200 -
                             firing.blackpowder_tolerance *
                             2 );
+                // Steel cases seal the chamber worse than brass, so more soot blows back past them.
+                // Porous sintered cases leak through their walls as well.
+                if( curammo_effects.count( ammo_effect_SINTERED_CASE ) ) {
+                    dirtadder += 9;
+                } else if( curammo_effects.count( ammo_effect_STEEL_CASE ) ) {
+                    dirtadder += 1;
+                }
                 // dirtadder is the dirt-increasing number for shots fired with gunpowder-based ammo. Usually dirt level increases by 1, unless it's blackpowder, in which case it increases by a higher number, but there is a reduction for blackpowder resistance of a weapon.
                 if( dirtadder < 0 ) {
                     dirtadder = 0;
@@ -889,8 +911,14 @@ bool Character::handle_gun_damage( item &it )
     }
     // chance to damage gun due to high levels of dirt. Very unlikely, especially at lower levels and impossible below 5,000. Lower than the chance of a jam at the same levels. 555555... is an arbitrary number that I came up with after playing with the formula in excel. It makes sense at low, medium, and high levels of dirt.
     // if you have a bullet loaded with match head powder this can happen randomly at any time. The chances are about the same as a recycled ammo jamming the gun
-    if( ( dirt_dbl > 5000 && x_in_y( dirt_dbl * dirt_dbl * dirt_dbl, 5555555555555 ) ) ||
-        ( curammo_effects.count( ammo_effect_MATCHHEAD ) && one_in( 256 ) ) ) {
+    // A sintered case can split or blow out, cutting the chamber and bolt face with escaping gas
+    if( curammo_effects.count( ammo_effect_SINTERED_CASE ) && one_in( 500 ) ) {
+        add_msg_player_or_npc( m_bad, _( "A case ruptures in your %s, venting hot gas into the action!" ),
+                               _( "A case ruptures in <npcname>'s %s, venting hot gas into the action!" ),
+                               it.tname() );
+        it.inc_damage();
+    } else if( ( dirt_dbl > 5000 && x_in_y( dirt_dbl * dirt_dbl * dirt_dbl, 5555555555555 ) ) ||
+               ( curammo_effects.count( ammo_effect_MATCHHEAD ) && one_in( 256 ) ) ) {
         add_msg_player_or_npc( m_bad, _( "Your %s is damaged by the high pressure!" ),
                                _( "<npcname>'s %s is damaged by the high pressure!" ),
                                it.tname() );

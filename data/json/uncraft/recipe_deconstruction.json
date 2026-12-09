@@ -7958,5 +7958,97 @@
       [ [ "circuit", 2 ] ],
       [ [ "RAM", 1 ] ]
     ]
+  },
+  {
+    "result": "heavy_lathe",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "180 m",
+    "qualities": [
+      { "id": "SAW_M", "level": 1 },
+      { "id": "DRILL", "level": 1 },
+      { "id": "SCREW", "level": 1 },
+      { "id": "WRENCH", "level": 1 }
+    ],
+    "components": [
+      [ [ "cable", 6 ] ],
+      [ [ "ch_steel_chunk", 5 ] ],
+      [ [ "ch_steel_lump", 3 ] ],
+      [ [ "scrap", 14 ] ],
+      [ [ "pipe", 2 ] ],
+      [ [ "motor_small", 1 ] ]
+    ]
+  },
+  {
+    "result": "mini_lathe",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "60 m",
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
+    "components": [ [ [ "cable", 2 ] ], [ [ "mc_steel_chunk", 2 ] ], [ [ "scrap", 6 ] ], [ [ "motor_tiny", 1 ] ], [ [ "circuit", 1 ] ] ]
+  },
+  {
+    "result": "mini_mill",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "60 m",
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
+    "components": [ [ [ "cable", 2 ] ], [ [ "mc_steel_chunk", 3 ] ], [ [ "scrap", 6 ] ], [ [ "motor_tiny", 1 ] ], [ [ "circuit", 1 ] ] ]
+  },
+  {
+    "result": "knee_mill",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "240 m",
+    "qualities": [
+      { "id": "SAW_M", "level": 1 },
+      { "id": "DRILL", "level": 1 },
+      { "id": "SCREW", "level": 1 },
+      { "id": "WRENCH", "level": 1 }
+    ],
+    "components": [
+      [ [ "cable", 6 ] ],
+      [ [ "ch_steel_chunk", 8 ] ],
+      [ [ "ch_steel_lump", 4 ] ],
+      [ [ "scrap", 20 ] ],
+      [ [ "motor_small", 1 ] ]
+    ]
+  },
+  {
+    "result": "scrap_baler",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "480 m",
+    "qualities": [
+      { "id": "SAW_M", "level": 1 },
+      { "id": "DRILL", "level": 1 },
+      { "id": "SCREW", "level": 1 },
+      { "id": "WRENCH", "level": 2 }
+    ],
+    "components": [
+      [ [ "cable", 10 ] ],
+      [ [ "steel_plate", 8 ] ],
+      [ [ "mc_steel_lump", 4 ] ],
+      [ [ "scrap", 40 ] ],
+      [ [ "pipe", 6 ] ],
+      [ [ "motor", 1 ] ],
+      [ [ "pump_complex", 1 ] ]
+    ]
+  },
+  {
+    "result": "case_tumbler",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "10 m",
+    "qualities": [ { "id": "SCREW", "level": 1 } ],
+    "components": [ [ [ "motor_micro", 1 ] ], [ [ "plastic_chunk", 6 ] ], [ [ "cable", 1 ] ] ]
+  },
+  {
+    "result": "case_annealer",
+    "type": "uncraft",
+    "activity_level": "LIGHT_EXERCISE",
+    "time": "20 m",
+    "qualities": [ { "id": "SCREW", "level": 1 } ],
+    "components": [ [ [ "circuit", 2 ] ], [ [ "e_scrap", 3 ] ], [ [ "cable", 3 ] ], [ [ "scrap", 4 ] ], [ [ "plastic_chunk", 4 ] ] ]
   }
 ]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": [
+      "reloaded_380_FMJ_sintered",
+      "reloaded_38_fmj_sintered",
+      "reloaded_45_acp_sintered",
+      "reloaded_45colt_cowboy_sintered"
+    ],
+    "type": "MIGRATION",
+    "replace": "reloaded_pistol_ball"
+  }
+]

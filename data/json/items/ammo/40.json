@@ -131,5 +131,28 @@
     "proportional": { "price": 0.5, "damage": { "damage_type": "bullet", "amount": 0.85 }, "dispersion": 1.1 },
     "looks_like": "bp_40sw",
     "extend": { "effects": [ "MATCHHEAD" ] }
+  },
+  {
+    "id": "40fmj_steel",
+    "copy-from": "40fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".40 S&W FMJ, steel case" },
+    "description": ".40 S&W ammunition with a 180gr FMJ bullet.  The .40 S&W round is descended from the 10mm Auto cartridge and maintains most of its predecessor's strengths while reducing recoil.  It was popular among law enforcement before the FBI switched to 9mm.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_pistol",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_40fmj_steel",
+    "copy-from": "reloaded_40fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".40 S&W FMJ, steel-case reload" },
+    "description": ".40 S&W ammunition with a 180gr FMJ bullet.  The .40 S&W round is descended from the 10mm Auto cartridge and maintains most of its predecessor's strengths while reducing recoil.  It was popular among law enforcement before the FBI switched to 9mm.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_pistol",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]

@@ -136,6 +136,8 @@ static const ammo_effect_str_id ammo_effect_INCENDIARY( "INCENDIARY" );
 static const ammo_effect_str_id ammo_effect_MATCHHEAD( "MATCHHEAD" );
 static const ammo_effect_str_id ammo_effect_NEVER_MISFIRES( "NEVER_MISFIRES" );
 static const ammo_effect_str_id ammo_effect_RECYCLED( "RECYCLED" );
+static const ammo_effect_str_id ammo_effect_SINTERED_CASE( "SINTERED_CASE" );
+static const ammo_effect_str_id ammo_effect_STEEL_CASE( "STEEL_CASE" );
 
 static const ammotype ammo_battery( "battery" );
 static const ammotype ammo_bolt( "bolt" );
@@ -3068,6 +3070,18 @@ void item::ammo_info( std::vector<iteminfo> &info, const iteminfo_query *parts, 
         fx.emplace_back(
             _( "This ammo has been loaded with <bad>blackpowder</bad>, and will quickly "
                "clog up most guns, and cause rust if the gun is not cleaned." ) );
+    }
+    if( ammo.ammo_effects.count( ammo_effect_SINTERED_CASE ) &&
+        parts->test( iteminfo_parts::AMMO_FX_BLACKPOWDER ) ) {
+        fx.emplace_back(
+            _( "This ammo uses a <bad>sintered steel case</bad>, which fouls guns very quickly, "
+               "often sticks in the chamber, and occasionally ruptures and damages the gun." ) );
+    } else if( ammo.ammo_effects.count( ammo_effect_STEEL_CASE ) &&
+               parts->test( iteminfo_parts::AMMO_FX_BLACKPOWDER ) ) {
+        fx.emplace_back(
+            _( "This ammo uses a <bad>steel case</bad>, which fouls guns faster than brass "
+               "and sometimes fails to extract, especially from a dirty chamber.  "
+               "The case can't be reloaded." ) );
     }
     if( ammo.ammo_effects.count( ammo_effect_NEVER_MISFIRES ) &&
         parts->test( iteminfo_parts::AMMO_FX_CANTMISSFIRE ) ) {

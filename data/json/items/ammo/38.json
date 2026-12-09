@@ -181,5 +181,28 @@
     "proportional": { "price": 0.5, "damage": { "damage_type": "bullet", "amount": 0.85 }, "dispersion": 1.1 },
     "looks_like": "bp_38_special",
     "extend": { "effects": [ "MATCHHEAD" ] }
+  },
+  {
+    "id": "38_fmj_steel",
+    "copy-from": "38_fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".38 Special FMJ, steel case" },
+    "description": ".38 Special ammunition with a 130gr FMJ bullet.  From its inception, the .38 Special round has been known for its accuracy and low recoil.  Because it was initially a black powder cartridge, .38 Special is very low pressure.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_pistol",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_38_fmj_steel",
+    "copy-from": "reloaded_38_fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".38 Special FMJ, steel-case reload" },
+    "description": ".38 Special ammunition with a 130gr FMJ bullet.  From its inception, the .38 Special round has been known for its accuracy and low recoil.  Because it was initially a black powder cartridge, .38 Special is very low pressure.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_pistol",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]

@@ -176,6 +176,16 @@
     "//": "Causes the gun to misfire sometimes, used in handloaded ammo; this is independent of the weapon flags. Hardcoded"
   },
   {
+    "id": "SINTERED_CASE",
+    "type": "ammo_effect",
+    "//": "3D-printed sintered steel case: 10x smokeless fouling, 1% fail-to-extract rising to 4% with fouling, 1 in 500 chance per shot of damaging the gun.  Hardcoded in Character::handle_gun_damage"
+  },
+  {
+    "id": "STEEL_CASE",
+    "type": "ammo_effect",
+    "//": "Drawn steel case: 2x smokeless fouling, 0.05% fail-to-extract rising to 0.2% with fouling.  Hardcoded in Character::handle_gun_damage"
+  },
+  {
     "id": "SHATTER_SELF",
     "type": "ammo_effect",
     "//": "Destroys itself and creates shards on hit. Applied to any projectile (usually throwing one), if it has glass as material, and not active. Hardcoded"

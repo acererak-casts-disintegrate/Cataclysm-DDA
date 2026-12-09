@@ -3039,6 +3039,9 @@ msgstr "An autoclave that can steam its contents at high enough temperatures to 
 msgid "A rather heavy brick of metal housing an ASRG, formerly designed by NASA and repurposed for terrestrial use.  Will provide about 130 W, basically forever as far as you're concerned.  Even though the alpha radiation these run off of isn't very dangerous in case of a breach, this unit appears to be armored to take a beating and is a good deal heavier owing to its composite plating."
 msgstr "A rather heavy brick of metal housing an ASRG, formerly designed by NASA and repurposed for terrestrial use.  Will provide about 130 W, basically forever as far as you're concerned.  Even though the alpha radiation these run off of isn't very dangerous in case of a breach, this unit appears to be armoured to take a beating and is a good deal heavier owing to its composite plating."
 
+msgid "A small hobbyist's metal lathe with a variable-speed motor.  It's slow and flexes under heavy cuts, but it can turn anything small enough to fit between its centers.  Plugged in and ready to go."
+msgstr "A small hobbyist's metal lathe with a variable-speed motor.  It's slow and flexes under heavy cuts, but it can turn anything small enough to fit between its centres.  Plugged in and ready to go."
+
 msgid "portable gasoline generator"
 msgid_plural "portable gasoline generators"
 msgstr[0] "portable petrol generator"
@@ -3833,6 +3836,9 @@ msgstr "A device that effectively sterilises water, but it doesn't take batterie
 msgid "An autoclave, used to sterilize equipment with pressurized steam.  It requires a massive amount of power, so it will need to be plugged into a power grid."
 msgstr "An autoclave, used to sterilise equipment with pressurised steam.  It requires a massive amount of power, so it will need to be plugged into a power grid."
 
+msgid "A small hobbyist's metal lathe with a variable-speed motor.  It's slow and flexes under heavy cuts, but it can turn anything small enough to fit between its centers.  Needs to be placed and plugged into a power source."
+msgstr "A small hobbyist's metal lathe with a variable-speed motor.  It's slow and flexes under heavy cuts, but it can turn anything small enough to fit between its centres.  Needs to be placed and plugged into a power source."
+
 msgid "A battery that uses a thin plutonium-244 rod to stabilize an exotic nanocompound.  It is universally compatible with all kinds of industrial-grade equipment and large tools.  Although it stores a huge amount of power, it cannot be recharged."
 msgstr "A battery that uses a thin plutonium-244 rod to stabilise an exotic nanocompound.  It is universally compatible with all kinds of industrial-grade equipment and large tools.  Although it stores a huge amount of power, it cannot be recharged."
 
@@ -4570,6 +4576,12 @@ msgstr ".380 ACP ammunition with a 95gr jacketed hollow point bullet.  It is a p
 
 msgid "Overpressure .380 ACP ammunition with a 90gr jacketed hollow point bullet.  This defensive loading is designed to maximize performance and tends to be more accurate than practice ammo.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms."
 msgstr "Overpressure .380 ACP ammunition with a 90gr jacketed hollow point bullet.  This defensive loading is designed to maximise performance and tends to be more accurate than practice ammo.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms."
+
+msgid ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest caliber to consider for self-defense.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded."
+msgstr ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest calibre to consider for self-defence.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded."
+
+msgid ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest caliber to consider for self-defense.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once."
+msgstr ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest calibre to consider for self-defence.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once."
 
 msgid ".38 Super ammunition with a 124gr FMJ bullet.  The .38 Super round was developed from .38 ACP in 1929 to penetrate body armor of the era.  The caliber saw some resurgence in popularity among competition shooters in the 1980's prior to the proliferation of double stack 9mm pistols."
 msgstr ".38 Super ammunition with a 124gr FMJ bullet.  The .38 Super round was developed from .38 ACP in 1929 to penetrate body armour of the era.  The calibre saw some resurgence in popularity among competition shooters in the 1980's prior to the proliferation of double stack 9mm pistols."
@@ -11080,6 +11092,17 @@ msgstr "This bone meal can be used to craft fertiliser and some other things."
 msgid "This is a grayish bone meal made from rotten bones."
 msgstr "This is a greyish bone meal made from rotten bones."
 
+msgid "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidizes badly in the crucible; pressing it into briquettes first wastes less."
+msgstr "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidises badly in the crucible; pressing it into briquettes first wastes less."
+
+msgid "bale of crushed aluminum cans"
+msgid_plural "bales of crushed aluminum cans"
+msgstr[0] "bale of crushed aluminium cans"
+msgstr[1] "bales of crushed aluminium cans"
+
+msgid "A hundred drink cans crushed into a tight, wire-bound block.  Much easier to haul than loose cans, and ready to cut apart for scrap aluminum."
+msgstr "A hundred drink cans crushed into a tight, wire-bound block.  Much easier to haul than loose cans, and ready to cut apart for scrap aluminium."
+
 msgid "A handful of small, water-soluble white crystals with a watery metallic odor, historically used for many different purposes.  Also known as potash alum and potassium aluminum sulfate; often called simply alum, as it's the most important member of the generic class of compounds called alums."
 msgstr "A handful of small, water-soluble white crystals with a watery metallic odour, historically used for many different purposes.  Also known as potash alum and potassium aluminium sulphate; often called simply alum, as it's the most important member of the generic class of compounds called alums."
 
@@ -11458,6 +11481,9 @@ msgstr "A durable tool consisting of a sturdy fibreglass shaft tipped with a set
 
 msgid "A collection of items improvised for field reloading of shotshells.  A plank with a hole cut in the center, a medium-sized nail, and a whittled dowel are used to seat wads, decap primers, and (carefully!) reprime hulls.  Powder and shot are measured with a cut-down shotshell hull.  The opposite side of the plank has been shaped to allow for roll-crimping of the plastic hulls.  There's no provision for resizing, so reloaded hulls will fire best in the firearm they were fired from."
 msgstr "A collection of items improvised for field reloading of shotshells.  A plank with a hole cut in the centre, a medium-sized nail, and a whittled dowel are used to seat wads, decap primers, and (carefully!) reprime hulls.  Powder and shot are measured with a cut-down shotshell hull.  The opposite side of the plank has been shaped to allow for roll-crimping of the plastic hulls.  There's no provision for resizing, so reloaded hulls will fire best in the firearm they were fired from."
+
+msgid "Hardened steel punches, draw rings, a heading die and a trim die, with interchangeable inserts for each caliber.  Mounted in a hydraulic press, they blank, cup, draw and head cartridge cases from brass strip or mild steel sheet."
+msgstr "Hardened steel punches, draw rings, a heading die and a trim die, with interchangeable inserts for each calibre.  Mounted in a hydraulic press, they blank, cup, draw and head cartridge cases from brass strip or mild steel sheet."
 
 msgid "internal gasoline tank"
 msgid_plural "internal gasoline tanks"
@@ -16447,6 +16473,9 @@ msgstr "How to make jewellery from precious metals like gold and silver."
 msgid "How to make articulated armor from pieces of metal."
 msgstr "How to make articulated armour from pieces of metal."
 
+msgid "You know how to set up and run a lathe and a milling machine: holding work true, choosing speeds and feeds, and cutting metal to a few hundredths of a millimeter."
+msgstr "You know how to set up and run a lathe and a milling machine: holding work true, choosing speeds and feeds, and cutting metal to a few hundredths of a millimetre."
+
 msgid "Forming coarse fibers into shapes."
 msgstr "Forming coarse fibres into shapes."
 
@@ -20776,6 +20805,9 @@ msgstr "Armoured Car"
 
 msgid "3D printers and carbon fiber crafting, from Cataclysm: Bright Nights.  The 3D printer prints plastic and carbon fiber items and repairs them.  The advanced 3D printer also sinters metal parts, makes carbon fiber filament and repairs metal items.  Either can be carried, placed as an appliance, mounted on a vehicle or kept in a workshop rig."
 msgstr "3D printers and carbon fibre crafting, from Cataclysm: Bright Nights.  The 3D printer prints plastic and carbon fibre items and repairs them.  The advanced 3D printer also sinters metal parts, makes carbon fibre filament and repairs metal items.  Either can be carried, placed as an appliance, mounted on a vehicle or kept in a workshop rig."
+
+msgid ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest caliber to consider for self-defense.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  It has been hand-loaded into a 3D-printed sintered steel case, which fouls the gun, sticks in the chamber and can split on firing."
+msgstr ".380 ACP ammunition with a brass jacketed 95gr bullet.  Popular in pocket pistols for over a century, it is often considered the weakest calibre to consider for self-defence.  One should be careful not to chamber it in 9x18mm Makarov or 9x19mm firearms.  It has been hand-loaded into a 3D-printed sintered steel case, which fouls the gun, sticks in the chamber and can split on firing."
 
 msgid "pair of carbon fiber arm guards"
 msgid_plural "pairs of carbon fiber arm guards"

@@ -219,5 +219,28 @@
     "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9 }, "dispersion": 1.1 },
     "extend": { "effects": [ "RECYCLED" ] },
     "delete": { "effects": [ "NEVER_MISFIRES" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "223_steel",
+    "copy-from": "223",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".223 Remington, steel case" },
+    "description": ".223 Remington ammunition with a 55gr FMJ-BT bullet, patterned after the M193 loading.  The .223 round has been very popular with civilian shooters for almost a century, finding use in a wide variety of weapons.  The combination of high velocity with a thinly-jacketed, cannelured projectile led to unexpected yaw and fragmentation in soft tissue, increasing this round's performance.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_223_steel",
+    "copy-from": "reloaded_223",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".223 Remington, steel-case reload" },
+    "description": ".223 Remington ammunition with a 55gr FMJ-BT bullet, patterned after the M193 loading.  The .223 round has been very popular with civilian shooters for almost a century, finding use in a wide variety of weapons.  The combination of high velocity with a thinly-jacketed, cannelured projectile led to unexpected yaw and fragmentation in soft tissue, increasing this round's performance.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]

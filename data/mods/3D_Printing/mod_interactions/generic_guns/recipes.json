@@ -131,5 +131,45 @@
     "using": [ [ "3d_printing_metal", 7 ] ],
     "components": [ [ [ "scrap_aluminum", 7 ] ] ],
     "ai_assist": 0.2
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_380_FMJ_sintered",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_38_fmj_sintered",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_45_acp_sintered",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_45colt_cowboy_sintered",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_sintered_380_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_sintered_38_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_sintered_45_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_sintered_45colt_casing",
+    "obsolete": true
   }
 ]

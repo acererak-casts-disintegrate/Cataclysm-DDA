@@ -5702,5 +5702,14 @@
     "symbol": ";",
     "color": "light_gray",
     "faults": [ { "fault": "test_fault_worn_part" } ]
+  },
+  {
+    "id": "test_9mm_sintered",
+    "copy-from": "9mmfmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "test sintered-case 9x19mm" },
+    "description": "Test ammo with the SINTERED_CASE effect, for steel_case_test.cpp.",
+    "extend": { "effects": [ "SINTERED_CASE" ] }
   }
 ]

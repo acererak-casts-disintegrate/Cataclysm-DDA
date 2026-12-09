@@ -1,0 +1,44 @@
+[
+  {
+    "id": "lathe_turning",
+    "type": "requirement",
+    "//": "Turning metal on a lathe, per minute of spindle time.  Power lathe 2 HP (1.5 kW), benchtop lathe about 550 W input.",
+    "tools": [ [ [ "heavy_lathe_tool", 90 ], [ "mini_lathe_tool", 33 ] ] ]
+  },
+  {
+    "id": "milling",
+    "type": "requirement",
+    "//": "Cutting metal on a milling machine, per minute of spindle time.  Knee mill 2 HP (1.5 kW), benchtop mill about 500 W input.",
+    "tools": [ [ [ "knee_mill_tool", 90 ], [ "mini_mill_tool", 30 ] ] ]
+  },
+  {
+    "id": "case_annealing",
+    "type": "requirement",
+    "//": "Annealing brass cartridge cases, per 10 cases.  An induction annealer takes about 6 s per case at under 600 W.",
+    "tools": [ [ [ "case_annealer", 36 ], [ "kiln", 10 ], [ "forge", 2 ], [ "propane_torch", 2 ], [ "oxy_torch", 2 ] ] ]
+  },
+  {
+    "id": "steel_case_annealing",
+    "type": "requirement",
+    "//": "Annealing drawn steel cases between draws and stress-relieving them afterwards, per 10 cases.  Needs a furnace, not a neck annealer.",
+    "tools": [ [ [ "kiln", 10 ], [ "forge", 2 ] ] ]
+  },
+  {
+    "id": "case_finishing",
+    "type": "requirement",
+    "//": "Cleaning and polishing cartridge cases, per 10 cases.",
+    "tools": [ [ [ "case_tumbler", 30 ], [ "polisher", 10 ] ] ]
+  },
+  {
+    "id": "case_drawing",
+    "type": "requirement",
+    "//": "Blanking, cupping, drawing and heading cartridge cases on a press.",
+    "tools": [ [ [ "hydraulic_press_tool", -1 ] ], [ [ "case_die_set", -1 ] ] ]
+  },
+  {
+    "id": "case_forming",
+    "type": "requirement",
+    "//": "Forming the neck and shoulder of a bottlenecked case in a sizing die.",
+    "tools": [ [ [ "press", -1 ], [ "hydraulic_press_tool", -1 ] ] ]
+  }
+]

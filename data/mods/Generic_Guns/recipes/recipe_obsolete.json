@@ -1143,5 +1143,595 @@
     "type": "recipe",
     "result": "reloaded_460sw_jhp",
     "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_9mmfmj_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_380_FMJ_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_40fmj_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_45_acp_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_38_fmj_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_30carbine_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_223_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_762_m87_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_545_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_308_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "reloaded_762_54R_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_9mm_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_380_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_40_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_45_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_38_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_30carbine_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_223_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_762_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_545_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_308_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_steel_762R_casing",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_223_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_3006_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_123ln_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_270win_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_303_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_300_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_308_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_51_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_32_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_38_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_38super_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_40_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_10mm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_44_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_454_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_460sw_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_45_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_45colt_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_4570_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50beowulf_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_450_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_46mm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_500_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_338lapua_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_77arisaka_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_545_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_57mm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_458wm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762R_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_25_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_9mm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_357sig_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_357mag_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_9x18mm_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_380_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_300blk_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_30carbine_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50ae_casing",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_223_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_3006_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_123ln_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_270win_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_303_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_300_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_308_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_51_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_32_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_38_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_38super_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_40_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_10mm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_44_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_454_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_460sw_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_45_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_45colt_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_4570_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50beowulf_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_450_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_46mm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_500_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_338lapua_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_77arisaka_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_545_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_57mm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_458wm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762R_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_762_25_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_9mm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_357sig_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_357mag_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_9x18mm_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_380_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_300blk_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_30carbine_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "unprimed_50ae_casing",
+    "id_suffix": "drawn",
+    "obsolete": true
   }
 ]

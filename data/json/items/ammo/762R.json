@@ -49,5 +49,28 @@
     },
     "extend": { "effects": [ "RECYCLED", "BLACKPOWDER", "MUZZLE_SMOKE" ] },
     "delete": { "effects": [ "NEVER_MISFIRES" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "762_54R_steel",
+    "copy-from": "762_54R",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "7.62x54mmR, steel case" },
+    "description": "7.62x54mmR ammunition with a 150gr FMJ bullet.  The 7.62x54mmR round is one of the oldest still in common use, primarily due to the popularity of the Mosin-Nagant rifle.  It is a powerful cartridge capable of killing most targets with one shot.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_762_54R_steel",
+    "copy-from": "reloaded_762_54R",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "7.62x54mmR, steel-case reload" },
+    "description": "7.62x54mmR ammunition with a 150gr FMJ bullet.  The 7.62x54mmR round is one of the oldest still in common use, primarily due to the popularity of the Mosin-Nagant rifle.  It is a powerful cartridge capable of killing most targets with one shot.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]
