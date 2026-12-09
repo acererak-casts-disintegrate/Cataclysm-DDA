@@ -150,10 +150,14 @@ TEST_CASE( "uncraft_difficulty_and_character_skill", "[uncraft][difficulty][skil
         CHECK( uncraft_yield( they, decon_it, part_it, 0, 4 ) == 1000 );
     }
 
+    // Each target is the exact expected yield, 1000 * P(skill roll > difficulty roll) with INT 8,
+    // rounded to the nearest string; e.g. difficulty 10 at skill 2 is 10d24 against 10d24, which
+    // succeeds with p = 0.4936, so 493.6 strings.  Centring the margin on the true mean keeps both
+    // tails even: with these targets the whole test fails on about 0.06% of RNG seeds.
     constexpr int margin = 55;
 
     SECTION( "uncraft recipe with difficulty 1" ) {
-        CHECK( uncraft_yield( they, decon_it, part_it, 1, 0 ) == Approx( 830 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 1, 0 ) == Approx( 834 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 1, 1 ) == Approx( 1000 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 1, 2 ) == Approx( 1000 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 1, 3 ) == Approx( 1000 ).margin( margin ) );
@@ -161,8 +165,8 @@ TEST_CASE( "uncraft_difficulty_and_character_skill", "[uncraft][difficulty][skil
     }
 
     SECTION( "uncraft recipe with difficulty 5" ) {
-        CHECK( uncraft_yield( they, decon_it, part_it, 5, 0 ) == Approx( 20 ).margin( margin ) );
-        CHECK( uncraft_yield( they, decon_it, part_it, 5, 1 ) == Approx( 700 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 5, 0 ) == Approx( 18 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 5, 1 ) == Approx( 697 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 5, 2 ) == Approx( 990 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 5, 3 ) == Approx( 1000 ).margin( margin ) );
         CHECK( uncraft_yield( they, decon_it, part_it, 5, 4 ) == Approx( 1000 ).margin( margin ) );
@@ -170,10 +174,10 @@ TEST_CASE( "uncraft_difficulty_and_character_skill", "[uncraft][difficulty][skil
 
     SECTION( "uncraft recipe with difficulty 10" ) {
         CHECK( uncraft_yield( they, decon_it, part_it, 10, 0 ) == Approx( 0 ).margin( margin ) );
-        CHECK( uncraft_yield( they, decon_it, part_it, 10, 1 ) == Approx( 30 ).margin( margin ) );
-        CHECK( uncraft_yield( they, decon_it, part_it, 10, 2 ) == Approx( 500 ).margin( margin ) );
-        CHECK( uncraft_yield( they, decon_it, part_it, 10, 3 ) == Approx( 930 ).margin( margin ) );
-        CHECK( uncraft_yield( they, decon_it, part_it, 10, 4 ) == Approx( 1000 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 10, 1 ) == Approx( 34 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 10, 2 ) == Approx( 494 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 10, 3 ) == Approx( 927 ).margin( margin ) );
+        CHECK( uncraft_yield( they, decon_it, part_it, 10, 4 ) == Approx( 997 ).margin( margin ) );
     }
 }
 
