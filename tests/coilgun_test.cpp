@@ -11,6 +11,7 @@
 #include "character_attire.h"
 #include "coordinates.h"
 #include "damage.h"
+#include "explosion.h"
 #include "field_type.h"
 #include "item.h"
 #include "item_group.h"
@@ -35,23 +36,31 @@ static const damage_type_id damage_bullet( "bullet" );
 static const damage_type_id damage_cold( "cold" );
 
 static const efftype_id effect_dazed( "dazed" );
+static const efftype_id effect_onfire( "onfire" );
 
 static const field_type_str_id field_fd_dazzling( "fd_dazzling" );
 
 static const item_group_id item_group_NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc(
     "NC_BLOOD_MAGE_SHRIKE_MERCHANT_misc" );
+static const item_group_id item_group_ammo_milspec( "ammo_milspec" );
 static const item_group_id item_group_arcana_purifying_shot_group(
     "arcana_purifying_shot_group" );
 static const item_group_id item_group_cleansing_flame_casualties_basement(
     "cleansing_flame_casualties_basement" );
+static const item_group_id item_group_enchanted_arrows( "enchanted_arrows" );
+static const item_group_id item_group_energy_weapon_armory( "energy_weapon_armory" );
+static const item_group_id item_group_kelvinist_items( "kelvinist_items" );
 static const item_group_id item_group_nested_arcana_sanctified_scattercoiler_casualty(
     "nested_arcana_sanctified_scattercoiler_casualty" );
 static const item_group_id item_group_sanguine_cult_casualties_fresh(
     "sanguine_cult_casualties_fresh" );
+static const item_group_id item_group_technomancer_items( "technomancer_items" );
 
 static const itype_id itype_3d_printer_advanced( "3d_printer_advanced" );
 static const itype_id itype_UPS_off( "UPS_off" );
 static const itype_id itype_afs_coil_canister_flechette( "afs_coil_canister_flechette" );
+static const itype_id itype_afs_coil_canister_frag( "afs_coil_canister_frag" );
+static const itype_id itype_afs_coil_canister_he( "afs_coil_canister_he" );
 static const itype_id itype_afs_coil_canister_shot( "afs_coil_canister_shot" );
 static const itype_id itype_afs_coil_canister_slug( "afs_coil_canister_slug" );
 static const itype_id itype_afs_coil_dart_ap( "afs_coil_dart_ap" );
@@ -93,6 +102,8 @@ static const itype_id itype_combatnail( "combatnail" );
 static const itype_id itype_debug_backpack( "debug_backpack" );
 static const itype_id itype_essence_blood( "essence_blood" );
 static const itype_id itype_heavy_plus_battery_cell( "heavy_plus_battery_cell" );
+static const itype_id itype_magiclysm_pyromantic_coiler_slug(
+    "magiclysm_pyromantic_coiler_slug" );
 static const itype_id itype_manual_shrike( "manual_shrike" );
 static const itype_id itype_nail( "nail" );
 static const itype_id itype_nailmag( "nailmag" );
@@ -103,9 +114,15 @@ static const material_id material_steel( "steel" );
 
 static const morale_type morale_arcana_bloodseeker( "morale_arcana_bloodseeker" );
 
+static const recipe_id recipe_afs_coil_canister_frag_metal_printed(
+    "afs_coil_canister_frag_metal_printed" );
+static const recipe_id recipe_afs_coil_canister_he_metal_printed(
+    "afs_coil_canister_he_metal_printed" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug( "arcana_sanctified_coiler_slug" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug_metal_printed(
     "arcana_sanctified_coiler_slug_metal_printed" );
+static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_metal_printed(
+    "magiclysm_pyromantic_coiler_slug_metal_printed" );
 
 static const skill_id skill_gun( "gun" );
 static const skill_id skill_shotgun( "shotgun" );
@@ -116,8 +133,25 @@ spell_arcana_sanctified_slug_consecrate( "arcana_sanctified_slug_consecrate" );
 static const ter_str_id ter_t_floor_resin( "t_floor_resin" );
 static const ter_str_id ter_t_rock_floor_no_roof( "t_rock_floor_no_roof" );
 
+static const trait_id trait_DEBUG_NODMG( "DEBUG_NODMG" );
 static const trait_id trait_PROF_SANGUINE( "PROF_SANGUINE" );
 static const trait_id trait_PSYCHOPATH( "PSYCHOPATH" );
+
+// Clear random mechanical malfunctions (1/768+ per shot on non-NEVER_JAMS coilguns) and
+// accumulated heat so repeated firing tests don't flake on unrelated RNG jam rolls.
+static void fire_reliable_shot( avatar &shooter, map &here, const tripoint_bub_ms &target,
+                                item &gun )
+{
+    for( int attempt = 0; attempt < 10; ++attempt ) {
+        gun.faults.clear();
+        gun.set_var( "gun_heat", 0.0 );
+        shooter.recoil = 0;
+        if( shooter.fire_gun( here, target, 1, gun ) == 1 ) {
+            return;
+        }
+    }
+    FAIL( "Gun failed to fire after clearing faults and heat across 10 attempts" );
+}
 
 TEST_CASE( "core_coilgun_matches_design", "[gun][coilgun]" )
 {
@@ -322,10 +356,10 @@ TEST_CASE( "arcana_bloodseeker_pdw_matches_design", "[gun][coilgun][arcana]" )
     const tripoint_bub_ms target = shooter.pos_bub() + tripoint_rel_ms( 5, 0, 0 );
     item_location wielded = shooter.get_wielded_item();
     REQUIRE( wielded );
-    REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+    fire_reliable_shot( shooter, here, target, *wielded );
     CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -1 );
     for( int i = 0; i < 30; ++i ) {
-        REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+        fire_reliable_shot( shooter, here, target, *wielded );
     }
     CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -25 );
 
@@ -337,7 +371,7 @@ TEST_CASE( "arcana_bloodseeker_pdw_matches_design", "[gun][coilgun][arcana]" )
         wielded = shooter.get_wielded_item();
         REQUIRE( wielded );
         for( int i = 0; i < 15; ++i ) {
-            REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+            fire_reliable_shot( shooter, here, target, *wielded );
         }
         CHECK( shooter.has_morale( morale_arcana_bloodseeker ) == -10 );
     }
@@ -428,7 +462,7 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
 
     item_location wielded = shooter.get_wielded_item();
     REQUIRE( wielded );
-    REQUIRE( shooter.fire_gun( here, target, 1, *wielded ) == 1 );
+    fire_reliable_shot( shooter, here, target, *wielded );
 
     CHECK( nether_hp_before - nether_hit.get_hp() >= 35 );
     CHECK( nether_hit.has_effect( effect_dazed ) );
@@ -456,7 +490,7 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
     const int hulk_hp_before = hulk.get_hp();
     wielded = shooter.get_wielded_item();
     REQUIRE( wielded );
-    REQUIRE( shooter.fire_gun( here, hulk_pos, 1, *wielded ) == 1 );
+    fire_reliable_shot( shooter, here, hulk_pos, *wielded );
     CHECK( hulk.get_hp() < hulk_hp_before );
     CHECK_FALSE( hulk.has_effect( effect_dazed ) );
     CHECK( here.get_field_intensity( hulk_pos, field_fd_dazzling ) == 3 );
@@ -526,5 +560,232 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
     }
     CHECK( saw_scattercoiler );
     CHECK( saw_auto_scattercoiler );
+}
+
+TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][aftershock]" )
+{
+    if( !itype_afs_coil_canister_he.is_valid() ) {
+        CHECK_FALSE( itype_afs_coil_canister_frag.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_he_metal_printed.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_frag_metal_printed.is_valid() );
+        return;
+    }
+
+    // Both hollow slugs stay ferromagnetic (steel base material), non-recoverable, and fit
+    // both the internal scattercoiler magazine and the 12-round drum
+    for( const itype_id &slug_id : std::vector<itype_id> {
+    itype_afs_coil_canister_he, itype_afs_coil_canister_frag
+} ) {
+        CAPTURE( slug_id.str() );
+        const item slug( slug_id );
+        CHECK( slug.get_base_material().id == material_steel );
+        CHECK( slug.type->ammo->recovery_chance == 0 );
+        CHECK( slug.type->ammo->range == 12 );
+
+        item scatter( itype_afs_scattercoiler );
+        CHECK( scatter.put_in( item( slug_id, calendar::turn, 4 ),
+                               pocket_type::MAGAZINE ).success() );
+        const damage_instance di = scatter.gun_damage( slug_id );
+        CHECK( di.type_damage( damage_bullet ) == Approx( 21.0f ) );
+        CHECK( di.type_arpen( damage_bullet ) == Approx( 0.0f ) );
+
+        item drum( itype_afs_scattercoiler_drum );
+        CHECK( drum.put_in( item( slug_id, calendar::turn, 12 ),
+                            pocket_type::MAGAZINE ).success() );
+    }
+
+    // Recipes exist strictly when 3D Printing is also active
+    CHECK( recipe_afs_coil_canister_he_metal_printed.is_valid() ==
+           itype_3d_printer_advanced.is_valid() );
+    CHECK( recipe_afs_coil_canister_frag_metal_printed.is_valid() ==
+           itype_3d_printer_advanced.is_valid() );
+
+    // Rare military loot spawns
+    CHECK( item_group::group_contains_item( item_group_ammo_milspec, itype_afs_coil_canister_he ) );
+    CHECK( item_group::group_contains_item( item_group_ammo_milspec, itype_afs_coil_canister_frag ) );
+    CHECK( item_group::group_contains_item(
+               item_group_energy_weapon_armory, itype_afs_coil_canister_he ) );
+    CHECK( item_group::group_contains_item(
+               item_group_energy_weapon_armory, itype_afs_coil_canister_frag ) );
+
+    auto equip_with_slug = []( avatar & shooter, const itype_id & ammo_id ) {
+        clear_map();
+        clear_avatar();
+        shooter.toggle_trait( trait_DEBUG_NODMG );
+        shooter.set_dex_bonus( 12 );
+        shooter.set_per_bonus( 12 );
+        shooter.set_skill_level( skill_gun, 10 );
+        shooter.set_skill_level( skill_shotgun, 10 );
+        shooter.worn.wear_item( shooter, item( itype_debug_backpack ), false, false );
+        item ups( itype_UPS_off );
+        item cell( itype_heavy_plus_battery_cell );
+        cell.ammo_set( cell.ammo_default() );
+        REQUIRE( ups.put_in( cell, pocket_type::MAGAZINE_WELL ).success() );
+        shooter.i_add( ups );
+
+        item gun( itype_afs_scattercoiler );
+        gun.ammo_set( ammo_id, 4 );
+        REQUIRE( shooter.wield( gun ) );
+        shooter.recoil = 0;
+    };
+
+    map &here = get_map();
+    avatar &shooter = get_avatar();
+
+    // HE slug: focused blast hits struck and adjacent targets, falls off completely by tile 4
+    equip_with_slug( shooter, itype_afs_coil_canister_he );
+    const tripoint_bub_ms he_target = shooter.pos_bub() + tripoint_rel_ms( 2, 0, 0 );
+    monster &he_hit = spawn_test_monster( "mon_zombie_hulk", he_target );
+    monster &he_adj = spawn_test_monster( "mon_zombie_hulk", he_target + tripoint_rel_ms( 0, 1, 0 ) );
+    monster &he_far = spawn_test_monster( "mon_zombie_hulk", he_target + tripoint_rel_ms( 4, 0, 0 ) );
+    const int he_hit_before = he_hit.get_hp();
+    const int he_adj_before = he_adj.get_hp();
+    const int he_far_before = he_far.get_hp();
+
+    item_location wielded = shooter.get_wielded_item();
+    REQUIRE( wielded );
+    fire_reliable_shot( shooter, here, he_target, *wielded );
+    explosion_handler::process_explosions();
+
+    CHECK( he_hit_before - he_hit.get_hp() >= 25 );
+    CHECK( he_adj.get_hp() < he_adj_before );
+    CHECK( he_far.get_hp() == he_far_before );
+    for( const item &ground_item : here.i_at( he_target ) ) {
+        CHECK( ground_item.typeId() != itype_afs_coil_canister_he );
+    }
+
+    // Fragmentation slug: blast + shrapnel hits struck and adjacent targets and throws splinters
+    // past the 2-tile blast radius to radius 3.  Use medium-sized targets so an MS_HUGE target at
+    // ground zero doesn't occlude 100% of shrapnel, fire all 4 tube rounds across a 14-target
+    // unshadowed radius-3 ring for RNG determinism, and keep targets alive so on-kill mod EOCs
+    // (e.g. Bombastic Perks perk menu popups) are not triggered in automated tests.
+    equip_with_slug( shooter, itype_afs_coil_canister_frag );
+    const tripoint_bub_ms frag_target = shooter.pos_bub() + tripoint_rel_ms( 2, 0, 0 );
+    monster &frag_hit = spawn_test_monster( "mon_zombie", frag_target );
+    monster &frag_adj = spawn_test_monster( "mon_zombie",
+                                            frag_target + tripoint_rel_ms( 0, 1, 0 ) );
+    constexpr int frag_center_hp = 50000;
+    constexpr int frag_outer_hp = 10000;
+    frag_hit.set_hp( frag_center_hp );
+    frag_adj.set_hp( frag_outer_hp );
+    std::vector<monster *> frag_ring;
+    for( const tripoint_rel_ms &offset : std::vector<tripoint_rel_ms> {
+    { 3, 0, 0 }, { 3, 1, 0 }, { 3, -1, 0 },
+    { 2, 2, 0 }, { 2, -2, 0 },
+    { 1, 3, 0 }, { 1, -3, 0 }, { 0, -3, 0 },
+    { -1, 3, 0 }, { -1, -3, 0 },
+    { -2, 2, 0 }, { -2, -2, 0 },
+    { -3, 1, 0 }, { -3, -1, 0 }
+} ) {
+        monster &ring_z = spawn_test_monster( "mon_zombie", frag_target + offset );
+        ring_z.set_hp( frag_outer_hp );
+        frag_ring.push_back( &ring_z );
+    }
+
+    wielded = shooter.get_wielded_item();
+    REQUIRE( wielded );
+    for( int shot = 0; shot < 4; ++shot ) {
+        fire_reliable_shot( shooter, here, frag_target, *wielded );
+        explosion_handler::process_explosions();
+    }
+
+    CHECK( frag_hit.get_hp() < frag_center_hp );
+    CHECK( frag_adj.get_hp() < frag_outer_hp );
+    int ring_damaged = 0;
+    for( const monster *m : frag_ring ) {
+        if( m->get_hp() < frag_outer_hp ) {
+            ++ring_damaged;
+        }
+    }
+    CHECK( ring_damaged > 0 );
+    for( const item &ground_item : here.i_at( frag_target ) ) {
+        CHECK( ground_item.typeId() != itype_afs_coil_canister_frag );
+    }
+}
+
+TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][magiclysm]" )
+{
+    if( !itype_magiclysm_pyromantic_coiler_slug.is_valid() ) {
+        // Multi-mod interaction folder aftershock,3d_printing must not load without all required mods
+        CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() );
+        return;
+    }
+
+    const item slug( itype_magiclysm_pyromantic_coiler_slug );
+    CHECK( slug.get_base_material().id == material_steel );
+    CHECK( slug.type->ammo->recovery_chance == 0 );
+    CHECK( slug.type->ammo->range == 12 );
+
+    item scatter( itype_afs_scattercoiler );
+    CHECK( scatter.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 4 ),
+                           pocket_type::MAGAZINE ).success() );
+    item drum( itype_afs_scattercoiler_drum );
+    CHECK( drum.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 12 ),
+                        pocket_type::MAGAZINE ).success() );
+
+    // 3D-printed recipe loads strictly when Magiclysm + Aftershock + 3D Printing are all active
+    CHECK( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() ==
+           itype_3d_printer_advanced.is_valid() );
+
+    // Rare Magiclysm loot spawns
+    CHECK( item_group::group_contains_item(
+               item_group_enchanted_arrows, itype_magiclysm_pyromantic_coiler_slug ) );
+    CHECK( item_group::group_contains_item(
+               item_group_technomancer_items, itype_magiclysm_pyromantic_coiler_slug ) );
+    CHECK( item_group::group_contains_item(
+               item_group_kelvinist_items, itype_magiclysm_pyromantic_coiler_slug ) );
+
+    // Live firing test: ignites struck target, deals AoE-1 heat + fiery blast, leaves roaring fire
+    clear_map();
+    clear_avatar();
+    map &here = get_map();
+    avatar &shooter = get_avatar();
+    shooter.toggle_trait( trait_DEBUG_NODMG );
+    shooter.set_dex_bonus( 12 );
+    shooter.set_per_bonus( 12 );
+    shooter.set_skill_level( skill_gun, 10 );
+    shooter.set_skill_level( skill_shotgun, 10 );
+    shooter.worn.wear_item( shooter, item( itype_debug_backpack ), false, false );
+    item ups( itype_UPS_off );
+    item cell( itype_heavy_plus_battery_cell );
+    cell.ammo_set( cell.ammo_default() );
+    REQUIRE( ups.put_in( cell, pocket_type::MAGAZINE_WELL ).success() );
+    shooter.i_add( ups );
+
+    item gun( itype_afs_scattercoiler );
+    gun.ammo_set( itype_magiclysm_pyromantic_coiler_slug, 4 );
+    REQUIRE( shooter.wield( gun ) );
+    shooter.recoil = 0;
+
+    const tripoint_bub_ms target = shooter.pos_bub() + tripoint_rel_ms( 2, 0, 0 );
+    monster &hit = spawn_test_monster( "mon_zombie_hulk", target );
+    monster &adj = spawn_test_monster( "mon_zombie_hulk", target + tripoint_rel_ms( 0, 1, 0 ) );
+    monster &far = spawn_test_monster( "mon_zombie_hulk", target + tripoint_rel_ms( 3, 0, 0 ) );
+    const int hit_before = hit.get_hp();
+    const int adj_before = adj.get_hp();
+    const int far_before = far.get_hp();
+
+    item_location wielded = shooter.get_wielded_item();
+    REQUIRE( wielded );
+    fire_reliable_shot( shooter, here, target, *wielded );
+    explosion_handler::process_explosions();
+
+    CHECK( hit_before - hit.get_hp() >= 40 );
+    CHECK( hit.has_effect( effect_onfire ) );
+    CHECK( adj_before - adj.get_hp() >= 30 );
+    CHECK( far.get_hp() == far_before );
+
+    bool saw_strong_fire = false;
+    for( int dx = -1; dx <= 1; ++dx ) {
+        for( int dy = -1; dy <= 1; ++dy ) {
+            if( here.get_field_intensity( target + tripoint_rel_ms( dx, dy, 0 ), fd_fire ) >= 2 ) {
+                saw_strong_fire = true;
+            }
+        }
+    }
+    CHECK( saw_strong_fire );
+    for( const item &ground_item : here.i_at( target ) ) {
+        CHECK( ground_item.typeId() != itype_magiclysm_pyromantic_coiler_slug );
+    }
 }
 

@@ -26,6 +26,8 @@
       "afs_xm730_mag_40",
       "afs_xm730s_mag_10",
       "afs_coil_canister_slug",
+      "afs_coil_canister_he",
+      "afs_coil_canister_frag",
       "afs_coil_canister_shot",
       "afs_coil_canister_flechette",
       "afs_coil_dart_std",

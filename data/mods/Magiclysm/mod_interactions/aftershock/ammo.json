@@ -1,0 +1,26 @@
+[
+  {
+    "id": "magiclysm_pyromantic_coiler_slug",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str": "pyromantic coiler slug" },
+    "description": "A hollow ferromagnetic steel slug packed with crushed alumentum and capped with a tiny mana-spark primer in its nose.  A scattercoiler launches it smoothly without jarring the sensitive primer; on impact the spark ignites the alumentum in a blinding blue-white flash, bathing the surrounding area in magnesium-hot flames.",
+    "looks_like": "shot_dragon",
+    "weight": "52 g",
+    "volume": "250 ml",
+    "count": 5,
+    "price": "30 USD",
+    "price_postapoc": "18 USD",
+    "material": [ { "type": "steel", "portion": 60 }, { "type": "alumentum", "portion": 40 } ],
+    "symbol": "=",
+    "color": "light_blue",
+    "ammo_type": "afs_coil_canister",
+    "range": 12,
+    "damage": { "damage_type": "bullet", "amount": 12, "armor_penetration": 0 },
+    "dispersion": 50,
+    "recoil": 380,
+    "recovery_chance": 0,
+    "loudness": 0,
+    "effects": [ "NON_FOULING", "NEVER_MISFIRES", "IGNITE", "NPC_AVOID", "MAGICLYSM_PYROMANTIC_COILER_SLUG" ]
+  }
+]

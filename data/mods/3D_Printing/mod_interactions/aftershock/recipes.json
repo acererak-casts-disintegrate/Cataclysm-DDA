@@ -153,6 +153,72 @@
   {
     "type": "recipe",
     "activity_level": "LIGHT_EXERCISE",
+    "result": "afs_coil_canister_he",
+    "id_suffix": "metal_printed",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_SHOT",
+    "skill_used": "fabrication",
+    "difficulty": 5,
+    "skills_required": [ [ "computer", 4 ], [ "chemistry", 3 ] ],
+    "//": "Sinter five hollow steel shells (150 g) with threaded striker noses, pack each with an explosive charge, seat an impact primer, and seal the nose plug.",
+    "time": "35 m",
+    "charges": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_handloading" } ],
+    "using": [ [ "3d_printing_metal", 3 ], [ "glue_any", 1 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ] ],
+    "components": [
+      [ [ "scrap", 3 ] ],
+      [ [ "volatile_explosive", 5, "LIST" ], [ "stable_explosive", 5, "LIST" ], [ "military_explosive", 5, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "ai_assist": 0.2
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "result": "afs_coil_canister_frag",
+    "id_suffix": "metal_printed",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_SHOT",
+    "skill_used": "fabrication",
+    "difficulty": 5,
+    "skills_required": [ [ "computer", 4 ], [ "chemistry", 3 ] ],
+    "//": "Sinter five pre-scored hollow fragmentation shells (150 g) with threaded striker noses, pack a bursting charge into each, seat an impact primer, and seal.",
+    "time": "40 m",
+    "charges": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_handloading" } ],
+    "using": [ [ "3d_printing_metal", 3 ], [ "glue_any", 1 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "afs_scattercoiler", -1 ], [ "afs_scattercoiler_auto", -1 ] ] ],
+    "components": [
+      [ [ "scrap", 3 ] ],
+      [ [ "volatile_explosive", 3, "LIST" ], [ "stable_explosive", 3, "LIST" ], [ "military_explosive", 3, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "ai_assist": 0.2
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
     "result": "afs_coil_canister_shot",
     "id_suffix": "printed",
     "category": "CC_AMMO",
