@@ -153,8 +153,9 @@ TEST_CASE( "uncraft_difficulty_and_character_skill", "[uncraft][difficulty][skil
     // Each target is the exact expected yield, 1000 * P(skill roll > difficulty roll) with INT 8,
     // rounded to the nearest string; e.g. difficulty 10 at skill 2 is 10d24 against 10d24, which
     // succeeds with p = 0.4936, so 493.6 strings.  Centring the margin on the true mean keeps both
-    // tails even: with these targets the whole test fails on about 0.06% of RNG seeds.
-    constexpr int margin = 55;
+    // tails even.  The margin is about 4.4 standard deviations of the widest case (15.8 strings at
+    // p = 0.49), so the whole test fails on about 1 in 100,000 RNG seeds.
+    constexpr int margin = 70;
 
     SECTION( "uncraft recipe with difficulty 1" ) {
         CHECK( uncraft_yield( they, decon_it, part_it, 1, 0 ) == Approx( 834 ).margin( margin ) );
