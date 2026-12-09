@@ -606,7 +606,9 @@
       { "group": "tools_blacksmith", "prob": 50 },
       { "item": "large_repairkit", "prob": 50, "charges": [ 0, 500 ] },
       [ "puller", 100 ],
-      [ "press", 100 ]
+      [ "press", 100 ],
+      [ "case_tumbler", 40 ],
+      [ "case_annealer", 10 ]
     ]
   },
   {
@@ -920,7 +922,9 @@
       { "item": "grinder_cutoff_disc", "prob": 10 },
       { "item": "grinder_metal_grinding_disc", "prob": 10 },
       { "item": "masonrysaw_off", "prob": 50, "charges": [ 0, 450 ] },
-      { "item": "electric_masonrysaw_off", "prob": 50, "charges": [ 0, 495 ] }
+      { "item": "electric_masonrysaw_off", "prob": 50, "charges": [ 0, 495 ] },
+      { "item": "mini_lathe", "prob": 4 },
+      { "item": "mini_mill", "prob": 3 }
     ]
   },
   {

@@ -530,5 +530,33 @@
     "countdown_interval": "1 seconds",
     "flags": [ "BOMB" ],
     "melee_damage": { "bash": 4 }
+  },
+  {
+    "id": "mini_lathe_tool",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "copy-from": "fake_appliance_tool",
+    "name": { "str": "benchtop lathe" }
+  },
+  {
+    "id": "mini_mill_tool",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "copy-from": "fake_appliance_tool",
+    "name": { "str": "benchtop mill" }
+  },
+  {
+    "id": "knee_mill_tool",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "copy-from": "fake_appliance_tool",
+    "name": { "str": "knee mill" }
+  },
+  {
+    "id": "scrap_baler_tool",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "copy-from": "fake_appliance_tool",
+    "name": { "str": "scrap baler" }
   }
 ]

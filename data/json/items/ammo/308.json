@@ -190,5 +190,28 @@
     "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9 }, "dispersion": 1.1 },
     "extend": { "effects": [ "RECYCLED" ] },
     "delete": { "effects": [ "NEVER_MISFIRES" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "308_steel",
+    "copy-from": "308",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".308 Winchester, steel case" },
+    "description": ".308 Winchester ammunition with a 168gr hollow point bullet.  The .308 cartridge is one of the most popular hunting cartridges in the world due to its accuracy and power.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_308_steel",
+    "copy-from": "reloaded_308",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": ".308 Winchester, steel-case reload" },
+    "description": ".308 Winchester ammunition with a 168gr hollow point bullet.  The .308 cartridge is one of the most popular hunting cartridges in the world due to its accuracy and power.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]

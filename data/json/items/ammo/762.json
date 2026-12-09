@@ -117,5 +117,28 @@
     },
     "extend": { "effects": [ "RECYCLED", "BLACKPOWDER", "MUZZLE_SMOKE" ] },
     "delete": { "effects": [ "NEVER_MISFIRES" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "762_m87_steel",
+    "copy-from": "762_m87",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "7.62x39mm FMJ, steel case" },
+    "description": "Imported 7.62x39mm M67-style ammunition with a 124gr jacketed, lead core bullet and non-corrosive primers.  These are budget rounds in lacquered steel cases with Berdan primers, so the empty cases can't be reloaded.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "proportional": { "price": 0.7 },
+    "extend": { "effects": [ "STEEL_CASE" ] }
+  },
+  {
+    "id": "reloaded_762_m87_steel",
+    "copy-from": "reloaded_762_m87",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "7.62x39mm FMJ, steel-case reload" },
+    "description": "7.62x39mm M67-style ammunition with a 124gr jacketed, lead core bullet.  It has been hand-loaded into a homemade drawn steel case, which can only be fired once.",
+    "material": [ "steel", "lead", "powder" ],
+    "casing": "steel_casing_rifle",
+    "extend": { "effects": [ "STEEL_CASE" ] }
   }
 ]

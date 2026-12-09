@@ -647,5 +647,38 @@
     "id": [ "33naval_ball" ],
     "type": "MIGRATION",
     "replace": "rifle_ball_cannon"
+  },
+  {
+    "id": [ "380_FMJ_steel", "38_fmj_steel", "40fmj_steel", "45_acp_steel", "9mmfmj_steel" ],
+    "type": "MIGRATION",
+    "replace": "pistol_ball"
+  },
+  {
+    "id": [
+      "reloaded_380_FMJ_steel",
+      "reloaded_38_fmj_steel",
+      "reloaded_40fmj_steel",
+      "reloaded_45_acp_steel",
+      "reloaded_9mmfmj_steel"
+    ],
+    "type": "MIGRATION",
+    "replace": "reloaded_pistol_ball"
+  },
+  {
+    "id": [
+      "reloaded_223_steel",
+      "reloaded_308_steel",
+      "reloaded_30carbine_steel",
+      "reloaded_545_steel",
+      "reloaded_762_54R_steel",
+      "reloaded_762_m87_steel"
+    ],
+    "type": "MIGRATION",
+    "replace": "reloaded_rifle_ball"
+  },
+  {
+    "id": [ "223_steel", "308_steel", "30carbine_steel", "545_steel", "762_54R_steel", "762_m87_steel" ],
+    "type": "MIGRATION",
+    "replace": "rifle_ball"
   }
 ]

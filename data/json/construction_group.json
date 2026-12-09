@@ -2119,5 +2119,30 @@
     "type": "construction_group",
     "id": "repair_wind_turbine_generator",
     "name": "Repair Wind Turbine Generator"
+  },
+  {
+    "type": "construction_group",
+    "id": "place_heavy_lathe",
+    "name": "Place Power Lathe"
+  },
+  {
+    "type": "construction_group",
+    "id": "place_mini_lathe",
+    "name": "Place Benchtop Lathe"
+  },
+  {
+    "type": "construction_group",
+    "id": "place_mini_mill",
+    "name": "Place Benchtop Mill"
+  },
+  {
+    "type": "construction_group",
+    "id": "place_knee_mill",
+    "name": "Place Knee Mill"
+  },
+  {
+    "type": "construction_group",
+    "id": "place_scrap_baler",
+    "name": "Place Scrap Baler"
   }
 ]

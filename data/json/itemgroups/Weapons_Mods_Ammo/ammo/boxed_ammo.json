@@ -17,6 +17,7 @@
     "container-item": "9mm_ammo_box_20",
     "items": [
       { "item": "9mmfmj", "charges": 20, "prob": 1 },
+      { "item": "9mmfmj_steel", "charges": 20, "prob": 1 },
       { "item": "9mm", "charges": 20, "prob": 351 },
       { "item": "9mmP", "charges": 20, "prob": 60 },
       { "item": "9mmP2", "charges": 20, "prob": 5 }
@@ -29,6 +30,7 @@
     "container-item": "9mm_ammo_box_50",
     "items": [
       { "item": "9mmfmj", "charges": 50, "prob": 168 },
+      { "item": "9mmfmj_steel", "charges": 50, "prob": 42 },
       { "item": "9mm", "charges": 50, "prob": 182 },
       { "item": "9mmP", "charges": 50, "prob": 37 },
       { "item": "9mmP2", "charges": 50, "prob": 12 }
@@ -41,6 +43,7 @@
     "container-item": "9mm_ammo_box_100",
     "items": [
       { "item": "9mmfmj", "charges": 100, "prob": 99 },
+      { "item": "9mmfmj_steel", "charges": 100, "prob": 25 },
       { "item": "9mm", "charges": 100, "prob": 27 },
       { "item": "9mmP", "charges": 100, "prob": 1 }
     ]
@@ -52,6 +55,7 @@
     "container-item": "9mm_ammo_box_250",
     "items": [
       { "item": "9mmfmj", "charges": 250, "prob": 55 },
+      { "item": "9mmfmj_steel", "charges": 250, "prob": 14 },
       { "item": "9mm", "charges": 250, "prob": 11 },
       { "item": "9mmP", "charges": 250, "prob": 1 }
     ]
@@ -117,28 +121,44 @@
     "subtype": "distribution",
     "id": "boxed_223_20",
     "container-item": "223_ammo_box_20",
-    "items": [ { "item": "223", "charges": 20, "prob": 4 }, { "item": "556", "charges": 20, "prob": 3 } ]
+    "items": [
+      { "item": "223", "charges": 20, "prob": 4 },
+      { "item": "223_steel", "charges": 20, "prob": 1 },
+      { "item": "556", "charges": 20, "prob": 3 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_50",
     "container-item": "223_ammo_box_50",
-    "items": [ { "item": "223", "charges": 50, "prob": 11 }, { "item": "556", "charges": 50, "prob": 8 } ]
+    "items": [
+      { "item": "223", "charges": 50, "prob": 11 },
+      { "item": "223_steel", "charges": 50, "prob": 3 },
+      { "item": "556", "charges": 50, "prob": 8 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_200",
     "container-item": "223_ammo_box_200",
-    "items": [ { "item": "223", "charges": 200, "prob": 42 }, { "item": "556", "charges": 200, "prob": 25 } ]
+    "items": [
+      { "item": "223", "charges": 200, "prob": 42 },
+      { "item": "223_steel", "charges": 200, "prob": 10 },
+      { "item": "556", "charges": 200, "prob": 25 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_500",
     "container-item": { "item": "box_small", "variant": "223_ammo_box_500" },
-    "items": [ { "item": "223", "charges": 500, "prob": 10 }, { "item": "556", "charges": 500, "prob": 9 } ]
+    "items": [
+      { "item": "223", "charges": 500, "prob": 10 },
+      { "item": "223_steel", "charges": 500, "prob": 2 },
+      { "item": "556", "charges": 500, "prob": 9 }
+    ]
   },
   {
     "type": "item_group",
@@ -166,7 +186,8 @@
     "items": [
       { "item": "45_jhp", "charges": 50, "prob": 35 },
       { "item": "45_super", "charges": 50, "prob": 5 },
-      { "item": "45_acp", "charges": 50, "prob": 42 }
+      { "item": "45_acp", "charges": 50, "prob": 42 },
+      { "item": "45_acp_steel", "charges": 50, "prob": 10 }
     ]
   },
   {
@@ -177,7 +198,8 @@
     "items": [
       { "item": "45_jhp", "charges": 200, "prob": 18 },
       { "item": "45_super", "charges": 200, "prob": 13 },
-      { "item": "45_acp", "charges": 200, "prob": 44 }
+      { "item": "45_acp", "charges": 200, "prob": 44 },
+      { "item": "45_acp_steel", "charges": 200, "prob": 11 }
     ]
   },
   {
@@ -188,7 +210,8 @@
     "items": [
       { "item": "45_jhp", "charges": 500, "prob": 27 },
       { "item": "45_super", "charges": 500, "prob": 8 },
-      { "item": "45_acp", "charges": 500, "prob": 14 }
+      { "item": "45_acp", "charges": 500, "prob": 14 },
+      { "item": "45_acp_steel", "charges": 500, "prob": 4 }
     ]
   },
   {
@@ -216,7 +239,8 @@
     "items": [
       { "item": "380_JHP", "charges": 50, "prob": 37 },
       { "item": "380_p", "charges": 50, "prob": 1 },
-      { "item": "380_FMJ", "charges": 50, "prob": 41 }
+      { "item": "380_FMJ", "charges": 50, "prob": 41 },
+      { "item": "380_FMJ_steel", "charges": 50, "prob": 10 }
     ]
   },
   {
@@ -227,7 +251,8 @@
     "items": [
       { "item": "380_JHP", "charges": 500, "prob": 47 },
       { "item": "380_p", "charges": 500, "prob": 5 },
-      { "item": "380_FMJ", "charges": 500, "prob": 78 }
+      { "item": "380_FMJ", "charges": 500, "prob": 78 },
+      { "item": "380_FMJ_steel", "charges": 500, "prob": 20 }
     ]
   },
   {
@@ -252,14 +277,22 @@
     "subtype": "distribution",
     "id": "boxed_40_50",
     "container-item": "40_ammo_box_50",
-    "items": [ { "item": "40sw", "charges": 50, "prob": 5 }, { "item": "40fmj", "charges": 50, "prob": 8 } ]
+    "items": [
+      { "item": "40sw", "charges": 50, "prob": 5 },
+      { "item": "40fmj", "charges": 50, "prob": 8 },
+      { "item": "40fmj_steel", "charges": 50, "prob": 2 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_40_500",
     "container-item": "40_ammo_box_500",
-    "items": [ { "item": "40sw", "charges": 500 }, { "item": "40fmj", "charges": 500 } ]
+    "items": [
+      { "item": "40sw", "charges": 500 },
+      { "item": "40fmj", "charges": 500 },
+      { "item": "40fmj_steel", "charges": 500, "prob": 25 }
+    ]
   },
   {
     "type": "item_group",
@@ -276,21 +309,29 @@
     "subtype": "distribution",
     "id": "boxed_762_20",
     "container-item": "762_ammo_box_20",
-    "items": [ { "item": "762_m87", "charges": 20, "prob": 91 }, { "item": "762_jhp", "charges": 20, "prob": 11 } ]
+    "items": [
+      { "item": "762_m87", "charges": 20, "prob": 91 },
+      { "item": "762_m87_steel", "charges": 20, "prob": 46 },
+      { "item": "762_jhp", "charges": 20, "prob": 11 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_762_50",
     "container-item": "762_ammo_box_50",
-    "items": [ { "item": "762_m87", "charges": 50, "prob": 85 }, { "item": "762_jhp", "charges": 50, "prob": 23 } ]
+    "items": [
+      { "item": "762_m87", "charges": 50, "prob": 85 },
+      { "item": "762_m87_steel", "charges": 50, "prob": 42 },
+      { "item": "762_jhp", "charges": 50, "prob": 23 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_762_500",
     "container-item": "762_ammo_box_500",
-    "items": [ { "item": "762_m87", "charges": 500 } ]
+    "items": [ { "item": "762_m87", "charges": 500 }, { "item": "762_m87_steel", "charges": 500, "prob": 50 } ]
   },
   {
     "type": "item_group",
@@ -393,21 +434,33 @@
     "subtype": "distribution",
     "id": "boxed_308_20",
     "container-item": "308_ammo_box_20",
-    "items": [ { "item": "308", "charges": 20, "prob": 83 }, { "item": "762_51", "charges": 20, "prob": 24 } ]
+    "items": [
+      { "item": "308", "charges": 20, "prob": 83 },
+      { "item": "308_steel", "charges": 20, "prob": 21 },
+      { "item": "762_51", "charges": 20, "prob": 24 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_308_100",
     "container-item": "308_ammo_box_100",
-    "items": [ { "item": "308", "charges": 100, "prob": 7 }, { "item": "762_51", "charges": 100, "prob": 2 } ]
+    "items": [
+      { "item": "308", "charges": 100, "prob": 7 },
+      { "item": "308_steel", "charges": 100, "prob": 2 },
+      { "item": "762_51", "charges": 100, "prob": 2 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_308_200",
     "container-item": "ammunition_can_30",
-    "items": [ { "item": "308", "charges": 200, "prob": 22 }, { "item": "762_51", "charges": 200, "prob": 7 } ]
+    "items": [
+      { "item": "308", "charges": 200, "prob": 22 },
+      { "item": "308_steel", "charges": 200, "prob": 6 },
+      { "item": "762_51", "charges": 200, "prob": 7 }
+    ]
   },
   {
     "type": "item_group",
@@ -435,7 +488,8 @@
     "items": [
       { "item": "38_special", "charges": 50, "prob": 61 },
       { "item": "38_special_p", "charges": 50, "prob": 11 },
-      { "item": "38_fmj", "charges": 50, "prob": 26 }
+      { "item": "38_fmj", "charges": 50, "prob": 26 },
+      { "item": "38_fmj_steel", "charges": 50, "prob": 6 }
     ]
   },
   {
@@ -453,7 +507,8 @@
     "items": [
       { "item": "38_special", "charges": 500, "prob": 17 },
       { "item": "38_special_p", "charges": 500, "prob": 6 },
-      { "item": "38_fmj", "charges": 500, "prob": 2 }
+      { "item": "38_fmj", "charges": 500, "prob": 2 },
+      { "item": "38_fmj_steel", "charges": 500, "prob": 1 }
     ]
   },
   {
@@ -550,7 +605,7 @@
     "subtype": "distribution",
     "id": "boxed_762R_20",
     "container-item": { "item": "3006_ammo_box_20", "variant": "762R_ammo_box_20" },
-    "items": [ { "item": "762_54R", "charges": 20 } ]
+    "items": [ { "item": "762_54R", "charges": 20 }, { "item": "762_54R_steel", "charges": 20, "prob": 50 } ]
   },
   {
     "type": "item_group",
@@ -701,7 +756,11 @@
     "subtype": "distribution",
     "id": "boxed_30carbine",
     "container-item": "30carbine_ammo_box_50",
-    "items": [ { "item": "30carbine_jsp", "charges": 50, "prob": 21 }, { "item": "30carbine", "charges": 50, "prob": 79 } ]
+    "items": [
+      { "item": "30carbine_jsp", "charges": 50, "prob": 21 },
+      { "item": "30carbine", "charges": 50, "prob": 79 },
+      { "item": "30carbine_steel", "charges": 50, "prob": 20 }
+    ]
   },
   {
     "type": "item_group",
@@ -775,7 +834,11 @@
     "subtype": "distribution",
     "id": "boxed_545",
     "container-item": { "item": "44_ammo_box_20", "variant": "545_ammo_box_20" },
-    "items": [ { "item": "545", "charges": 20, "prob": 38 }, { "item": "545_ap", "charges": 20, "prob": 1 } ]
+    "items": [
+      { "item": "545", "charges": 20, "prob": 38 },
+      { "item": "545_steel", "charges": 20, "prob": 19 },
+      { "item": "545_ap", "charges": 20, "prob": 1 }
+    ]
   },
   {
     "type": "item_group",
@@ -853,6 +916,7 @@
     "container-item": "9mm_ammo_box_20",
     "items": [
       { "item": "9mmfmj", "charges": 1, "count": [ 10, 30 ], "prob": 1 },
+      { "item": "9mmfmj_steel", "charges": 1, "count": [ 10, 30 ], "prob": 1 },
       { "item": "9mm", "charges": 1, "count": [ 10, 30 ], "prob": 351 },
       { "item": "9mmP", "charges": 1, "count": [ 10, 30 ], "prob": 60 },
       { "item": "9mmP2", "charges": 1, "count": [ 10, 30 ], "prob": 5 }
@@ -866,6 +930,7 @@
     "container-item": "9mm_ammo_box_50",
     "items": [
       { "item": "9mmfmj", "charges": 1, "count": [ 35, 65 ], "prob": 168 },
+      { "item": "9mmfmj_steel", "charges": 1, "count": [ 35, 65 ], "prob": 42 },
       { "item": "9mm", "charges": 1, "count": [ 35, 65 ], "prob": 182 },
       { "item": "9mmP", "charges": 1, "count": [ 35, 65 ], "prob": 37 },
       { "item": "9mmP2", "charges": 1, "count": [ 35, 65 ], "prob": 12 }
@@ -879,6 +944,7 @@
     "container-item": "9mm_ammo_box_100",
     "items": [
       { "item": "9mmfmj", "charges": 1, "count": [ 50, 150 ], "prob": 99 },
+      { "item": "9mmfmj_steel", "charges": 1, "count": [ 50, 150 ], "prob": 25 },
       { "item": "9mm", "charges": 1, "count": [ 50, 150 ], "prob": 27 },
       { "item": "9mmP", "charges": 1, "count": [ 50, 150 ], "prob": 1 }
     ]
@@ -891,6 +957,7 @@
     "container-item": "9mm_ammo_box_250",
     "items": [
       { "item": "9mmfmj", "charges": 1, "count": [ 125, 300 ], "prob": 55 },
+      { "item": "9mmfmj_steel", "charges": 1, "count": [ 125, 300 ], "prob": 14 },
       { "item": "9mm", "charges": 1, "count": [ 125, 300 ], "prob": 11 },
       { "item": "9mmP", "charges": 1, "count": [ 125, 300 ], "prob": 1 }
     ]
@@ -964,6 +1031,7 @@
     "container-item": "223_ammo_box_20",
     "items": [
       { "item": "223", "charges": 1, "count": [ 10, 30 ], "prob": 4 },
+      { "item": "223_steel", "charges": 1, "count": [ 10, 30 ], "prob": 1 },
       { "item": "556", "charges": 1, "count": [ 10, 30 ], "prob": 3 }
     ]
   },
@@ -975,6 +1043,7 @@
     "container-item": "223_ammo_box_50",
     "items": [
       { "item": "223", "charges": 1, "count": [ 25, 75 ], "prob": 11 },
+      { "item": "223_steel", "charges": 1, "count": [ 25, 75 ], "prob": 3 },
       { "item": "556", "charges": 1, "count": [ 25, 75 ], "prob": 8 }
     ]
   },
@@ -986,6 +1055,7 @@
     "container-item": "223_ammo_box_200",
     "items": [
       { "item": "223", "charges": 1, "count": [ 150, 250 ], "prob": 42 },
+      { "item": "223_steel", "charges": 1, "count": [ 150, 250 ], "prob": 10 },
       { "item": "556", "charges": 1, "count": [ 150, 250 ], "prob": 25 }
     ]
   },
@@ -997,6 +1067,7 @@
     "container-item": { "item": "box_small", "variant": "223_ammo_box_500" },
     "items": [
       { "item": "223", "charges": 1, "count": [ 200, 600 ], "prob": 10 },
+      { "item": "223_steel", "charges": 1, "count": [ 200, 600 ], "prob": 2 },
       { "item": "556", "charges": 1, "count": [ 200, 600 ], "prob": 9 }
     ]
   },
@@ -1031,7 +1102,8 @@
     "items": [
       { "item": "45_jhp", "charges": 1, "count": [ 35, 65 ], "prob": 35 },
       { "item": "45_super", "charges": 1, "count": [ 35, 65 ], "prob": 5 },
-      { "item": "45_acp", "charges": 1, "count": [ 35, 65 ], "prob": 42 }
+      { "item": "45_acp", "charges": 1, "count": [ 35, 65 ], "prob": 42 },
+      { "item": "45_acp_steel", "charges": 1, "count": [ 35, 65 ], "prob": 10 }
     ]
   },
   {
@@ -1043,7 +1115,8 @@
     "items": [
       { "item": "45_jhp", "charges": 1, "count": [ 150, 250 ], "prob": 18 },
       { "item": "45_super", "charges": 1, "count": [ 150, 250 ], "prob": 13 },
-      { "item": "45_acp", "charges": 1, "count": [ 150, 250 ], "prob": 44 }
+      { "item": "45_acp", "charges": 1, "count": [ 150, 250 ], "prob": 44 },
+      { "item": "45_acp_steel", "charges": 1, "count": [ 150, 250 ], "prob": 11 }
     ]
   },
   {
@@ -1055,7 +1128,8 @@
     "items": [
       { "item": "45_jhp", "charges": 1, "count": [ 200, 600 ], "prob": 27 },
       { "item": "45_super", "charges": 1, "count": [ 200, 600 ], "prob": 8 },
-      { "item": "45_acp", "charges": 1, "count": [ 200, 600 ], "prob": 14 }
+      { "item": "45_acp", "charges": 1, "count": [ 200, 600 ], "prob": 14 },
+      { "item": "45_acp_steel", "charges": 1, "count": [ 200, 600 ], "prob": 4 }
     ]
   },
   {
@@ -1088,7 +1162,8 @@
     "items": [
       { "item": "380_JHP", "charges": 1, "count": [ 35, 65 ], "prob": 37 },
       { "item": "380_p", "charges": 1, "count": [ 35, 65 ], "prob": 1 },
-      { "item": "380_FMJ", "charges": 1, "count": [ 35, 65 ], "prob": 41 }
+      { "item": "380_FMJ", "charges": 1, "count": [ 35, 65 ], "prob": 41 },
+      { "item": "380_FMJ_steel", "charges": 1, "count": [ 35, 65 ], "prob": 10 }
     ]
   },
   {
@@ -1100,7 +1175,8 @@
     "items": [
       { "item": "380_JHP", "charges": 1, "count": [ 200, 600 ], "prob": 47 },
       { "item": "380_p", "charges": 1, "count": [ 200, 600 ], "prob": 5 },
-      { "item": "380_FMJ", "charges": 1, "count": [ 200, 600 ], "prob": 78 }
+      { "item": "380_FMJ", "charges": 1, "count": [ 200, 600 ], "prob": 78 },
+      { "item": "380_FMJ_steel", "charges": 1, "count": [ 200, 600 ], "prob": 20 }
     ]
   },
   {
@@ -1129,7 +1205,8 @@
     "container-item": "40_ammo_box_50",
     "items": [
       { "item": "40sw", "charges": 1, "count": [ 35, 65 ], "prob": 5 },
-      { "item": "40fmj", "charges": 1, "count": [ 35, 65 ], "prob": 8 }
+      { "item": "40fmj", "charges": 1, "count": [ 35, 65 ], "prob": 8 },
+      { "item": "40fmj_steel", "charges": 1, "count": [ 35, 65 ], "prob": 2 }
     ]
   },
   {
@@ -1138,7 +1215,11 @@
     "id": "boxed_40_500_used",
     "on_overflow": "spill",
     "container-item": "40_ammo_box_500",
-    "items": [ { "item": "40sw", "charges": 1, "count": [ 200, 600 ] }, { "item": "40fmj", "charges": 1, "count": [ 200, 600 ] } ]
+    "items": [
+      { "item": "40sw", "charges": 1, "count": [ 200, 600 ] },
+      { "item": "40fmj", "charges": 1, "count": [ 200, 600 ] },
+      { "item": "40fmj_steel", "charges": 1, "count": [ 200, 600 ], "prob": 25 }
+    ]
   },
   {
     "type": "item_group",
@@ -1158,6 +1239,7 @@
     "container-item": "762_ammo_box_20",
     "items": [
       { "item": "762_m87", "charges": 1, "count": [ 10, 30 ], "prob": 91 },
+      { "item": "762_m87_steel", "charges": 1, "count": [ 10, 30 ], "prob": 46 },
       { "item": "762_jhp", "charges": 1, "count": [ 10, 30 ], "prob": 11 }
     ]
   },
@@ -1169,6 +1251,7 @@
     "container-item": "762_ammo_box_50",
     "items": [
       { "item": "762_m87", "charges": 1, "count": [ 35, 65 ], "prob": 85 },
+      { "item": "762_m87_steel", "charges": 1, "count": [ 35, 65 ], "prob": 42 },
       { "item": "762_jhp", "charges": 1, "count": [ 35, 65 ], "prob": 23 }
     ]
   },
@@ -1178,7 +1261,10 @@
     "id": "boxed_762_500_used",
     "on_overflow": "spill",
     "container-item": "762_ammo_box_500",
-    "items": [ { "item": "762_m87", "charges": 1, "count": [ 200, 600 ] } ]
+    "items": [
+      { "item": "762_m87", "charges": 1, "count": [ 200, 600 ] },
+      { "item": "762_m87_steel", "charges": 1, "count": [ 200, 600 ], "prob": 50 }
+    ]
   },
   {
     "type": "item_group",
@@ -1294,6 +1380,7 @@
     "container-item": "308_ammo_box_20",
     "items": [
       { "item": "308", "charges": 1, "count": [ 10, 30 ], "prob": 83 },
+      { "item": "308_steel", "charges": 1, "count": [ 10, 30 ], "prob": 21 },
       { "item": "762_51", "charges": 1, "count": [ 10, 30 ], "prob": 24 }
     ]
   },
@@ -1305,6 +1392,7 @@
     "container-item": "308_ammo_box_100",
     "items": [
       { "item": "308", "charges": 1, "count": [ 50, 150 ], "prob": 7 },
+      { "item": "308_steel", "charges": 1, "count": [ 50, 150 ], "prob": 2 },
       { "item": "762_51", "charges": 1, "count": [ 50, 150 ], "prob": 2 }
     ]
   },
@@ -1316,6 +1404,7 @@
     "container-item": "ammunition_can_30",
     "items": [
       { "item": "308", "charges": 1, "count": [ 150, 250 ], "prob": 22 },
+      { "item": "308_steel", "charges": 1, "count": [ 150, 250 ], "prob": 6 },
       { "item": "762_51", "charges": 1, "count": [ 150, 250 ], "prob": 7 }
     ]
   },
@@ -1350,7 +1439,8 @@
     "items": [
       { "item": "38_special", "charges": 1, "count": [ 35, 65 ], "prob": 61 },
       { "item": "38_special_p", "charges": 1, "count": [ 35, 65 ], "prob": 11 },
-      { "item": "38_fmj", "charges": 1, "count": [ 35, 65 ], "prob": 26 }
+      { "item": "38_fmj", "charges": 1, "count": [ 35, 65 ], "prob": 26 },
+      { "item": "38_fmj_steel", "charges": 1, "count": [ 35, 65 ], "prob": 6 }
     ]
   },
   {
@@ -1373,7 +1463,8 @@
     "items": [
       { "item": "38_special", "charges": 1, "count": [ 150, 250 ], "prob": 17 },
       { "item": "38_special_p", "charges": 1, "count": [ 150, 250 ], "prob": 6 },
-      { "item": "38_fmj", "charges": 1, "count": [ 150, 250 ], "prob": 2 }
+      { "item": "38_fmj", "charges": 1, "count": [ 150, 250 ], "prob": 2 },
+      { "item": "38_fmj_steel", "charges": 1, "count": [ 150, 250 ], "prob": 1 }
     ]
   },
   {
@@ -1497,7 +1588,10 @@
     "id": "boxed_762R_20_used",
     "on_overflow": "spill",
     "container-item": { "item": "3006_ammo_box_20", "variant": "762R_ammo_box_20" },
-    "items": [ { "item": "762_54R", "charges": 1, "count": [ 10, 30 ] } ]
+    "items": [
+      { "item": "762_54R", "charges": 1, "count": [ 10, 30 ] },
+      { "item": "762_54R_steel", "charges": 1, "count": [ 10, 30 ], "prob": 50 }
+    ]
   },
   {
     "type": "item_group",
@@ -1672,7 +1766,8 @@
     "container-item": "30carbine_ammo_box_50",
     "items": [
       { "item": "30carbine_jsp", "charges": 1, "count": [ 25, 75 ], "prob": 21 },
-      { "item": "30carbine", "charges": 1, "count": [ 25, 75 ], "prob": 79 }
+      { "item": "30carbine", "charges": 1, "count": [ 25, 75 ], "prob": 79 },
+      { "item": "30carbine_steel", "charges": 1, "count": [ 25, 75 ], "prob": 20 }
     ]
   },
   {
@@ -1771,6 +1866,7 @@
     "container-item": { "item": "44_ammo_box_20", "variant": "545_ammo_box_20" },
     "items": [
       { "item": "545", "charges": 1, "count": [ 10, 30 ], "prob": 38 },
+      { "item": "545_steel", "charges": 1, "count": [ 10, 30 ], "prob": 19 },
       { "item": "545_ap", "charges": 1, "count": [ 10, 30 ], "prob": 1 }
     ]
   },
@@ -1862,6 +1958,7 @@
     "container-item": "9mm_ammo_box_20",
     "items": [
       { "item": "9mmfmj", "charges": [ 0, 4 ], "prob": 1 },
+      { "item": "9mmfmj_steel", "charges": [ 0, 4 ], "prob": 1 },
       { "item": "9mm", "charges": [ 0, 4 ], "prob": 351 },
       { "item": "9mmP", "charges": [ 0, 4 ], "prob": 60 },
       { "item": "9mmP2", "charges": [ 0, 4 ], "prob": 5 }
@@ -1874,6 +1971,7 @@
     "container-item": "9mm_ammo_box_50",
     "items": [
       { "item": "9mmfmj", "charges": [ 0, 10 ], "prob": 168 },
+      { "item": "9mmfmj_steel", "charges": [ 0, 10 ], "prob": 42 },
       { "item": "9mm", "charges": [ 0, 10 ], "prob": 182 },
       { "item": "9mmP", "charges": [ 0, 10 ], "prob": 37 },
       { "item": "9mmP2", "charges": [ 0, 10 ], "prob": 12 }
@@ -1886,6 +1984,7 @@
     "container-item": "9mm_ammo_box_100",
     "items": [
       { "item": "9mmfmj", "charges": [ 0, 10 ], "prob": 99 },
+      { "item": "9mmfmj_steel", "charges": [ 0, 10 ], "prob": 25 },
       { "item": "9mm", "charges": [ 0, 10 ], "prob": 27 },
       { "item": "9mmP", "charges": [ 0, 10 ], "prob": 1 }
     ]
@@ -1897,6 +1996,7 @@
     "container-item": "9mm_ammo_box_250",
     "items": [
       { "item": "9mmfmj", "charges": [ 0, 25 ], "prob": 55 },
+      { "item": "9mmfmj_steel", "charges": [ 0, 25 ], "prob": 14 },
       { "item": "9mm", "charges": [ 0, 25 ], "prob": 11 },
       { "item": "9mmP", "charges": [ 0, 25 ], "prob": 1 }
     ]
@@ -1962,28 +2062,44 @@
     "subtype": "distribution",
     "id": "boxed_223_20_looted",
     "container-item": "223_ammo_box_20",
-    "items": [ { "item": "223", "charges": [ 0, 4 ], "prob": 4 }, { "item": "556", "charges": [ 0, 4 ], "prob": 3 } ]
+    "items": [
+      { "item": "223", "charges": [ 0, 4 ], "prob": 4 },
+      { "item": "223_steel", "charges": [ 0, 4 ], "prob": 1 },
+      { "item": "556", "charges": [ 0, 4 ], "prob": 3 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_50_looted",
     "container-item": "223_ammo_box_50",
-    "items": [ { "item": "223", "charges": [ 0, 10 ], "prob": 11 }, { "item": "556", "charges": [ 0, 10 ], "prob": 8 } ]
+    "items": [
+      { "item": "223", "charges": [ 0, 10 ], "prob": 11 },
+      { "item": "223_steel", "charges": [ 0, 10 ], "prob": 3 },
+      { "item": "556", "charges": [ 0, 10 ], "prob": 8 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_200_looted",
     "container-item": "223_ammo_box_200",
-    "items": [ { "item": "223", "charges": [ 0, 10 ], "prob": 42 }, { "item": "556", "charges": [ 0, 10 ], "prob": 25 } ]
+    "items": [
+      { "item": "223", "charges": [ 0, 10 ], "prob": 42 },
+      { "item": "223_steel", "charges": [ 0, 10 ], "prob": 10 },
+      { "item": "556", "charges": [ 0, 10 ], "prob": 25 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_223_500_looted",
     "container-item": { "item": "box_small", "variant": "223_ammo_box_500" },
-    "items": [ { "item": "223", "charges": [ 0, 15 ], "prob": 10 }, { "item": "556", "charges": [ 0, 15 ], "prob": 9 } ]
+    "items": [
+      { "item": "223", "charges": [ 0, 15 ], "prob": 10 },
+      { "item": "223_steel", "charges": [ 0, 15 ], "prob": 2 },
+      { "item": "556", "charges": [ 0, 15 ], "prob": 9 }
+    ]
   },
   {
     "type": "item_group",
@@ -2011,7 +2127,8 @@
     "items": [
       { "item": "45_jhp", "charges": [ 0, 10 ], "prob": 35 },
       { "item": "45_super", "charges": [ 0, 10 ], "prob": 5 },
-      { "item": "45_acp", "charges": [ 0, 10 ], "prob": 42 }
+      { "item": "45_acp", "charges": [ 0, 10 ], "prob": 42 },
+      { "item": "45_acp_steel", "charges": [ 0, 10 ], "prob": 10 }
     ]
   },
   {
@@ -2022,7 +2139,8 @@
     "items": [
       { "item": "45_jhp", "charges": [ 0, 15 ], "prob": 18 },
       { "item": "45_super", "charges": [ 0, 15 ], "prob": 13 },
-      { "item": "45_acp", "charges": [ 0, 15 ], "prob": 44 }
+      { "item": "45_acp", "charges": [ 0, 15 ], "prob": 44 },
+      { "item": "45_acp_steel", "charges": [ 0, 15 ], "prob": 11 }
     ]
   },
   {
@@ -2033,7 +2151,8 @@
     "items": [
       { "item": "45_jhp", "charges": [ 0, 20 ], "prob": 27 },
       { "item": "45_super", "charges": [ 0, 20 ], "prob": 8 },
-      { "item": "45_acp", "charges": [ 0, 20 ], "prob": 14 }
+      { "item": "45_acp", "charges": [ 0, 20 ], "prob": 14 },
+      { "item": "45_acp_steel", "charges": [ 0, 20 ], "prob": 4 }
     ]
   },
   {
@@ -2061,7 +2180,8 @@
     "items": [
       { "item": "380_JHP", "charges": [ 0, 10 ], "prob": 37 },
       { "item": "380_p", "charges": [ 0, 10 ], "prob": 1 },
-      { "item": "380_FMJ", "charges": [ 0, 10 ], "prob": 41 }
+      { "item": "380_FMJ", "charges": [ 0, 10 ], "prob": 41 },
+      { "item": "380_FMJ_steel", "charges": [ 0, 10 ], "prob": 10 }
     ]
   },
   {
@@ -2072,7 +2192,8 @@
     "items": [
       { "item": "380_JHP", "charges": [ 0, 25 ], "prob": 47 },
       { "item": "380_p", "charges": [ 0, 25 ], "prob": 5 },
-      { "item": "380_FMJ", "charges": [ 0, 25 ], "prob": 78 }
+      { "item": "380_FMJ", "charges": [ 0, 25 ], "prob": 78 },
+      { "item": "380_FMJ_steel", "charges": [ 0, 25 ], "prob": 20 }
     ]
   },
   {
@@ -2097,14 +2218,22 @@
     "subtype": "distribution",
     "id": "boxed_40_50_looted",
     "container-item": "40_ammo_box_50",
-    "items": [ { "item": "40sw", "charges": [ 0, 10 ], "prob": 5 }, { "item": "40fmj", "charges": [ 0, 10 ], "prob": 8 } ]
+    "items": [
+      { "item": "40sw", "charges": [ 0, 10 ], "prob": 5 },
+      { "item": "40fmj", "charges": [ 0, 10 ], "prob": 8 },
+      { "item": "40fmj_steel", "charges": [ 0, 10 ], "prob": 2 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_40_500_looted",
     "container-item": "40_ammo_box_500",
-    "items": [ { "item": "40sw", "charges": [ 0, 25 ] }, { "item": "40fmj", "charges": [ 0, 25 ] } ]
+    "items": [
+      { "item": "40sw", "charges": [ 0, 25 ] },
+      { "item": "40fmj", "charges": [ 0, 25 ] },
+      { "item": "40fmj_steel", "charges": [ 0, 25 ], "prob": 25 }
+    ]
   },
   {
     "type": "item_group",
@@ -2121,21 +2250,29 @@
     "subtype": "distribution",
     "id": "boxed_762_20_looted",
     "container-item": "762_ammo_box_20",
-    "items": [ { "item": "762_m87", "charges": [ 0, 4 ], "prob": 91 }, { "item": "762_jhp", "charges": [ 0, 4 ], "prob": 11 } ]
+    "items": [
+      { "item": "762_m87", "charges": [ 0, 4 ], "prob": 91 },
+      { "item": "762_m87_steel", "charges": [ 0, 4 ], "prob": 46 },
+      { "item": "762_jhp", "charges": [ 0, 4 ], "prob": 11 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_762_50_looted",
     "container-item": "762_ammo_box_50",
-    "items": [ { "item": "762_m87", "charges": [ 0, 10 ], "prob": 85 }, { "item": "762_jhp", "charges": [ 0, 10 ], "prob": 23 } ]
+    "items": [
+      { "item": "762_m87", "charges": [ 0, 10 ], "prob": 85 },
+      { "item": "762_m87_steel", "charges": [ 0, 10 ], "prob": 42 },
+      { "item": "762_jhp", "charges": [ 0, 10 ], "prob": 23 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_762_500_looted",
     "container-item": "762_ammo_box_500",
-    "items": [ { "item": "762_m87", "charges": [ 0, 25 ] } ]
+    "items": [ { "item": "762_m87", "charges": [ 0, 25 ] }, { "item": "762_m87_steel", "charges": [ 0, 25 ], "prob": 50 } ]
   },
   {
     "type": "item_group",
@@ -2241,21 +2378,33 @@
     "subtype": "distribution",
     "id": "boxed_308_20_looted",
     "container-item": "308_ammo_box_20",
-    "items": [ { "item": "308", "charges": [ 0, 4 ], "prob": 83 }, { "item": "762_51", "charges": [ 0, 4 ], "prob": 24 } ]
+    "items": [
+      { "item": "308", "charges": [ 0, 4 ], "prob": 83 },
+      { "item": "308_steel", "charges": [ 0, 4 ], "prob": 21 },
+      { "item": "762_51", "charges": [ 0, 4 ], "prob": 24 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_308_100_looted",
     "container-item": "308_ammo_box_100",
-    "items": [ { "item": "308", "charges": [ 0, 10 ], "prob": 7 }, { "item": "762_51", "charges": [ 0, 10 ], "prob": 2 } ]
+    "items": [
+      { "item": "308", "charges": [ 0, 10 ], "prob": 7 },
+      { "item": "308_steel", "charges": [ 0, 10 ], "prob": 2 },
+      { "item": "762_51", "charges": [ 0, 10 ], "prob": 2 }
+    ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_308_200_looted",
     "container-item": "ammunition_can_30",
-    "items": [ { "item": "308", "charges": [ 0, 20 ], "prob": 22 }, { "item": "762_51", "charges": [ 0, 20 ], "prob": 7 } ]
+    "items": [
+      { "item": "308", "charges": [ 0, 20 ], "prob": 22 },
+      { "item": "308_steel", "charges": [ 0, 20 ], "prob": 6 },
+      { "item": "762_51", "charges": [ 0, 20 ], "prob": 7 }
+    ]
   },
   {
     "type": "item_group",
@@ -2286,7 +2435,8 @@
     "items": [
       { "item": "38_special", "charges": [ 0, 10 ], "prob": 61 },
       { "item": "38_special_p", "charges": [ 0, 10 ], "prob": 11 },
-      { "item": "38_fmj", "charges": [ 0, 10 ], "prob": 26 }
+      { "item": "38_fmj", "charges": [ 0, 10 ], "prob": 26 },
+      { "item": "38_fmj_steel", "charges": [ 0, 10 ], "prob": 6 }
     ]
   },
   {
@@ -2307,7 +2457,8 @@
     "items": [
       { "item": "38_special", "charges": [ 0, 25 ], "prob": 17 },
       { "item": "38_special_p", "charges": [ 0, 25 ], "prob": 6 },
-      { "item": "38_fmj", "charges": [ 0, 25 ], "prob": 2 }
+      { "item": "38_fmj", "charges": [ 0, 25 ], "prob": 2 },
+      { "item": "38_fmj_steel", "charges": [ 0, 25 ], "prob": 1 }
     ]
   },
   {
@@ -2404,14 +2555,18 @@
     "subtype": "distribution",
     "id": "boxed_762R_20_looted",
     "container-item": { "item": "3006_ammo_box_20", "variant": "762R_ammo_box_20" },
-    "items": [ { "item": "762_54R", "charges": [ 0, 4 ] } ]
+    "items": [ { "item": "762_54R", "charges": [ 0, 4 ] }, { "item": "762_54R_steel", "charges": [ 0, 4 ], "prob": 50 } ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "boxed_762R_200_looted",
     "container-item": { "item": "762_ammo_box_500", "variant": "762R_ammo_box_200" },
-    "items": [ { "group": "boxed_762R_20_looted", "count": [ 0, 1 ] }, { "item": "762_54R", "charges": [ 0, 12 ] } ]
+    "items": [
+      { "group": "boxed_762R_20_looted", "count": [ 0, 1 ] },
+      { "item": "762_54R", "charges": [ 0, 12 ] },
+      { "item": "762_54R_steel", "charges": [ 0, 12 ], "prob": 50 }
+    ]
   },
   {
     "type": "item_group",
@@ -2557,7 +2712,8 @@
     "container-item": "30carbine_ammo_box_50",
     "items": [
       { "item": "30carbine_jsp", "charges": [ 0, 10 ], "prob": 21 },
-      { "item": "30carbine", "charges": [ 0, 10 ], "prob": 79 }
+      { "item": "30carbine", "charges": [ 0, 10 ], "prob": 79 },
+      { "item": "30carbine_steel", "charges": [ 0, 10 ], "prob": 20 }
     ]
   },
   {
@@ -2638,7 +2794,11 @@
     "subtype": "distribution",
     "id": "boxed_545_looted",
     "container-item": { "item": "44_ammo_box_20", "variant": "545_ammo_box_20" },
-    "items": [ { "item": "545", "charges": [ 0, 4 ], "prob": 38 }, { "item": "545_ap", "charges": [ 0, 4 ], "prob": 1 } ]
+    "items": [
+      { "item": "545", "charges": [ 0, 4 ], "prob": 38 },
+      { "item": "545_steel", "charges": [ 0, 4 ], "prob": 19 },
+      { "item": "545_ap", "charges": [ 0, 4 ], "prob": 1 }
+    ]
   },
   {
     "type": "item_group",

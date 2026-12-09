@@ -1163,5 +1163,116 @@
     ],
     "damage_reduction": { "all": 20 },
     "variants": [ { "symbols": "H", "symbols_broken": "#" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_heavy_lathe",
+    "name": { "str": "power lathe" },
+    "looks_like": "f_heavy_lathe",
+    "color": "cyan_red",
+    "categories": [ "utility" ],
+    "description": "An industrial engine lathe with a gap bed, a quick-change gearbox and a 2 horsepower motor, for turning, boring and threading metal parts.  Plugged in and ready to go.",
+    "damage_modifier": 10,
+    "damage_reduction": { "all": 30 },
+    "durability": 80,
+    "flags": [ "OBSTACLE", "APPLIANCE" ],
+    "pseudo_tools": [ { "id": "heavy_lathe_tool" } ],
+    "item": "heavy_lathe",
+    "breaks_into": [
+      { "item": "cable", "charges": [ 0, 4 ] },
+      { "item": "scrap", "count": [ 12, 20 ] },
+      { "item": "ch_steel_chunk", "count": [ 2, 4 ] },
+      { "item": "ch_steel_lump", "count": [ 1, 2 ] }
+    ],
+    "variants": [ { "symbols": "4", "symbols_broken": "#" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_mini_lathe",
+    "name": { "str": "benchtop lathe" },
+    "looks_like": "f_heavy_lathe",
+    "color": "light_cyan",
+    "categories": [ "utility" ],
+    "description": "A small hobbyist's metal lathe with a variable-speed motor.  It's slow and flexes under heavy cuts, but it can turn anything small enough to fit between its centers.  Plugged in and ready to go.",
+    "damage_modifier": 10,
+    "damage_reduction": { "all": 30 },
+    "durability": 80,
+    "flags": [ "OBSTACLE", "APPLIANCE" ],
+    "pseudo_tools": [ { "id": "mini_lathe_tool" } ],
+    "item": "mini_lathe",
+    "breaks_into": [
+      { "item": "cable", "charges": [ 0, 2 ] },
+      { "item": "scrap", "count": [ 4, 8 ] },
+      { "item": "mc_steel_chunk", "count": [ 1, 2 ] },
+      { "item": "e_scrap", "count": [ 0, 1 ] }
+    ],
+    "variants": [ { "symbols": "4", "symbols_broken": "#" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_mini_mill",
+    "name": { "str": "benchtop mill" },
+    "looks_like": "f_drill_press",
+    "color": "light_cyan",
+    "categories": [ "utility" ],
+    "description": "A small hobbyist's vertical milling machine with a tilting head and a short cross-slide table.  It can cut slots, pockets and flats in small steel parts, slowly.  Plugged in and ready to go.",
+    "damage_modifier": 10,
+    "damage_reduction": { "all": 30 },
+    "durability": 80,
+    "flags": [ "OBSTACLE", "APPLIANCE" ],
+    "pseudo_tools": [ { "id": "mini_mill_tool" } ],
+    "item": "mini_mill",
+    "breaks_into": [
+      { "item": "cable", "charges": [ 0, 2 ] },
+      { "item": "scrap", "count": [ 4, 8 ] },
+      { "item": "mc_steel_chunk", "count": [ 1, 3 ] },
+      { "item": "e_scrap", "count": [ 0, 1 ] }
+    ],
+    "variants": [ { "symbols": "5", "symbols_broken": "#" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_knee_mill",
+    "name": { "str": "knee mill" },
+    "looks_like": "f_knee_mill",
+    "color": "cyan_red",
+    "categories": [ "utility" ],
+    "description": "A full-size knee-type vertical milling machine with a ram-mounted head and a long power-fed table, the workhorse of machine shops everywhere.  Plugged in and ready to go.",
+    "damage_modifier": 10,
+    "damage_reduction": { "all": 30 },
+    "durability": 80,
+    "flags": [ "OBSTACLE", "APPLIANCE" ],
+    "pseudo_tools": [ { "id": "knee_mill_tool" } ],
+    "item": "knee_mill",
+    "breaks_into": [
+      { "item": "cable", "charges": [ 0, 4 ] },
+      { "item": "scrap", "count": [ 16, 24 ] },
+      { "item": "ch_steel_chunk", "count": [ 3, 6 ] },
+      { "item": "ch_steel_lump", "count": [ 2, 3 ] }
+    ],
+    "variants": [ { "symbols": "5", "symbols_broken": "#" } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "ap_scrap_baler",
+    "name": { "str": "scrap baler" },
+    "looks_like": "t_recycler",
+    "color": "green",
+    "categories": [ "utility" ],
+    "description": "A vertical hydraulic baler that crushes cans and other bulky scrap into dense bales.  It weighs more than a car, and its 10 horsepower motor needs a serious power supply.  Plugged in and ready to go.",
+    "damage_modifier": 10,
+    "damage_reduction": { "all": 30 },
+    "durability": 80,
+    "flags": [ "OBSTACLE", "APPLIANCE" ],
+    "pseudo_tools": [ { "id": "scrap_baler_tool" } ],
+    "item": "scrap_baler",
+    "breaks_into": [
+      { "item": "cable", "charges": [ 0, 6 ] },
+      { "item": "scrap", "count": [ 30, 50 ] },
+      { "item": "steel_plate", "count": [ 4, 8 ] },
+      { "item": "mc_steel_lump", "count": [ 2, 4 ] },
+      { "item": "pipe", "count": [ 2, 6 ] }
+    ],
+    "variants": [ { "symbols": "&", "symbols_broken": "#" } ]
   }
 ]
