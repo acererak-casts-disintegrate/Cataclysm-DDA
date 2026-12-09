@@ -114,13 +114,21 @@ static const material_id material_steel( "steel" );
 
 static const morale_type morale_arcana_bloodseeker( "morale_arcana_bloodseeker" );
 
+static const recipe_id recipe_afs_coil_canister_frag( "afs_coil_canister_frag" );
+static const recipe_id recipe_afs_coil_canister_frag_machined( "afs_coil_canister_frag_machined" );
 static const recipe_id recipe_afs_coil_canister_frag_metal_printed(
     "afs_coil_canister_frag_metal_printed" );
+static const recipe_id recipe_afs_coil_canister_he( "afs_coil_canister_he" );
+static const recipe_id recipe_afs_coil_canister_he_machined( "afs_coil_canister_he_machined" );
 static const recipe_id recipe_afs_coil_canister_he_metal_printed(
     "afs_coil_canister_he_metal_printed" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug( "arcana_sanctified_coiler_slug" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug_metal_printed(
     "arcana_sanctified_coiler_slug_metal_printed" );
+static const recipe_id recipe_magiclysm_pyromantic_coiler_slug(
+    "magiclysm_pyromantic_coiler_slug" );
+static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_machined(
+    "magiclysm_pyromantic_coiler_slug_machined" );
 static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_metal_printed(
     "magiclysm_pyromantic_coiler_slug_metal_printed" );
 
@@ -566,7 +574,11 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
 {
     if( !itype_afs_coil_canister_he.is_valid() ) {
         CHECK_FALSE( itype_afs_coil_canister_frag.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_he.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_he_machined.is_valid() );
         CHECK_FALSE( recipe_afs_coil_canister_he_metal_printed.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_frag.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_frag_machined.is_valid() );
         CHECK_FALSE( recipe_afs_coil_canister_frag_metal_printed.is_valid() );
         return;
     }
@@ -594,7 +606,12 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
                             pocket_type::MAGAZINE ).success() );
     }
 
-    // Recipes exist strictly when 3D Printing is also active
+    // Forged-from-scratch and machined-from-solid-slug recipes always load with Aftershock,
+    // while the 3D-printed metal shell recipes exist strictly when 3D Printing is also active
+    CHECK( recipe_afs_coil_canister_he.is_valid() );
+    CHECK( recipe_afs_coil_canister_he_machined.is_valid() );
+    CHECK( recipe_afs_coil_canister_frag.is_valid() );
+    CHECK( recipe_afs_coil_canister_frag_machined.is_valid() );
     CHECK( recipe_afs_coil_canister_he_metal_printed.is_valid() ==
            itype_3d_printer_advanced.is_valid() );
     CHECK( recipe_afs_coil_canister_frag_metal_printed.is_valid() ==
@@ -706,7 +723,9 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
 TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][magiclysm]" )
 {
     if( !itype_magiclysm_pyromantic_coiler_slug.is_valid() ) {
-        // Multi-mod interaction folder aftershock,3d_printing must not load without all required mods
+        // Both aftershock and multi-mod aftershock,3d_printing recipes must stay unloaded
+        CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug.is_valid() );
+        CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_machined.is_valid() );
         CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() );
         return;
     }
@@ -723,7 +742,10 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
     CHECK( drum.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 12 ),
                         pocket_type::MAGAZINE ).success() );
 
-    // 3D-printed recipe loads strictly when Magiclysm + Aftershock + 3D Printing are all active
+    // Forged-from-scratch and machined-from-solid-slug recipes load whenever Magiclysm +
+    // Aftershock are active, while the 3D-printed recipe loads strictly with 3D Printing too
+    CHECK( recipe_magiclysm_pyromantic_coiler_slug.is_valid() );
+    CHECK( recipe_magiclysm_pyromantic_coiler_slug_machined.is_valid() );
     CHECK( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() ==
            itype_3d_printer_advanced.is_valid() );
 
