@@ -1,0 +1,72 @@
+[
+  {
+    "id": "afs_coilgun_targeting_screen",
+    "copy-from": "afs_coilgun_targeting_screen",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_overdrive",
+    "copy-from": "afs_coil_overdrive",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_regulator",
+    "copy-from": "afs_coil_regulator",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_pulse_shaper",
+    "copy-from": "afs_coil_pulse_shaper",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_power_selector",
+    "copy-from": "afs_coil_power_selector",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_power_selector_boost",
+    "copy-from": "afs_coil_power_selector_boost",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_heatsink",
+    "copy-from": "afs_coil_heatsink",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_phase_sleeve",
+    "copy-from": "afs_coil_phase_sleeve",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_liquid_loop",
+    "copy-from": "afs_coil_liquid_loop",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  },
+  {
+    "id": "afs_coil_feed_assist",
+    "copy-from": "afs_coil_feed_assist",
+    "type": "ITEM",
+    "subtypes": [ "GUNMOD" ],
+    "extend": { "mod_targets": [ "arcana_bloodseeker_pdw" ] }
+  }
+]

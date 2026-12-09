@@ -22490,6 +22490,12 @@ msgstr "The clear work of a lunatic, the arcana volume of the Rebuilding Civilis
 msgid "A band of steel worn over the knuckles, etched with strange markings.  Salvaged from a CBM.  When used as an unarmed weapon, it can give your strikes the ability to send victims flying, with amplified damage and armor penetration.  Its impacts have a chance of letting loose a blinding flashbang effect, making this weapon a double-edged sword without protection."
 msgstr "A band of steel worn over the knuckles, etched with strange markings.  Salvaged from a CBM.  When used as an unarmed weapon, it can give your strikes the ability to send victims flying, with amplified damage and armour penetration.  Its impacts have a chance of letting loose a blinding flashbang effect, making this weapon a double-edged sword without protection."
 
+msgid "Bound shards from Beyond the Veil steer each projectile mid-flight, sharply reducing dispersion, hunting armor gaps, and swerving clear of allies."
+msgstr "Bound shards from Beyond the Veil steer each projectile mid-flight, sharply reducing dispersion, hunting armour gaps, and swerving clear of allies."
+
+msgid "A smart coilgun PDW rebuilt around a silver-inlaid Sanguine summoning aperture in place of its salvaged muzzle coils.  Powered by heavy draw from a UPS and catalyzed by the coils' own waste heat, the aperture drags a fleeting shard from Beyond the Veil into every nail as it clears the barrel.  The bound entity steers the projectile mid-flight and feeds on its target's warmth, keeping the weapon eerily cold while dragging a steady chill of wrongness through whoever pulls the trigger.  The name is a deliberate inaccuracy kept for intimidation: the shards will hunt anything the wielder marks, blood or not."
+msgstr "A smart coilgun PDW rebuilt around a silver-inlaid Sanguine summoning aperture in place of its salvaged muzzle coils.  Powered by heavy draw from a UPS and catalysed by the coils' own waste heat, the aperture drags a fleeting shard from Beyond the Veil into every nail as it clears the barrel.  The bound entity steers the projectile mid-flight and feeds on its target's warmth, keeping the weapon eerily cold while dragging a steady chill of wrongness through whoever pulls the trigger.  The name is a deliberate inaccuracy kept for intimidation: the shards will hunt anything the wielder marks, blood or not."
+
 msgid "A strange vapor emanates from the moruboru."
 msgstr "A strange vapour emanates from the moruboru."
 
