@@ -471,9 +471,9 @@
     "color": "cyan_red",
     "name": { "str": "disconnected knee mill" },
     "material": [ "steel" ],
-    "//": "Based off Bridgeport Series I knee mill: 875 kg net, 2 HP continuous motor",
+    "//": "Based off Bridgeport Series I knee mill: 875 kg net, 2 HP continuous motor.  Volume capped at the 1000 L item maximum",
     "longest_side": "221 cm",
-    "volume": "1500 L",
+    "volume": "1000 L",
     "weight": "875 kg"
   },
   {
@@ -485,9 +485,9 @@
     "color": "green",
     "name": { "str": "disconnected scrap baler" },
     "material": [ "steel" ],
-    "//": "Based off Waste Care 60-1048 60-inch vertical baler: 2,268 kg, 10 HP (7.5 kW), 28 t platen force",
+    "//": "Based off Waste Care 60-1048 60-inch vertical baler: 2,268 kg, 10 HP (7.5 kW), 28 t platen force.  Volume capped at the 1000 L item maximum",
     "longest_side": "350 cm",
-    "volume": "3000 L",
+    "volume": "1000 L",
     "weight": "2268 kg"
   }
 ]

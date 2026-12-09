@@ -3,7 +3,7 @@
     "id": "brass_bar_stock",
     "type": "ITEM",
     "category": "spare_parts",
-    "name": { "str": "brass bar stock", "str_pl": "brass bar stocks" },
+    "name": { "str_sp": "brass bar stock" },
     "description": "A short length of round brass bar, cast from scrap and ready to be turned on a lathe.",
     "//": "20 mm diameter x 56 mm: 17.6 ml of brass at 8.53 g/ml.",
     "weight": "150 g",
