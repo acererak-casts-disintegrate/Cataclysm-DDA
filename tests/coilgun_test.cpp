@@ -28,6 +28,7 @@
 #include "pocket_type.h"
 #include "point.h"
 #include "recipe.h"
+#include "requirements.h"
 #include "ret_val.h"
 #include "type_id.h"
 #include "units.h"
@@ -101,7 +102,9 @@ static const itype_id itype_coilgun( "coilgun" );
 static const itype_id itype_combatnail( "combatnail" );
 static const itype_id itype_debug_backpack( "debug_backpack" );
 static const itype_id itype_essence_blood( "essence_blood" );
+static const itype_id itype_heavy_lathe_tool( "heavy_lathe_tool" );
 static const itype_id itype_heavy_plus_battery_cell( "heavy_plus_battery_cell" );
+static const itype_id itype_knee_mill_tool( "knee_mill_tool" );
 static const itype_id itype_magiclysm_pyromantic_coiler_slug(
     "magiclysm_pyromantic_coiler_slug" );
 static const itype_id itype_manual_shrike( "manual_shrike" );
@@ -109,6 +112,8 @@ static const itype_id itype_nail( "nail" );
 static const itype_id itype_nailmag( "nailmag" );
 static const itype_id itype_reloaded_shot_00_arcana( "reloaded_shot_00_arcana" );
 static const itype_id itype_shotcanister_bearing( "shotcanister_bearing" );
+static const itype_id itype_steel_swarf( "steel_swarf" );
+static const itype_id itype_swage( "swage" );
 
 static const material_id material_steel( "steel" );
 
@@ -118,19 +123,29 @@ static const recipe_id recipe_afs_coil_canister_frag( "afs_coil_canister_frag" )
 static const recipe_id recipe_afs_coil_canister_frag_machined( "afs_coil_canister_frag_machined" );
 static const recipe_id recipe_afs_coil_canister_frag_metal_printed(
     "afs_coil_canister_frag_metal_printed" );
+static const recipe_id recipe_afs_coil_canister_frag_turned( "afs_coil_canister_frag_turned" );
 static const recipe_id recipe_afs_coil_canister_he( "afs_coil_canister_he" );
 static const recipe_id recipe_afs_coil_canister_he_machined( "afs_coil_canister_he_machined" );
 static const recipe_id recipe_afs_coil_canister_he_metal_printed(
     "afs_coil_canister_he_metal_printed" );
+static const recipe_id recipe_afs_coil_canister_he_turned( "afs_coil_canister_he_turned" );
+static const recipe_id recipe_afs_coil_canister_slug( "afs_coil_canister_slug" );
+static const recipe_id recipe_afs_coil_canister_slug_turned( "afs_coil_canister_slug_turned" );
+static const recipe_id recipe_afs_coil_dart_improvised( "afs_coil_dart_improvised" );
+static const recipe_id recipe_afs_coil_dart_improvised_turned( "afs_coil_dart_improvised_turned" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug( "arcana_sanctified_coiler_slug" );
 static const recipe_id recipe_arcana_sanctified_coiler_slug_metal_printed(
     "arcana_sanctified_coiler_slug_metal_printed" );
+static const recipe_id recipe_arcana_sanctified_coiler_slug_turned(
+    "arcana_sanctified_coiler_slug_turned" );
 static const recipe_id recipe_magiclysm_pyromantic_coiler_slug(
     "magiclysm_pyromantic_coiler_slug" );
 static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_machined(
     "magiclysm_pyromantic_coiler_slug_machined" );
 static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_metal_printed(
     "magiclysm_pyromantic_coiler_slug_metal_printed" );
+static const recipe_id recipe_magiclysm_pyromantic_coiler_slug_turned(
+    "magiclysm_pyromantic_coiler_slug_turned" );
 
 static const skill_id skill_gun( "gun" );
 static const skill_id skill_shotgun( "shotgun" );
@@ -159,6 +174,29 @@ static void fire_reliable_shot( avatar &shooter, map &here, const tripoint_bub_m
         }
     }
     FAIL( "Gun failed to fire after clearing faults and heat across 10 attempts" );
+}
+
+// Whether any alternative of any tool group of the recipe is the given tool
+static bool recipe_uses_tool( const recipe_id &rec, const itype_id &tool )
+{
+    for( const std::vector<tool_comp> &group : rec->simple_requirements().get_tools() ) {
+        for( const tool_comp &comp : group ) {
+            if( comp.type == tool ) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// A lathe-turned recipe runs on the lathe, not the swage, and leaves steel swarf behind
+static void check_turned( const recipe_id &rec )
+{
+    CAPTURE( rec.str() );
+    REQUIRE( rec.is_valid() );
+    CHECK( recipe_uses_tool( rec, itype_heavy_lathe_tool ) );
+    CHECK_FALSE( recipe_uses_tool( rec, itype_swage ) );
+    CHECK( rec->get_byproducts().count( itype_steel_swarf ) );
 }
 
 TEST_CASE( "core_coilgun_matches_design", "[gun][coilgun]" )
@@ -403,6 +441,7 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
         // Multi-mod interaction folder aftershock,3d_printing must not load without all required mods
         CHECK_FALSE( recipe_arcana_sanctified_coiler_slug.is_valid() );
         CHECK_FALSE( recipe_arcana_sanctified_coiler_slug_metal_printed.is_valid() );
+        CHECK_FALSE( recipe_arcana_sanctified_coiler_slug_turned.is_valid() );
         return;
     }
 
@@ -430,6 +469,8 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
     CHECK( recipe_arcana_sanctified_coiler_slug.is_valid() );
     CHECK( recipe_arcana_sanctified_coiler_slug_metal_printed.is_valid() ==
            itype_3d_printer_advanced.is_valid() );
+    // The lathe-turned core still needs the crucible for the silver jacket
+    check_turned( recipe_arcana_sanctified_coiler_slug_turned );
 
     auto equip_scattercoiler = []( avatar & shooter ) {
         clear_map();
@@ -580,6 +621,8 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
         CHECK_FALSE( recipe_afs_coil_canister_frag.is_valid() );
         CHECK_FALSE( recipe_afs_coil_canister_frag_machined.is_valid() );
         CHECK_FALSE( recipe_afs_coil_canister_frag_metal_printed.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_he_turned.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_canister_frag_turned.is_valid() );
         return;
     }
 
@@ -616,6 +659,12 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
            itype_3d_printer_advanced.is_valid() );
     CHECK( recipe_afs_coil_canister_frag_metal_printed.is_valid() ==
            itype_3d_printer_advanced.is_valid() );
+    // Lathe-turned versions always load with Aftershock; the fragmentation shell's
+    // longitudinal score lines need a mill as well
+    check_turned( recipe_afs_coil_canister_he_turned );
+    check_turned( recipe_afs_coil_canister_frag_turned );
+    CHECK( recipe_uses_tool( recipe_afs_coil_canister_frag_turned, itype_knee_mill_tool ) );
+    CHECK_FALSE( recipe_uses_tool( recipe_afs_coil_canister_he_turned, itype_knee_mill_tool ) );
 
     // Rare military loot spawns
     CHECK( item_group::group_contains_item( item_group_ammo_milspec, itype_afs_coil_canister_he ) );
@@ -727,6 +776,7 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
         CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug.is_valid() );
         CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_machined.is_valid() );
         CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() );
+        CHECK_FALSE( recipe_magiclysm_pyromantic_coiler_slug_turned.is_valid() );
         return;
     }
 
@@ -748,6 +798,7 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
     CHECK( recipe_magiclysm_pyromantic_coiler_slug_machined.is_valid() );
     CHECK( recipe_magiclysm_pyromantic_coiler_slug_metal_printed.is_valid() ==
            itype_3d_printer_advanced.is_valid() );
+    check_turned( recipe_magiclysm_pyromantic_coiler_slug_turned );
 
     // Rare Magiclysm loot spawns
     CHECK( item_group::group_contains_item(
@@ -811,3 +862,23 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
     }
 }
 
+TEST_CASE( "aftershock_solid_slugs_and_darts_can_be_turned", "[gun][coilgun][aftershock]" )
+{
+    if( !itype_afs_scattercoiler.is_valid() ) {
+        CHECK_FALSE( recipe_afs_coil_canister_slug_turned.is_valid() );
+        CHECK_FALSE( recipe_afs_coil_dart_improvised_turned.is_valid() );
+        return;
+    }
+    // The forged recipes stay on the forge and swage; the turned ones replace both with a lathe
+    for( const recipe_id &forged : std::vector<recipe_id> {
+    recipe_afs_coil_canister_slug, recipe_afs_coil_dart_improvised
+} ) {
+        CAPTURE( forged.str() );
+        CHECK( recipe_uses_tool( forged, itype_swage ) );
+        CHECK_FALSE( recipe_uses_tool( forged, itype_heavy_lathe_tool ) );
+    }
+    check_turned( recipe_afs_coil_canister_slug_turned );
+    check_turned( recipe_afs_coil_dart_improvised_turned );
+    CHECK( recipe_afs_coil_canister_slug_turned->makes_amount() == 10 );
+    CHECK( recipe_afs_coil_dart_improvised_turned->makes_amount() == 20 );
+}

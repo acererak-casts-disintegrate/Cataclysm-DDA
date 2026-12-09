@@ -11095,6 +11095,9 @@ msgstr "This is a greyish bone meal made from rotten bones."
 msgid "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidizes badly in the crucible; pressing it into briquettes first wastes less."
 msgstr "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidises badly in the crucible; pressing it into briquettes first wastes less."
 
+msgid "Curly turnings, chips and trimmings left over from machining steel.  It can be melted down, but loose swarf oxidizes badly in the crucible; pressing it into briquettes first wastes less."
+msgstr "Curly turnings, chips and trimmings left over from machining steel.  It can be melted down, but loose swarf oxidises badly in the crucible; pressing it into briquettes first wastes less."
+
 msgid "bale of crushed aluminum cans"
 msgid_plural "bales of crushed aluminum cans"
 msgstr[0] "bale of crushed aluminium cans"

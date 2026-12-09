@@ -49,7 +49,9 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_quenching" } ],
     "using": [ [ "lathe_turning", 240 ], [ "milling", 120 ], [ "forging_standard", 3 ] ],
     "qualities": [ { "id": "GRIND", "level": 2 }, { "id": "FILE", "level": 2 } ],
-    "components": [ [ [ "ch_steel_chunk", 3 ] ], [ [ "water", 4 ], [ "water_clean", 4 ] ] ]
+    "//": "The finished set weighs 4 kg; machining it from 5 kg of hardened steel leaves 1 kg of swarf.",
+    "components": [ [ [ "ch_steel_lump", 5 ], [ "ch_steel_chunk", 20 ] ], [ [ "water", 4 ], [ "water_clean", 4 ] ] ],
+    "byproducts": [ [ "steel_swarf", 1000 ] ]
   },
   {
     "type": "recipe",
@@ -1587,7 +1589,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 58 ], [ "steel_case_annealing", 6 ], [ "case_finishing", 6 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1605,7 +1607,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 58 ], [ "steel_case_annealing", 6 ], [ "case_finishing", 6 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1623,7 +1625,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 58 ], [ "steel_case_annealing", 6 ], [ "case_finishing", 6 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1641,7 +1643,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 43 ], [ "steel_case_annealing", 5 ], [ "case_finishing", 5 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 78 ] ]
   },
   {
     "type": "recipe",
@@ -1659,7 +1661,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 58 ], [ "steel_case_annealing", 6 ], [ "case_finishing", 6 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1677,7 +1679,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 29 ], [ "steel_case_annealing", 3 ], [ "case_finishing", 3 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1695,7 +1697,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 35 ], [ "steel_case_annealing", 4 ], [ "case_finishing", 4 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 75 ] ]
   },
   {
     "type": "recipe",
@@ -1713,7 +1715,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 29 ], [ "steel_case_annealing", 3 ], [ "case_finishing", 3 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1731,7 +1733,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 43 ], [ "steel_case_annealing", 5 ], [ "case_finishing", 5 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 78 ] ]
   },
   {
     "type": "recipe",
@@ -1749,7 +1751,7 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 29 ], [ "steel_case_annealing", 3 ], [ "case_finishing", 3 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 76 ] ]
   },
   {
     "type": "recipe",
@@ -1767,6 +1769,6 @@
     "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
     "using": [ [ "case_drawing", 1 ], [ "lathe_turning", 25 ], [ "steel_case_annealing", 3 ], [ "case_finishing", 3 ] ],
     "components": [ [ [ "sheet_metal_small", 1 ] ], [ [ "wax", 1 ] ] ],
-    "byproducts": [ [ "scrap", 1 ] ]
+    "byproducts": [ [ "steel_swarf", 75 ] ]
   }
 ]

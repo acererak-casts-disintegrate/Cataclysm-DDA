@@ -24,6 +24,7 @@
     "name": { "str": "ferromagnetic coilgun slug" },
     "description": "A solid steel slug sized for a scattercoiler's wide bore.  It flies further and straighter than a canister of shot, and holds together against armor that shot pellets would scatter off, though a full load of shot does more harm up close.  It can often be dug out of a target and fired again.",
     "looks_like": "shotcanister_scrap",
+    "//": "Scattercoilers are 20 mm calibre, so a 50 g solid steel slug is 20.3 mm long.",
     "weight": "50 g",
     "volume": "250 ml",
     "count": 10,
