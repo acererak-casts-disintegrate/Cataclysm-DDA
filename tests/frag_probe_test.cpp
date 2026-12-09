@@ -85,62 +85,57 @@ static void run_probe( const std::vector<probe_variant> &variants,
     }
 }
 
-// Measurement only (hidden tag): the fragmentation coiler slug as it stands, the proposed
-// rebalance (power 60 -> 16, same casing), and core references.  Writes /tmp/frag_probe.tsv.
+// Measurement only (hidden tag): the fragmentation and high explosive coiler slugs as loaded,
+// with blast-only versions, and core references.  Writes /tmp/frag_probe.tsv.
 TEST_CASE( "frag_coiler_slug_damage_probe", "[.][frag_probe]" )
 {
     if( !ammo_effect_AFS_COILER_FRAG.is_valid() ) {
         return;
     }
-    std::vector<probe_variant> variants;
-    const explosion_data frag_now = ammo_effect_AFS_COILER_FRAG->aoe_explosion_data;
-    variants.push_back( { "frag_current", frag_now } );
-    explosion_data frag_new = frag_now;
-    frag_new.power = 16.0f;
-    variants.push_back( { "frag_proposed", frag_new } );
-    explosion_data blast_now = frag_now;
-    blast_now.shrapnel = shrapnel_data();
-    variants.push_back( { "frag_current_blast_only", blast_now } );
-    explosion_data blast_new = frag_new;
-    blast_new.shrapnel = shrapnel_data();
-    variants.push_back( { "frag_proposed_blast_only", blast_new } );
-    variants.push_back( { "core_20x66_frag", ammo_effect_FRAG_20x66->aoe_explosion_data } );
-    variants.push_back( { "he_coiler_current", ammo_effect_AFS_COILER_HE->aoe_explosion_data } );
+    const explosion_data frag = ammo_effect_AFS_COILER_FRAG->aoe_explosion_data;
+    const explosion_data he = ammo_effect_AFS_COILER_HE->aoe_explosion_data;
+    explosion_data frag_blast = frag;
+    frag_blast.shrapnel = shrapnel_data();
+    explosion_data he_blast = he;
+    he_blast.shrapnel = shrapnel_data();
     explosion_data grenade;
     grenade.power = 240.0f;
     grenade.shrapnel = shrapnel_data( 217, 0.02f );
-    variants.push_back( { "core_frag_grenade", grenade } );
-
+    const std::vector<probe_variant> variants = {
+        { "frag", frag }, { "frag_blast_only", frag_blast }, { "he", he },
+        { "he_blast_only", he_blast }, { "core_20x66_frag", ammo_effect_FRAG_20x66->aoe_explosion_data },
+        { "core_frag_grenade", grenade }
+    };
     run_probe( variants, { { "mon_zombie", 80 }, { "mon_zombie_hulk", 480 } }, 4, 100,
     "/tmp/frag_probe.tsv" );
     CHECK( true );
 }
 
-// Measurement only (hidden tag): high explosive against fragmentation coiler slugs across
-// armour, from none (zombie) to bullet 51 and bash 64 (armoured zombie).  Split in three parts
-// so they can run in parallel; each writes /tmp/he_probe_<part>.tsv.  The natural-fragmentation
-// HE variants are exploratory: the shell's 29 g of steel breaking into 0.5 g fragments, the
-// size core uses for improvised casings.
+// Measurement only (hidden tag): the coiler slugs as loaded and as they were before the
+// rebalance (frag power 60; HE power 135 with no shrapnel), across armour from none (zombie)
+// to bullet 51 and bash 64 (armoured zombie), plus core references.  Split in three parts so
+// they can run in parallel; each writes /tmp/he_probe_<part>.tsv.
 static std::vector<probe_variant> he_probe_variants( int part )
 {
-    const explosion_data frag_now = ammo_effect_AFS_COILER_FRAG->aoe_explosion_data;
-    explosion_data frag_new = frag_now;
-    frag_new.power = 16.0f;
-    const explosion_data he_now = ammo_effect_AFS_COILER_HE->aoe_explosion_data;
-    explosion_data he_scaled = he_now;
-    he_scaled.power = 51.0f;
-    explosion_data he_now_nat = he_now;
-    he_now_nat.shrapnel = shrapnel_data( 29, 0.5f );
-    explosion_data he_scaled_nat = he_scaled;
-    he_scaled_nat.shrapnel = shrapnel_data( 29, 0.5f );
+    const explosion_data frag = ammo_effect_AFS_COILER_FRAG->aoe_explosion_data;
+    const explosion_data he = ammo_effect_AFS_COILER_HE->aoe_explosion_data;
+    explosion_data frag_before = frag;
+    frag_before.power = 60.0f;
+    frag_before.shrapnel = shrapnel_data( 30, 0.08f );
+    explosion_data he_before = he;
+    he_before.power = 135.0f;
+    he_before.shrapnel = shrapnel_data();
+    explosion_data grenade;
+    grenade.power = 240.0f;
+    grenade.shrapnel = shrapnel_data( 217, 0.02f );
     switch( part ) {
         case 1:
-            return { { "frag_current", frag_now }, { "frag_proposed", frag_new } };
+            return { { "frag", frag }, { "frag_pre_rebalance", frag_before } };
         case 2:
-            return { { "he_current", he_now }, { "he_payload_scaled", he_scaled } };
+            return { { "he", he }, { "he_pre_rebalance", he_before } };
         default:
-            return { { "he_current_natural_frag", he_now_nat },
-                { "he_scaled_natural_frag", he_scaled_nat } };
+            return { { "core_20x66_frag", ammo_effect_FRAG_20x66->aoe_explosion_data },
+                { "core_frag_grenade", grenade } };
     }
 }
 

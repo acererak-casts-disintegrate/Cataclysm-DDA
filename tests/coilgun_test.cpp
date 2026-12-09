@@ -641,7 +641,7 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
         CHECK( scatter.put_in( item( slug_id, calendar::turn, 4 ),
                                pocket_type::MAGAZINE ).success() );
         const damage_instance di = scatter.gun_damage( slug_id );
-        CHECK( di.type_damage( damage_bullet ) == Approx( 21.0f ) );
+        CHECK( di.type_damage( damage_bullet ) == Approx( 20.0f ) );
         CHECK( di.type_arpen( damage_bullet ) == Approx( 0.0f ) );
 
         item drum( itype_afs_scattercoiler_drum );
@@ -698,27 +698,37 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
     map &here = get_map();
     avatar &shooter = get_avatar();
 
-    // HE slug: focused blast hits struck and adjacent targets, falls off completely by tile 4
+    // HE slug: its unscored shell breaks into a few dozen heavy splinters that keep their force
+    // through armour.  One slug takes at least an armoured zombie's normal health (bullet 51,
+    // bash 64), while the frag slug's small splinters do less to the same armour.  Neighbours
+    // are not checked: so few splinters leave the struck tile that one may be missed entirely.
+    // Targets get high HP so on-kill mod EOCs are not triggered.
+    constexpr int armoured_hp = 100000;
     equip_with_slug( shooter, itype_afs_coil_canister_he );
     const tripoint_bub_ms he_target = shooter.pos_bub() + tripoint_rel_ms( 2, 0, 0 );
-    monster &he_hit = spawn_test_monster( "mon_zombie_hulk", he_target );
-    monster &he_adj = spawn_test_monster( "mon_zombie_hulk", he_target + tripoint_rel_ms( 0, 1, 0 ) );
-    monster &he_far = spawn_test_monster( "mon_zombie_hulk", he_target + tripoint_rel_ms( 4, 0, 0 ) );
-    const int he_hit_before = he_hit.get_hp();
-    const int he_adj_before = he_adj.get_hp();
-    const int he_far_before = he_far.get_hp();
+    monster &he_hit = spawn_test_monster( "mon_zombie_armored", he_target );
+    he_hit.set_hp( armoured_hp );
 
     item_location wielded = shooter.get_wielded_item();
     REQUIRE( wielded );
     fire_reliable_shot( shooter, here, he_target, *wielded );
     explosion_handler::process_explosions();
 
-    CHECK( he_hit_before - he_hit.get_hp() >= 25 );
-    CHECK( he_adj.get_hp() < he_adj_before );
-    CHECK( he_far.get_hp() == he_far_before );
+    const int he_armoured_damage = armoured_hp - he_hit.get_hp();
+    CHECK( he_armoured_damage >= 120 );
     for( const item &ground_item : here.i_at( he_target ) ) {
         CHECK( ground_item.typeId() != itype_afs_coil_canister_he );
     }
+
+    equip_with_slug( shooter, itype_afs_coil_canister_frag );
+    const tripoint_bub_ms armoured_target = shooter.pos_bub() + tripoint_rel_ms( 2, 0, 0 );
+    monster &frag_armoured = spawn_test_monster( "mon_zombie_armored", armoured_target );
+    frag_armoured.set_hp( armoured_hp );
+    wielded = shooter.get_wielded_item();
+    REQUIRE( wielded );
+    fire_reliable_shot( shooter, here, armoured_target, *wielded );
+    explosion_handler::process_explosions();
+    CHECK( armoured_hp - frag_armoured.get_hp() < he_armoured_damage );
 
     // Fragmentation slug: blast + shrapnel hits struck and adjacent targets and throws splinters
     // past the 2-tile blast radius to radius 3.  Use medium-sized targets so an MS_HUGE target at

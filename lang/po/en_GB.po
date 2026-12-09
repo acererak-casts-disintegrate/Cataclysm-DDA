@@ -21443,6 +21443,12 @@ msgstr "High precision 25mm microjet darts.  These low velocity rounds can adjus
 msgid "A solid steel slug sized for a scattercoiler's wide bore.  It flies further and straighter than a canister of shot, and holds together against armor that shot pellets would scatter off, though a full load of shot does more harm up close.  It can often be dug out of a target and fired again."
 msgstr "A solid steel slug sized for a scattercoiler's wide bore.  It flies further and straighter than a canister of shot, and holds together against armour that shot pellets would scatter off, though a full load of shot does more harm up close.  It can often be dug out of a target and fired again."
 
+msgid "A hollow ferromagnetic steel slug with a high explosive bursting charge and an impact-detonated nose striker.  Its unscored shell breaks up by natural fragmentation into a few dozen large, heavy splinters, so it sprays far fewer fragments than a pre-scored fragmentation slug, but each one keeps much more of its force through armor."
+msgstr "A hollow ferromagnetic steel slug with a high explosive bursting charge and an impact-detonated nose striker.  Its unscored shell breaks up by natural fragmentation into a few dozen large, heavy splinters, so it sprays far fewer fragments than a pre-scored fragmentation slug, but each one keeps much more of its force through armour."
+
+msgid "A pre-scored hollow ferromagnetic steel slug fitted with a bursting charge and an impact striker in its nose.  On impact its scored shell shatters into a dense spray of steel splinters, making it dangerous to crowded targets, and to anyone firing too close.  Heavy armor turns most of the small splinters aside."
+msgstr "A pre-scored hollow ferromagnetic steel slug fitted with a bursting charge and an impact striker in its nose.  On impact its scored shell shatters into a dense spray of steel splinters, making it dangerous to crowded targets, and to anyone firing too close.  Heavy armour turns most of the small splinters aside."
+
 msgid "A molded plastic sabot with a steel armature cup at its base, packed with steel balls.  The coils pull on the cup and the sabot falls away at the muzzle, scattering the shot."
 msgstr "A moulded plastic sabot with a steel armature cup at its base, packed with steel balls.  The coils pull on the cup and the sabot falls away at the muzzle, scattering the shot."
 
