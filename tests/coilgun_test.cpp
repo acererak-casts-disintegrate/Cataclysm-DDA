@@ -448,6 +448,8 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
     // Ferromagnetic base material (steel > silver) so scattercoilers accept it, non-recoverable
     const item slug( itype_arcana_sanctified_coiler_slug );
     CHECK( slug.get_base_material().id == material_steel );
+    // Scattercoiler canister recoil follows mass at 8 per gram: 60 g
+    CHECK( slug.type->ammo->recoil == 480 );
     CHECK( slug.type->ammo->recovery_chance == 0 );
     CHECK( slug.type->ammo->range == 12 );
 
@@ -634,6 +636,8 @@ TEST_CASE( "aftershock_hollow_coiler_slugs_match_design", "[gun][coilgun][afters
         CAPTURE( slug_id.str() );
         const item slug( slug_id );
         CHECK( slug.get_base_material().id == material_steel );
+        // Scattercoiler canister recoil follows mass at 8 per gram: 36 g, rounded to the nearest 10
+        CHECK( slug.type->ammo->recoil == 290 );
         CHECK( slug.type->ammo->recovery_chance == 0 );
         CHECK( slug.type->ammo->range == 12 );
 
@@ -792,6 +796,8 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
 
     const item slug( itype_magiclysm_pyromantic_coiler_slug );
     CHECK( slug.get_base_material().id == material_steel );
+    // Scattercoiler canister recoil follows mass at 8 per gram: 52 g, rounded to the nearest 10
+    CHECK( slug.type->ammo->recoil == 420 );
     CHECK( slug.type->ammo->recovery_chance == 0 );
     CHECK( slug.type->ammo->range == 12 );
 

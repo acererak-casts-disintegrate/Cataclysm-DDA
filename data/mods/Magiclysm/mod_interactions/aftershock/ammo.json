@@ -18,7 +18,7 @@
     "range": 12,
     "damage": { "damage_type": "bullet", "amount": 12, "armor_penetration": 0 },
     "dispersion": 50,
-    "recoil": 380,
+    "recoil": 420,
     "recovery_chance": 0,
     "loudness": 0,
     "effects": [ "NON_FOULING", "NEVER_MISFIRES", "IGNITE", "NPC_AVOID", "MAGICLYSM_PYROMANTIC_COILER_SLUG" ]

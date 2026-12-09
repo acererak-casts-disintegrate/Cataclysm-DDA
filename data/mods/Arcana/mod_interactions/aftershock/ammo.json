@@ -18,7 +18,7 @@
     "range": 12,
     "damage": { "damage_type": "bullet", "amount": 25, "armor_penetration": 3 },
     "dispersion": 45,
-    "recoil": 450,
+    "recoil": 480,
     "recovery_chance": 0,
     "loudness": 0,
     "effects": [ "NON_FOULING", "NEVER_MISFIRES", "ARCANA_DAZZLE_SHOT", "ARCANA_SANCTIFIED_COILER_SLUG" ]
