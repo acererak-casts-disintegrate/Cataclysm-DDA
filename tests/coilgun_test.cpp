@@ -457,8 +457,9 @@ TEST_CASE( "arcana_sanctified_coiler_slug_matches_design", "[gun][coilgun][arcan
     CHECK( scatter.put_in( item( itype_arcana_sanctified_coiler_slug, calendar::turn, 4 ),
                            pocket_type::MAGAZINE ).success() );
     CHECK( scatter.ammo_remaining() == 4 );
+    // Damage follows the square root of mass: 25 for a 50 g solid slug, so 27 at 60 g, plus 9
     const damage_instance di = scatter.gun_damage( itype_arcana_sanctified_coiler_slug );
-    CHECK( di.type_damage( damage_bullet ) == Approx( 34.0f ) );
+    CHECK( di.type_damage( damage_bullet ) == Approx( 36.0f ) );
     CHECK( di.type_arpen( damage_bullet ) == Approx( 3.0f ) );
 
     item drum( itype_afs_scattercoiler_drum );
@@ -804,6 +805,9 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
     item scatter( itype_afs_scattercoiler );
     CHECK( scatter.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 4 ),
                            pocket_type::MAGAZINE ).success() );
+    // Damage follows the square root of mass: 12 for a 45 g hollow slug, so 13 at 52 g, plus 9
+    CHECK( scatter.gun_damage( itype_magiclysm_pyromantic_coiler_slug ).type_damage(
+               damage_bullet ) == Approx( 22.0f ) );
     item drum( itype_afs_scattercoiler_drum );
     CHECK( drum.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 12 ),
                         pocket_type::MAGAZINE ).success() );

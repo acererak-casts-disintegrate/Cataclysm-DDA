@@ -16,7 +16,7 @@
     "color": "white",
     "ammo_type": "afs_coil_canister",
     "range": 12,
-    "damage": { "damage_type": "bullet", "amount": 25, "armor_penetration": 3 },
+    "damage": { "damage_type": "bullet", "amount": 27, "armor_penetration": 3 },
     "dispersion": 45,
     "recoil": 480,
     "recovery_chance": 0,
