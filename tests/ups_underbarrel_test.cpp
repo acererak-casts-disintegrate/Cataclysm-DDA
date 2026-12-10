@@ -5,6 +5,7 @@
 #include "character_attire.h"
 #include "cata_catch.h"
 #include "coordinates.h"
+#include "flag.h"
 #include "item.h"
 #include "item_location.h"
 #include "map.h"
@@ -53,6 +54,10 @@ static void check_ups_underbarrel_fires( const itype_id &underbarrel )
     }
     REQUIRE( found != nullptr );
     item &mod = *found;
+    // Without NEVER_JAMS the test gun can jam or malfunction on any shot (33 of 60,000 shots failed
+    // locally), which failed the single shot below by chance on OpenBSD CI.  This test is about UPS
+    // power, not reliability.
+    mod.set_flag( flag_NEVER_JAMS );
     item_location nails = shooter.i_add( item( itype_nail, calendar::turn, 5 ) );
     REQUIRE( nails );
     REQUIRE( mod.reload( shooter, nails, 5 ) );
