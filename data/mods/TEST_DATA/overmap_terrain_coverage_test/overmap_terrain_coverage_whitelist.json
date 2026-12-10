@@ -51,7 +51,8 @@
       "pottery_cottage_basement",
       "riverside_dwelling\\d?(_roof)?",
       "deserter_city_.*",
-      "shipwreck_river_[1-4]"
+      "shipwreck_river_[1-4]",
+      "urban_dd_[1-6]"
     ]
   }
 ]
