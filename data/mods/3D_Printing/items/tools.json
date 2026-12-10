@@ -91,5 +91,23 @@
       },
       { "type": "link_up", "cable_length": 3, "charge_rate": "1000 W" }
     ]
+  },
+  {
+    "id": "paste_extruder_head",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "tools",
+    "name": { "str": "paste extrusion head" },
+    "description": "A syringe-driven paste extruder that clips onto a 3D printer's carriage and runs from its extruder motor output.  It lays down thick pastes cold, such as silicone, clay or solvent-wet smokeless propellant, with the printer's hot nozzle switched off.  Propellant can't go through a hot nozzle: plastic prints at about 200 °C, and nitrocellulose ignites by itself at about 180 °C.",
+    "weight": "250 g",
+    "volume": "500 ml",
+    "longest_side": "20 cm",
+    "price": "150 USD",
+    "price_postapoc": "5 USD",
+    "material": [ { "type": "plastic", "portion": 60 }, { "type": "steel", "portion": 40 } ],
+    "symbol": ";",
+    "color": "white",
+    "looks_like": "syringe",
+    "to_hit": { "grip": "bad", "length": "short", "surface": "any", "balance": "clumsy" }
   }
 ]

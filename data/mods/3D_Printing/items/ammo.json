@@ -46,5 +46,27 @@
     "casing": "steel_casing_pistol",
     "proportional": { "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.15 },
     "extend": { "effects": [ "SINTERED_CASE" ] }
+  },
+  {
+    "id": "8mm_printed",
+    "copy-from": "8mm_fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 8x40mm caseless" },
+    "description": "A homemade 8x40mm caseless round: a banded steel or cast lead bullet in a 3D-printed body of consolidated smokeless propellant with a plastic nose cap.  The printer lays the propellant down as evenly as a factory press, but the bullet is rougher than Rivtech's.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "delete": { "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_slug",
+    "copy-from": "20x66_slug",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str": "printed 20x66mm slug", "str_pl": "printed 20x66mm slugs" },
+    "description": "A homemade 20x66mm caseless slug round: a steel or cast lead slug in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  The printer lays the propellant down as evenly as a factory press, but the slug is rougher than Rivtech's.",
+    "material": [ "steel", "plastic", "powder" ],
+    "//": "Rivtech shotguns set a barrel length, so the barrel damage table must be scaled as well as the base amount.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95, "barrels": 0.95 }, "dispersion": 1.05 },
+    "delete": { "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
   }
 ]

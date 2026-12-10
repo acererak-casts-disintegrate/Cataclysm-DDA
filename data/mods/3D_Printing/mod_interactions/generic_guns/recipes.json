@@ -171,5 +171,80 @@
     "type": "recipe",
     "result": "unprimed_sintered_45colt_casing",
     "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "8x40_core_steel",
+    "obsolete": true,
+    "id_suffix": "metal_printed"
+  },
+  {
+    "type": "recipe",
+    "result": "8x40_core_steel",
+    "obsolete": true,
+    "id_suffix": "turned"
+  },
+  {
+    "type": "recipe",
+    "result": "8x40_bullet_steel",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "8x40_bullet_lead",
+    "obsolete": true,
+    "id_suffix": "cast"
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_slug_steel",
+    "obsolete": true,
+    "id_suffix": "metal_printed"
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_slug_steel",
+    "obsolete": true,
+    "id_suffix": "turned"
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_slug_lead",
+    "obsolete": true,
+    "id_suffix": "cast"
+  },
+  {
+    "type": "recipe",
+    "result": "8x40_propellant_block",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_propellant_block",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "8mm_printed",
+    "obsolete": true,
+    "id_suffix": "printed_around"
+  },
+  {
+    "type": "recipe",
+    "result": "8mm_printed",
+    "obsolete": true,
+    "id_suffix": "seated"
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_printed_slug",
+    "obsolete": true,
+    "id_suffix": "printed_around"
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_printed_slug",
+    "obsolete": true,
+    "id_suffix": "seated"
   }
 ]

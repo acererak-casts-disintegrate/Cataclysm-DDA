@@ -22,5 +22,11 @@
     "type": "requirement",
     "//": "Materials used for repairing carbon fiber vehicle parts",
     "components": [ [ [ "carbon_fiber_filament", 10 ] ] ]
+  },
+  {
+    "id": "3d_printing_propellant",
+    "type": "requirement",
+    "//": "Printing solvent-wet propellant paste: either printer, with the paste extrusion head in place of the hot nozzle.  The basic printer takes twice the energy, as with 3d_printing_standard.",
+    "tools": [ [ [ "3d_printer_basic", 4 ], [ "3d_printer_advanced", 2 ] ], [ [ "paste_extruder_head", -1 ] ] ]
   }
 ]

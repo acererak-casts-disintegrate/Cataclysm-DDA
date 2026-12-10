@@ -8,5 +8,15 @@
     ],
     "type": "MIGRATION",
     "replace": "reloaded_pistol_ball"
+  },
+  {
+    "id": [ "8mm_printed" ],
+    "type": "MIGRATION",
+    "replace": "rifle_ball"
+  },
+  {
+    "id": [ "20x66_printed_slug" ],
+    "type": "MIGRATION",
+    "replace": "reloaded_shot_foster"
   }
 ]
