@@ -5639,6 +5639,22 @@ static void burn_by_bashing( map &m, const tripoint_bub_ms &p )
     }
 }
 
+// Bashing a tile down to nothing leaves open air unless map::bash_ter_furn finds terrain flagged
+// NATURAL_UNDERGROUND below it, which plain rock is not, and a map without Z-levels cannot see the
+// level below at all.  So burning or bashing a building at ground level in mapgen punched holes in
+// its floor, walls and doors down into solid rock.  At ground level, when a tile that had a floor
+// became open air over solid or unseen ground, put bare earth back.  Holes over a real space below,
+// such as a basement, are left alone.
+static void keep_ground_after_bashing( map &m, const tripoint_bub_ms &p, const ter_id &before )
+{
+    if( p.z() != 0 || !m.is_open_air( p ) || before->has_flag( ter_furn_flag::TFLAG_NO_FLOOR ) ) {
+        return;
+    }
+    if( !m.supports_zlevels() || m.impassable( p + tripoint_rel_ms( 0, 0, -1 ) ) ) {
+        m.ter_set( p, ter_t_dirt );
+    }
+}
+
 /*
  * (set|line|square)_(ter|furn|trap|radiation); simple (x, y, int) or (x1,y1,x2,y2, int) functions
  * TODO: optimize, though gcc -O2 optimizes enough that splitting the switch has no effect
@@ -5718,21 +5734,26 @@ bool jmapgen_setmap::apply( const mapgendata &dat, const tripoint_rel_ms &offset
             }
             break;
             case JMAPGEN_SETMAP_BASH: {
+                const ter_id before = m.ter( target_pos );
                 m.bash( target_pos, 9999, true );
+                keep_ground_after_bashing( m, target_pos, before );
                 break;
             }
             case JMAPGEN_SETMAP_BURN: {
                 const furn_str_id &furn = m.furn( target_pos ).id();
                 const ter_str_id &ter = m.ter( target_pos ).id();
+                const ter_id before = m.ter( target_pos );
                 if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE ) ||
                     ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_HARD ) ) {
                     burn_by_bashing( m, target_pos );
+                    keep_ground_after_bashing( m, target_pos, before );
                     if( one_in( 5 ) && !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {
                         // This gives very little *wood* ash because the terrain is not flagged as flammable
                         m.spawn_item( target_pos, itype_ash, 1, rng( 1, 10 ) );
                     }
                 } else if( ter_furn_has_flag( *ter, *furn, ter_furn_flag::TFLAG_FLAMMABLE_ASH ) ) {
                     burn_by_bashing( m, target_pos );
+                    keep_ground_after_bashing( m, target_pos, before );
                     if( !m.is_open_air( target_pos ) ) {
                         m.furn_set( target_pos, furn_f_ash );
                         if( !ter->has_flag( ter_furn_flag::TFLAG_LIQUID ) ) {
