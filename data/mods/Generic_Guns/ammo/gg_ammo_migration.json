@@ -557,7 +557,9 @@
       "20x66_bootleg_shot",
       "shot_scrap",
       "410shot_scrap",
-      "20x66_bootleg_flechette"
+      "20x66_bootleg_flechette",
+      "20x66_bootleg_frag",
+      "20x66_bootleg_he"
     ],
     "type": "MIGRATION",
     "replace": "reloaded_shot_buck"

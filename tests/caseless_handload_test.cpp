@@ -3,10 +3,12 @@
 #include <string>
 #include <vector>
 
+#include "ammo_effect.h"
 #include "avatar.h"
 #include "calendar.h"
 #include "cata_catch.h"
 #include "damage.h"
+#include "explosion.h"
 #include "item.h"
 #include "itype.h"
 #include "recipe.h"
@@ -17,13 +19,24 @@
 // Homemade caseless ammunition: the bootleg rounds in core and the printed rounds from the
 // 3D Printing mod (which these tests skip when it is not loaded).
 
+static const ammo_effect_str_id ammo_effect_EXPLOSIVE_20x66( "EXPLOSIVE_20x66" );
+static const ammo_effect_str_id ammo_effect_EXPLOSIVE_20x66_HANDMADE( "EXPLOSIVE_20x66_HANDMADE" );
+static const ammo_effect_str_id ammo_effect_FRAG_20x66( "FRAG_20x66" );
+static const ammo_effect_str_id ammo_effect_FRAG_20x66_HANDMADE( "FRAG_20x66_HANDMADE" );
+
 static const flag_id json_flag_CASELESS_ROUNDS( "CASELESS_ROUNDS" );
 
 static const itype_id itype_20x66_beanbag( "20x66_beanbag" );
 static const itype_id itype_20x66_bootleg_flechette( "20x66_bootleg_flechette" );
+static const itype_id itype_20x66_bootleg_frag( "20x66_bootleg_frag" );
+static const itype_id itype_20x66_bootleg_he( "20x66_bootleg_he" );
 static const itype_id itype_20x66_bootleg_shot( "20x66_bootleg_shot" );
 static const itype_id itype_20x66_bootleg_slug( "20x66_bootleg_slug" );
+static const itype_id itype_20x66_exp( "20x66_exp" );
 static const itype_id itype_20x66_flechette( "20x66_flechette" );
+static const itype_id itype_20x66_frag( "20x66_frag" );
+static const itype_id itype_20x66_printed_frag( "20x66_printed_frag" );
+static const itype_id itype_20x66_printed_he( "20x66_printed_he" );
 static const itype_id itype_20x66_printed_slug( "20x66_printed_slug" );
 static const itype_id itype_20x66_slug( "20x66_slug" );
 static const itype_id itype_3d_printer_advanced( "3d_printer_advanced" );
@@ -41,8 +54,13 @@ static const itype_id itype_gunpowder_shotgun( "gunpowder_shotgun" );
 static const itype_id itype_paste_extruder_head( "paste_extruder_head" );
 
 static const recipe_id recipe_20x66_bootleg_flechette( "20x66_bootleg_flechette" );
+static const recipe_id recipe_20x66_bootleg_frag( "20x66_bootleg_frag" );
+static const recipe_id recipe_20x66_bootleg_he( "20x66_bootleg_he" );
 static const recipe_id recipe_20x66_bootleg_shot( "20x66_bootleg_shot" );
 static const recipe_id recipe_20x66_bootleg_slug( "20x66_bootleg_slug" );
+static const recipe_id
+recipe_20x66_printed_frag_printed_around( "20x66_printed_frag_printed_around" );
+static const recipe_id recipe_20x66_printed_he_printed_around( "20x66_printed_he_printed_around" );
 static const recipe_id
 recipe_20x66_printed_slug_printed_around( "20x66_printed_slug_printed_around" );
 static const recipe_id recipe_20x66_propellant_block( "20x66_propellant_block" );
@@ -153,6 +171,8 @@ TEST_CASE( "bootleg_caseless_recipes", "[caseless][recipe]" )
         { recipe_20x66_bootleg_shot, 20 },
         { recipe_20x66_bootleg_flechette, 10 },
         { recipe_20x66_bootleg_slug, 20 },
+        { recipe_20x66_bootleg_frag, 5 },
+        { recipe_20x66_bootleg_he, 5 },
     };
     for( const expected &e : bootlegs ) {
         CAPTURE( e.id.str() );
@@ -176,11 +196,14 @@ TEST_CASE( "homemade_caseless_rounds_stay_caseless", "[caseless][item]" )
 {
     std::vector<itype_id> rounds = {
         itype_8mm_bootleg, itype_20x66_beanbag, itype_20x66_flechette, itype_20x66_bootleg_shot,
-        itype_20x66_bootleg_flechette, itype_20x66_bootleg_slug
+        itype_20x66_bootleg_flechette, itype_20x66_bootleg_slug, itype_20x66_bootleg_frag,
+        itype_20x66_bootleg_he
     };
     if( printing_mod_loaded() ) {
         rounds.push_back( itype_8mm_printed );
         rounds.push_back( itype_20x66_printed_slug );
+        rounds.push_back( itype_20x66_printed_frag );
+        rounds.push_back( itype_20x66_printed_he );
     }
     for( const itype_id &id : rounds ) {
         CAPTURE( id.str() );
@@ -212,7 +235,8 @@ TEST_CASE( "printed_caseless_propellant_uses_any_printer_and_the_paste_head",
     }
     for( const recipe_id &id : {
              recipe_8mm_printed_printed_around, recipe_8x40_propellant_block,
-             recipe_20x66_printed_slug_printed_around, recipe_20x66_propellant_block
+             recipe_20x66_printed_slug_printed_around, recipe_20x66_propellant_block,
+             recipe_20x66_printed_frag_printed_around, recipe_20x66_printed_he_printed_around
          } ) {
         CAPTURE( id.str() );
         if( !recipe_in_play( id ) ) {
@@ -238,5 +262,35 @@ TEST_CASE( "printed_caseless_propellant_uses_any_printer_and_the_paste_head",
         }
         CHECK( either_printer );
         CHECK( paste_head );
+    }
+}
+
+TEST_CASE( "homemade_20x66_explosive_rounds_use_homemade_payloads", "[caseless][item]" )
+{
+    // Rivtech's high explosive round was blast only, which did about 10 damage to a zombie at
+    // ground zero and none to armored ones; its shell now breaks into heavy fragments.
+    const explosion_data &factory_he = ammo_effect_EXPLOSIVE_20x66->aoe_explosion_data;
+    CHECK( factory_he.shrapnel.casing_mass > 0 );
+    CHECK( factory_he.shrapnel.fragment_mass == Approx( 0.5f ) );
+    REQUIRE( itype_20x66_exp->ammo->ammo_effects.count( ammo_effect_EXPLOSIVE_20x66 ) );
+    REQUIRE( itype_20x66_frag->ammo->ammo_effects.count( ammo_effect_FRAG_20x66 ) );
+
+    struct expected {
+        itype_id id;
+        ammo_effect_str_id handmade;
+        ammo_effect_str_id factory;
+    };
+    std::vector<expected> rounds = {
+        { itype_20x66_bootleg_frag, ammo_effect_FRAG_20x66_HANDMADE, ammo_effect_FRAG_20x66 },
+        { itype_20x66_bootleg_he, ammo_effect_EXPLOSIVE_20x66_HANDMADE, ammo_effect_EXPLOSIVE_20x66 },
+    };
+    if( printing_mod_loaded() ) {
+        rounds.push_back( { itype_20x66_printed_frag, ammo_effect_FRAG_20x66_HANDMADE, ammo_effect_FRAG_20x66 } );
+        rounds.push_back( { itype_20x66_printed_he, ammo_effect_EXPLOSIVE_20x66_HANDMADE, ammo_effect_EXPLOSIVE_20x66 } );
+    }
+    for( const expected &e : rounds ) {
+        CAPTURE( e.id.str() );
+        CHECK( e.id->ammo->ammo_effects.count( e.handmade ) );
+        CHECK( !e.id->ammo->ammo_effects.count( e.factory ) );
     }
 }

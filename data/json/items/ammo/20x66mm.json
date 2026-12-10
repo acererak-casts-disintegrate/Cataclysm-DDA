@@ -22,8 +22,8 @@
     "copy-from": "20x66_abstract",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "name": { "str_sp": "20x66mm explosive" },
-    "description": "A 20x66mm caseless shotgun round, explosive projectile type.  Proprietary ammunition for Rivtech shotguns.",
+    "name": { "str_sp": "20x66mm high explosive" },
+    "description": "A 20x66mm caseless shotgun round, high explosive type.  Its thick steel shell breaks into heavy fragments that keep their bite through armor.  Proprietary ammunition for Rivtech shotguns.",
     "price": "10000 cent",
     "price_postapoc": "8000 cent",
     "range": 20,
@@ -232,5 +232,57 @@
     "stack_size": 20,
     "ammo_type": "20x66mm",
     "effects": [ "COOKOFF", "NEVER_MISFIRES" ]
+  },
+  {
+    "id": "20x66_frag_payload",
+    "type": "ITEM",
+    "category": "spare_parts",
+    "looks_like": "shot_he",
+    "name": { "str": "20x66mm fragmentation payload" },
+    "description": "A hollow steel shell for a 20x66mm round, pre-scored to break into fine fragments and packed with a small bursting charge.  Its fuze is a primer under a threaded striker, with no arming delay: it goes off on whatever it hits, however close.",
+    "//": "31.5 g of steel, 3.6 g of high explosive and a 1 g primer, as in Aftershock's fragmentation coiler slug.",
+    "weight": "36 g",
+    "volume": "7 ml",
+    "stackable": true,
+    "material": [ { "type": "steel", "portion": 875 }, { "type": "powder", "portion": 125 } ],
+    "symbol": "=",
+    "color": "red"
+  },
+  {
+    "id": "20x66_he_payload",
+    "type": "ITEM",
+    "category": "spare_parts",
+    "looks_like": "shot_he",
+    "name": { "str": "20x66mm high explosive payload" },
+    "description": "A hollow steel shell for a 20x66mm round, packed with an explosive charge.  The unscored shell breaks into heavy fragments.  Its fuze is a primer under a threaded striker, with no arming delay: it goes off on whatever it hits, however close.",
+    "//": "29.25 g of steel, 6 g of high explosive and a 1 g primer, as in Aftershock's high explosive coiler slug.",
+    "weight": "36 g",
+    "volume": "7 ml",
+    "stackable": true,
+    "material": [ { "type": "steel", "portion": 8125 }, { "type": "powder", "portion": 1875 } ],
+    "symbol": "=",
+    "color": "red"
+  },
+  {
+    "id": "20x66_bootleg_frag",
+    "copy-from": "20x66_frag",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "20x66mm frag, handmade" },
+    "description": "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag round: a homemade fragmentation payload pressed into molded smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9 }, "dispersion": 1.1 },
+    "extend": { "effects": [ "RECYCLED", "FRAG_20x66_HANDMADE" ], "flags": [ "CASELESS_ROUNDS" ] },
+    "delete": { "effects": [ "NEVER_MISFIRES", "FRAG_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_bootleg_he",
+    "copy-from": "20x66_exp",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "20x66mm high explosive, handmade" },
+    "description": "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into molded smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9 }, "dispersion": 1.1 },
+    "extend": { "effects": [ "RECYCLED", "EXPLOSIVE_20x66_HANDMADE" ], "flags": [ "CASELESS_ROUNDS" ] },
+    "delete": { "effects": [ "NEVER_MISFIRES", "EXPLOSIVE_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
   }
 ]

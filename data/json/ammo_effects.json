@@ -337,7 +337,20 @@
   {
     "id": "EXPLOSIVE_20x66",
     "type": "ammo_effect",
-    "explosion": { "power": 60 }
+    "explosion": { "power": 60, "shrapnel": { "casing_mass": 30, "fragment_mass": 0.5 } },
+    "//": "Rivtech's high explosive round: the blast of a large charge and a 30 g unscored steel shell that breaks into heavy 0.5 g fragments, which keep their damage through armor.  Measured against the frag round (tests/frag_probe_test.cpp), it does less to unarmored targets and more to armored ones.  It was blast only, which did about 10 damage to a zombie at ground zero and none to armored ones."
+  },
+  {
+    "id": "EXPLOSIVE_20x66_HANDMADE",
+    "type": "ammo_effect",
+    "//": "Handmade 20x66mm high explosive payload, built like Aftershock's high explosive coiler slug: power scaled with its 6 g charge, and an unscored 29 g shell that breaks into 0.5 g fragments.",
+    "explosion": { "power": 51, "distance_factor": 0.5, "shrapnel": { "casing_mass": 29, "fragment_mass": 0.5 } }
+  },
+  {
+    "id": "FRAG_20x66_HANDMADE",
+    "type": "ammo_effect",
+    "//": "Handmade 20x66mm fragmentation payload, built like Aftershock's fragmentation coiler slug: power scaled with its 3.6 g charge, and a pre-scored 30 g shell that breaks into 0.08 g fragments.",
+    "explosion": { "power": 16, "distance_factor": 0.5, "shrapnel": { "casing_mass": 30, "fragment_mass": 0.08 } }
   },
   {
     "id": "EXPLOSIVE_EXODII_THERMOBARIC",

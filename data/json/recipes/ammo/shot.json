@@ -799,5 +799,67 @@
         [ "solder_wire", 600 ]
       ]
     ]
+  },
+  {
+    "result": "20x66_bootleg_frag",
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_SHOT",
+    "skill_used": "fabrication",
+    "difficulty": 8,
+    "skills_required": [ "cooking", 2 ],
+    "//": "Press five payloads into smokeless powder dissolved in acetone, in a mold with a plastic base, as for the other bootleg 20x66mm rounds.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at the 12 gauge slug handload's 17 pieces a round.",
+    "time": "45 m",
+    "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_shotgun", 10 ] ],
+    "charges": 5,
+    "proficiencies": [ { "proficiency": "prof_handloading" }, { "proficiency": "prof_plasticworking" } ],
+    "qualities": [ { "id": "CHEM", "level": 2 } ],
+    "tools": [ [ [ "press", -1 ] ] ],
+    "components": [
+      [ [ "20x66_frag_payload", 5 ] ],
+      [ [ "chem_acetone", 1 ] ],
+      [ [ "plastic_chunk", 3 ] ],
+      [
+        [ "gunpowder", 85 ],
+        [ "gunpowder_pistol", 85 ],
+        [ "gunpowder_magnum_pistol", 85 ],
+        [ "gunpowder_rifle", 85 ],
+        [ "gunpowder_large_rifle", 85 ],
+        [ "gunpowder_shotgun", 85 ],
+        [ "gunpowder_artillery", 85 ]
+      ]
+    ]
+  },
+  {
+    "result": "20x66_bootleg_he",
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_SHOT",
+    "skill_used": "fabrication",
+    "difficulty": 8,
+    "skills_required": [ "cooking", 2 ],
+    "//": "Press five payloads into smokeless powder dissolved in acetone, in a mold with a plastic base, as for the other bootleg 20x66mm rounds.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at the 12 gauge slug handload's 17 pieces a round.",
+    "time": "45 m",
+    "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_shotgun", 10 ] ],
+    "charges": 5,
+    "proficiencies": [ { "proficiency": "prof_handloading" }, { "proficiency": "prof_plasticworking" } ],
+    "qualities": [ { "id": "CHEM", "level": 2 } ],
+    "tools": [ [ [ "press", -1 ] ] ],
+    "components": [
+      [ [ "20x66_he_payload", 5 ] ],
+      [ [ "chem_acetone", 1 ] ],
+      [ [ "plastic_chunk", 3 ] ],
+      [
+        [ "gunpowder", 85 ],
+        [ "gunpowder_pistol", 85 ],
+        [ "gunpowder_magnum_pistol", 85 ],
+        [ "gunpowder_rifle", 85 ],
+        [ "gunpowder_large_rifle", 85 ],
+        [ "gunpowder_shotgun", 85 ],
+        [ "gunpowder_artillery", 85 ]
+      ]
+    ]
   }
 ]

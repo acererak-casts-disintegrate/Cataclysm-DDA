@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "ammo_effect.h"
@@ -17,7 +18,10 @@
 
 static const ammo_effect_str_id ammo_effect_AFS_COILER_FRAG( "AFS_COILER_FRAG" );
 static const ammo_effect_str_id ammo_effect_AFS_COILER_HE( "AFS_COILER_HE" );
+static const ammo_effect_str_id ammo_effect_EXPLOSIVE_20x66( "EXPLOSIVE_20x66" );
+static const ammo_effect_str_id ammo_effect_EXPLOSIVE_20x66_HANDMADE( "EXPLOSIVE_20x66_HANDMADE" );
 static const ammo_effect_str_id ammo_effect_FRAG_20x66( "FRAG_20x66" );
+static const ammo_effect_str_id ammo_effect_FRAG_20x66_HANDMADE( "FRAG_20x66_HANDMADE" );
 
 static const trait_id trait_DEBUG_NODMG( "DEBUG_NODMG" );
 
@@ -165,5 +169,38 @@ TEST_CASE( "he_coiler_slug_damage_probe_3", "[.][he_probe]" )
     if( ammo_effect_AFS_COILER_HE.is_valid() ) {
         run_probe( he_probe_variants( 3 ), he_probe_targets, 2, 100, "/tmp/he_probe_3.tsv" );
     }
+    CHECK( true );
+}
+
+// Measurement only (hidden tag): core's 20x66mm high explosive and frag rounds beside the
+// handmade 20x66mm payloads (built like the coiler slugs).  Writes /tmp/he_probe_20x66.tsv.
+TEST_CASE( "he_20x66_damage_probe", "[.][he_probe]" )
+{
+    const std::vector<probe_variant> variants = {
+        { "core_20x66_he", ammo_effect_EXPLOSIVE_20x66->aoe_explosion_data },
+        { "core_20x66_frag", ammo_effect_FRAG_20x66->aoe_explosion_data },
+        { "handmade_20x66_he", ammo_effect_EXPLOSIVE_20x66_HANDMADE->aoe_explosion_data },
+        { "handmade_20x66_frag", ammo_effect_FRAG_20x66_HANDMADE->aoe_explosion_data }
+    };
+    run_probe( variants, he_probe_targets, 1, 100, "/tmp/he_probe_20x66.tsv" );
+    CHECK( true );
+}
+
+// Measurement only (hidden tag): candidate shrapnel loads for core's 20x66mm high explosive
+// round, which was blast only; power 60 with a 30 g shell was chosen.  Writes
+// /tmp/he_probe_20x66_candidates.tsv.
+TEST_CASE( "he_20x66_candidate_probe", "[.][he_probe]" )
+{
+    std::vector<probe_variant> variants;
+    for( const std::pair<float, int> &pc : {
+             std::make_pair( 60.0f, 30 ), std::make_pair( 60.0f, 24 ), std::make_pair( 80.0f, 30 )
+         } ) {
+        explosion_data ex;
+        ex.power = pc.first;
+        ex.shrapnel = shrapnel_data( pc.second, 0.5f );
+        variants.push_back( { "he_" + std::to_string( static_cast<int>( pc.first ) ) + "_" +
+                              std::to_string( pc.second ), ex } );
+    }
+    run_probe( variants, he_probe_targets, 1, 100, "/tmp/he_probe_20x66_candidates.tsv" );
     CHECK( true );
 }

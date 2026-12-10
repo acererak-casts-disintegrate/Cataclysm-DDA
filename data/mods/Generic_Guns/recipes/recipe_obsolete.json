@@ -1753,5 +1753,39 @@
     "type": "recipe",
     "result": "20x66_bootleg_slug",
     "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_frag",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_he",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_frag_payload",
+    "id_suffix": "forged",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_frag_payload",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_he_payload",
+    "id_suffix": "forged",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_he_payload",
+    "id_suffix": "turned",
+    "obsolete": true
   }
 ]
