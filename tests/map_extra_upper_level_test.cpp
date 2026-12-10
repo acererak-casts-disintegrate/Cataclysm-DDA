@@ -16,12 +16,18 @@ static const furn_str_id furn_f_fireweed( "f_fireweed" );
 
 static const itype_id itype_rock( "rock" );
 
+static const nested_mapgen_id nested_mapgen_1x1_bash_burn( "1x1_bash_burn" );
+
+static const oter_str_id oter_empty_rock( "empty_rock" );
 static const oter_str_id oter_field( "field" );
 static const oter_str_id oter_open_air( "open_air" );
 
+static const ter_str_id ter_t_dirt( "t_dirt" );
+static const ter_str_id ter_t_door_boarded( "t_door_boarded" );
 static const ter_str_id ter_t_floor( "t_floor" );
 static const ter_str_id ter_t_metal_roof( "t_metal_roof" );
 static const ter_str_id ter_t_roof_paper( "t_roof_paper" );
+static const ter_str_id ter_t_wall_wood( "t_wall_wood" );
 
 static const update_mapgen_id update_mapgen_mx_exodii_crash_big_1( "mx_exodii_crash_big_1" );
 static const update_mapgen_id update_mapgen_mx_nest_dermatik( "mx_nest_dermatik" );
@@ -41,6 +47,9 @@ tripoint_abs_omt fresh_tile()
     const tripoint_abs_omt omt( 40 + 2 * ( next_tile % 20 ), 40 + 2 * ( next_tile / 20 ), 0 );
     ++next_tile;
     overmap_buffer.ter_set( omt, oter_field.id() );
+    // Solid ground below, as under any real field.  Left alone, the tile could keep a lake or other
+    // space below, under which burned ground still opens holes it may then grow fireweed in.
+    overmap_buffer.ter_set( omt + tripoint_rel_omt( 0, 0, -1 ), oter_empty_rock.id() );
     for( int z = 1; z <= 2; ++z ) {
         overmap_buffer.ter_set( omt + tripoint_rel_omt( 0, 0, z ), oter_open_air.id() );
     }
@@ -174,5 +183,28 @@ TEST_CASE( "burned_ground_grows_fireweed_only_at_ground_level", "[mapgen][map_ex
             fireweed += count_furn( sm, 0, furn_f_fireweed );
         }
         CHECK( fireweed > 0 );
+    }
+}
+
+// Mapgen runs without the level below loaded, so bashing a floor, wall or door at ground level down
+// to nothing left open air.  Burned ground punched holes in any building it touched, and now and
+// then grew fireweed over one, which tripped the check above.  Now the ground stays.
+TEST_CASE( "mapgen_burning_keeps_ground_under_buildings", "[mapgen][map_extra]" )
+{
+    for( const ter_str_id &built : {
+             ter_t_floor, ter_t_wall_wood, ter_t_door_boarded
+         } ) {
+        CAPTURE( built.str() );
+        const tripoint_abs_omt omt = fresh_tile();
+        common_mapgen_prep( omt, [&]( map & m ) {
+            m.ter_set( tripoint_bub_ms( 0, 0, 0 ), built );
+        } );
+        const std::string messages = capture_debugmsg_during( [&]() {
+            manual_nested_mapgen( omt, nested_mapgen_1x1_bash_burn );
+        } );
+        CHECK( messages.empty() );
+        smallmap sm;
+        sm.load( omt, false );
+        CHECK( sm.ter( tripoint_omt_ms( 0, 0, 0 ) ) == ter_t_dirt );
     }
 }
