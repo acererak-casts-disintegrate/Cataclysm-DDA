@@ -53,7 +53,9 @@
         { "item": "afs_25mm_apfsds", "prob": 5 },
         { "item": "afs_25mm_smart", "prob": 2 },
         { "item": "afs_coil_dart_guided_factory", "charges": [ 10, 20 ], "prob": 2 },
-        { "item": "afs_30mm_buckdart", "charges": [ 4, 8 ], "prob": 3 }
+        { "item": "afs_30mm_buckdart", "charges": [ 4, 8 ], "prob": 3 },
+        { "item": "afs_coil_canister_he", "charges": [ 2, 6 ], "prob": 2 },
+        { "item": "afs_coil_canister_frag", "charges": [ 2, 6 ], "prob": 2 }
       ]
     }
   },
@@ -77,7 +79,9 @@
         { "item": "afs_82mm_flashbulb", "prob": 5, "count": [ 2, 6 ] },
         { "item": "afs_a7", "prob": 3 },
         { "item": "afs_xm34", "prob": 2 },
-        { "item": "afs_av22", "prob": 3 }
+        { "item": "afs_av22", "prob": 3 },
+        { "item": "afs_coil_canister_he", "charges": [ 2, 6 ], "prob": 2 },
+        { "item": "afs_coil_canister_frag", "charges": [ 2, 6 ], "prob": 2 }
       ]
     }
   },

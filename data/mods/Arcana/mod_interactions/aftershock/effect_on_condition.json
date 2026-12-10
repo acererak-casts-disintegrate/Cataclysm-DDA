@@ -1,0 +1,49 @@
+[
+  {
+    "id": "morale_arcana_bloodseeker",
+    "type": "morale_type",
+    "text": "Felt shards of wrongness dragged through the Veil"
+  },
+  {
+    "type": "snippet",
+    "category": "arcana_bloodseeker_wrongness",
+    "text": [
+      "A brief, crawling chill brushes your fingers as something small and wrong is dragged through the aperture.",
+      "For a fraction of a second, a cold resentment scrapes at the edge of your thoughts as the nail leaves the barrel.",
+      "Frost briefly feathers the silver muzzle inlays, leaving a hollow dread in your stomach.",
+      "Something from Beyond the Veil slips past your hands on the way out, eager and miserable in equal measure.",
+      "You feel a thin thread of alien cold tug through the frame as the aperture snatches another guiding shard."
+    ]
+  },
+  {
+    "id": "EOC_ARCANA_BLOODSEEKER_WRONGNESS",
+    "type": "effect_on_condition",
+    "effect": [
+      {
+        "if": {
+          "u_has_any_trait": [ "PROF_SANGUINE", "THRESH_DRAGONBLOOD", "THRESH_VEIL", "PROF_CHALICE", "PROF_CHALICE2", "PSYCHOPATH", "NUMB" ]
+        },
+        "then": {
+          "u_add_morale": "morale_arcana_bloodseeker",
+          "bonus": -1,
+          "max_bonus": -10,
+          "duration": "30 m",
+          "decay_start": "10 m",
+          "capped": true
+        },
+        "else": {
+          "u_add_morale": "morale_arcana_bloodseeker",
+          "bonus": -1,
+          "max_bonus": -25,
+          "duration": "30 m",
+          "decay_start": "10 m",
+          "capped": true
+        }
+      },
+      {
+        "if": { "one_in_chance": 12 },
+        "then": { "u_message": "arcana_bloodseeker_wrongness", "snippet": true, "type": "bad" }
+      }
+    ]
+  }
+]

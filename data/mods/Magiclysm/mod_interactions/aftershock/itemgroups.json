@@ -1,0 +1,23 @@
+[
+  {
+    "id": "enchanted_arrows",
+    "copy-from": "enchanted_arrows",
+    "type": "item_group",
+    "subtype": "distribution",
+    "extend": { "items": [ { "item": "magiclysm_pyromantic_coiler_slug", "charges": [ 2, 6 ], "prob": 2 } ] }
+  },
+  {
+    "id": "technomancer_items",
+    "copy-from": "technomancer_items",
+    "type": "item_group",
+    "subtype": "collection",
+    "extend": { "items": [ { "item": "magiclysm_pyromantic_coiler_slug", "charges": [ 2, 5 ], "prob": 3 } ] }
+  },
+  {
+    "id": "kelvinist_items",
+    "copy-from": "kelvinist_items",
+    "type": "item_group",
+    "subtype": "collection",
+    "extend": { "items": [ { "item": "magiclysm_pyromantic_coiler_slug", "charges": [ 2, 5 ], "prob": 2 } ] }
+  }
+]

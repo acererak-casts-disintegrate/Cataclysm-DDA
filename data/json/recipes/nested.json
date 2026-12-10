@@ -7673,7 +7673,7 @@
     "category": "CC_OTHER",
     "subcategory": "CSC_OTHER_MATERIALS",
     "name": "metal recycling",
-    "description": "Recipes for melting fired brass casings and swarf back into brass, and for crushing spent steel casings and cans.",
+    "description": "Recipes for melting fired brass casings, brass swarf and steel swarf back into metal, pressing swarf into briquettes, and crushing spent steel casings and cans.",
     "skill_used": "fabrication",
     "nested_category_data": [
       "scrap_brass_melted_casings_2g",
@@ -7688,6 +7688,9 @@
       "scrap_brass_melted_swarf",
       "scrap_brass_melted_briquette",
       "brass_briquette",
+      "steel_chunk_melted_swarf",
+      "steel_chunk_melted_briquette",
+      "steel_briquette",
       "scrap_crushed_steel_casings",
       "can_bale_aluminum",
       "can_bale_steel"

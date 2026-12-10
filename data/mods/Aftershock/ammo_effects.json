@@ -40,5 +40,17 @@
     "id": "SEISMIC_MAPPING",
     "type": "ammo_effect",
     "aoe": { "field_type": "fd_clairvoyant", "intensity_min": 10, "intensity_max": 10 }
+  },
+  {
+    "id": "AFS_COILER_HE",
+    "type": "ammo_effect",
+    "//": "Power scaled with the 6 g charge.  The unscored 29 g shell breaks into 0.5 g fragments (core's size for improvised casings): fewer than the frag slug's, but heavier, so they keep more damage through armour.",
+    "explosion": { "power": 51, "distance_factor": 0.5, "shrapnel": { "casing_mass": 29, "fragment_mass": 0.5 } }
+  },
+  {
+    "id": "AFS_COILER_FRAG",
+    "type": "ammo_effect",
+    "//": "Power scaled with the 3.6 g charge.  The pre-scored 30 g shell breaks into 0.08 g fragments, the size core uses for small frag rounds.",
+    "explosion": { "power": 16, "distance_factor": 0.5, "shrapnel": { "casing_mass": 30, "fragment_mass": 0.08 } }
   }
 ]

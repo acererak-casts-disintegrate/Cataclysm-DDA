@@ -1,0 +1,19 @@
+[
+  {
+    "id": "MAGICLYSM_PYROMANTIC_COILER_SLUG",
+    "type": "ammo_effect",
+    "aoe": {
+      "field_type": "fd_fire",
+      "intensity_min": 2,
+      "intensity_max": 3,
+      "radius": 1,
+      "chance": 85,
+      "check_passable": true,
+      "check_sees": true,
+      "check_sees_radius": 2
+    },
+    "explosion": { "power": 60, "distance_factor": 0.45, "fire": true },
+    "spell_data": { "id": "magiclysm_pyromantic_slug_burst" },
+    "always_cast_spell": true
+  }
+]

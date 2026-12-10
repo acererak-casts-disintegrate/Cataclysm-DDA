@@ -1,0 +1,30 @@
+[
+  {
+    "id": "magiclysm_pyromantic_slug_burst",
+    "type": "SPELL",
+    "name": { "str": "Pyromantic Coiler Slug Burst", "//~": "NO_I18N" },
+    "description": { "str": "Engulfs the impact point and adjacent tiles in a brief burst of intense alumentum heat.", "//~": "NO_I18N" },
+    "valid_targets": [ "self", "ally", "hostile", "ground" ],
+    "message": "",
+    "flags": [
+      "NO_HANDS",
+      "NO_LEGS",
+      "SILENT",
+      "NO_PROJECTILE",
+      "NO_EXPLOSION_SFX",
+      "IGNITE_FLAMMABLE",
+      "RANDOM_DAMAGE",
+      "RANDOM_DURATION"
+    ],
+    "effect": "attack",
+    "shape": "blast",
+    "effect_str": "onfire",
+    "damage_type": "heat",
+    "min_damage": 30,
+    "max_damage": 45,
+    "min_aoe": 1,
+    "max_aoe": 1,
+    "min_duration": 600,
+    "max_duration": 1000
+  }
+]

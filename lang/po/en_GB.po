@@ -11095,6 +11095,9 @@ msgstr "This is a greyish bone meal made from rotten bones."
 msgid "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidizes badly in the crucible; pressing it into briquettes first wastes less."
 msgstr "Curly turnings, chips and trimmings left over from machining brass.  It can be melted down, but loose swarf oxidises badly in the crucible; pressing it into briquettes first wastes less."
 
+msgid "Curly turnings, chips and trimmings left over from machining steel.  It can be melted down, but loose swarf oxidizes badly in the crucible; pressing it into briquettes first wastes less."
+msgstr "Curly turnings, chips and trimmings left over from machining steel.  It can be melted down, but loose swarf oxidises badly in the crucible; pressing it into briquettes first wastes less."
+
 msgid "bale of crushed aluminum cans"
 msgid_plural "bales of crushed aluminum cans"
 msgstr[0] "bale of crushed aluminium cans"
@@ -21440,6 +21443,12 @@ msgstr "High precision 25mm microjet darts.  These low velocity rounds can adjus
 msgid "A solid steel slug sized for a scattercoiler's wide bore.  It flies further and straighter than a canister of shot, and holds together against armor that shot pellets would scatter off, though a full load of shot does more harm up close.  It can often be dug out of a target and fired again."
 msgstr "A solid steel slug sized for a scattercoiler's wide bore.  It flies further and straighter than a canister of shot, and holds together against armour that shot pellets would scatter off, though a full load of shot does more harm up close.  It can often be dug out of a target and fired again."
 
+msgid "A hollow ferromagnetic steel slug with a high explosive bursting charge and an impact-detonated nose striker.  Its unscored shell breaks up by natural fragmentation into a few dozen large, heavy splinters, so it sprays far fewer fragments than a pre-scored fragmentation slug, but each one keeps much more of its force through armor."
+msgstr "A hollow ferromagnetic steel slug with a high explosive bursting charge and an impact-detonated nose striker.  Its unscored shell breaks up by natural fragmentation into a few dozen large, heavy splinters, so it sprays far fewer fragments than a pre-scored fragmentation slug, but each one keeps much more of its force through armour."
+
+msgid "A pre-scored hollow ferromagnetic steel slug fitted with a bursting charge and an impact striker in its nose.  On impact its scored shell shatters into a dense spray of steel splinters, making it dangerous to crowded targets, and to anyone firing too close.  Heavy armor turns most of the small splinters aside."
+msgstr "A pre-scored hollow ferromagnetic steel slug fitted with a bursting charge and an impact striker in its nose.  On impact its scored shell shatters into a dense spray of steel splinters, making it dangerous to crowded targets, and to anyone firing too close.  Heavy armour turns most of the small splinters aside."
+
 msgid "A molded plastic sabot with a steel armature cup at its base, packed with steel balls.  The coils pull on the cup and the sabot falls away at the muzzle, scattering the shot."
 msgstr "A moulded plastic sabot with a steel armature cup at its base, packed with steel balls.  The coils pull on the cup and the sabot falls away at the muzzle, scattering the shot."
 
@@ -22489,6 +22498,12 @@ msgstr "The clear work of a lunatic, the arcana volume of the Rebuilding Civilis
 
 msgid "A band of steel worn over the knuckles, etched with strange markings.  Salvaged from a CBM.  When used as an unarmed weapon, it can give your strikes the ability to send victims flying, with amplified damage and armor penetration.  Its impacts have a chance of letting loose a blinding flashbang effect, making this weapon a double-edged sword without protection."
 msgstr "A band of steel worn over the knuckles, etched with strange markings.  Salvaged from a CBM.  When used as an unarmed weapon, it can give your strikes the ability to send victims flying, with amplified damage and armour penetration.  Its impacts have a chance of letting loose a blinding flashbang effect, making this weapon a double-edged sword without protection."
+
+msgid "Bound shards from Beyond the Veil steer each projectile mid-flight, sharply reducing dispersion, hunting armor gaps, and swerving clear of allies."
+msgstr "Bound shards from Beyond the Veil steer each projectile mid-flight, sharply reducing dispersion, hunting armour gaps, and swerving clear of allies."
+
+msgid "A smart coilgun PDW rebuilt around a silver-inlaid Sanguine summoning aperture in place of its salvaged muzzle coils.  Powered by heavy draw from a UPS and catalyzed by the coils' own waste heat, the aperture drags a fleeting shard from Beyond the Veil into every nail as it clears the barrel.  The bound entity steers the projectile mid-flight and feeds on its target's warmth, keeping the weapon eerily cold while dragging a steady chill of wrongness through whoever pulls the trigger.  The name is a deliberate inaccuracy kept for intimidation: the shards will hunt anything the wielder marks, blood or not."
+msgstr "A smart coilgun PDW rebuilt around a silver-inlaid Sanguine summoning aperture in place of its salvaged muzzle coils.  Powered by heavy draw from a UPS and catalysed by the coils' own waste heat, the aperture drags a fleeting shard from Beyond the Veil into every nail as it clears the barrel.  The bound entity steers the projectile mid-flight and feeds on its target's warmth, keeping the weapon eerily cold while dragging a steady chill of wrongness through whoever pulls the trigger.  The name is a deliberate inaccuracy kept for intimidation: the shards will hunt anything the wielder marks, blood or not."
 
 msgid "A strange vapor emanates from the moruboru."
 msgstr "A strange vapour emanates from the moruboru."

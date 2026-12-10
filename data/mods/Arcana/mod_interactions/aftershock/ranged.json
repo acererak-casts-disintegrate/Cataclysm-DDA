@@ -1,0 +1,41 @@
+[
+  {
+    "id": "arcana_bloodseeker_pdw",
+    "copy-from": "afs_coilgun_pdw",
+    "type": "ITEM",
+    "subtypes": [ "GUN", "ARTIFACT" ],
+    "looks_like": "afs_smart_coilgun_pdw",
+    "name": { "str": "Bloodseeker PDW" },
+    "description": "A smart coilgun PDW rebuilt around a silver-inlaid Sanguine summoning aperture in place of its salvaged muzzle coils.  Powered by heavy draw from a UPS and catalyzed by the coils' own waste heat, the aperture drags a fleeting shard from Beyond the Veil into every nail as it clears the barrel.  The bound entity steers the projectile mid-flight and feeds on its target's warmth, keeping the weapon eerily cold while dragging a steady chill of wrongness through whoever pulls the trigger.  The name is a deliberate inaccuracy kept for intimidation: the shards will hunt anything the wielder marks, blood or not.",
+    "weight": "2850 g",
+    "volume": "2500 ml",
+    "longest_side": "62 cm",
+    "price": "4500 USD",
+    "price_postapoc": "350 USD",
+    "material": [ "copper", "steel", "silver" ],
+    "color": "red",
+    "skill": "smartgun",
+    "range": 16,
+    "ranged_damage": [
+      { "damage_type": "bullet", "amount": 3, "armor_penetration": 1 },
+      { "damage_type": "cold", "amount": 1, "armor_penetration": 5 }
+    ],
+    "energy_drain": "9 kJ",
+    "heat_per_shot": 1.5,
+    "cooling_value": 4,
+    "built_in_mods": [ "afs_coilgun_targeting_screen" ],
+    "valid_mod_locations": [
+      [ "grip", 1 ],
+      [ "sights", 1 ],
+      [ "sling", 1 ],
+      [ "stock", 1 ],
+      [ "rail", 1 ],
+      [ "capacitor", 1 ],
+      [ "cooling", 1 ],
+      [ "feed", 1 ]
+    ],
+    "ammo_effects": [ "ARCANA_BLOODSEEKER_SHOT" ],
+    "extend": { "flags": [ "MAGIC_FOCUS", "NO_SALVAGE", "WONT_TRAIN_MARKSMANSHIP", "NO_TURRET" ] },
+    "passive_effects": [ { "id": "ench_arcana_bloodseeker_guidance" } ]
+  }
+]

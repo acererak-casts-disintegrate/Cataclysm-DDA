@@ -1,0 +1,15 @@
+[
+  {
+    "type": "enchantment",
+    "id": "ench_arcana_bloodseeker_guidance",
+    "has": "WIELD",
+    "condition": "ALWAYS",
+    "name": { "str": "Sanguine Guidance" },
+    "description": "Bound shards from Beyond the Veil steer each projectile mid-flight, sharply reducing dispersion, hunting armor gaps, and swerving clear of allies.",
+    "values": [
+      { "value": "WEAPON_DISPERSION", "multiply": -0.9 },
+      { "value": "WEAKPOINT_ACCURACY", "multiply": 0.4 },
+      { "value": "AVOID_FRIENDRY_FIRE", "add": 1.0 }
+    ]
+  }
+]

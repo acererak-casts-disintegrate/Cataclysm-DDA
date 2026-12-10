@@ -1,0 +1,26 @@
+[
+  {
+    "id": "arcana_sanctified_coiler_slug",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str": "sanctified coiler slug" },
+    "description": "A heavy coilgun slug forged with a ferromagnetic steel core and jacketed in thick, sigil-engraved silver.  Though the steel core lets a scattercoiler's coils accelerate it normally, the warded jacket expends itself on impact in a blinding flash and a burst of consecrated energy that scours nearby corruption and tears into extraplanar intruders and summoned creatures.",
+    "looks_like": "shotcanister_scrap",
+    "weight": "60 g",
+    "volume": "250 ml",
+    "count": 10,
+    "price": "0 cent",
+    "price_postapoc": "12 USD",
+    "material": [ { "type": "steel", "portion": 60 }, { "type": "silver", "portion": 40 } ],
+    "symbol": "=",
+    "color": "white",
+    "ammo_type": "afs_coil_canister",
+    "range": 12,
+    "damage": { "damage_type": "bullet", "amount": 27, "armor_penetration": 3 },
+    "dispersion": 45,
+    "recoil": 480,
+    "recovery_chance": 0,
+    "loudness": 0,
+    "effects": [ "NON_FOULING", "NEVER_MISFIRES", "ARCANA_DAZZLE_SHOT", "ARCANA_SANCTIFIED_COILER_SLUG" ]
+  }
+]
