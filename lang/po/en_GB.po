@@ -20987,6 +20987,15 @@ msgid_plural "carbon fiber filament"
 msgstr[0] "carbon fibre filament"
 msgstr[1] "carbon fibre filament"
 
+msgid "A lead 8x40mm bullet cast in a mold, ready to be seated in a caseless propellant body.  Soft enough to take the rifling without a jacket."
+msgstr "A lead 8x40mm bullet cast in a mould, ready to be seated in a caseless propellant body.  Soft enough to take the rifling without a jacket."
+
+msgid "A sub-caliber steel slug for a 20x66mm round, sintered on a 3D printer or turned on a lathe.  A plastic sabot printed around it keeps the steel off the bore."
+msgstr "A sub-calibre steel slug for a 20x66mm round, sintered on a 3D printer or turned on a lathe.  A plastic sabot printed around it keeps the steel off the bore."
+
+msgid "A sub-caliber lead slug for a 20x66mm round, cast in a mold.  A plastic sabot printed around it centers it in the bore."
+msgstr "A sub-calibre lead slug for a 20x66mm round, cast in a mould.  A plastic sabot printed around it centres it in the bore."
+
 msgid "A 3D printer on a mounting bracket, wired to run off a vehicle's batteries.  It can produce almost any item out of plastic or carbon fiber, and repair items made of them."
 msgstr "A 3D printer on a mounting bracket, wired to run off a vehicle's batteries.  It can produce almost any item out of plastic or carbon fibre, and repair items made of them."
 
