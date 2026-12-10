@@ -142,8 +142,7 @@
     "subtypes": [ "AMMO" ],
     "name": { "str": "20x66mm slug, handmade", "str_pl": "20x66mm slugs, handmade" },
     "description": "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless solid projectile round.",
-    "//": "Rivtech shotguns set a barrel length, so the barrel damage table must be scaled as well as the base amount.",
-    "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9, "barrels": 0.9 }, "dispersion": 1.1 },
+    "proportional": { "price": 0.7, "damage": { "damage_type": "bullet", "amount": 0.9 }, "dispersion": 1.1 },
     "extend": { "effects": [ "RECYCLED" ], "flags": [ "CASELESS_ROUNDS" ] },
     "delete": { "effects": [ "NEVER_MISFIRES" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
   },
