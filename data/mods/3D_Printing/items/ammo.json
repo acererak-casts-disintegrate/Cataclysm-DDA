@@ -62,7 +62,7 @@
     "copy-from": "20x66_slug",
     "type": "ITEM",
     "subtypes": [ "AMMO" ],
-    "name": { "str": "printed 20x66mm slug", "str_pl": "printed 20x66mm slugs" },
+    "name": { "str": "printed 20x66mm slug" },
     "description": "A homemade 20x66mm caseless slug round: a steel or cast lead slug in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  The printer lays the propellant down as evenly as a factory press, but the slug is rougher than Rivtech's.",
     "material": [ "steel", "plastic", "powder" ],
     "//": "Rivtech shotguns set a barrel length, so the barrel damage table must be scaled as well as the base amount.",
