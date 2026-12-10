@@ -62,6 +62,14 @@ static bool printing_mod_loaded()
     return itype_3d_printer_basic.is_valid();
 }
 
+// Generic Guns marks these recipes obsolete and Classic Zombies blacklists their results, which
+// removes them; there is nothing to check then.  obj() hands back an empty placeholder recipe for an
+// obsolete one, so compare its id.
+static bool recipe_in_play( const recipe_id &id )
+{
+    return id.is_valid() && id.obj().ident() == id && !id->is_blacklisted();
+}
+
 // The powders a recipe accepts, from its one component group that takes powder
 static std::set<itype_id> powders_accepted( const recipe &r )
 {
@@ -126,6 +134,9 @@ TEST_CASE( "5x50_reloads_take_no_mixed_powder", "[caseless][recipe]" )
 {
     // Mixed powder is "thoroughly useless for reloading ammunition"; the restored recipe still
     // accepted it from before upstream split powders into types.
+    if( !recipe_in_play( recipe_reloaded_5x50dart ) ) {
+        return;
+    }
     CHECK( powders_accepted( recipe_reloaded_5x50dart.obj() ) ==
            std::set<itype_id> { itype_gunpowder_magnum_pistol } );
 }
@@ -146,6 +157,9 @@ TEST_CASE( "bootleg_caseless_recipes", "[caseless][recipe]" )
     };
     for( const expected &e : bootlegs ) {
         CAPTURE( e.id.str() );
+        if( !recipe_in_play( e.id ) ) {
+            continue;
+        }
         const recipe &r = e.id.obj();
         // Hand-pressed blocks keep the powder grains, so the usual handloading classes apply.
         CHECK( powders_accepted( r ) == e.powders );
@@ -201,6 +215,9 @@ TEST_CASE( "printed_caseless_propellant_uses_any_printer_and_the_paste_head",
              recipe_20x66_printed_slug_printed_around, recipe_20x66_propellant_block
          } ) {
         CAPTURE( id.str() );
+        if( !recipe_in_play( id ) ) {
+            continue;
+        }
         const recipe &r = id.obj();
         // Dissolving powder in acetone destroys the grain shapes that set its burn rate, so any
         // smokeless powder will do.
