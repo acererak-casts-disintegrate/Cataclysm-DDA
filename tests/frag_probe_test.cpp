@@ -204,3 +204,25 @@ TEST_CASE( "he_20x66_candidate_probe", "[.][he_probe]" )
     run_probe( variants, he_probe_targets, 1, 100, "/tmp/he_probe_20x66_candidates.tsv" );
     CHECK( true );
 }
+
+// Measurement only (hidden tag): fragment sizes for the handmade 20x66mm frag payload, whose
+// hand-scored shell breaks less cleanly than a factory one, beside Rivtech's frag round.
+// Writes /tmp/frag_probe_20x66_candidates.tsv.
+TEST_CASE( "frag_20x66_candidate_probe", "[.][frag_probe]" )
+{
+    std::vector<probe_variant> variants = {
+        { "core_20x66_frag", ammo_effect_FRAG_20x66->aoe_explosion_data },
+        { "handmade_0.08", ammo_effect_FRAG_20x66_HANDMADE->aoe_explosion_data }
+    };
+    for( const float fragment : {
+             0.12f, 0.15f, 0.2f
+         } ) {
+        explosion_data ex = ammo_effect_FRAG_20x66_HANDMADE->aoe_explosion_data;
+        ex.shrapnel = shrapnel_data( ex.shrapnel.casing_mass, fragment );
+        char name[32];
+        std::snprintf( name, sizeof( name ), "handmade_%.2f", fragment );
+        variants.push_back( { name, ex } );
+    }
+    run_probe( variants, he_probe_targets, 1, 100, "/tmp/frag_probe_20x66_candidates.tsv" );
+    CHECK( true );
+}
