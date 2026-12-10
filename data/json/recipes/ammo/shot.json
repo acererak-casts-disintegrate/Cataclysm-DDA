@@ -701,7 +701,7 @@
     "skill_used": "fabrication",
     "difficulty": 8,
     "skills_required": [ "cooking", 2 ],
-    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder bonded with acetone replaces the oxidizer, incendiary and acid, at the 12 gauge 00 buckshot handload's 12 pieces a round.  Seven plastic chunks, up from four, keep the inputs heavier than the 20 rounds.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
+    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder dissolved in acetone and pressed in a mold replaces the oxidizer, incendiary and acid.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at the 12 gauge 00 buckshot handload's 12 pieces a round.  Seven plastic chunks, up from four, keep the inputs heavier than the 20 rounds.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
     "time": "45 m",
     "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_shotgun", 10 ] ],
     "charges": 20,
@@ -711,7 +711,15 @@
     "components": [
       [ [ "chem_acetone", 1 ] ],
       [ [ "plastic_chunk", 7 ] ],
-      [ [ "gunpowder_pistol", 240 ], [ "gunpowder_shotgun", 240 ] ],
+      [
+        [ "gunpowder", 240 ],
+        [ "gunpowder_pistol", 240 ],
+        [ "gunpowder_magnum_pistol", 240 ],
+        [ "gunpowder_rifle", 240 ],
+        [ "gunpowder_large_rifle", 240 ],
+        [ "gunpowder_shotgun", 240 ],
+        [ "gunpowder_artillery", 240 ]
+      ],
       [
         [ "lead", 160 ],
         [ "gold_small", 160 ],
@@ -731,7 +739,7 @@
     "skill_used": "fabrication",
     "difficulty": 8,
     "skills_required": [ "cooking", 2 ],
-    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder bonded with acetone replaces the oxidizer, incendiary and acid, at the 12 gauge 00 buckshot handload's 12 pieces a round.",
+    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder dissolved in acetone and pressed in a mold replaces the oxidizer, incendiary and acid.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at the 12 gauge 00 buckshot handload's 12 pieces a round.",
     "time": "45 m",
     "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_shotgun", 10 ] ],
     "charges": 10,
@@ -742,7 +750,15 @@
     "components": [
       [ [ "chem_acetone", 1 ] ],
       [ [ "plastic_chunk", 4 ] ],
-      [ [ "gunpowder_pistol", 120 ], [ "gunpowder_shotgun", 120 ] ],
+      [
+        [ "gunpowder", 120 ],
+        [ "gunpowder_pistol", 120 ],
+        [ "gunpowder_magnum_pistol", 120 ],
+        [ "gunpowder_rifle", 120 ],
+        [ "gunpowder_large_rifle", 120 ],
+        [ "gunpowder_shotgun", 120 ],
+        [ "gunpowder_artillery", 120 ]
+      ],
       [ [ "nail", 240 ], [ "combatnail", 240 ] ]
     ]
   },
@@ -755,7 +771,7 @@
     "skill_used": "fabrication",
     "difficulty": 8,
     "skills_required": [ "cooking", 2 ],
-    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder bonded with acetone replaces the oxidizer, incendiary and acid, at the 12 gauge slug handload's 17 pieces a round.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
+    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder dissolved in acetone and pressed in a mold replaces the oxidizer, incendiary and acid.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at the 12 gauge slug handload's 17 pieces a round.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
     "time": "45 m",
     "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_shotgun", 10 ] ],
     "charges": 20,
@@ -765,7 +781,15 @@
     "components": [
       [ [ "chem_acetone", 1 ] ],
       [ [ "plastic_chunk", 4 ] ],
-      [ [ "gunpowder_pistol", 340 ], [ "gunpowder_shotgun", 340 ] ],
+      [
+        [ "gunpowder", 340 ],
+        [ "gunpowder_pistol", 340 ],
+        [ "gunpowder_magnum_pistol", 340 ],
+        [ "gunpowder_rifle", 340 ],
+        [ "gunpowder_large_rifle", 340 ],
+        [ "gunpowder_shotgun", 340 ],
+        [ "gunpowder_artillery", 340 ]
+      ],
       [
         [ "lead", 240 ],
         [ "gold_small", 240 ],

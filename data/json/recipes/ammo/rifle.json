@@ -2050,7 +2050,7 @@
     "skill_used": "fabrication",
     "difficulty": 8,
     "skills_required": [ "cooking", 2 ],
-    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder bonded with acetone replaces the oxidizer, incendiary and acid; 2 g of magnum or rifle powder a round, the 17% powder share of a 12 g round.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
+    "//": "Ported from the craftable gun pack's 2020 recipe (first written in 2013).  Its 45000 moves meant 45 minutes on 6-second turns.  Smokeless powder dissolved in acetone and pressed in a mold replaces the oxidizer, incendiary and acid.  Dissolving the powder destroys the grain shapes and coatings that set its burn rate, so any smokeless powder will do, mixed included, at 2 g a round, the 17% powder share of a 12 g round.  Tin, bismuth and solder weigh 2 g a unit to lead's 5 g, so they take 2.5 times as many units for the same metal.",
     "time": "45 m",
     "book_learn": [ [ "recipe_caseless", 5 ], [ "recipe_bullets", 9 ], [ "manual_pistol", 10 ], [ "manual_rifle", 10 ] ],
     "charges": 40,
@@ -2060,7 +2060,15 @@
     "components": [
       [ [ "chem_acetone", 1 ] ],
       [ [ "plastic_chunk", 5 ] ],
-      [ [ "gunpowder_magnum_pistol", 800 ], [ "gunpowder_rifle", 800 ] ],
+      [
+        [ "gunpowder", 800 ],
+        [ "gunpowder_pistol", 800 ],
+        [ "gunpowder_magnum_pistol", 800 ],
+        [ "gunpowder_rifle", 800 ],
+        [ "gunpowder_large_rifle", 800 ],
+        [ "gunpowder_shotgun", 800 ],
+        [ "gunpowder_artillery", 800 ]
+      ],
       [
         [ "lead", 75 ],
         [ "gold_small", 75 ],

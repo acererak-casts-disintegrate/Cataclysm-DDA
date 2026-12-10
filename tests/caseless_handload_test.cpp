@@ -146,14 +146,13 @@ TEST_CASE( "bootleg_caseless_recipes", "[caseless][recipe]" )
     const avatar &guy = get_avatar();
     struct expected {
         recipe_id id;
-        std::set<itype_id> powders;
         int rounds;
     };
     const std::vector<expected> bootlegs = {
-        { recipe_8mm_bootleg, { itype_gunpowder_magnum_pistol, itype_gunpowder_rifle }, 40 },
-        { recipe_20x66_bootleg_shot, { itype_gunpowder_pistol, itype_gunpowder_shotgun }, 20 },
-        { recipe_20x66_bootleg_flechette, { itype_gunpowder_pistol, itype_gunpowder_shotgun }, 10 },
-        { recipe_20x66_bootleg_slug, { itype_gunpowder_pistol, itype_gunpowder_shotgun }, 20 },
+        { recipe_8mm_bootleg, 40 },
+        { recipe_20x66_bootleg_shot, 20 },
+        { recipe_20x66_bootleg_flechette, 10 },
+        { recipe_20x66_bootleg_slug, 20 },
     };
     for( const expected &e : bootlegs ) {
         CAPTURE( e.id.str() );
@@ -161,8 +160,9 @@ TEST_CASE( "bootleg_caseless_recipes", "[caseless][recipe]" )
             continue;
         }
         const recipe &r = e.id.obj();
-        // Hand-pressed blocks keep the powder grains, so the usual handloading classes apply.
-        CHECK( powders_accepted( r ) == e.powders );
+        // The powder is dissolved in acetone and molded, which destroys the grain shapes that set
+        // its burn rate, so any smokeless powder will do.
+        CHECK( powders_accepted( r ) == smokeless_powders );
         CHECK( rounds_made( r ) == e.rounds );
         // 45000 moves in the original recipe, which meant 45 minutes on 6-second turns
         CHECK( r.time_to_craft( guy, recipe_time_flag::ignore_proficiencies ) == 45_minutes );
