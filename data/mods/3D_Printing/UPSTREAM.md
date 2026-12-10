@@ -37,7 +37,8 @@ except where listed below; the JSON is written for this game's 0.I format, not c
   caseless rounds around bullets or slugs, or propellant blocks to seat them in by hand.  Any
   smokeless powder will do, since dissolving it destroys the grain shapes that set its burn rate.
   The advanced printer also sinters the steel bullet cores and slugs, which can be lathe-turned or
-  cast in lead instead.
+  cast in lead instead.  It sinters the 20x66mm frag and high explosive payloads too, which go
+  into printed rounds the same way.
 * **Effort:** recipes that only print take no exercise, since you mostly wait for the printer.
   Recipes with handwork as well, such as fletching, leatherwork, filing or winding wire, take light
   exercise, and forging a blade's edge takes moderate exercise.

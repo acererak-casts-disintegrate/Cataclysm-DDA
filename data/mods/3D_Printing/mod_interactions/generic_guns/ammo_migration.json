@@ -18,5 +18,10 @@
     "id": [ "20x66_printed_slug" ],
     "type": "MIGRATION",
     "replace": "reloaded_shot_foster"
+  },
+  {
+    "id": [ "20x66_printed_frag", "20x66_printed_he" ],
+    "type": "MIGRATION",
+    "replace": "reloaded_shot_buck"
   }
 ]

@@ -67,5 +67,27 @@
     "material": [ "steel", "plastic", "powder" ],
     "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
     "delete": { "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_frag",
+    "copy-from": "20x66_frag",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 20x66mm frag" },
+    "description": "A homemade 20x66mm caseless frag round: a homemade fragmentation payload in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "extend": { "effects": [ "FRAG_20x66_HANDMADE" ] },
+    "delete": { "effects": [ "FRAG_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_he",
+    "copy-from": "20x66_exp",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 20x66mm high explosive" },
+    "description": "A homemade 20x66mm caseless high explosive round: a homemade high explosive payload in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "extend": { "effects": [ "EXPLOSIVE_20x66_HANDMADE" ] },
+    "delete": { "effects": [ "EXPLOSIVE_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
   }
 ]
