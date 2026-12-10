@@ -4532,6 +4532,15 @@ msgstr "'Full House' 10mm Auto ammunition with a 140gr solid copper penetrator p
 msgid "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminum armature that carries the firing current between the rails."
 msgstr "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminium armature that carries the firing current between the rails."
 
+msgid "A 20x66mm caseless shotgun round, high explosive type.  Its thick steel shell breaks into heavy fragments that keep their bite through armor.  Proprietary ammunition for Rivtech shotguns."
+msgstr "A 20x66mm caseless shotgun round, high explosive type.  Its thick steel shell breaks into heavy fragments that keep their bite through armour.  Proprietary ammunition for Rivtech shotguns."
+
+msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag round: a homemade fragmentation payload pressed into molded smokeless propellant.  Its fuze has no arming delay."
+msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag round: a homemade fragmentation payload pressed into moulded smokeless propellant.  Its fuze has no arming delay."
+
+msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into molded smokeless propellant.  Its fuze has no arming delay."
+msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into moulded smokeless propellant.  Its fuze has no arming delay."
+
 msgid "A .22 caliber cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 msgstr "A .22 calibre cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 
