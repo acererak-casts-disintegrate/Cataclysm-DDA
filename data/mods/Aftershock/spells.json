@@ -6,8 +6,15 @@
     "description": "This fake spell occurs on cranial bomb activation.  Likely fatal.",
     "effect": "attack",
     "shape": "blast",
-    "valid_targets": [ "self" ],
-    "flags": [ "SILENT", "NO_LEGS", "NO_HANDS", "NO_PROJECTILE" ],
+    "valid_targets": [
+      "self"
+    ],
+    "flags": [
+      "SILENT",
+      "NO_LEGS",
+      "NO_HANDS",
+      "NO_PROJECTILE"
+    ],
     "min_damage": 158,
     "max_damage": 212,
     "damage_type": "heat"
@@ -19,14 +26,21 @@
     "description": "This fake spell occurs on hit_me with medium bullet forcefield CBM activated.  Creates electrical field around PC.  May shock PC.",
     "effect": "attack",
     "shape": "blast",
-    "valid_targets": [ "self" ],
+    "valid_targets": [
+      "self"
+    ],
     "field_id": "fd_electricity",
     "field_chance": 60,
     "min_field_intensity": 2,
     "max_field_intensity": 2,
     "field_intensity_increment": 1,
     "field_intensity_variance": 0.5,
-    "flags": [ "LOUD", "NO_LEGS", "NO_HANDS", "NO_PROJECTILE" ],
+    "flags": [
+      "LOUD",
+      "NO_LEGS",
+      "NO_HANDS",
+      "NO_PROJECTILE"
+    ],
     "min_damage": 0,
     "max_damage": 8,
     "damage_type": "electric"
@@ -38,8 +52,15 @@
     "description": "Flashbang effect on hit against shield.",
     "effect": "flashbang",
     "shape": "blast",
-    "valid_targets": [ "self" ],
-    "flags": [ "LOUD", "NO_LEGS", "NO_HANDS", "NO_PROJECTILE" ],
+    "valid_targets": [
+      "self"
+    ],
+    "flags": [
+      "LOUD",
+      "NO_LEGS",
+      "NO_HANDS",
+      "NO_PROJECTILE"
+    ],
     "min_damage": 0,
     "max_damage": 5,
     "damage_type": "heat"
@@ -51,14 +72,21 @@
     "description": "This fake spell occurs intermittently with the heavy bullet forcefield CBM activated.  Creates an electrical field around the PC.  May shock the PC.",
     "effect": "attack",
     "shape": "blast",
-    "valid_targets": [ "self" ],
+    "valid_targets": [
+      "self"
+    ],
     "field_id": "fd_nuke_gas",
     "field_chance": 60,
     "min_field_intensity": 2,
     "max_field_intensity": 2,
     "field_intensity_increment": 1,
     "field_intensity_variance": 0.5,
-    "flags": [ "LOUD", "NO_LEGS", "NO_HANDS", "NO_PROJECTILE" ],
+    "flags": [
+      "LOUD",
+      "NO_LEGS",
+      "NO_HANDS",
+      "NO_PROJECTILE"
+    ],
     "min_damage": 0,
     "max_damage": 8,
     "damage_type": "electric"
@@ -69,7 +97,9 @@
     "name": "Aftershock Extra Turn",
     "description": "Grants you an extra turn.",
     "message": "",
-    "valid_targets": [ "self" ],
+    "valid_targets": [
+      "self"
+    ],
     "effect": "mod_moves",
     "shape": "blast",
     "min_damage": 100,
@@ -82,8 +112,15 @@
     "name": "Aftershock Clairvoyance Cone",
     "description": "Reveals a cone shaped area centered on the caster.",
     "message": "",
-    "valid_targets": [ "hostile", "ground", "ally" ],
-    "flags": [ "CONCENTRATE", "IGNORE_WALLS" ],
+    "valid_targets": [
+      "hostile",
+      "ground",
+      "ally"
+    ],
+    "flags": [
+      "CONCENTRATE",
+      "IGNORE_WALLS"
+    ],
     "effect": "attack",
     "shape": "cone",
     "field_id": "fd_clairvoyant",
@@ -109,11 +146,15 @@
     "name": "Aftershock Stacking Speed Bonus",
     "description": "Grants you a stackable speed bonus.",
     "message": "",
-    "valid_targets": [ "self" ],
+    "valid_targets": [
+      "self"
+    ],
     "effect": "attack",
     "effect_str": "afs_generic_speed_bonus",
     "shape": "blast",
-    "flags": [ "NO_PROJECTILE" ],
+    "flags": [
+      "NO_PROJECTILE"
+    ],
     "base_casting_time": 1,
     "min_duration": 100,
     "max_duration": 100
@@ -124,8 +165,14 @@
     "name": "Heat Retention Cream",
     "//": "Used for heat retention cream not castable",
     "description": "You rub the thick cream all over your body in preparation for the expected cold.",
-    "valid_targets": [ "self" ],
-    "flags": [ "SILENT", "NO_LEGS", "NO_HANDS" ],
+    "valid_targets": [
+      "self"
+    ],
+    "flags": [
+      "SILENT",
+      "NO_LEGS",
+      "NO_HANDS"
+    ],
     "effect": "spawn_item",
     "effect_str": "cold_res_cream",
     "shape": "blast",
@@ -144,11 +191,20 @@
   {
     "type": "SPELL",
     "id": "afs_motion_sensor_spell",
-    "name": { "str": "motion sensor spell" },
+    "name": {
+      "str": "motion sensor spell"
+    },
     "description": "EOCs the victim.",
-    "valid_targets": [ "self", "hostile", "ally" ],
+    "valid_targets": [
+      "self",
+      "hostile",
+      "ally"
+    ],
     "max_level": 1,
-    "flags": [ "SILENT", "NO_EXPLOSION_SFX" ],
+    "flags": [
+      "SILENT",
+      "NO_EXPLOSION_SFX"
+    ],
     "base_casting_time": 75,
     "shape": "blast",
     "min_range": 0,
@@ -158,50 +214,19 @@
     "effect_str": "afs_motion_sensor_eoc"
   },
   {
-    "id": "bio_blade_electric_arc",
-    "type": "SPELL",
-    "name": "Superconductive Arc",
-    "description": "Your bionic weapon arcs electricity to a nearby target.",
-    "effect": "attack",
-    "shape": "blast",
-    "valid_targets": [ "hostile" ],
-    "flags": [ "SOMATIC", "NO_LEGS", "RANDOM_TARGET", "RANDOM_DAMAGE" ],
-    "max_level": 1,
-    "min_damage": 5,
-    "max_damage": 15,
-    "min_range": 1,
-    "max_range": 1,
-    "extra_effects": [ { "id": "bio_blade_electric_arc_2" } ],
-    "difficulty": 1,
-    "sound_description": "a crackle",
-    "damage_type": "electric"
-  },
-  {
-    "id": "bio_blade_electric_arc_2",
-    "type": "SPELL",
-    "name": "Superconductive Arc",
-    "description": "Your bionic weapon arcs electricity to a nearby target.",
-    "effect": "attack",
-    "shape": "blast",
-    "valid_targets": [ "hostile" ],
-    "flags": [ "SOMATIC", "NO_LEGS", "RANDOM_TARGET", "RANDOM_DAMAGE" ],
-    "max_level": 1,
-    "min_damage": 5,
-    "max_damage": 15,
-    "min_range": 1,
-    "max_range": 1,
-    "difficulty": 1,
-    "sound_description": "a crackle",
-    "damage_type": "electric"
-  },
-  {
     "id": "cream_greater_prot_cold",
     "type": "SPELL",
     "name": "Heat Retention Cream Xtreme",
     "//": "Used for heat retention cream not castable",
     "description": "You rub the thick cream all over your body in preparation for unbearable cold.",
-    "valid_targets": [ "self" ],
-    "flags": [ "SILENT", "NO_LEGS", "NO_HANDS" ],
+    "valid_targets": [
+      "self"
+    ],
+    "flags": [
+      "SILENT",
+      "NO_LEGS",
+      "NO_HANDS"
+    ],
     "effect": "spawn_item",
     "effect_str": "cold_res_cream_greater",
     "shape": "blast",
@@ -223,8 +248,15 @@
     "name": "Emergency Insulation",
     "//": "Used for CBM not castable",
     "description": "You feel a jolt through your body as energy pulses through the wires in your flesh.",
-    "valid_targets": [ "self" ],
-    "flags": [ "SILENT", "NO_LEGS", "NO_HANDS", "NO_PROJECTILE" ],
+    "valid_targets": [
+      "self"
+    ],
+    "flags": [
+      "SILENT",
+      "NO_LEGS",
+      "NO_HANDS",
+      "NO_PROJECTILE"
+    ],
     "effect": "attack",
     "effect_str": "afs_cold_protect",
     "shape": "blast",
@@ -241,8 +273,18 @@
     "description": "You blast a cone of frigid air toward the target.",
     "effect": "attack",
     "shape": "cone",
-    "valid_targets": [ "ally", "hostile", "ground" ],
-    "flags": [ "SILENT", "VERBAL", "NO_FAIL", "NO_LEGS", "NO_HANDS" ],
+    "valid_targets": [
+      "ally",
+      "hostile",
+      "ground"
+    ],
+    "flags": [
+      "SILENT",
+      "VERBAL",
+      "NO_FAIL",
+      "NO_LEGS",
+      "NO_HANDS"
+    ],
     "max_level": 20,
     "min_damage": 24,
     "max_damage": 68,
@@ -262,5 +304,52 @@
     "max_field_intensity": 4,
     "field_intensity_increment": 0.5,
     "damage_type": "cold"
+  },
+  {
+    "id": "afs_monowhip_emp_discharge",
+    "type": "SPELL",
+    "name": {
+      "str": "Shock Whip Discharge",
+      "//~": "NO_I18N"
+    },
+    "description": {
+      "str": "Runs the shock whip inductive-mode discharge on the creature hit.",
+      "//~": "NO_I18N"
+    },
+    "valid_targets": [
+      "hostile",
+      "ally"
+    ],
+    "effect": "effect_on_condition",
+    "effect_str": "eoc_afs_monowhip_emp_discharge",
+    "shape": "blast",
+    "flags": [
+      "SILENT",
+      "NO_EXPLOSION_SFX"
+    ],
+    "min_range": 3,
+    "max_range": 3
+  },
+  {
+    "id": "afs_monowhip_snare_reel",
+    "type": "SPELL",
+    "name": {
+      "str": "snare whip"
+    },
+    "description": {
+      "str": "The snare whip contracts and reels its target in.",
+      "//~": "NO_I18N"
+    },
+    "valid_targets": [
+      "hostile"
+    ],
+    "effect": "pull_to_caster",
+    "shape": "blast",
+    "flags": [
+      "SILENT",
+      "NO_EXPLOSION_SFX"
+    ],
+    "min_range": 3,
+    "max_range": 3
   }
 ]

@@ -1,0 +1,91 @@
+[
+  {
+    "id": "afs_bio_whip_weapon_cf",
+    "copy-from": "afs_bio_whip_weapon",
+    "type": "ITEM",
+    "name": {
+      "str": "hunter's lash"
+    },
+    "description": "A monofilament whip etched along its length with silver-filled Latin invocations.  It hits earthly things like any monofilament, but burns and staggers anything from Beyond The Veil.",
+    "color": "yellow",
+    "passive_effects": [
+      {
+        "has": "WIELD",
+        "condition": "ALWAYS",
+        "name": {
+          "str": "Consecrated Filament"
+        },
+        "description": "Hits scour otherworldly creatures with pure damage and daze them.",
+        "hit_you_effect": [
+          {
+            "id": "arcana_monowhip_cf_scour"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "afs_bio_whip_weapon_sanguine",
+    "copy-from": "afs_bio_whip_weapon",
+    "type": "ITEM",
+    "name": {
+      "str": "sanguine lash"
+    },
+    "description": "A monofilament whip inked in silver with sigils of blood essence.  It drinks the warmth of whatever it cuts and feeds it back to its wielder.",
+    "color": "red",
+    "passive_effects": [
+      {
+        "has": "WIELD",
+        "condition": "ALWAYS",
+        "name": {
+          "str": "Drinking Filament"
+        },
+        "description": "Hits chill the victim and slowly heal you.",
+        "hit_you_effect": [
+          {
+            "id": "arcana_monowhip_sanguine_drain_2",
+            "hit_self": true
+          },
+          {
+            "id": "arcana_monowhip_sanguine_drain"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "afs_bio_whip_weapon_keeper",
+    "copy-from": "afs_bio_whip_weapon",
+    "type": "ITEM",
+    "name": {
+      "str": "veilthread lash"
+    },
+    "description": "A monofilament whip wound with a thread of crystallized essence under engraved silver and gold.  Its tip slips through hairline cracks in The Veil, cutting past armour and sometimes shunting its target aside.",
+    "color": "magenta",
+    "passive_effects": [
+      {
+        "has": "WIELD",
+        "condition": "ALWAYS",
+        "name": {
+          "str": "Veil-Threaded Filament"
+        },
+        "description": "Hits cut past armour through The Veil, at a small risk of attracting attention from Beyond.",
+        "hit_you_effect": [
+          {
+            "id": "arcana_monowhip_keeper_phase_cut"
+          },
+          {
+            "id": "arcana_monowhip_keeper_backlash",
+            "hit_self": true,
+            "once_in": 40
+          }
+        ]
+      }
+    ],
+    "extend": {
+      "techniques": [
+        "arcana_tec_monowhip_veil_skip"
+      ]
+    }
+  }
+]
