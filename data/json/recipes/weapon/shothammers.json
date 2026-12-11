@@ -46,7 +46,7 @@
       [ [ "wire", 1 ] ],
       [ [ "water", 10 ], [ "water_clean", 10 ] ]
     ],
-    "byproducts": [ [ "steel_swarf", 2390 ], [ "splinter", 13 ] ]
+    "byproducts": [ [ "steel_swarf", 2389 ], [ "splinter", 13 ] ]
   },
   {
     "type": "recipe",
