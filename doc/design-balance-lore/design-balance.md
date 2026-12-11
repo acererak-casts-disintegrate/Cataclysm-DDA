@@ -1,137 +1,140 @@
-# Design - Overview of game balance principles
+# Design - Balance principles for this fork
 
-> [!IMPORTANT]
-> **Not authoritative; to be revised.** This page was inherited from the official project and states its balance principles and plans as of 0.I, not this fork's. It has been trimmed where it contradicts [CHANGES.md](../../CHANGES.md) but has not been rewritten. Where it disagrees with the game data or CHANGES.md, they win.
+This page states the balance principles this fork works to. [CHANGES.md](../../CHANGES.md) records what differs from 0.I; where this page and the game data disagree, the data is the bug report and this page is the intent. Lines marked **(draft)** are inferred from the fork's changes rather than stated by the maintainer, and await confirmation.
 
-**Summary**
+## Summary
 
-The driving goal of balance in DDA is to support **verisimilitude in the scenario**.  In other words we want the right *things* to be present to match reality, but also when those things are used to accomplish goals, they should be appoximately as effective at doing so as their real-world counterparts.  Of note, this is not the same as pursuing all aspects of realism.  New features added should have the goal of improving verissimilitude rather than complexity for complexity's sake.
+The fork keeps the official project's aim of **verisimilitude**: things that exist in the setting should be present, and should work about as well as their real or plausibly near-future counterparts. It parts company with 0.I on how to handle something that is strong, rare or awkward to balance. 0.I has often removed such content; this fork restores it and balances it with cost, scarcity, upkeep, noise, heat, power and risk.
 
-This means that *solutions to problems* should come from the same angle.  If something is not working as it should, the answer is to assess how it should work in reality, and figure out a way to better simulate that.  We find that reality tends to be quite balanced, and having things work as one would expect makes for a fun game.  
+Four rules follow from that:
 
-This concept is backstopped by the concept that reality has a reasonable and interesting set of balance tradeoffs, and approaching this set of tradeoffs makes for a fun game.
+1. **Restore before rebalance; rebalance before removal.** Content cut upstream for being too strong, too science-fictional or too hard to maintain comes back where the setting supports it (Rivtech guns, classic robots and power armour, atomic cells, CBM loot, pneumatic weapons). Removal is reserved for content that breaks the setting or the engine.
+2. **Numbers come from physics and engineering.** Energy per shot, rail wear, battery capacity, power draw, heat, memory bandwidth and model pace are calculated from stated assumptions, and the assumptions are written down in CHANGES.md or the item description. Where the game's scale demands a compromise, the compromise is documented.
+3. **Strong gear has running costs.** A powerful item should cost something to keep using: ammunition that is hard to make, power that needs infrastructure, heat that needs cooling, parts that wear, noise that draws hordes, or skills and tools that take time to reach.
+4. **The setting is near-future.** The Cataclysm happens at some point between 2045 and 2070. The exact year is deliberately left open, so the technology base can range across that span; engineering calculations such as the railgun and coilgun maths use 2046–2066 figures. Pre-Cataclysm America had more advanced military and corporate technology than ours, and the fork leans into that.
 
-Some examples:  
+## The world
 
-- Bows and crossbows have naturally poor armour penetration compared to guns.  The solution to this was not to artificially inflate their armour penetration, but to add gaps in armour for archers to hit.  This led to a robust and interesting weakpoints system instead of an eternal shuffling of stats.
-- Modern vehicles are quite easy to operate and effective at their core competencies of moving people and items around on reasonably well-prepared surfaces, as such they are incredibly valuable and powerful tools in the game as well.  However, their use should be limited by the difficulty of getting a vehicle to operate without a key, congestion of roads in and out of population centers, the eventual expiration of common fuels, and the difficulty of repairing vehicle chassis as they take damage from impacts and use.
-- Guns deal FAR more damage than elastic projectile launchers like bows and crossbows.  However, they are loud and require looted ammunition.  Nonetheless, bows and crossbows should always be a niche/challenge weapon.
-- Melee weapons consume considerable effort to operate and are generally significantly more dangerous to use than ranged weapons.  However, anything can be repurposed to a melee weapon and they are often superior in close quarters.
-- Some foods are healthy and plentiful, when those foods are in season survival becomes easy.  However, preserving food is a time and skill intensive proposition, and farming requires land and skill.
+### Combat
 
-## Balance around general game concepts
+Combat should feel dangerous at every stage, but a well-equipped late-game character is allowed to be powerful. A survivor in restored power armour with a railgun should beat a horde that would kill a day-one survivor; they should not be able to ignore one. Pressure comes from numbers, sustained exertion, ammunition and power supply, gear wear and noise rather than from capping the gear.
 
-### Overall combat balance
+- Zombies overwhelm by numbers. Fighting a crowd taxes stamina, sleep and armour faster than fighting one zombie.
+- Wounds remain serious and slow to heal, even with bionics.
+- Cities cannot be cleared. Their population is too large for any one survivor.
 
-Combat in CDDA should always feel deadly.  In particular, the player should never feel safe being surrounded by multiple zombies, no matter how far in the game they are.  At first this means "regular" zombies; later, as the player approaches transhumanism, it may take multiple transhuman enemies to threaten the player, but at no time should a player be able to shrug off a horde. 
+### Sound and light
 
-- Zombies should have a "rend" mechanic, allowing groups of them to tear at armour and damage it more effectively than a single zombie might.  This would be enhanced if they can overwhelm and knock down a foe.
-- Almost all players should be limited heavily by sleepiness and stamina as they attempt to fight off hordes.
-- Even with 'enhanced healing', wounds in CDDA should be severe and limiting.  We are not trying to model a power fantasy.
-- Cities should represent the primary 'dungeons' of CDDA in a roguelike sense (we are not at all near this at the time of this writing).  It should not be possible to clear a city: putting down hundreds of thousands of zombies is not a feasible task.  Even if it were, that high a concentration of pulped zombie-meat should do something: pulping it prevents regeneration, but doesn't make it inert.
+Noise is a primary balancing lever for guns, vehicles and machinery, and the fork uses it explicitly: coilguns are quieter than powder guns, railguns crack at their own loudness, compute racks and nodes make fan noise, and muzzle shunts and pulse shapers trade damage for silence. Firing a loud weapon in a populated area should always be a decision.
 
-### Sound
-Noise is a hugely environmental and immersion building mechanic, both in terms of what the player hears and what noises the player makes.  Game balance should strive to ensure noise always feels important to the player.
-
-- Making loud noise in areas with a potential zombie presence should feel dangerous, verging on suicidal, at any point of the game.  This is the primary way we can balance elite level weapons such as guns and cars.  This ties back to 'general combat balance': If sound brings in the horde, and the horde is prepared to overwhelm your defences, firing your gun becomes a decision you'll have to weigh a little more carefully.
-
-### Light
-Like noise, light and shadow are powerful tools for tension building.  Despite the availability of artificial lights, night vision, and infrared, it is important to work to maintain a healthy fear of the dark in players.
+Darkness should stay frightening despite night vision, light sources and bionics.
 
 ### Time
-Time is the primary currency of our game.  This is a dying world, and it should feel as if the game gets harder as time progresses.
 
-- pre-cataclysm loot should decay over time.  First food, then medicine and fuel, then wooden stuff will all age and crumble as time passes, requiring players to transition to making or repairing their own.
-- Evolution is a key mechanic for managing time.  More powerful enemies arise as time passes.  This requires us to keep evolution *slow enough to matter*.  If powerful zombies pop up in a week, then the principle engagement of the player is going to be with those zombies.
-- We will need at some point to manage some biosphere collapse.  Initially this will be slow, but as time progresses in the game, extreme weather and storms should become more common and plants rarer.  Eventually this Earth will become uninhabitable, although that will still take a while. 
+- Pre-Cataclysm loot decays: food first, then medicine and fuel, then perishable materials.
+- Monster evolution supplies most of the rising difficulty. It must stay slow enough that early enemies matter.
+- **Skill rust is off by default.** The fork restores the world option and leaves it to the player.
+- **There are no natural portal storms.** The Cataclysm's initial storms are part of the backstory; recurring storms are not a gameplay timer. Mods and the debug menu can still start one.
 
-### Crafting vs Looting
-At its core, this is a post-apocalyptic simulation, and a key aspect of early post-apocalyptic stuff should be looting and repurposing existing gear.  One does not associate the apocalypse genre with smithing a fully functional suit of plate armour at a smithy a week after the world ends; one associates it with rolling a shopping cart through eerily empty city streets gathering dented tins of beans, cautiously glancing about through the visor of your dirty riot armour.
+### Crafting, looting and machining
 
-- Crafting new gear is generally an emergency measure at first.  Everything you want should be available to loot, if you know where to look.  If players look in the right place, they should find what they expect to find there: looking in ten kitchens to get a single frying pan doesn't feel fun nor real.
-- Over time, NPC survivors and the free merchants should strip easily accessible resources from lootable areas. Looting will be replaced with trading or crafting as a viable option, unless one wants to go into the cities.  This requires adding some intelligent heuristics to simulate this behaviour.  Although it's acceptable to add some "looted" map variants at the start, these should represent what was looted in the pre-cataclysm riots, not what has been looted since the world ended.
-- Cities should be the best source of well preserved loot, but should be teeming with uncountable zombies.  You have to brave the risk if you want to find more oxyacetalene.
-- Much of the midgame crafting should be around repurposing and improving pre-cataclysm gear to suit the new post-cataclysm situation, rather than making new stuff from scratch.
-- Into the later game, as pre-cataclysm stuff decays, we should see more newly-minted gear rise up, at a quality level in between medieval and early industrial era due to limited crafting abilities.
-- Crafting gear should always be a very time consuming option, especially if lacking powered tools.
+The early game is about looting and repurposing; the mid and late game reward building infrastructure. Unlike 0.I, the fork lets a well-equipped survivor rebuild a real industrial base, slowly.
 
-### NPC interactions and non-linear plotting
-As an apocalypse-genre game, we expect interaction with survivors to become a crucial part of the game.  This could represent having traveling companions and a home faction, but it could also be through befriending and/or paying a static game faction.
+- Everything should be lootable in the places it would really be found. Ten kitchens should not be needed to find one frying pan.
+- Machine tools (lathes, mills, the hydraulic press, the baler) make real manufacturing possible: brass and steel casings, coilgun slugs, darts and rail cores, case-drawing dies. Each step has a skill, a proficiency, a tool, power draw and waste stock, so the route is long but genuine.
+- 3D printers and computer-aided work are accelerators, not shortcuts: they cut time and waste, and still need the materials, power and skill.
+- Recipes whose computing share an AI model can speed up are marked `ai_assist`; models refuse restricted work as their real counterparts would, so weapons work needs an unfiltered or lab model.
 
-- It is perfectly reasonable to balance certain gameplay elements, especially advanced ones, with the requirement of NPC interaction.  For example, a lone wolf survivor should not be able to do all types of vehicle repair and construction: some jobs just *need another pair of hands*.
-- Not every gameplay element needs to be, nor should be, available in every playthrough.  Allying with one faction rather than another should produce different results, locking off some elements of the game forever and opening up others.
-- Similarly, not every gameplay element needs to be available through each faction.  While the Free Merchants or Hell's Raiders might be encoded to offer a version of the services a player faction could do, they don't have to have everything.
-- NPCs have the potential to represent an enemy that scales in a way zombies just can't.  If you make enemies with the Hell's Raiders, they should be able to circumvent your static base defenses in ways a real person would, likely through a combination of scripting and AI.  No amount of concrete walls and stationary turret emplacements will make your base impregnable to concentrated mortar fire.
+### Power and electricity
 
-### Monster design considerations
-It is tempting to write an ever-increasing flow of monster evolution and difficulty, with perpetually rising armour and damage numbers.  While some of this is desirable, it is important not to overuse this as a gameplay principle: it just creates a pretty boring arms race.  Monsters should have tradeoffs just like the player.  This doesn't mean that every durable monster must be slow (quite the opposite) but it does mean that we do not need a heavily armoured hulk variant of every zombie type.  Rather than adding "more", particularly just bigger numbers, consider adding things that encourage new play mechanics.  Some examples of mechanics already in play that shift gameplay without just bumping numbers include:
+Energy is a currency in its own right. Battery capacity, power draw and duty cycle are set from real figures (see [batteries_and_electricity.md](batteries_and_electricity.md)):
 
-- Hounds of Tindalos multiplying and teleporting all over the place
-- Shady zombies vanishing into shadows and giving jumpscares
-- Pupating zombies leaving trails that can affect terrain
-- Necromancers reviving other zombies
-- Ferals opening doors and using tools
+- Energy weapons draw what the physics needs, at stated efficiencies: a railgun shot is kilojoules to hundreds of kilojoules, and a UPS or vehicle battery empties accordingly.
+- High-power equipment (compute nodes, GPU rigs, uncapped nodes) needs grid-scale supply, cooling and often a basement.
+- Atomic cells exist, sized to the energy-density limits 0.I applies to its heavy atomic cell. They are rare and leak radiation when damaged.
+- Wind turbines, solar and minireactors are the late-game routes to sustained power.
 
-## Balance of specific gameplay elements
+### NPCs and factions
+
+- Some advanced work should need more than one pair of hands, or a faction's services.
+- Not every faction offers everything, and siding with one closes doors with another.
+- Hostile NPCs should circumvent static defences as a real person would.
+
+The fork's faction changes, chiefly the Exodii, are in [lore-factions.md](lore-factions.md).
+
+### Monsters
+
+Avoid an arms race of bigger numbers. New monsters should add mechanics (teleporting, hiding in shadows, reviving others, using doors and tools) rather than more armour and hit points. Where the fork rebalances monsters, such as Aftershock's robots, it is to keep them matched to the weapons they will face.
+
+## Gameplay elements
 
 ### Melee
-Melee combat should rarely be the best way to handle combat: rather, it's easily obtained, and often really fun.  At no point is melee intended to be sufficient to deal with the entire range of enemies present in the game, even those who appear early in the game.  The intended niche for melee combat of all kinds is to conserve other resources when dealing with relatively low-threat opponents, as a defense when caught unprepared, or in forced close quarters, particularly when silent combat is necessary.  
 
-1. The player can use *highly* suboptimal unarmed strikes with no equipment, which deals low damage per second and comes with a high stamina cost.  Even with superb unarmed skills, this is *never* going to be a competitive way to fight zombies.  Sticking exclusively to unarmed is a challenge mode, and may be encouraged with achievements, but we have no desire to try to "balance" unarmed to armed combat against each other.
-2. Improvised melee weapons such as sticks or primitive spears greatly improve on unarmed and can be scooped off the ground immediately.  These weapons suffer from relative fragility and poor balance, and should be replaced with a purpose built melee weapon as soon as possible.
-3. Repurposed tools such as hammers and machetes, as well as survivor-crafted equivalents represent an intermediate tier of melee weapon that can be relied on long-term, but are still outclassed by purpose-built melee weapons.  
-4. At the pinnnacle of melee weapons are purpose-built melee weapons such as swords, robust spears, polearms and axes.  These weapons will reliably outperform all kinds of repurposed weapons, but will have some differentiation in how effective they are based on the situation.  
+Melee is the cheap, silent, always-available option, and the fallback when caught out. It should rarely be the best way to fight, and never sufficient for the whole game.
 
-- Martial arts training and skill can extend the usefullness of melee combat of all kinds, but not to the point where melee combat can become the player's most optimal form of combat.
-- Melee combat will always place the player in harm's way, which greatly affects its utility.  A solid strike with a sufficiently weighted lever arm may hit nearly as hard as a gun or bow, but you cannot do it from safety.
-- Reach weapons occupy a noteworthy spot in balance considerations.  Having reach is nearly always preferable to not having reach, except in specific close quarters situations.  There is a reason that the spear is the most ubiquitous weapon throughout human history.  Just as we have no desire to attempt to balance unarmed to be equal to armed combat, we have no intention of ensuring that using non-reach weapons is as good as using reach weapons.  They aren't.  Killing zombies that can't reach you is good.  That said, any actual considerations that would limit the use of reach weapons, such as cramped quarters or low ceilings, are perfectly reasonable measures to add to the game.
- 
+1. Unarmed is a challenge mode, not balanced against armed combat.
+2. Improvised weapons (sticks, crude spears) are a stopgap.
+3. Repurposed tools and survivor-made equivalents are a dependable middle tier.
+4. Purpose-built weapons (swords, robust spears, polearms, axes) top the tier list.
+
+Reach weapons are better than non-reach weapons except in cramped spaces, and the game does not pretend otherwise. Hybrid tools such as the shothammers and the RM124 breaching ram blur melee and firearms: they pay for their burst damage with strength requirements, stamina cost per volley and slow reloads.
+
 ### Guns
-There are several major reasons guns dominate modern warfare.  They are very effective weapons.  In pursuit of verissimilitude, we do not aim to change this in the game balance; if you have a shotgun, it should feel like it hugely outclasses a longsword for close quarters combat, because it does.
 
-- Entry into guns is gated by access to guns themselves, and by availability of magazines and ammunition.
-- Civilian style hunting and self defense weapons are far more numerous than higher performing military weapons.
-- Only a handful of poorly-performing guns and magazines are craftable by the player, and conventional gunpowder and casings are also not player craftable, though the player can reload existing cases with craftable bullets and gunpowder and primers scavenged from less desirable calibres of ammunition.
-- Guns provide massive firepower in a highly portable package, but can cause trouble by alerting enemies in a wide area to the player's presence.  One of the most vital ways of balancing guns has nothing to do with weapon stats, but instead with properly modeling the effects of **noise**, as described above.
-- Guns present a multi-tiered set of resource limitations that can be adjusted to achieve a desired play balance.  This balance should be informed as much as possible by real life availability of these things.
-- A gun can fire more or less continuously until its current magazine is depleted of rounds.
-- Spare magazines allow a player to swap in more ammunition to continue firing, and additional magazines provide longer and longer continuous combat capability.
-- Magazines are reloadable, but not in a timeframe reasonable for combat, so the number of loaded magazines a player has on their person places a cap on their sustained damage output.
-- Once a player is able to cease combat, they can relatively rapidly refill magazines, ammunition stores permitting.
-- The total weight of one or more guns, loaded magazines, and potentially spare ammunition for magazine reloads can be significant.
-- Ability to replinish ammunition supplies may vary wildly depending on the area.
-- Gunfire not only alerts the horde to your presence, but also reminds potentially hostile NPCs that there are other survivors out there.  Those NPCs may also have guns.
+Guns dominate because they are effective. A shotgun should outclass a longsword in close quarters.
+
+- Entry is gated by finding guns, magazines and ammunition. Civilian guns outnumber military ones.
+- Unlike 0.I, the fork lets a survivor make ammunition from scratch: brass recovered by melting, casings turned or drawn, steel cases drawn from sheet, and bootleg or printed caseless rounds. Survivor-made ammunition is slower to produce and slightly worse than factory ammunition, with documented penalties to damage, spread, fouling and extraction.
+- Guns are balanced chiefly by **noise**, ammunition supply, magazine count, weight and maintenance (fouling, faults, rail wear, overheating), not by weakening their stats.
+- Brand names are shown by default.
+
+#### Energy and electromagnetic weapons
+
+Coilguns, railguns, lasers and plasma weapons are in, with the costs their physics implies:
+
+- **Coilguns** are quiet and need no powder, but draw UPS power, overheat under automatic fire and fire only ferromagnetic projectiles. Makeshift ones melt their coils and can be rewound.
+- **Railguns** hit hard but draw large amounts of energy, tire the arms with heavy recoil and wear their rails with every shot. Military rails last thousands of shots; survivor-built bare copper rails last tens to hundreds.
+- **Smartguns** halve or nearly remove dispersion through guidance electronics, at extra power and heat per shot.
 
 #### Enemies using guns
-Fighting someone who might shoot you is extremely difficult to manage from an entertaining gameplay perspective.  Much of the time, if facing an at-all prepared attacker, gameplay would consist of hearing a bang, and receiving a "you have died" message. There are several important ways to mitigate this.  The general theme of these barriers is that there should be some thematic form of warning that a gunfight may ensue, to allow players to take cover or other appropriate methods of avoiding attack.  This is a gameplay consideration that, in many cases, may need to supercede realism concerns.  Being shot in the head by a well concealed bandit sniper with a scope, or having your car blown up by a TOW misile the moment you swing around a corner, is quite a realistic model of post-apocalyptic combat, but it's not going to make for a fun game.
 
-Note that these principles don't just apply to guns, but other "gotcha" attacks that could, if not managed appropriately, lead to instant unwarned death.  Mines and grenades are other good examples.  These notes don't mean these attacks should *never* happen, but we should take steps to make players feel like it was their own foolishness that got them killed, not the unavoidable whims of the RNG.
+Instant unwarned death is not fun, however realistic. Any gun-armed threat should be signposted.
 
-- In general, world-spawning unintelligent monsters should not be equipped with guns.  Even reduced accuracy is not a solution to this: that just means you have a lower chance of being suddenly killed without warning.  "Stupid" enemies with guns should be kept restricted to special locations with hints alerting the players to their presence or layouts that ensure the player will see them first.
-- Turrets and robots should only be instantly hostile in rare circumstances: similar to above, it should be quite obvious to the player when this is a possibility.  Unless the player is in a highly restricted area, a turret is more likely to demand the player get down on the ground and not move than it is to open fire.  Until such time as this is an option we may need less realistic ways to prevent a turret from randomly shooting people from off-screen.
-- Any world-spawning enemy with a gun should be intelligent, an NPC or above.  These enemies should attempt to get the player into a compromising position before opening fire as much as possible.  Most of the time these will be raiders and bandits, who will still prefer to steal what you have and let you live.  For the times when they don't, their presence should be clearly flagged with an ambush rather than heralded with a sniper shot from outside the reality bubble.  On rare occasions this would be unrealistic, but most of the time, bandits and raiders should still prefer to let another living human survive than to burn the world to the ground.
+- World-spawning unintelligent monsters should not carry guns. "Stupid" enemies with guns belong in special locations with warnings or layouts that show them first.
+- Turrets and robots, including the restored copbots, riotbots and laser turrets, should only be instantly hostile in clearly restricted areas. Elsewhere they warn first.
+- Gun-armed world spawns should be intelligent NPCs who prefer an ambush or a robbery to a sniper shot from outside the reality bubble.
 
 ### Armour
-Worn armour is one of the best defenses against zombies, and over the years, humans have developed some great armour.  Modern armour includes, notably, police riot armour and military body armour, as well as the fictional exoskeleton-based power armours in our game world.  These armours should be very good against zombies in general, which raises the complex problem of how to establish a reasonable armour progression and upgrade sequence that is not eclipsed by lootable modern armours.
 
-- In general, all armour should be a tradeoff between protection, coverage, heat disspation, moisture dissipation, and encumbrance.  As armours become more covering, they will hold in more heat and moisture (becoming less comfortable the longer they are worn).  More protecting armours, by and large, should be more encumbering, especially at higher coverage.
-- Optimal armour strategies should usually emphasize layering less-protective, more-covering lower layers with increasingly protective but less covering upper layers.
-- As much as possible, highly protective armours should not have total coverage of the entire body.  All armours have gaps.
-- Pre-cataclysm high-protection armours are generally not designed to be used with a backpack or to be worn for days at a time, with the exception of military armour.  Military armour is generally not designed to fend off a mob of biting, clawing zombies at point blank range.  
-- All modern armours are designed to be discarded when damaged, not repaired with duct tape and glue: attrition will be a major balancing factor.
-- Compared to medieval armours, modern armours have less perfect coverage and tend to have softer, more penetrable fabric in the less vital organs.  Many enemies will have weapons that can get through here.
-- **special element damage** (electricity, acid, fire, gas/spores, etc) is intended to be a means of reducing the overall effectiveness of armour and preserving threat to higher levels.  It should be possible to circumvent or mitigate these, of course, but there should always be a tradeoff between special damage resistances and overall armour effectiveness.  Further, there should be a choice between close-to-total protection from a single special damage, or broad but less complete protection from multiple types.  As part of this, we should be judicious about overusing these attack types (and at the time of this writing, we definitely are not).
+Armour trades protection, coverage, breathability and encumbrance.
+
+- Layer more-covering, less-protective lower layers under less-covering, more-protective upper ones. All armour has gaps.
+- Modern armour is designed to be discarded when damaged; attrition is a balancing factor.
+- Special damage types (electric, acid, fire, gas) erode armour's value; full protection against one should cost breadth against others.
+- **Power armour is back.** The classic combat, field and heavy combat exoskeletons sit beside 0.I's modular exoskeletons. They are rare, need power, and are balanced by availability and upkeep.
+
+See [ARMOR_BALANCE_AND_DESIGN.md](ARMOR_BALANCE_AND_DESIGN.md) for the numbers.
+
+### Bionics
+
+**(draft)** Bionics are loot again, as in 0.F: found in labs, clinics, caches and bionic zombies, and installed with autodocs found in doctor's offices, bionic basements and bunker medical bays. Their balance is installation risk, power supply, slot and heat limits, and finding the right CBM, not a faction gatekeeper. Implant heating limits are taken from tissue-heating figures, which is why the inference coprocessors sit against the back and not in the eyes.
 
 ### Vehicles
-Vehicles are one of the most powerful tools in the game.  However, their status (at the time of this writing) as a god-tier utility device should eventually be mitigated with some logical injection of balance.
 
-- Pre-cataclysm vehicles should use construction techniques that the player cannot replicate.  Player-made vehicles should be significantly heavier for the weight they support, but may be more durable to impact.
-- Pre-cataclysm vehicles are designed to crumple on impact.  A modified sedan might work OK to run over a few zombies, but over time this will lead to decay of its structure that cannot be restored to mint condition.  Replacing these parts should be possible, but the replacements should not be the same as the originals.
-- The cataclysm should leave roads into and out of major centers completely gridlocked with vehicles.  Travel through cities by car should be next to impossible.
-- Travelling off road should be substantially affected by wheel load weight on terrain, so taking your ten ton hand made deathmobile across a muddy field may be ill-advised.
-- Designing custom vehicles from scratch should require significant engineering knowledge.
-- Fuel should become an increasingly desperate resource as fuel sources from before the cataclysm age.  Wood gassification and biodiesel are the principle available replacement options.
-- Vehicle batteries have a lifespan as well and should gradually decay over time.  For lead-acid batteries, there is an option to replace them.  Lithium-ion storage batteries will likely remain useful for the forseeable duration of the game, but their storage capacity may decline over years.
+Vehicles are among the most powerful tools in the game.
 
+- Roads into and out of cities are gridlocked; driving through a city should be next to impossible.
+- Pre-Cataclysm vehicles crumple; repairs never restore factory condition.
+- Off-road travel suffers with wheel load; a heavy home-built vehicle bogs down in mud.
+- Fuel and batteries age. Wood gas, biodiesel, solar and the restored minireactor (and atomic sports car) are the replacements, each with its own costs.
 
-### Food and Food Preparation
+### AI and computing
+
+The fork's AI is the realistic, LLM-based software the public had before the Cataclysm. Its balance follows real hardware:
+
+- A model's usefulness scales with its pace, set by the memory bandwidth of the machine running it, and its accuracy, set by its size and specialism.
+- Models know nothing after the Cataclysm, so they guess at its new conditions.
+- Every model except the unfiltered and lab models refuses weapons, explosives, drugs and offensive hacking, as real commercial models would.
+- Bigger machines cost power, heat and space in proportion.
+
+Sentient predictive AI exists in the setting but is not available to the player; see Hub 01 and Balthazar in [lore-factions.md](lore-factions.md).
