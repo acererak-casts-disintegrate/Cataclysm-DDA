@@ -53,6 +53,9 @@ ID_WHITELIST = {
     'coilgun',
     'slamfire_shotgun',
     'slamfire_shotgun_d',
+    'shothammer',  # Shothammers, overridden in place by Generic Guns
+    'shothammer_heavy',
+    'shotmaul',
     'ftk93',
     'l_bak_223',
     'pneumatic_shotgun',

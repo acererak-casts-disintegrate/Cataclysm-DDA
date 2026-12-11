@@ -75,6 +75,8 @@ static const efftype_id effect_ridden( "ridden" );
 static const efftype_id effect_stunned( "stunned" );
 static const efftype_id effect_winded( "winded" );
 
+static const flag_id json_flag_MELEE_DISCHARGE( "MELEE_DISCHARGE" );
+
 static const furn_str_id furn_f_safe_c( "f_safe_c" );
 
 static const itype_id itype_grass( "grass" );
@@ -790,6 +792,11 @@ void avatar_action::fire_wielded_weapon( avatar &you )
                  weapon->tname() );
         return;
     } else if( !weapon->is_gun() ) {
+        return;
+    } else if( weapon->has_flag( json_flag_MELEE_DISCHARGE ) ) {
+        add_msg( m_info,
+                 _( "The %s fires only when it strikes something.  Activate it to swing and fire." ),
+                 weapon->tname() );
         return;
     } else if( weapon->has_ammo_data() &&
                !weapon->ammo_types().count( weapon->loaded_ammo().ammo_type() ) ) {

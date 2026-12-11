@@ -47,6 +47,7 @@
 #include "game.h"
 #include "game_inventory.h"
 #include "generic_factory.h"
+#include "gun_mode.h"
 #include "iexamine.h"
 #include "inventory.h"
 #include "item.h"
@@ -64,6 +65,7 @@
 #include "map_selector.h"
 #include "mapdata.h"
 #include "material.h"
+#include "melee.h"
 #include "memory_fast.h"
 #include "messages.h"
 #include "monster.h"
@@ -6158,4 +6160,170 @@ std::optional<int> effect_on_conditions_actor::use( Character *p, item &it,
         return 0;
     }
     return 1;
+}
+
+// Recoil impulse per point of ammo recoil. A full-power 1 oz slug (recoil 3500) gives 27.0 ft-lbf
+// of free recoil in a 7 lb shotgun, which is an impulse of 15.25 N*s.
+static constexpr double impulse_per_recoil_point = 15.2468 / 3500.0;
+
+std::unique_ptr<iuse_actor> melee_discharge_actor::clone() const
+{
+    return std::make_unique<melee_discharge_actor>( *this );
+}
+
+void melee_discharge_actor::load( const JsonObject &obj, const std::string & )
+{
+    stamina_per_joule = obj.get_float( "stamina_per_joule", stamina_per_joule );
+}
+
+std::string melee_discharge_actor::get_name() const
+{
+    return _( "Swing and fire" );
+}
+
+void melee_discharge_actor::info( const item &, std::vector<iteminfo> &dump ) const
+{
+    dump.emplace_back( "DESCRIPTION",
+                       _( "Activate to <info>swing at an adjacent target</info>.  If the blow lands, "
+                          "the loaded shells <info>fire into it at point-blank range</info>, as many as "
+                          "the fire mode allows, even if the blow itself kills." ) );
+    dump.emplace_back( "DESCRIPTION",
+                       _( "Each volley's recoil <bad>costs stamina</bad>, less for stronger wielders." ) );
+}
+
+ret_val<void> melee_discharge_actor::can_discharge( const Character &you,
+        const item &hammer ) const
+{
+    if( !you.is_wielding( hammer ) ) {
+        return ret_val<void>::make_failure( _( "You need to wield the %s to swing it." ),
+                                            hammer.tname() );
+    }
+    if( !you.meets_requirements( hammer ) ) {
+        return ret_val<void>::make_failure(
+                   _( "You need at least %1$d strength to brace the %2$s's recoil." ),
+                   hammer.get_min_str(), hammer.tname() );
+    }
+    if( hammer.has_fault_flag( "RUINED_GUN" ) ) {
+        return ret_val<void>::make_failure( _( "The %s is too badly damaged to fire." ),
+                                            hammer.tname() );
+    }
+    if( hammer.ammo_remaining() < std::max( 1, hammer.ammo_required() ) ) {
+        return ret_val<void>::make_failure( _( "The %s has no shells loaded." ), hammer.tname() );
+    }
+    return ret_val<void>::make_success();
+}
+
+std::optional<int> melee_discharge_actor::use( Character *p, item &it,
+        const tripoint_bub_ms &pos ) const
+{
+    return melee_discharge_actor::use( p, it, &get_map(), pos );
+}
+
+std::optional<int> melee_discharge_actor::use( Character *p, item &it, map *here,
+        const tripoint_bub_ms & ) const
+{
+    // NPCs never activate it; they bash with it instead.
+    if( p == nullptr || !p->is_avatar() ) {
+        return std::nullopt;
+    }
+    const ret_val<void> ready = can_discharge( *p, it );
+    if( !ready.success() ) {
+        p->add_msg_if_player( m_info, ready.str() );
+        return std::nullopt;
+    }
+    const std::optional<tripoint_bub_ms> pnt = choose_adjacent( string_format(
+                _( "Swing the %s where?" ), it.tname() ) );
+    if( !pnt ) {
+        return std::nullopt;
+    }
+    Creature *target = get_creature_tracker().creature_at( *pnt );
+    if( target == nullptr || target == p ) {
+        p->add_msg_if_player( m_info, _( "There's nothing there to strike." ) );
+        return std::nullopt;
+    }
+    const npc *who = target->as_npc();
+    const monster *mon = target->as_monster();
+    if( ( who != nullptr && !who->guaranteed_hostile() ) ||
+        ( mon != nullptr && mon->attitude_to( *p ) == Creature::Attitude::FRIENDLY ) ) {
+        if( !query_yn( _( "Really attack %s?" ), target->disp_name() ) ) {
+            return std::nullopt;
+        }
+    }
+    strike( *p, *here, it, *target );
+    return 0;
+}
+
+std::optional<int> melee_discharge_actor::strike( Character &you, map &here, item &hammer,
+        Creature &target ) const
+{
+    // The shells fire at the instant of contact, into the square the target stood in.
+    const tripoint_bub_ms target_pos = target.pos_bub( here );
+    // melee_attack() also returns true on a miss, so a hit shows up only in the hit counter.
+    const int hits_before = melee::melee_stats.hit_count;
+    if( !you.melee_attack( target, true ) ) {
+        return std::nullopt;
+    }
+    if( melee::melee_stats.hit_count == hits_before ) {
+        you.add_msg_if_player( m_info, _( "The %s stays loaded." ), hammer.tname() );
+        return 0;
+    }
+    // The blow landed, so the shells fire even if it killed the target.
+    return discharge( you, here, hammer, target_pos );
+}
+
+int melee_discharge_actor::discharge( Character &you, map &here, item &hammer,
+                                      const tripoint_bub_ms &target ) const
+{
+    const int volley = std::max( 1, hammer.gun_current_mode().qty );
+    double impulse = 0.0;
+    int fired = 0;
+    std::optional<int> moves_after_trigger;
+    // Each unlocked striker gets one try; a misfire uses up its try without ending the volley.
+    for( int striker = 0; striker < volley && hammer.is_gun() &&
+         hammer.shots_remaining( here, &you ) > 0; ++striker ) {
+        // The last shell loaded sits at the front and fires first.
+        const itype *shell = hammer.ammo_data();
+        // Every shell fires with the muzzle pressed against the target.
+        you.recoil = 0;
+        const int shots = you.fire_gun( here, target, 1, hammer );
+        if( !moves_after_trigger ) {
+            moves_after_trigger = you.get_moves();
+        }
+        if( shots > 0 && shell != nullptr ) {
+            impulse += shell_impulse( *shell );
+        }
+        fired += shots;
+    }
+    // One blow trips every unlocked striker, so the volley costs a single trigger pull.
+    if( moves_after_trigger ) {
+        you.set_moves( *moves_after_trigger );
+    }
+    if( fired == 0 ) {
+        return 0;
+    }
+    you.add_msg_if_player( m_warning, n_gettext( "The %1$s fires %2$d shell on impact!",
+                           "The %1$s fires %2$d shells on impact!", fired ), hammer.tname(), fired );
+    const int stamina_cost = volley_stamina_cost( you, hammer, impulse );
+    if( stamina_cost > 0 ) {
+        you.burn_energy_arms( -stamina_cost );
+    }
+    return fired;
+}
+
+double melee_discharge_actor::shell_impulse( const itype &ammo )
+{
+    return ammo.ammo ? ammo.ammo->recoil * impulse_per_recoil_point : 0.0;
+}
+
+int melee_discharge_actor::volley_stamina_cost( const Character &you, const item &hammer,
+        double impulse ) const
+{
+    const double mass = units::to_kilogram( hammer.type->weight );
+    if( mass <= 0.0 || impulse <= 0.0 ) {
+        return 0;
+    }
+    // Free recoil energy of the whole volley, taken by the hammer's own mass.
+    const double energy = impulse * impulse / ( 2.0 * mass );
+    return static_cast<int>( std::round( energy * stamina_per_joule /
+                                         std::max( 1, you.get_arm_str() ) ) );
 }

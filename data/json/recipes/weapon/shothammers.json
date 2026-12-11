@@ -1,0 +1,78 @@
+[
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "shothammer",
+    "category": "CC_WEAPON",
+    "subcategory": "CSC_WEAPON_BASHING",
+    "skill_used": "fabrication",
+    "skills_required": [ [ "gun", 2 ] ],
+    "difficulty": 4,
+    "time": "3 h",
+    "reversible": { "time": "30 m" },
+    "autolearn": true,
+    "//": "The pipe is cut into the two barrel tubes, the steel chunk into their base plugs, the nails into the firing cones; the wire bands the tubes to the head and makes the safety pins.",
+    "proficiencies": [
+      { "proficiency": "prof_gunsmithing_basic" },
+      { "proficiency": "prof_gunsmithing_improv" },
+      { "proficiency": "prof_welding_basic" }
+    ],
+    "using": [ [ "welding_standard", 10 ] ],
+    "qualities": [ { "id": "SAW_M_FINE", "level": 1 }, { "id": "DRILL", "level": 1 }, { "id": "FILE", "level": 1 } ],
+    "components": [ [ [ "hammer_sledge", 1 ] ], [ [ "pipe", 1 ] ], [ [ "steel_chunk", 1 ] ], [ [ "nail", 2 ] ], [ [ "wire", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "shothammer_heavy",
+    "category": "CC_WEAPON",
+    "subcategory": "CSC_WEAPON_BASHING",
+    "skill_used": "fabrication",
+    "skills_required": [ [ "gun", 4 ] ],
+    "difficulty": 7,
+    "time": "16 h",
+    "autolearn": true,
+    "//": "The head and breech block take 9.6 kg of the 12 kg of hardened steel; milling the four chambers and the block's slot leaves the rest as swarf.  The water is for quenching.",
+    "proficiencies": [
+      { "proficiency": "prof_machining" },
+      { "proficiency": "prof_quenching" },
+      { "proficiency": "prof_gunsmithing_basic" }
+    ],
+    "using": [ [ "forging_standard", 10 ], [ "milling", 240 ], [ "lathe_turning", 60 ] ],
+    "qualities": [ { "id": "GRIND", "level": 2 }, { "id": "FILE", "level": 2 } ],
+    "components": [
+      [ [ "ch_steel_lump", 12 ], [ "ch_steel_chunk", 48 ] ],
+      [ [ "2x4", 1 ] ],
+      [ [ "wire", 1 ] ],
+      [ [ "water", 10 ], [ "water_clean", 10 ] ]
+    ],
+    "byproducts": [ [ "steel_swarf", 2390 ], [ "splinter", 13 ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "shotmaul",
+    "category": "CC_WEAPON",
+    "subcategory": "CSC_WEAPON_BASHING",
+    "skill_used": "fabrication",
+    "skills_required": [ [ "gun", 6 ] ],
+    "difficulty": 8,
+    "time": "30 h",
+    "autolearn": true,
+    "//": "The head and breech block take 13.65 kg of the 17 kg of hardened steel; the two pipes sleeved together make the haft.  The water is for quenching.",
+    "proficiencies": [
+      { "proficiency": "prof_machining" },
+      { "proficiency": "prof_quenching" },
+      { "proficiency": "prof_gunsmithing_basic" }
+    ],
+    "using": [ [ "forging_standard", 16 ], [ "milling", 420 ], [ "lathe_turning", 120 ] ],
+    "qualities": [ { "id": "GRIND", "level": 2 }, { "id": "FILE", "level": 2 } ],
+    "components": [
+      [ [ "ch_steel_lump", 17 ], [ "ch_steel_chunk", 68 ] ],
+      [ [ "pipe", 2 ] ],
+      [ [ "wire", 1 ] ],
+      [ [ "water", 15 ], [ "water_clean", 15 ] ]
+    ],
+    "byproducts": [ [ "steel_swarf", 3351 ] ]
+  }
+]

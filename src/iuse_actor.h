@@ -24,12 +24,14 @@
 #include "units.h"
 
 class Character;
+class Creature;
 class JsonObject;
 class item;
 class item_location;
 class map;
 class npc_template;
 struct furn_t;
+struct itype;
 
 /**
  * Transform an item into a specific type.
@@ -1280,5 +1282,48 @@ class effect_on_conditions_actor : public iuse_actor
         std::unique_ptr<iuse_actor> clone() const override;
         std::string get_name() const override;
         void info( const item &, std::vector<iteminfo> & ) const override;
+};
+
+/**
+ * Swing a wielded gun-hammer (the shothammer family) at an adjacent creature. If the head
+ * connects, the loaded shells fire into the struck square as contact shots, even when the
+ * blow itself kills. Firing with the normal fire command is blocked by the MELEE_DISCHARGE flag.
+ */
+class melee_discharge_actor : public iuse_actor
+{
+    public:
+        /** Stamina burnt per joule of volley recoil energy, divided by the wielder's arm strength */
+        float stamina_per_joule = 100.0f;
+
+        explicit melee_discharge_actor( const std::string &type = "melee_discharge" ) :
+            iuse_actor( type ) {}
+
+        ~melee_discharge_actor() override = default;
+        void load( const JsonObject &obj, const std::string & ) override;
+        std::optional<int> use( Character *p, item &it, const tripoint_bub_ms &pos ) const override;
+        std::optional<int> use( Character *p, item &it, map *here,
+                                const tripoint_bub_ms &pos ) const override;
+        std::unique_ptr<iuse_actor> clone() const override;
+        std::string get_name() const override;
+        void info( const item &, std::vector<iteminfo> & ) const override;
+
+        /** Why @p you can't swing and fire @p hammer now, or success. */
+        ret_val<void> can_discharge( const Character &you, const item &hammer ) const;
+        /**
+         * Swings @p hammer at @p target and, if the blow lands, fires the shells the current
+         * fire mode allows into the target's square.
+         * @return number of shells fired, or std::nullopt if no swing happened
+         */
+        std::optional<int> strike( Character &you, map &here, item &hammer, Creature &target ) const;
+        /**
+         * Fires up to the current fire mode's count of shells into @p target as contact shots
+         * and charges the volley's recoil stamina cost.
+         * @return number of shells fired
+         */
+        int discharge( Character &you, map &here, item &hammer, const tripoint_bub_ms &target ) const;
+        /** Recoil impulse in newton-seconds of one shell of @p ammo */
+        static double shell_impulse( const itype &ammo );
+        /** Stamina a volley with total impulse @p impulse (N*s) costs @p you with @p hammer */
+        int volley_stamina_cost( const Character &you, const item &hammer, double impulse ) const;
 };
 #endif // CATA_SRC_IUSE_ACTOR_H
