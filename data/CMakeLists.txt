@@ -17,11 +17,11 @@ if (SOUND)
 endif ()
 
 set(CATACLYSM_DATA_FILES
-        changelog.txt
         cataicon.ico
         fontdata.json)
 
 if (RELEASE)
     install(DIRECTORY ${CATACLYSM_DATA_DIRS} TYPE DATA)
     install(FILES ${CATACLYSM_DATA_FILES} TYPE DATA)
+    install(FILES ${CMAKE_SOURCE_DIR}/CHANGES.md TYPE DATA)
 endif ()
