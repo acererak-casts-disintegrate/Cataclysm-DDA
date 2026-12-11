@@ -11,7 +11,7 @@ Four rules follow from that:
 1. **Restore before rebalance; rebalance before removal.** Content cut upstream for being too strong, too science-fictional or too hard to maintain comes back where the setting supports it (Rivtech guns, classic robots and power armour, atomic cells, CBM loot, pneumatic weapons). Removal is reserved for content that breaks the setting or the engine.
 2. **Numbers come from physics and engineering.** Energy per shot, rail wear, battery capacity, power draw, heat, memory bandwidth and model pace are calculated from stated assumptions, and the assumptions are written down in CHANGES.md or the item description. Where the game's scale demands a compromise, the compromise is documented.
 3. **Strong gear has running costs.** A powerful item should cost something to keep using: ammunition that is hard to make, power that needs infrastructure, heat that needs cooling, parts that wear, noise that draws hordes, or skills and tools that take time to reach.
-4. **The setting is near-future.** Technology is extrapolated for roughly 2046–2066, the window the railgun and coilgun maths uses. Pre-Cataclysm America had more advanced military and corporate technology than ours, and the fork leans into that.
+4. **The setting is near-future.** The Cataclysm happens at some point between 2045 and 2070. The exact year is deliberately left open, so the technology base can range across that span; engineering calculations such as the railgun and coilgun maths use 2046–2066 figures. Pre-Cataclysm America had more advanced military and corporate technology than ours, and the fork leans into that.
 
 ## The world
 
