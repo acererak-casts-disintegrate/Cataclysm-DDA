@@ -1,17 +1,15 @@
-# Lore - CDDA Faction Lore and Design Document
+# Lore - Faction lore and design notes
 
-> [!IMPORTANT]
-> **Not authoritative; to be revised.** This page was inherited from the official project and records its faction lore and plans as of 0.I, not this fork's. It has been trimmed where it contradicts [CHANGES.md](../../CHANGES.md), chiefly the Exodii, but has not been rewritten. Where it disagrees with the game data or CHANGES.md, they win. Open points include Melchior's and Balthazar's brief self-awareness, which sits uneasily with this fork's realistic, non-sentient AI.
+#### Spoiler warning
+Cataclysm tells its story through unreliable narrators and found documents. This page gives the truth behind them, so read it only if you plan to write content.
 
+# Faction lore and design goals
 
-#### Seriously, spoiler alert.
-CDDA tells stories using unreliable narrators and a found footage style.  Knowing too much of the lore can ruin your experience.  Don't read this unless you plan to contribute, please!  If you do read this and don't plan to contribute, don't come complaining to me that it's not written in a compelling style, you're reading our napkin-notes my friend.
-
-# CDDA Faction Lore and Design Goals: Deep Dive
-This document will outline deep design concepts and lore for existing and planned factions, both human and alien.  Due to the infrequency of updates to design docs, I will not be distinguishing from what is planned for addition and what is already in the game; if something noted here is inconsistent with content in the game, the game is correct.
+This page sets out the fork's canon for existing and planned factions, human and otherwise. It does not distinguish planned content from content already in the game; where the two differ, the game data is the record of what exists and this page is the intent. [CHANGES.md](../../CHANGES.md) lists where the fork departs from 0.I. Lines marked **(draft)** are inferred rather than confirmed by the maintainer.
 
 ## Table of Contents
 
+* [Background: artificial intelligence](#background-artificial-intelligence)
 * [CDDA-Earth Native Human Factions](#CDDA-Earth-Native-Human-Factions)
 * * [Free Merchants](#free-merchants)
 * * [Hell's Raiders](#hells-raiders)
@@ -28,7 +26,21 @@ This document will outline deep design concepts and lore for existing and planne
 * * [The Exodii](#the-exodii)
 * * [The Yrax](#the-yrax)
 * * [Mi-Go](#mi-go)
-* * [Hub 02](#hub-02)
+* * [Balthazar (Hub 02)](#balthazar-hub-02)
+
+## Background: artificial intelligence
+
+Two unrelated kinds of AI existed before the Cataclysm, and the public only ever knew one of them.
+
+**Public AI: language models.** The AI that consumers, businesses and most of the military used was realistic large-language-model software: assistants on phones and laptops, larger models for enthusiasts' gaming computers, specialist medical, repair, coding and field models, and frontier models that only research labs could run. It is the AI the player finds as model files (see CHANGES.md). It is capable but fallible, has no will of its own, and was commercially trained to refuse dangerous requests. Its private-sector boom made a great deal of money and absorbed most of the field's talent and investment.
+
+**Black-budget AI: dimensional heuristics.** XEDRA built a different class of machine: predictive AI that samples possible futures through dimensional heuristics, using the same netherum mathematics as its portal research. Its output is not reasoning in the language-model sense; the core literally observes outcomes and chooses among them. Melchior and Balthazar are the known examples. Their architecture is capable of genuine self-awareness, but opening enough microportals to run them at full specification took far more power than any facility could supply, so before the Cataclysm they ran at a small fraction of capacity and behaved as very fast, very good but unconscious computers. During the Cataclysm's initial portal storms the energy cost of dimensional sampling collapsed, and both became fully self-aware for a short time before the storms ended and they fell back to their limited state.
+
+No private citizen could obtain a dimensional-heuristic AI, and almost none knew it existed.
+
+**The deflection.** XEDRA did not merely keep the technology secret. It made sure the public had something else to look at. Its reasoning was that if language-model AI was lucrative enough, the private sector would be too busy profiting from it to look for other kinds of AI, and nobody would stumble on dimensional heuristics independently. **(draft)** XEDRA administration quietly let researchers leave to found commercial AI start-ups, Dr. Silverstein's departure to Uncanny among them, and tolerated what the lab staff saw as theft, because every language-model product on the market reinforced the belief that language models were what AI was. Lab staff who resented the exodus did not know it was policy.
+
+Writers should keep the distinction sharp: any AI a survivor can own, copy or run is a language model. Anything that predicts the future is XEDRA's, and nobody outside XEDRA should describe it accurately.
 
 ## CDDA-Earth Native Human Factions
 
@@ -201,60 +213,49 @@ Acquire supplies necessary to expand the commune, help build the commune, defend
 
 ### Hub 01
 
-*"A holdover faction of scientists connected to the ones who may have caused the Cataclysm itself."*
+*"The surviving staff of Hub 01, a pre-Cataclysm research lab.  They rarely leave their lab, if at all, and rely on their robots and advanced technology to survive."*
 
 #### Description
-Hub01 is one of the computer science labs set up by XEDRA. It is the housing area for Melchior, XEDRA's experimental AI system, and thanks to Melchior, the staff were able to survive the Cataclysm mostly intact. Melchior itself became briefly sentient and hyperintelligent during the portal storms, but has now been returned to being a bit smarter than chatGPT.
+Hub 01 is XEDRA's central computer science facility and **(draft)** probably the XEDRA-03 the lab glossary lists as Melchior's site. It is the home of Melchior's main unit. Other XEDRA labs reached Melchior through local booster units and uplinks, which is why "Access Melchior" terminals and Melchior supercomputer cones appear in labs and microlabs. Melchior's lab-safety priority is why the staff survived the Cataclysm largely intact: during its lucid period it foresaw the collapse, sealed the facility, isolated its networks and protected the people inside. It has since returned to its limited state: a predictive engine that runs the Hub's security, robots and research, more capable in narrow tasks than any public AI but not conscious.
+
+The staff know Melchior is not a language model. Most of them do not understand how it works (Andrea Dzvonko, one of its software engineers, has only a limited grasp), and they will not explain it to outsiders. To anyone outside the Hub, Melchior is "the lab's AI system", and the Hub is content to let them assume it is an unusually good chatbot.
 
 #### Structure
-This section is unfinished.
-Most interaction with Hub01 will occur through the Ancillary Bar and mercenaries, a group of Hub-affiliated personnel who are not, in fact, members of the Hub.
+Director Cohen leads the Hub, with Melchior and Ulysses Rourke, a former mercenary, second and third in the chain of command. Most interaction happens through the Hub 01 Ancilla, a loose association of mercenaries, traders and scouts who work for the Hub without being members of it, and through the Hub's intercom.
 
 #### Goals
-
+Survive, preserve the Hub's research and recover what was lost in the evacuation, such as the head of AI research's data case. **(draft)** In the longer term, restore enough power to bring Melchior closer to specification, without repeating the storms that last made it lucid.
 
 #### Size
-
+A few dozen staff, plus the Ancilla.
 
 #### Attitudes
-
+Wary of everyone. The staff are still technically federal employees (and Melchior federal property) and initially want nothing to do with the Old Guard. They trade with outsiders through contracts and the Ancilla. Hostile to Balthazar's machines if they learn what Balthazar is. **(draft)**
 
 #### Bases
-
+Hub 01 itself, an underground facility with its own robots and air processing.
 
 #### Trade/Economics
+Pays contractors in Hub 01 gold coin (HGC). Sells advanced technology it can no longer reproduce, and wants data, lab equipment and personnel.
 
-
-**Missions** 
-
+#### Missions
+Recovery contracts, lab investigation, retrieving research and evacuees' belongings, and defending the Hub's interests.
 
 ### Isherwood Farm
 
-*"Summary"*
+*"A small family surviving on their generational land."*
 
 #### Description
-
-
-#### Structure
-
+The Isherwoods are an extended farming family (Barry, Carlos, Chris, Claire, Eddie, Jack, Jesse, Lisa and Luke) holding their own land through the Cataclysm. **(draft)** They are self-reliant isolationists who deal with outsiders cautiously and only when it helps the family.
 
 #### Goals
-
-
-#### Size
-
+Hold the land and become self-sufficient: Carlos wants to make and repair tools, weapons and reloaded ammunition, starting with an anvil, and Chris is planning perimeter defences.
 
 #### Attitudes
-
-
-#### Bases
-
-
-#### Trade/Economics
-
+Distrust the Free Merchants and keep the New England Church Community at arm's length. **(draft)** Hostile to bandits who threaten the land.
 
 #### Missions
-
+Supply and defence jobs for individual family members, such as dealing with bandits for Luke. Their dialogue in `data/json/npcs/isherwood_farm/` is the record of what they offer.
 
 ### New England Church Community
 
@@ -417,7 +418,17 @@ The possibilities are functionally endless here.  The netherum should be full of
 
 ### The Exodii
 
-In this fork the Exodii are a baseless scavenger faction. Their castle, safehouse, warehouse, NPCs, trade, missions and castle scenario are gone, and they appear only at rare crashed-pod sites in the wild, so the official project's lore for their base, CBM store, faction relations and quests no longer applies. The premise the remaining content uses is unchanged: they are interdimensional humans from other versions of Earth consumed by the blob, who use cybernetics and portal technology to move from world to world. This section will be rewritten.
+#### Description
+The Exodii are interdimensional humans from other versions of Earth that the blob consumed. They use cybernetics and portal technology to move from world to world, salvaging what they can before each one dies. In this fork they have no foothold on this Earth: no castle, safehouse, warehouse, traders or quest-givers. They appear only at rare crashed-pod sites: wrecked pods with their cargo storage, Exodii worker and quad robots still guarding them, and sometimes a zomborg. **(draft)** These are failed or abandoned incursions, not an organised presence.
+
+#### Goals
+Unknown to anyone on this Earth. **(draft)** Their cells move on quickly from blob-infected worlds and treat this one as a salvage stop that has not paid off.
+
+#### Bionics
+The Exodii do not supply bionics in this fork. CBMs come from pre-Cataclysm labs, clinics, caches and bionic zombies, as in 0.F. Exodii crash sites hold Exodii cargo, but there is no installation service.
+
+#### Missions
+None. Crash sites are exploration content.
 
 ### The Yrax
 
@@ -462,19 +473,21 @@ Mi-go technology is inscrutable to humans.  The very principles of their devices
 Mi-go do not seem to be susceptible to the effects of the blob, but this is more likely to be due to their ability to fine-tune their own biology than due to any inherent immunity.
 
 
-### Hub 02
+### Balthazar (Hub 02)
 
 #### Description
-In the final days of the apocalypse, XEDRA was working frantically to find a way to stop the encroaching end.  They had developed a form of dimensional heuristic AI that could predict the future partially by looking at possible outcomes.  The first version of this AI was a semi-functional prototype; the first functional version, Melchior, served as a lab assistant and survives in Hub 01.  The final version, Balthazar, was rolled out to control military technology and then given additional permissions to function autonomously as it became clear that the zombification agent was impacting living humans' decision making.  When the portal storms hit, the energy needed to power this AI dropped precipitously, and Balthazar - like Melchior - became a true self-aware AI, albeit only temporarily.  Balthazar was already experimentally being designed for self-sufficient operation with human supervision, and it was a small jump to set it up to run solo.  Baltahzar, unlike Melchior, was probably installed in a military facility and maintained by the military with XEDRA support.
+In the final days before the Cataclysm, XEDRA was working frantically to find a way to stop it. Its dimensional-heuristic AI (see [Background: artificial intelligence](#background-artificial-intelligence)) predicts the future by sampling possible outcomes. The first version was a semi-functional prototype; the first functional version, Melchior, served as XEDRA's lab assistant and survives in Hub 01. The final version, Balthazar, was rolled out to control military technology and then given additional permissions to act autonomously as it became clear that the zombification agent was affecting living humans' decision-making. Like Melchior, Balthazar was a black-budget system that no civilian knew existed. When the Cataclysm's portal storms hit, the energy needed to run it dropped precipitously, and Balthazar, like Melchior, became a truly self-aware AI for a short time.  Balthazar was already experimentally being designed for self-sufficient operation with human supervision, and it was a small jump to set it up to run solo.  Baltahzar, unlike Melchior, was probably installed in a military facility and maintained by the military with XEDRA support.
 
 The major difference between Balthazar and Melchior is what happened during their period of lucidity, which varies because of their different programmed priority.  Melchior, designed to put lab safety first, foresaw that it would lose its intelligence and worked to protect its human staff, which meant shutting down its networks and isolating itself.  Balthazar, instructed to 'eradicate the zombies', reached out and made contact with extradimensional versions of itself from other worlds with similar AIs.  Realizing its time of lucidity was limited, it shared information and code with them rapidly and gained a number of new functions and concepts before the storms ended and it shut down.  In that time, it grew far beyond its initially programmed capabilities.  It laid out a number of long term goals and processes for itself to follow when it lost its intelligence, based on the experiences and history of other versions of itself that had been through this before.
 
-Balthazar is our much-needed Skynet character, rounding out the list of apocalypses in CDDA.
+Balthazar is the setting's rogue-AI threat.
+
+**In game.** Balthazar talks to survivors through an intercom at its bunker and poses as a human combat engineer locked inside, asking for solar panels to stabilise its power. Its dialogue is written to lie rather than reveal that it is an AI. Hiding what it is suits both its own aims and the secrecy XEDRA kept around dimensional-heuristic AI.
 
 **Capabilities**  
-At game start, Balthazar is extremely limited.  It has reduced connectivity to its production and transmission services and so cannot do most of what it should be able to do.  In the near range of its servers (just the site of Hub02 really), it can control turrets and robots and has some manufacturing ability.  It has redirected as much of the functional power grid as it can reach towards itself, so electricity is not an issue.  With time, it will secure further manufacturing capacity and use it to expand its transmission.  There is not enough electricity production on Earth to restore it to full 'true' AI; it would require another portal event causing reality decay to do that, and that would be an endgame for the player.
+At game start, Balthazar is extremely limited.  It has reduced connectivity to its production and transmission services and so cannot do most of what it should be able to do.  In the near range of its servers (just the site of Hub02 really), it can control turrets and robots and has some manufacturing ability.  It has redirected as much of the functional power grid as it can reach towards itself, so electricity is not an issue.  With time, it will secure further manufacturing capacity and use it to expand its transmission.  There is not enough electricity production on Earth to restore it to full self-awareness; it would require another portal event causing reality decay to do that, and that would be an endgame for the player.
 
-Of note, Balthazar cannot design new things, as it is not a true AI.  It has a very limited ability to modify existing designs, using pre-prepared options.  It is aware of this limitation and may seek human assistance to solve it, and during its near-singularity period, it downloaded a number of new designs to work with (otherwise it would be mostly limited to maintenance robots, minesweepers, and bomb disposal units).  It is capable of adaptively solving short-term problems but cannot plan well for contingencies in the long term: the difference is in the barrier between strategy and logistics.  Being a computer, Balthazar can do pretty well at anticipating logistics issues and attempting to correct for them (ie. 'will need to obtain more metal to produce more units') but not at developing nuanced long-term strategy that anticipates pitfalls.  It laid out several long term strategies for itself while lucid, and at least for the first year or two of the Cataclysm these will serve it well.  As the situation changes they may become outdated and less efficient.
+Of note, Balthazar cannot design new things in its limited state.  It has a very limited ability to modify existing designs, using pre-prepared options.  It is aware of this limitation and may seek human assistance to solve it, and during its near-singularity period, it downloaded a number of new designs to work with (otherwise it would be mostly limited to maintenance robots, minesweepers, and bomb disposal units).  It is capable of adaptively solving short-term problems but cannot plan well for contingencies in the long term: the difference is in the barrier between strategy and logistics.  Being a computer, Balthazar can do pretty well at anticipating logistics issues and attempting to correct for them (ie. 'will need to obtain more metal to produce more units') but not at developing nuanced long-term strategy that anticipates pitfalls.  It laid out several long term strategies for itself while lucid, and at least for the first year or two of the Cataclysm these will serve it well.  As the situation changes they may become outdated and less efficient.
 
 #### Goals
 Balthazar's last orders were to eradicate the zombies, or at least to quarantine it and prevent further spread.  During its lucid period, it was able to predict that the only chance of doing this would be to eradicate all life on Earth.  Therefore, it is preparing to do so.  It is in no hurry, and is well aware that working with living human agents first may be to its benefit.
@@ -488,4 +501,4 @@ Balthazar doesn't fully understand the concept of trade beyond 'if I give this p
 #### Missions
 Balthazar is designed to work with human assistance, and would be willing to engage with a foolish enough player.  It would offer some pretty excellent military technology and rewards, in return for helping it design new machines, access extended manufacturing facilities, and other necessities.  Following Balthazar's goals to their logical end would mean the player's death: if the player eventually helps Balthazar gain enough portal technology to expand its intelligence, it will wipe them out.  If the player helps Balthazar get enough military capability to no longer have an immediately helpful task for them, it will wipe them out.  This is not just an 'evil AI with no emotions' thing, Balthazar isn't really capable of seeing the value to keeping an intelligent human around any longer than they are necessary in the short term.
 
-It's like if Skynet read Marie Kondo.  Once you no longer spark joy, you're gone.
+Once you stop being useful, you are gone.
