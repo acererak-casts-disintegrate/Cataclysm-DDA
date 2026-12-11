@@ -2020,6 +2020,11 @@
     "info": "This weapon <bad>kicks hard enough</bad> that every shot <bad>tires your arms</bad>, more so the more strength it needs."
   },
   {
+    "id": "MELEE_DISCHARGE",
+    "type": "json_flag",
+    "info": "This weapon <info>fires only when it strikes</info>: activate it to swing at an adjacent target, and the loaded shells fire into it if the blow lands.  It <bad>can't be fired</bad> with the fire command."
+  },
+  {
     "id": "IRREPLACEABLE_CONSUMABLE",
     "type": "json_flag"
   },

@@ -38,6 +38,13 @@ void swim( map &m, avatar &you, const tripoint_bub_ms &p );
 
 void autoattack( avatar &you, map &m );
 
+/**
+ * Smashes the vehicle part, furniture or terrain at @p p with the wielded weapon, as the smash
+ * command does, but skips the fields and corpses a normal smash would deal with first.
+ * @return whether the blow struck something
+ */
+bool smash_structure( avatar &you, const tripoint_bub_ms &p );
+
 void mend( avatar &you, item_location loc );
 
 /**

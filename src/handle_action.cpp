@@ -958,6 +958,109 @@ static void smash()
     }
 }
 
+// Strikes the vehicle part, furniture or terrain at smashp: the part of a smash that comes after
+// any fields and corpses on the tile
+static void smash_structure_at( avatar &you, map &here, const tripoint_bub_ms &smashp,
+                                avatar::smash_result &ret, int move_cost, bool mech_smash, bool smash_floor )
+{
+    vehicle *veh = veh_pointer_or_null( here.veh_at( smashp ) );
+    if( veh != nullptr ) {
+        if( !veh->handle_potential_theft( you ) ) {
+            return;
+        }
+    }
+
+    if( !you.has_weapon() ) {
+        std::pair<bodypart_id, int> best_part_to_smash = you.best_part_to_smash();
+        if( best_part_to_smash.first != bodypart_str_id::NULL_ID() && here.is_bashable( smashp ) ) {
+            std::string name_to_bash = _( "thing" );
+            if( here.is_bashable_furn( smashp ) ) {
+                name_to_bash = here.furnname( smashp );
+            } else if( here.is_bashable_ter( smashp ) ) {
+                name_to_bash = here.tername( smashp );
+            }
+            if( !best_part_to_smash.first->smash_message.empty() ) {
+                add_msg( best_part_to_smash.first->smash_message, name_to_bash );
+            } else {
+                add_msg( _( "You use your %s to smash the %s." ),
+                         body_part_name_accusative( best_part_to_smash.first ), name_to_bash );
+            }
+        }
+    }
+
+    const bash_params bash_result = here.bash( smashp, ret.skill, false, false, smash_floor );
+    // Weariness scaling
+    float weary_mult = 1.0f;
+    item_location weapon = you.used_weapon();
+    if( bash_result.did_bash ) {
+        ret.did_smash = true;
+        if( !mech_smash ) {
+            you.set_activity_level( MODERATE_EXERCISE );
+            you.handle_melee_wear( weapon );
+            weary_mult = 1.0f / you.exertion_adjusted_move_multiplier( MODERATE_EXERCISE );
+
+            const int mod_sta = 2 * you.get_standard_stamina_cost();
+            you.burn_energy_arms( mod_sta );
+
+            if( static_cast<int>( you.get_skill_level( skill_melee ) ) == 0 ) {
+                you.practice( skill_melee, rng( 0, 1 ) * rng( 0, 1 ) );
+            }
+            if( weapon ) {
+                const int glass_portion = weapon->made_of( material_glass );
+                float glass_fraction = glass_portion / static_cast<float>( weapon->type->mat_portion_total );
+                if( std::isnan( glass_fraction ) || glass_fraction > 1.f ) {
+                    glass_fraction = 0.f;
+                }
+                const int vol = weapon->volume() * glass_fraction / 250_ml;
+                if( glass_portion && rng( 0, vol + 3 ) < vol ) {
+                    add_msg( m_bad, _( "Your %s shatters!" ), weapon->tname() );
+                    weapon->spill_contents( you.pos_bub() );
+                    sounds::sound( you.pos_bub(), 24, sounds::sound_t::combat, "CRACK!", true, "smash",
+                                   "glass" );
+                    you.deal_damage( nullptr, bodypart_id( "hand_r" ), damage_instance( damage_cut,
+                                     rng( 0,
+                                          vol ) ) );
+                    if( vol > 20 ) {
+                        // Hurt left arm too, if it was big
+                        you.deal_damage( nullptr, bodypart_id( "hand_l" ), damage_instance( damage_cut,
+                                         rng( 0, static_cast<int>( vol * .5 ) ) ) );
+                    }
+                    you.remove_weapon();
+                    you.check_dead_state( &here );
+                }
+            }
+        }
+        you.mod_moves( -move_cost * weary_mult );
+        you.recoil = MAX_RECOIL;
+
+        if( bash_result.success ) {
+            ret.success = true;
+            // Bash results in destruction of target
+            g->draw_async_anim( smashp, "bash_complete", "X", c_light_gray );
+        } else if( ret.skill >= here.bash_resistance( smashp ) ) {
+            // Bash effective but target not yet destroyed
+            ret.resistance = here.bash_resistance( smashp );
+            g->draw_async_anim( smashp, "bash_effective", "/", c_light_gray );
+        } else {
+            // Bash not effective
+            g->draw_async_anim( smashp, "bash_ineffective" );
+            if( one_in( 10 ) ) {
+                if( here.has_furn( smashp ) && here.furn( smashp ).obj().bash ) {
+                    // %s is the smashed furniture
+                    add_msg( m_neutral, _( "You don't seem to be damaging the %s." ), here.furnname( smashp ) );
+                } else {
+                    // %s is the smashed terrain
+                    add_msg( m_neutral, _( "You don't seem to be damaging the %s." ), here.tername( smashp ) );
+                }
+            }
+        }
+
+    } else {
+        add_msg( _( "There's nothing there to smash!" ) );
+    }
+
+}
+
 avatar::smash_result avatar::smash( tripoint_bub_ms &smashp )
 {
     avatar::smash_result ret;
@@ -1054,103 +1157,24 @@ avatar::smash_result avatar::smash( tripoint_bub_ms &smashp )
         return ret; // don't smash terrain if we've smashed a corpse
     }
 
-    vehicle *veh = veh_pointer_or_null( here.veh_at( smashp ) );
-    if( veh != nullptr ) {
-        if( !veh->handle_potential_theft( *this ) ) {
-            return ret;
-        }
-    }
-
-    if( !has_weapon() ) {
-        std::pair<bodypart_id, int> best_part_to_smash = this->best_part_to_smash();
-        if( best_part_to_smash.first != bodypart_str_id::NULL_ID() && here.is_bashable( smashp ) ) {
-            std::string name_to_bash = _( "thing" );
-            if( here.is_bashable_furn( smashp ) ) {
-                name_to_bash = here.furnname( smashp );
-            } else if( here.is_bashable_ter( smashp ) ) {
-                name_to_bash = here.tername( smashp );
-            }
-            if( !best_part_to_smash.first->smash_message.empty() ) {
-                add_msg( best_part_to_smash.first->smash_message, name_to_bash );
-            } else {
-                add_msg( _( "You use your %s to smash the %s." ),
-                         body_part_name_accusative( best_part_to_smash.first ), name_to_bash );
-            }
-        }
-    }
-
-    const bash_params bash_result = here.bash( smashp, smashskill, false, false, smash_floor );
-    // Weariness scaling
-    float weary_mult = 1.0f;
-    item_location weapon = used_weapon();
-    if( bash_result.did_bash ) {
-        ret.did_smash = true;
-        if( !mech_smash ) {
-            set_activity_level( MODERATE_EXERCISE );
-            handle_melee_wear( weapon );
-            weary_mult = 1.0f / exertion_adjusted_move_multiplier( MODERATE_EXERCISE );
-
-            const int mod_sta = 2 * get_standard_stamina_cost();
-            burn_energy_arms( mod_sta );
-
-            if( static_cast<int>( get_skill_level( skill_melee ) ) == 0 ) {
-                practice( skill_melee, rng( 0, 1 ) * rng( 0, 1 ) );
-            }
-            if( weapon ) {
-                const int glass_portion = weapon->made_of( material_glass );
-                float glass_fraction = glass_portion / static_cast<float>( weapon->type->mat_portion_total );
-                if( std::isnan( glass_fraction ) || glass_fraction > 1.f ) {
-                    glass_fraction = 0.f;
-                }
-                const int vol = weapon->volume() * glass_fraction / 250_ml;
-                if( glass_portion && rng( 0, vol + 3 ) < vol ) {
-                    add_msg( m_bad, _( "Your %s shatters!" ), weapon->tname() );
-                    weapon->spill_contents( pos_bub() );
-                    sounds::sound( pos_bub(), 24, sounds::sound_t::combat, "CRACK!", true, "smash",
-                                   "glass" );
-                    deal_damage( nullptr, bodypart_id( "hand_r" ), damage_instance( damage_cut,
-                                 rng( 0,
-                                      vol ) ) );
-                    if( vol > 20 ) {
-                        // Hurt left arm too, if it was big
-                        deal_damage( nullptr, bodypart_id( "hand_l" ), damage_instance( damage_cut,
-                                     rng( 0, static_cast<int>( vol * .5 ) ) ) );
-                    }
-                    remove_weapon();
-                    check_dead_state( &here );
-                }
-            }
-        }
-        mod_moves( -move_cost * weary_mult );
-        recoil = MAX_RECOIL;
-
-        if( bash_result.success ) {
-            ret.success = true;
-            // Bash results in destruction of target
-            g->draw_async_anim( smashp, "bash_complete", "X", c_light_gray );
-        } else if( smashskill >= here.bash_resistance( smashp ) ) {
-            // Bash effective but target not yet destroyed
-            ret.resistance = here.bash_resistance( smashp );
-            g->draw_async_anim( smashp, "bash_effective", "/", c_light_gray );
-        } else {
-            // Bash not effective
-            g->draw_async_anim( smashp, "bash_ineffective" );
-            if( one_in( 10 ) ) {
-                if( here.has_furn( smashp ) && here.furn( smashp ).obj().bash ) {
-                    // %s is the smashed furniture
-                    add_msg( m_neutral, _( "You don't seem to be damaging the %s." ), here.furnname( smashp ) );
-                } else {
-                    // %s is the smashed terrain
-                    add_msg( m_neutral, _( "You don't seem to be damaging the %s." ), here.tername( smashp ) );
-                }
-            }
-        }
-
-    } else {
-        add_msg( _( "There's nothing there to smash!" ) );
-    }
-
+    smash_structure_at( *this, here, smashp, ret, move_cost, mech_smash, smash_floor );
     return ret;
+}
+
+bool avatar_action::smash_structure( avatar &you, const tripoint_bub_ms &p )
+{
+    map &here = get_map();
+    avatar::smash_result ret;
+    ret.did_smash = false;
+    ret.success = false;
+    ret.skill = you.smash_ability();
+    ret.resistance = -1;
+    const int move_cost = !you.is_armed() ? 80 :
+                          you.get_wielded_item()->attack_time( you ) * 0.8;
+    get_event_bus().send<event_type::character_smashes_tile>(
+        you.getID(), here.ter( p ).id(), here.furn( p ).id() );
+    smash_structure_at( you, here, p, ret, move_cost, false, false );
+    return ret.did_smash;
 }
 
 static int try_set_alarm()

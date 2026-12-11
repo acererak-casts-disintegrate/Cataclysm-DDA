@@ -196,6 +196,11 @@
   },
   {
     "type": "item_action",
+    "id": "melee_discharge",
+    "name": { "str": "Swing and fire" }
+  },
+  {
+    "type": "item_action",
     "id": "holster",
     "name": { "str": "Use holster" }
   },

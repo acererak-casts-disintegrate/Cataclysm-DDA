@@ -93,5 +93,41 @@
     "name": { "str": "compact shotgun" },
     "description": "Small shotgun, assembled from underbarrel shotgun modification and a pistol grip.  Not the best weapon, but has a really small size and weight.",
     "ammo": [ "ammo_shot" ]
+  },
+  {
+    "id": "shothammer",
+    "copy-from": "shothammer",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "name": { "str": "shothammer" },
+    "ammo": [ "ammo_shot" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_shot": 2 } } ]
+  },
+  {
+    "id": "shothammer_heavy",
+    "copy-from": "shothammer_heavy",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "name": { "str": "heavy shothammer" },
+    "ammo": [ "ammo_shot" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_shot": 4 } } ]
+  },
+  {
+    "id": "shotmaul",
+    "copy-from": "shotmaul",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "name": { "str": "shotmaul" },
+    "ammo": [ "ammo_shot" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_shot": 7 } } ]
+  },
+  {
+    "id": "rm124",
+    "copy-from": "rm124",
+    "type": "ITEM",
+    "subtypes": [ "GUN" ],
+    "name": { "str": "RM124 breaching ram" },
+    "ammo": [ "ammo_shot" ],
+    "pocket_data": [ { "pocket_type": "MAGAZINE", "rigid": true, "ammo_restriction": { "ammo_shot": 2 } } ]
   }
 ]

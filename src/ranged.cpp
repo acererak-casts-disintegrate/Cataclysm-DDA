@@ -158,6 +158,7 @@ static const fault_id fault_overheat_venting( "fault_overheat_venting" );
 static const flag_id json_flag_CANNOT_MOVE( "CANNOT_MOVE" );
 static const flag_id json_flag_FILTHY( "FILTHY" );
 static const flag_id json_flag_HEAVY_RECOIL( "HEAVY_RECOIL" );
+static const flag_id json_flag_MELEE_DISCHARGE( "MELEE_DISCHARGE" );
 
 static const material_id material_budget_steel( "budget_steel" );
 static const material_id material_case_hardened_steel( "case_hardened_steel" );
@@ -2666,7 +2667,8 @@ double Character::gun_value( const item &weap, int ammo ) const
 {
     // TODO: Mods
     // TODO: Allow using a specified type of ammo rather than default or current
-    if( !weap.type->gun ) {
+    // Shothammers fire only when they strike, so they are valued as melee weapons alone
+    if( !weap.type->gun || weap.has_flag( json_flag_MELEE_DISCHARGE ) ) {
         return 0.0;
     }
 
