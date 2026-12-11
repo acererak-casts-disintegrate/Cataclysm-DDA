@@ -26,6 +26,7 @@
 class Character;
 class Creature;
 class JsonObject;
+class avatar;
 class item;
 class item_location;
 class map;
@@ -1315,6 +1316,15 @@ class melee_discharge_actor : public iuse_actor
          * @return number of shells fired, or std::nullopt if no swing happened
          */
         std::optional<int> strike( Character &you, map &here, item &hammer, Creature &target ) const;
+        /**
+         * Smashes the structure at @p p with @p hammer and, if the blow strikes, fires the shells
+         * the current fire mode allows into that square.
+         * @return number of shells fired, or std::nullopt if nothing solid was struck
+         */
+        std::optional<int> breach( avatar &you, map &here, item &hammer,
+                                   const tripoint_bub_ms &p ) const;
+        /** Whether a swing at @p p would meet a vehicle, furniture or terrain to breach */
+        static bool strikes_structure( const map &here, const tripoint_bub_ms &p );
         /**
          * Fires up to the current fire mode's count of shells into @p target as contact shots
          * and charges the volley's recoil stamina cost.

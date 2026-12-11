@@ -211,7 +211,12 @@
         ]
       },
       {
-        "distribution": [ { "item": "rm120c", "prob": 50 }, { "item": "rm20", "prob": 50 }, { "item": "rm228", "prob": 40 } ]
+        "distribution": [
+          { "item": "rm120c", "prob": 50 },
+          { "item": "rm20", "prob": 50 },
+          { "item": "rm228", "prob": 40 },
+          { "item": "rm124", "prob": 30 }
+        ]
       }
     ]
   }

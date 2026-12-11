@@ -28,16 +28,25 @@
 static const gun_mode_id gun_mode_DEFAULT( "DEFAULT" );
 static const gun_mode_id gun_mode_MULTI( "MULTI" );
 
+static const itype_id itype_20x66_shot( "20x66_shot" );
+static const itype_id itype_20x66_slug( "20x66_slug" );
+static const itype_id itype_rm124( "rm124" );
 static const itype_id itype_shot_00( "shot_00" );
 static const itype_id itype_shot_slug( "shot_slug" );
 static const itype_id itype_shothammer( "shothammer" );
 static const itype_id itype_shothammer_heavy( "shothammer_heavy" );
 static const itype_id itype_shotmaul( "shotmaul" );
 
+static const mtype_id mon_zombie( "mon_zombie" );
+
 static const skill_id skill_bashing( "bashing" );
 static const skill_id skill_gun( "gun" );
 static const skill_id skill_melee( "melee" );
 static const skill_id skill_shotgun( "shotgun" );
+
+static const ter_str_id ter_t_door_c( "t_door_c" );
+static const ter_str_id ter_t_wall( "t_wall" );
+static const ter_str_id ter_t_window( "t_window" );
 
 namespace
 {
@@ -277,4 +286,91 @@ TEST_CASE( "shothammers_cannot_be_fired_normally", "[shothammer][ranged]" )
     CHECK( maul.ammo_remaining() == 7 );
     // NPCs value it only as a melee weapon
     CHECK( u.gun_value( maul, 7 ) == 0.0 );
+}
+
+TEST_CASE( "shothammer_breaches_only_solid_structures", "[shothammer]" )
+{
+    Character &you = ready_wielder( 12 );
+    map &here = get_map();
+    const tripoint_bub_ms next = you.pos_bub() + tripoint_rel_ms( 1, 0, 0 );
+    CHECK_FALSE( melee_discharge_actor::strikes_structure( here, next ) );
+    // A corpse lies below the line of the swing, so it doesn't trip the plunger
+    here.add_item_or_charges( next, item::make_corpse( mon_zombie ) );
+    CHECK_FALSE( melee_discharge_actor::strikes_structure( here, next ) );
+
+    avatar &u = get_avatar();
+    item &hammer = wield_loaded( u, itype_shothammer, { itype_shot_00, itype_shot_00 } );
+    const int moves_before = u.get_moves();
+    CHECK_FALSE( discharge_actor( hammer ).breach( u, here, hammer, next ).has_value() );
+    CHECK( hammer.ammo_remaining() == 2 );
+    CHECK( u.get_moves() == moves_before );
+
+    REQUIRE( here.ter_set( next, ter_t_wall ) );
+    CHECK( melee_discharge_actor::strikes_structure( here, next ) );
+    REQUIRE( here.ter_set( next, ter_t_door_c ) );
+    CHECK( melee_discharge_actor::strikes_structure( here, next ) );
+}
+
+TEST_CASE( "shothammer_breaching_blow_fires_into_the_structure", "[shothammer]" )
+{
+    SECTION( "the blow breaks a window and the shells follow through the frame" ) {
+        ready_wielder( 12 );
+        avatar &u = get_avatar();
+        map &here = get_map();
+        item &hammer = wield_loaded( u, itype_shothammer, { itype_shot_slug, itype_shot_slug } );
+        REQUIRE( hammer.gun_set_mode( gun_mode_MULTI ) );
+        const tripoint_bub_ms window = u.pos_bub() + tripoint_rel_ms( 1, 0, 0 );
+        REQUIRE( here.ter_set( window, ter_t_window ) );
+        const std::optional<int> fired = discharge_actor( hammer ).breach( u, here, hammer, window );
+        REQUIRE( fired.has_value() );
+        CHECK( *fired == 2 );
+        CHECK( here.ter( window ) != ter_t_window );
+        CHECK( hammer.ammo_remaining() == 0 );
+    }
+
+    SECTION( "every blow on a wooden door fires, and some volleys destroy it" ) {
+        bool destroyed = false;
+        for( int attempt = 0; attempt < 30 && !destroyed; ++attempt ) {
+            ready_wielder( 12 );
+            avatar &u = get_avatar();
+            map &here = get_map();
+            item &hammer = wield_loaded( u, itype_shothammer, { itype_shot_00, itype_shot_00 } );
+            REQUIRE( hammer.gun_set_mode( gun_mode_MULTI ) );
+            const tripoint_bub_ms door = u.pos_bub() + tripoint_rel_ms( 1, 0, 0 );
+            REQUIRE( here.ter_set( door, ter_t_door_c ) );
+            const std::optional<int> fired = discharge_actor( hammer ).breach( u, here, hammer, door );
+            REQUIRE( fired.has_value() );
+            CHECK( *fired == 2 );
+            destroyed = here.ter( door ) != ter_t_door_c;
+        }
+        CHECK( destroyed );
+    }
+}
+
+TEST_CASE( "rm124_fires_caseless_rounds_from_full_length_barrels", "[shothammer][ranged]" )
+{
+    Character &you = ready_wielder( 11 );
+    item &ram = wield_loaded( you, itype_rm124, { itype_20x66_slug, itype_20x66_slug } );
+    // 330 mm barrels sit between the 20x66 table's 312 mm (52) and 331 mm (53) entries
+    CHECK( ram.gun_damage().total_damage() == Approx( 52.95 ).margin( 0.05 ) );
+    item buck_loaded( itype_rm124 );
+    REQUIRE( buck_loaded.put_in( item( itype_20x66_shot, calendar::turn, 1 ),
+                                 pocket_type::MAGAZINE ).success() );
+    // Buckshot adds 11 to every entry of the table
+    CHECK( buck_loaded.gun_damage().total_damage() == Approx( 63.95 ).margin( 0.05 ) );
+
+    REQUIRE( ram.gun_set_mode( gun_mode_MULTI ) );
+    const melee_discharge_actor &actor = discharge_actor( ram );
+    // Two rounds at recoil 3000 carry 26.1 N*s; into 7 kg that is 48.8 J, times 100 / 11
+    CHECK( actor.volley_stamina_cost( you, ram,
+                                      2 * melee_discharge_actor::shell_impulse( *item::find_type( itype_20x66_slug ) ) ) == 444 );
+
+    monster &zed = sturdy_zombie_next_to( you );
+    ranged_hit_counter counter;
+    get_event_bus().subscribe( &counter );
+    CHECK( actor.discharge( you, get_map(), ram, zed.pos_bub() ) == 2 );
+    CHECK( counter.hits == 2 );
+    CHECK( ram.ammo_remaining() == 0 );
+    // Caseless rounds leave nothing in the chambers
+    CHECK( spent_hulls( ram ) == 0 );
 }

@@ -18,6 +18,7 @@
 #include "activity_handlers.h"
 #include "assign.h"
 #include "avatar.h" // IWYU pragma: keep
+#include "avatar_action.h"
 #include "bionics.h"
 #include "bodypart.h"
 #include "calendar.h"
@@ -6184,9 +6185,9 @@ std::string melee_discharge_actor::get_name() const
 void melee_discharge_actor::info( const item &, std::vector<iteminfo> &dump ) const
 {
     dump.emplace_back( "DESCRIPTION",
-                       _( "Activate to <info>swing at an adjacent target</info>.  If the blow lands, "
-                          "the loaded shells <info>fire into it at point-blank range</info>, as many as "
-                          "the fire mode allows, even if the blow itself kills." ) );
+                       _( "Activate to <info>swing at an adjacent creature, door or other structure</info>.  "
+                          "If the blow lands, the loaded shells <info>fire into it at point-blank range</info>, "
+                          "as many as the fire mode allows, even if the blow itself kills or breaks through." ) );
     dump.emplace_back( "DESCRIPTION",
                        _( "Each volley's recoil <bad>costs stamina</bad>, less for stronger wielders." ) );
 }
@@ -6237,9 +6238,26 @@ std::optional<int> melee_discharge_actor::use( Character *p, item &it, map *here
         return std::nullopt;
     }
     Creature *target = get_creature_tracker().creature_at( *pnt );
-    if( target == nullptr || target == p ) {
-        p->add_msg_if_player( m_info, _( "There's nothing there to strike." ) );
+    if( target == p ) {
         return std::nullopt;
+    }
+    // A creature in the square is what the face meets first; otherwise the blow lands on
+    // whatever vehicle, furniture or terrain is there.
+    if( target == nullptr ) {
+        if( !strikes_structure( *here, *pnt ) ) {
+            p->add_msg_if_player( m_info, _( "There's nothing solid there to strike." ) );
+            return std::nullopt;
+        }
+        if( p->is_mounted() ) {
+            p->add_msg_if_player( m_info, _( "You can't brace the %s for a breaching blow while mounted." ),
+                                  it.tname() );
+            return std::nullopt;
+        }
+        if( !g->warn_player_maybe_anger_local_faction( true ) ) {
+            return std::nullopt;
+        }
+        breach( *p->as_avatar(), *here, it, *pnt );
+        return 0;
     }
     const npc *who = target->as_npc();
     const monster *mon = target->as_monster();
@@ -6269,6 +6287,23 @@ std::optional<int> melee_discharge_actor::strike( Character &you, map &here, ite
     }
     // The blow landed, so the shells fire even if it killed the target.
     return discharge( you, here, hammer, target_pos );
+}
+
+bool melee_discharge_actor::strikes_structure( const map &here, const tripoint_bub_ms &p )
+{
+    // Loose items, corpses and fields lie below the line of a level swing, and floors are
+    // only struck from above.
+    return here.veh_at( p ) || here.is_bashable( p );
+}
+
+std::optional<int> melee_discharge_actor::breach( avatar &you, map &here, item &hammer,
+        const tripoint_bub_ms &p ) const
+{
+    if( !strikes_structure( here, p ) || !avatar_action::smash_structure( you, p ) ) {
+        return std::nullopt;
+    }
+    // The blow lands first; if it broke through, the shells carry on into the opening.
+    return discharge( you, here, hammer, p );
 }
 
 int melee_discharge_actor::discharge( Character &you, map &here, item &hammer,

@@ -56,6 +56,7 @@ ID_WHITELIST = {
     'shothammer',  # Shothammers, overridden in place by Generic Guns
     'shothammer_heavy',
     'shotmaul',
+    'rm124',  # Rivtech breaching ram, overridden in place by Generic Guns
     'ftk93',
     'l_bak_223',
     'pneumatic_shotgun',
