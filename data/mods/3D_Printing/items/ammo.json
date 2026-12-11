@@ -46,5 +46,48 @@
     "casing": "steel_casing_pistol",
     "proportional": { "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.15 },
     "extend": { "effects": [ "SINTERED_CASE" ] }
+  },
+  {
+    "id": "8mm_printed",
+    "copy-from": "8mm_fmj",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 8x40mm caseless" },
+    "description": "A homemade 8x40mm caseless round: a banded steel or cast lead bullet in a 3D-printed body of consolidated smokeless propellant with a plastic nose cap.  The printer lays the propellant down as evenly as a factory press, but the bullet is rougher than Rivtech's.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "delete": { "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_slug",
+    "copy-from": "20x66_slug",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str": "printed 20x66mm slug" },
+    "description": "A homemade 20x66mm caseless slug round: a steel or cast lead slug in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  The printer lays the propellant down as evenly as a factory press, but the slug is rougher than Rivtech's.",
+    "material": [ "steel", "plastic", "powder" ],
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "delete": { "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_frag",
+    "copy-from": "20x66_frag",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 20x66mm frag" },
+    "description": "A homemade 20x66mm caseless frag round: a homemade fragmentation payload in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "extend": { "effects": [ "FRAG_20x66_HANDMADE" ] },
+    "delete": { "effects": [ "FRAG_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
+  },
+  {
+    "id": "20x66_printed_he",
+    "copy-from": "20x66_exp",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "printed 20x66mm high explosive" },
+    "description": "A homemade 20x66mm caseless high explosive round: a homemade high explosive payload in a 3D-printed plastic sabot, wrapped in a printed body of consolidated smokeless propellant.  Its fuze has no arming delay.",
+    "proportional": { "price": 0.8, "damage": { "damage_type": "bullet", "amount": 0.95 }, "dispersion": 1.05 },
+    "extend": { "effects": [ "EXPLOSIVE_20x66_HANDMADE" ] },
+    "delete": { "effects": [ "EXPLOSIVE_20x66" ], "flags": [ "IRREPLACEABLE_CONSUMABLE" ] }
   }
 ]

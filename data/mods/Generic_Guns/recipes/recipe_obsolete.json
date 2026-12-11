@@ -1733,5 +1733,59 @@
     "result": "unprimed_50ae_casing",
     "id_suffix": "drawn",
     "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "8mm_bootleg",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_shot",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_flechette",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_slug",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_frag",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_bootleg_he",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_frag_payload",
+    "id_suffix": "forged",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_frag_payload",
+    "id_suffix": "turned",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_he_payload",
+    "id_suffix": "forged",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_he_payload",
+    "id_suffix": "turned",
+    "obsolete": true
   }
 ]

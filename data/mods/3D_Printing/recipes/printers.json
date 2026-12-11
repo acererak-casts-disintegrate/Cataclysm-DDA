@@ -77,5 +77,23 @@
     "components": [ [ [ "plastic_chunk", 1 ] ] ],
     "//": "Needs the advanced printer specifically; makes half its mass in filament.",
     "batch_time_factors": [ 80, 4 ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "LIGHT_EXERCISE",
+    "result": "paste_extruder_head",
+    "category": "CC_ELECTRONIC",
+    "subcategory": "CSC_ELECTRONIC_TOOLS",
+    "skill_used": "electronics",
+    "difficulty": 3,
+    "skills_required": [ [ "fabrication", 2 ] ],
+    "//": "A printed syringe pump and nozzle bracket, driven by a micro motor.  Consumer paste extruders like this clip onto filament printers.",
+    "time": "1 h",
+    "book_learn": [ [ "textbook_computer", 3 ], [ "advanced_electronics", 3 ], [ "reference_fabrication1", 3 ], [ "recipe_caseless", 3 ] ],
+    "autolearn": false,
+    "using": [ [ "3d_printing_standard", 3 ] ],
+    "qualities": [ { "id": "SCREW", "level": 1 } ],
+    "components": [ [ [ "plastic_chunk", 3 ] ], [ [ "motor_micro", 1 ] ], [ [ "syringe", 2 ] ] ],
+    "ai_assist": 0.2
   }
 ]

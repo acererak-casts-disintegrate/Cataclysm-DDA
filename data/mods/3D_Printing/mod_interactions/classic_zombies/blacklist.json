@@ -1,0 +1,20 @@
+[
+  {
+    "type": "ITEM_BLACKLIST",
+    "//": "Classic Zombies blacklists Rivtech's caseless guns and ammunition, so the printed caseless rounds and their parts go too.",
+    "whitelist": false,
+    "items": [
+      "8mm_printed",
+      "20x66_printed_slug",
+      "8x40_core_steel",
+      "8x40_bullet_steel",
+      "8x40_bullet_lead",
+      "8x40_propellant_block",
+      "20x66_slug_steel",
+      "20x66_slug_lead",
+      "20x66_propellant_block",
+      "20x66_printed_frag",
+      "20x66_printed_he"
+    ]
+  }
+]

@@ -31,6 +31,14 @@ except where listed below; the JSON is written for this game's 0.I format, not c
   which are rougher and weaker than factory darts; XM730 magazines; and coilgun slugs.  It prints the
   plastic sabots and steel armature cups of shot and flechette canisters, which you fill and glue by
   hand.  Coilgun ammunition and magazine recipes need a matching gun or dart to size against.
+* **Caseless ammunition**, which Bright Nights doesn't have.  A printed paste extrusion head lets
+  either printer lay down solvent-wet smokeless powder with its hot nozzle off (plastic prints at
+  about 200 °C; nitrocellulose ignites by itself at about 180 °C).  It prints 8x40mm and 20x66mm
+  caseless rounds around bullets or slugs, or propellant blocks to seat them in by hand.  Any
+  smokeless powder will do, since dissolving it destroys the grain shapes that set its burn rate.
+  The advanced printer also sinters the steel bullet cores and slugs, which can be lathe-turned or
+  cast in lead instead.  It sinters the 20x66mm frag and high explosive payloads too, which go
+  into printed rounds the same way.
 * **Effort:** recipes that only print take no exercise, since you mostly wait for the printer.
   Recipes with handwork as well, such as fletching, leatherwork, filing or winding wire, take light
   exercise, and forging a blade's edge takes moderate exercise.

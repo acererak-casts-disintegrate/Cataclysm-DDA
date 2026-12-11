@@ -296,5 +296,150 @@
     "qualities": [ { "id": "SAW_M", "level": 1 }, { "id": "DRILL", "level": 2 } ],
     "tools": [ [ [ "press", -1 ] ], [ [ "cordless_drill", 2 ], [ "corded_powerdrill", 2 ] ] ],
     "components": [ [ [ "unprimed_50beowulf_casing", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "20x66_frag_payload",
+    "id_suffix": "forged",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_COMPONENTS",
+    "skill_used": "fabrication",
+    "difficulty": 6,
+    "skills_required": [ [ "chemistry", 3 ], [ "gun", 2 ] ],
+    "//": "Forge and swage five 20 mm shell blanks and nose plugs from a steel chunk, bore and tap the cavities, pre-score the walls by hand for fragmentation, pack a bursting charge into each, seat an impact primer under the striker, and seal.  The shells keep 157.5 g of the 250 g of steel; 92 g comes off as swarf.  Built like Aftershock's fragmentation coiler slug.",
+    "time": "1 h 35 m",
+    "result_mult": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_metalworking" }, { "proficiency": "prof_handloading" } ],
+    "using": [ [ "blacksmithing_standard", 1 ], [ "steel_chunk_any", 1 ], [ "glue_any", 1 ] ],
+    "qualities": [
+      { "id": "DRILL", "level": 3 },
+      { "id": "THREAD_TAP", "level": 2 },
+      { "id": "THREAD_CUT", "level": 2 },
+      { "id": "VISE", "level": 1 },
+      { "id": "FILE", "level": 2 },
+      { "id": "SAW_M_FINE", "level": 1 },
+      { "id": "CHISEL", "level": 1 },
+      { "id": "SCREW_FINE", "level": 1 }
+    ],
+    "tools": [ [ [ "swage", -1 ] ] ],
+    "components": [
+      [ [ "volatile_explosive", 3, "LIST" ], [ "stable_explosive", 3, "LIST" ], [ "military_explosive", 3, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "byproducts": [ [ "steel_swarf", 92 ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "20x66_frag_payload",
+    "id_suffix": "turned",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_COMPONENTS",
+    "skill_used": "fabrication",
+    "difficulty": 6,
+    "skills_required": [ [ "chemistry", 3 ], [ "gun", 2 ] ],
+    "//": "On a lathe, turn a steel chunk to 20 mm, bore and thread five shell cavities, turn threaded striker plugs from scrap and cut the circumferential score lines; on a mill, cut the longitudinal ones.  Then pack a bursting charge into each, seat an impact primer, and seal.  The shells keep 157.5 g of the 300 g of steel; 142 g comes off as swarf.",
+    "time": "1 h 15 m",
+    "result_mult": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
+    "using": [ [ "lathe_turning", 45 ], [ "milling", 10 ], [ "steel_chunk_any", 1 ], [ "glue_any", 1 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "components": [
+      [ [ "scrap", 1 ] ],
+      [ [ "volatile_explosive", 3, "LIST" ], [ "stable_explosive", 3, "LIST" ], [ "military_explosive", 3, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "byproducts": [ [ "steel_swarf", 142 ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "20x66_he_payload",
+    "id_suffix": "forged",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_COMPONENTS",
+    "skill_used": "fabrication",
+    "difficulty": 6,
+    "skills_required": [ [ "chemistry", 3 ], [ "gun", 2 ] ],
+    "//": "Forge and swage five 20 mm shell blanks and nose plugs from a steel chunk, bore the payload cavities, tap and thread the mouths, pack an explosive charge into each, seat an impact primer under the striker, and seal.  The shells keep 146 g of the 250 g of steel; 103 g comes off as swarf.  Built like Aftershock's high explosive coiler slug.",
+    "time": "1 h 15 m",
+    "result_mult": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_metalworking" }, { "proficiency": "prof_handloading" } ],
+    "using": [ [ "blacksmithing_standard", 1 ], [ "steel_chunk_any", 1 ], [ "glue_any", 1 ] ],
+    "qualities": [
+      { "id": "DRILL", "level": 3 },
+      { "id": "THREAD_TAP", "level": 2 },
+      { "id": "THREAD_CUT", "level": 2 },
+      { "id": "VISE", "level": 1 },
+      { "id": "FILE", "level": 2 },
+      { "id": "SAW_M_FINE", "level": 1 },
+      { "id": "SCREW_FINE", "level": 1 }
+    ],
+    "tools": [ [ [ "swage", -1 ] ] ],
+    "components": [
+      [ [ "volatile_explosive", 5, "LIST" ], [ "stable_explosive", 5, "LIST" ], [ "military_explosive", 5, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "byproducts": [ [ "steel_swarf", 103 ] ]
+  },
+  {
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "result": "20x66_he_payload",
+    "id_suffix": "turned",
+    "category": "CC_AMMO",
+    "subcategory": "CSC_AMMO_COMPONENTS",
+    "skill_used": "fabrication",
+    "difficulty": 6,
+    "skills_required": [ [ "chemistry", 3 ], [ "gun", 2 ] ],
+    "//": "On a lathe, turn a steel chunk to 20 mm, bore and thread five shell cavities and turn threaded striker plugs from scrap, then pack an explosive charge into each, seat an impact primer, and seal.  The shells keep 146 g of the 300 g of steel; 153 g comes off as swarf.",
+    "time": "1 h 5 m",
+    "result_mult": 5,
+    "batch_time_factors": [ 80, 4 ],
+    "book_learn": [ [ "textbook_anarch", 5 ], [ "manual_launcher", 4 ] ],
+    "autolearn": false,
+    "proficiencies": [ { "proficiency": "prof_machining" }, { "proficiency": "prof_handloading" } ],
+    "using": [ [ "lathe_turning", 40 ], [ "steel_chunk_any", 1 ], [ "glue_any", 1 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "components": [
+      [ [ "scrap", 1 ] ],
+      [ [ "volatile_explosive", 5, "LIST" ], [ "stable_explosive", 5, "LIST" ], [ "military_explosive", 5, "LIST" ] ],
+      [
+        [ "shotgun_primer", 5 ],
+        [ "smpistol_primer", 5 ],
+        [ "lgpistol_primer", 5 ],
+        [ "smrifle_primer", 5 ],
+        [ "lgrifle_primer", 5 ]
+      ]
+    ],
+    "byproducts": [ [ "steel_swarf", 153 ] ]
   }
 ]

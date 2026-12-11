@@ -4532,6 +4532,15 @@ msgstr "'Full House' 10mm Auto ammunition with a 140gr solid copper penetrator p
 msgid "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminum armature that carries the firing current between the rails."
 msgstr "A Heckler & Koch 12mm railgun projectile, to be used in H&K railguns: a dense steel penetrator seated in an aluminium armature that carries the firing current between the rails."
 
+msgid "A 20x66mm caseless shotgun round, high explosive type.  Its thick steel shell breaks into heavy fragments that keep their bite through armor.  Proprietary ammunition for Rivtech shotguns."
+msgstr "A 20x66mm caseless shotgun round, high explosive type.  Its thick steel shell breaks into heavy fragments that keep their bite through armour.  Proprietary ammunition for Rivtech shotguns."
+
+msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag round: a homemade fragmentation payload pressed into molded smokeless propellant.  Its fuze has no arming delay."
+msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag round: a homemade fragmentation payload pressed into moulded smokeless propellant.  Its fuze has no arming delay."
+
+msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into molded smokeless propellant.  Its fuze has no arming delay."
+msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into moulded smokeless propellant.  Its fuze has no arming delay."
+
 msgid "A .22 caliber cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 msgstr "A .22 calibre cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 
@@ -20986,6 +20995,15 @@ msgid "carbon fiber filament"
 msgid_plural "carbon fiber filament"
 msgstr[0] "carbon fibre filament"
 msgstr[1] "carbon fibre filament"
+
+msgid "A lead 8x40mm bullet cast in a mold, ready to be seated in a caseless propellant body.  Soft enough to take the rifling without a jacket."
+msgstr "A lead 8x40mm bullet cast in a mould, ready to be seated in a caseless propellant body.  Soft enough to take the rifling without a jacket."
+
+msgid "A sub-caliber steel slug for a 20x66mm round, sintered on a 3D printer or turned on a lathe.  A plastic sabot printed around it keeps the steel off the bore."
+msgstr "A sub-calibre steel slug for a 20x66mm round, sintered on a 3D printer or turned on a lathe.  A plastic sabot printed around it keeps the steel off the bore."
+
+msgid "A sub-caliber lead slug for a 20x66mm round, cast in a mold.  A plastic sabot printed around it centers it in the bore."
+msgstr "A sub-calibre lead slug for a 20x66mm round, cast in a mould.  A plastic sabot printed around it centres it in the bore."
 
 msgid "A 3D printer on a mounting bracket, wired to run off a vehicle's batteries.  It can produce almost any item out of plastic or carbon fiber, and repair items made of them."
 msgstr "A 3D printer on a mounting bracket, wired to run off a vehicle's batteries.  It can produce almost any item out of plastic or carbon fibre, and repair items made of them."

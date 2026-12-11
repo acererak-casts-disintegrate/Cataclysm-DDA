@@ -2073,12 +2073,15 @@ TEST_CASE( "activity_interruption_by_distractions", "[activity][interruption]" )
 
             THEN( "interruption by zombie moving towards dummy" ) {
                 zombie.set_dest( get_map().get_abs( dummy.pos_bub() ) );
+                // A zombie (speed 70, STUMBLES) gets about 7 tiles of movement in 10 turns, and its
+                // stumbling left it short of DANGEROUS_PROXIMITY (5 tiles) from 10 tiles away with
+                // some seeds (e.g. 1796976591), so give it room to arrive.
                 int turns = 0;
                 do {
                     move_monster_turn( zombie );
                     dists = dummy.activity.get_distractions();
                     turns++;
-                } while( turns < 10 && dists.empty() );
+                } while( turns < 30 && dists.empty() );
 
                 CHECK( dists.size() == 1 );
                 CHECK( dists.find( distraction_type::hostile_spotted_near ) != dists.end() );
@@ -2105,7 +2108,7 @@ TEST_CASE( "activity_interruption_by_distractions", "[activity][interruption]" )
                     move_monster_turn( zombie );
                     dists = dummy.activity.get_distractions();
                     turns++;
-                } while( turns < 5 && dists.empty() );
+                } while( turns < 30 && dists.empty() );
 
                 CHECK( dists.size() == 1 );
                 CHECK( dists.find( distraction_type::hostile_spotted_near ) != dists.end() );

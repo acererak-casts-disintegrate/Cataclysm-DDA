@@ -565,14 +565,19 @@ bool damage_instance::handle_proportional( const JsonValue &jval )
     } );
     if( iter != damage_units.end() ) {
         damage_unit &prop_damage = *iter;
-        prop_damage.amount *= read_proportional_entry( jo, "amount" );
+        const float amount_mult = read_proportional_entry( jo, "amount" );
+        prop_damage.amount *= amount_mult;
         prop_damage.damage_multiplier *= read_proportional_entry( jo, "damage_multiplier" );
         prop_damage.res_pen *= read_proportional_entry( jo, "armor_penetration" );
         prop_damage.res_mult *= read_proportional_entry( jo, "armor_multiplier" );
         prop_damage.unconditional_res_mult *= read_proportional_entry( jo, "constant_armor_multiplier" );
         prop_damage.unconditional_damage_mult *= read_proportional_entry( jo,
                 "constant_damage_multiplier" );
-        float barrel_mult = read_proportional_entry( jo, "barrels" );
+        // A gun with a barrel length takes ammo damage from the barrel table in place of the base
+        // amount, so the table follows "amount" unless "barrels" gives its own multiplier.
+        // Otherwise a handload's 0.9 would only show in guns that have no barrel length.
+        const float barrel_mult = jo.has_member( "barrels" ) ? read_proportional_entry( jo, "barrels" ) :
+                                  amount_mult;
         for( barrel_desc &bd : prop_damage.barrels ) {
             bd.amount *= barrel_mult;
         }

@@ -292,6 +292,7 @@
       { "item": "20x66_shot", "prob": 4 },
       { "item": "20x66_exp", "prob": 1 },
       { "item": "20x66_flare", "prob": 2 },
+      { "item": "20x66_flechette", "prob": 2 },
       { "item": "20x66_frag", "prob": 1 },
       { "item": "20x66_slug", "prob": 4 }
     ]
