@@ -1,0 +1,216 @@
+[
+  {
+    "id": "afs_plasma_brand_off",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "plasma brand (off)", "str_pl": "plasma brands (off)" },
+    "description": "A salvage-crew weapon built around the gutted nozzle of a 377-Boeing plasma torch: a heavy ceramic-and-steel hilt with a ring of superconducting field coils at the emitter end and a plasma cell seated in the pommel.  Activate it to feed solid hydrogen into the arc and project a meter-long pillar of roaring plasma, held in shape by the coils.  The coils need 10 kW from a UPS while it burns, and it eats about a gram of hydrogen every 40 seconds.  Unlit, it is only a club.",
+    "//": "Hydrogen flow follows Hypertherm's HT2000 H35 plasma gas supply: 49.5 L/min at 35% H2 is 1.45 g of hydrogen a minute, about 1 g per 41 s.  Heating that flow to 10,000 K, fully dissociated and 5% ionised, takes about 10 kW before radiative and convective losses; burning it in air would return only about 3 kW.  A real cutting arc is millimetres wide and centimetres long, so the free-standing meter-long column held by the field coils is this item's one piece of speculative technology, at the level of Aftershock's plasma rifles.",
+    "weight": "1900 g",
+    "volume": "1250 ml",
+    "longest_side": "40 cm",
+    "price": "4500 USD",
+    "price_postapoc": "300 USD",
+    "to_hit": { "grip": "solid", "length": "short", "surface": "any", "balance": "neutral" },
+    "material": [ "steel", "ceramic", "superalloy" ],
+    "symbol": "/",
+    "looks_like": "PR24-extended",
+    "color": "light_gray",
+    "tool_ammo": [ "afs_shydrogen" ],
+    "charges_per_use": 1,
+    "//2": "The column's damage lives on the unlit hilt too, gated on the item being active, because an item's enchantments are fixed when it is made and stay with it when it changes type.",
+    "passive_effects": [ { "id": "afs_ench_plasma_brand" } ],
+    "pocket_data": [
+      {
+        "pocket_type": "MAGAZINE_WELL",
+        "holster": true,
+        "magazine_well": "120 ml",
+        "max_contains_volume": "20 L",
+        "max_contains_weight": "20 kg",
+        "item_restriction": [ "afs_4g_plasma", "afs_20g_plasma", "afs_40g_plasma_civ" ]
+      }
+    ],
+    "use_action": {
+      "type": "effect_on_conditions",
+      "menu_text": "Ignite",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_ignite",
+          "condition": { "not": "u_is_underwater" },
+          "effect": [
+            {
+              "if": "has_ammo",
+              "then": [
+                { "turn_cost": 0.5 },
+                { "u_make_sound": "a crack and a rising roar!", "type": "combat", "volume": 20 },
+                { "u_message": "With a crack and a rising roar, a pillar of plasma erupts from the hilt." },
+                { "transform_item": "afs_plasma_brand_on", "active": true }
+              ],
+              "else": { "u_message": "The plasma brand's cell is empty." }
+            }
+          ],
+          "false_effect": { "u_message": "The arc won't strike underwater." }
+        }
+      ]
+    },
+    "techniques": [ "WBLOCK_1" ],
+    "weapon_category": [ "BATONS" ],
+    "flags": [ "BELT_CLIP", "DURABLE_MELEE", "NONCONDUCTIVE" ],
+    "melee_damage": { "bash": 9 }
+  },
+  {
+    "id": "afs_plasma_brand_on",
+    "copy-from": "afs_plasma_brand_off",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "plasma brand (lit)", "str_pl": "plasma brands (lit)" },
+    "description": "A meter-long pillar of hydrogen plasma roars from this hilt, held in shape by its field coils and bright enough to hurt the eyes.  It cuts by melting and burns everything it touches.  It is drawing 10 kW from your UPS and about a gram of hydrogen every 40 seconds, and shuts off if either runs out or you let go of it.  Use it again to shut it off.",
+    "color": "light_cyan",
+    "turns_per_charge": 40,
+    "power_draw": "10 kW",
+    "revert_to": "afs_plasma_brand_off",
+    "use_action": {
+      "type": "effect_on_conditions",
+      "menu_text": "Shut off",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_shut_off",
+          "effect": [
+            { "u_message": "The plasma column gutters and collapses into the emitter." },
+            { "transform_item": "afs_plasma_brand_off" }
+          ]
+        }
+      ]
+    },
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_running",
+          "condition": { "not": "u_is_underwater" },
+          "effect": [
+            { "u_make_sound": "a roaring plasma arc.", "type": "activity", "volume": 15, "ambient": true },
+            { "if": { "one_in_chance": 15 }, "then": { "u_message": "Your plasma brand roars and crackles." } }
+          ],
+          "false_effect": [ { "u_message": "Your plasma brand dies in a burst of steam." }, { "transform_item": "afs_plasma_brand_off" } ]
+        }
+      ]
+    },
+    "techniques": [ "WIDE" ],
+    "weapon_category": [ "MEDIUM_SWORDS" ],
+    "flags": [ "DURABLE_MELEE", "NONCONDUCTIVE", "FLAMING", "LIGHT_700", "SUSTAINED_UPS_DRAW", "TRADER_AVOID" ]
+  },
+  {
+    "id": "afs_plasma_brand_gas_off",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "gas-fed plasma brand (off)", "str_pl": "gas-fed plasma brands (off)" },
+    "description": "A plasma brand whose cell well has been replaced by a gas feed converter: a 12 g chamber of compressed hydrogen gas and a regulator.  The regulator lets through only half the flow of a solid hydrogen cell, so the column burns cooler and thinner, drawing 5 kW from a UPS and about a gram of hydrogen every 80 seconds.  Fill it from a canister or tank of hydrogen gas.  Activate it to ignite it.  Unlit, it is only a club.",
+    "weight": "2000 g",
+    "volume": "1750 ml",
+    "longest_side": "40 cm",
+    "price": "4500 USD",
+    "price_postapoc": "300 USD",
+    "to_hit": { "grip": "solid", "length": "short", "surface": "any", "balance": "neutral" },
+    "material": [ "steel", "ceramic", "superalloy" ],
+    "symbol": "/",
+    "looks_like": "PR24-extended",
+    "color": "light_gray",
+    "tool_ammo": [ "hydrogen" ],
+    "charges_per_use": 1,
+    "passive_effects": [ { "id": "afs_ench_plasma_brand_gas" } ],
+    "pocket_data": [
+      {
+        "pocket_type": "MAGAZINE",
+        "rigid": true,
+        "airtight": true,
+        "watertight": true,
+        "ammo_restriction": { "hydrogen": 12 }
+      }
+    ],
+    "use_action": {
+      "type": "effect_on_conditions",
+      "menu_text": "Ignite",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_gas_ignite",
+          "condition": { "not": "u_is_underwater" },
+          "effect": [
+            {
+              "if": "has_ammo",
+              "then": [
+                { "turn_cost": 0.5 },
+                { "u_make_sound": "a crack and a rising roar!", "type": "combat", "volume": 18 },
+                { "u_message": "With a crack and a rising roar, a pillar of plasma erupts from the hilt." },
+                { "transform_item": "afs_plasma_brand_gas_on", "active": true }
+              ],
+              "else": { "u_message": "The plasma brand's gas chamber is empty." }
+            }
+          ],
+          "false_effect": { "u_message": "The arc won't strike underwater." }
+        }
+      ]
+    },
+    "techniques": [ "WBLOCK_1" ],
+    "weapon_category": [ "BATONS" ],
+    "flags": [ "BELT_CLIP", "DURABLE_MELEE", "NONCONDUCTIVE" ],
+    "melee_damage": { "bash": 9 }
+  },
+  {
+    "id": "afs_plasma_brand_gas_on",
+    "copy-from": "afs_plasma_brand_gas_off",
+    "type": "ITEM",
+    "subtypes": [ "TOOL", "ARTIFACT" ],
+    "name": { "str": "gas-fed plasma brand (lit)", "str_pl": "gas-fed plasma brands (lit)" },
+    "description": "A thinner, paler pillar of hydrogen plasma roars from this gas-fed hilt.  It is drawing 5 kW from your UPS and about a gram of hydrogen gas every 80 seconds, and shuts off if either runs out or you let go of it.  Use it again to shut it off.",
+    "color": "light_cyan",
+    "turns_per_charge": 80,
+    "power_draw": "5 kW",
+    "revert_to": "afs_plasma_brand_gas_off",
+    "use_action": {
+      "type": "effect_on_conditions",
+      "menu_text": "Shut off",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_gas_shut_off",
+          "effect": [
+            { "u_message": "The plasma column gutters and collapses into the emitter." },
+            { "transform_item": "afs_plasma_brand_gas_off" }
+          ]
+        }
+      ]
+    },
+    "tick_action": {
+      "type": "effect_on_conditions",
+      "effect_on_conditions": [
+        {
+          "id": "afs_EOC_plasma_brand_gas_running",
+          "condition": { "not": "u_is_underwater" },
+          "effect": [
+            { "u_make_sound": "a roaring plasma arc.", "type": "activity", "volume": 13, "ambient": true },
+            { "if": { "one_in_chance": 15 }, "then": { "u_message": "Your plasma brand roars and crackles." } }
+          ],
+          "false_effect": [ { "u_message": "Your plasma brand dies in a burst of steam." }, { "transform_item": "afs_plasma_brand_gas_off" } ]
+        }
+      ]
+    },
+    "techniques": [ "WIDE" ],
+    "weapon_category": [ "MEDIUM_SWORDS" ],
+    "flags": [ "DURABLE_MELEE", "NONCONDUCTIVE", "FLAMING", "LIGHT_450", "SUSTAINED_UPS_DRAW", "TRADER_AVOID" ]
+  },
+  {
+    "id": "afs_plasma_brand_converter",
+    "type": "ITEM",
+    "category": "spare_parts",
+    "name": { "str": "plasma brand gas feed converter" },
+    "description": "A 12 g chamber for hydrogen gas at 350 bar, made from a pair of pressurized canisters, with a flow regulator and a fitting that replaces a plasma brand's cell well.  Fitted to a plasma brand, it lets the weapon run on hydrogen gas at half power.",
+    "weight": "150 g",
+    "volume": "600 ml",
+    "price": "150 USD",
+    "price_postapoc": "20 USD",
+    "material": [ "steel", "plastic" ],
+    "symbol": ";",
+    "color": "light_gray",
+    "flags": [ "NO_REPAIR" ]
+  }
+]

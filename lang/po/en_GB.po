@@ -21359,6 +21359,15 @@ msgstr "A medium-sized household refrigerator, converted to utilise vehicle powe
 msgid "This sungel has been mixed with several drugs and yet inherits none of their effects.  Its painkilling effect hasn't changed, but its stimulative properties have been reversed, and it could be used as anesthesia for installation of bionics."
 msgstr "This sungel has been mixed with several drugs and yet inherits none of their effects.  Its painkilling effect hasn't changed, but its stimulative properties have been reversed, and it could be used as anaesthesia for installation of bionics."
 
+msgid "A salvage-crew weapon built around the gutted nozzle of a 377-Boeing plasma torch: a heavy ceramic-and-steel hilt with a ring of superconducting field coils at the emitter end and a plasma cell seated in the pommel.  Activate it to feed solid hydrogen into the arc and project a meter-long pillar of roaring plasma, held in shape by the coils.  The coils need 10 kW from a UPS while it burns, and it eats about a gram of hydrogen every 40 seconds.  Unlit, it is only a club."
+msgstr "A salvage-crew weapon built around the gutted nozzle of a 377-Boeing plasma torch: a heavy ceramic-and-steel hilt with a ring of superconducting field coils at the emitter end and a plasma cell seated in the pommel.  Activate it to feed solid hydrogen into the arc and project a metre-long pillar of roaring plasma, held in shape by the coils.  The coils need 10 kW from a UPS while it burns, and it eats about a gram of hydrogen every 40 seconds.  Unlit, it is only a club."
+
+msgid "A meter-long pillar of hydrogen plasma roars from this hilt, held in shape by its field coils and bright enough to hurt the eyes.  It cuts by melting and burns everything it touches.  It is drawing 10 kW from your UPS and about a gram of hydrogen every 40 seconds, and shuts off if either runs out or you let go of it.  Use it again to shut it off."
+msgstr "A metre-long pillar of hydrogen plasma roars from this hilt, held in shape by its field coils and bright enough to hurt the eyes.  It cuts by melting and burns everything it touches.  It is drawing 10 kW from your UPS and about a gram of hydrogen every 40 seconds, and shuts off if either runs out or you let go of it.  Use it again to shut it off."
+
+msgid "A 12 g chamber for hydrogen gas at 350 bar, made from a pair of pressurized canisters, with a flow regulator and a fitting that replaces a plasma brand's cell well.  Fitted to a plasma brand, it lets the weapon run on hydrogen gas at half power."
+msgstr "A 12 g chamber for hydrogen gas at 350 bar, made from a pair of pressurised canisters, with a flow regulator and a fitting that replaces a plasma brand's cell well.  Fitted to a plasma brand, it lets the weapon run on hydrogen gas at half power."
+
 msgid "What's left when you remove all moving parts and electronics.  It's the skeleton and armor of the tripod."
 msgstr "What's left when you remove all moving parts and electronics.  It's the skeleton and armour of the tripod."
 
