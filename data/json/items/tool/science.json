@@ -585,8 +585,9 @@
         "watertight": true
       }
     ],
-    "flags": [ "NO_UNLOAD", "NO_RELOAD" ],
+    "//": "24 g of hydrogen at 350 bar is 1.0 L, inside a 1.5 L composite-wrapped shell.",
     "looks_like": "oxygen_tank",
+    "explode_in_fire": true,
     "melee_damage": { "bash": 5 }
   },
   {

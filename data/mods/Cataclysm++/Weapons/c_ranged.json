@@ -1744,7 +1744,7 @@
     "energy_drain": "25 kJ",
     "ammo_effects": [ "PLASMA", "EXPLOSIVE_TINY", "FLAME" ],
     "skill": "pistol",
-    "ammo": [ "plasma", "c_hydrogen" ],
+    "ammo": [ "plasma", "hydrogen" ],
     "weight": "850 g",
     "volume": "1 L",
     "melee_damage": { "bash": 6 },
@@ -1761,10 +1761,11 @@
         "watertight": true,
         "airtight": true,
         "rigid": true,
-        "ammo_restriction": { "plasma": 15, "c_hydrogen": 15 }
+        "ammo_restriction": { "plasma": 15, "hydrogen": 35 }
       }
     ],
     "reload": 450,
-    "valid_mod_locations": [ [ "accessories", 2 ], [ "rail", 1 ], [ "sights", 1 ], [ "stock", 1 ], [ "underbarrel", 1 ] ]
+    "valid_mod_locations": [ [ "accessories", 2 ], [ "rail", 1 ], [ "sights", 1 ], [ "stock", 1 ], [ "underbarrel", 1 ] ],
+    "//": "Gas magazine is 35 g of hydrogen, about the old 15 x 2.3 g c_hydrogen_gas charges."
   }
 ]

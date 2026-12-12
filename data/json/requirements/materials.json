@@ -139,8 +139,8 @@
   {
     "id": "cvd_diamond",
     "type": "requirement",
-    "//": "Materials required to apply diamond coating (per 250ml volume)",
-    "components": [ [ [ "plasma", 5 ] ], [ [ "charcoal", 25 ], [ "coal_lump", 25 ] ] ]
+    "//": "Materials required to apply diamond coating (per 250ml volume).  Hydrogen gas alternative: 5 canisters x 100 ml x 86.7 kg/m3 solid hydrogen = 43 g.",
+    "components": [ [ [ "plasma", 5 ], [ "hydrogen", 43 ] ], [ [ "charcoal", 25 ], [ "coal_lump", 25 ] ] ]
   },
   {
     "id": "autoclave",

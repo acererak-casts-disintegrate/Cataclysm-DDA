@@ -2249,7 +2249,12 @@
     "type": "material",
     "id": "hydrogen",
     "name": "Hydrogen",
-    "copy-from": "gas"
+    "copy-from": "gas",
+    "fuel_data": {
+      "//": "Real compressed hydrogen at 350 bar holds about 2.9 MJ/L (LHV).  Inflated in step with hydrogen_cell (solid hydrogen) so that bionic and weapon balance built on Cataclysm++'s old c_hydrogen_gas material carries over; 42 ml per 1 g charge gives 42 MJ.",
+      "energy": "1000000 kJ",
+      "explosion_data": { "chance_hot": 2, "chance_cold": 2, "factor": 0.5, "fiery": true, "size_factor": 0.1 }
+    }
   },
   {
     "type": "material",

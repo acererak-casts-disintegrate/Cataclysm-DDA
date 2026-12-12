@@ -1,0 +1,29 @@
+[
+  {
+    "id": "c_internal_plasma_tank",
+    "type": "ITEM",
+    "category": "container",
+    "name": { "str": "internal plasma tank" },
+    "description": "Internal tank for Plasma Pulse Cell bionic.",
+    "volume": "501 ml",
+    "weight": "1 g",
+    "price": "0 cent",
+    "material": [ "plastic" ],
+    "symbol": "(",
+    "color": "magenta",
+    "flags": [ "INTEGRATED", "UNBREAKABLE", "PERSONAL", "NO_REPAIR", "ALLOWS_NATURAL_ATTACKS", "BIONIC_FUEL_SOURCE", "TARDIS" ],
+    "pocket_data": [
+      {
+        "pocket_type": "CONTAINER",
+        "watertight": true,
+        "rigid": true,
+        "max_contains_volume": "1000 ml",
+        "max_item_volume": "200 ml",
+        "max_contains_weight": "1 kg",
+        "item_restriction": [ "plasma", "afs_shydrogen" ],
+        "airtight": true
+      }
+    ],
+    "//": "With Aftershock loaded the Plasma Pulse Cell also burns Aftershock solid hydrogen rods (afs_shydrogen), but never their magazines."
+  }
+]
