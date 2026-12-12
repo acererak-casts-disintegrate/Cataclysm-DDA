@@ -2,82 +2,37 @@
   {
     "type": "bionic",
     "id": "afs_bio_monowhip_cf",
-    "name": {
-      "str": "Hunter's Lash"
-    },
+    "name": { "str": "Hunter's Lash" },
     "description": "A monofilament whip refitted by the Cleansing Flame for its mage hunters.  The nanotube line has been drawn through consecrated essence and etched along its length with silver-filled invocations in archaic Latin, the same rites that sanctify the order's hammers.  Against earthly flesh it cuts like any monofilament, but things that crossed The Veil burn and reel at its touch.",
-    "occupied_bodyparts": [
-      [
-        "arm_r",
-        4
-      ],
-      [
-        "hand_r",
-        1
-      ]
-    ],
+    "occupied_bodyparts": [ [ "arm_r", 4 ], [ "hand_r", 1 ] ],
     "act_cost": "50 J",
     "react_cost": "100 J",
     "time": "1 s",
     "fake_weapon": "afs_bio_whip_weapon_cf",
-    "flags": [
-      "BIONIC_TOGGLED",
-      "BIONIC_WEAPON",
-      "BIONIC_NPC_USABLE"
-    ]
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
   },
   {
     "type": "bionic",
     "id": "afs_bio_monowhip_sanguine",
-    "name": {
-      "str": "Sanguine Lash"
-    },
+    "name": { "str": "Sanguine Lash" },
     "description": "A monofilament whip refitted to the designs of the Sanguine Order's shrikes, the hunters of hunters.  Sigils of blood essence, inked in silver along the filament, wake whenever it draws blood: the line drinks the warmth of whatever it cuts and feeds it back through your arm to close your own wounds, leaving a lingering chill in its victim.  The Path teaches that there is power in life itself; this is the shrikes' way of taking it.",
-    "occupied_bodyparts": [
-      [
-        "arm_r",
-        4
-      ],
-      [
-        "hand_r",
-        1
-      ]
-    ],
+    "occupied_bodyparts": [ [ "arm_r", 4 ], [ "hand_r", 1 ] ],
     "act_cost": "50 J",
     "react_cost": "100 J",
     "time": "1 s",
     "fake_weapon": "afs_bio_whip_weapon_sanguine",
-    "flags": [
-      "BIONIC_TOGGLED",
-      "BIONIC_WEAPON",
-      "BIONIC_NPC_USABLE"
-    ]
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
   },
   {
     "type": "bionic",
     "id": "afs_bio_monowhip_keeper",
-    "name": {
-      "str": "Veilthread Lash"
-    },
+    "name": { "str": "Veilthread Lash" },
     "description": "A monofilament whip refitted after the manner of the Keepers of The Oath, whose relics were made for working the cracks in The Veil.  A thread of crystallized essence wound through the filament, under silver and gold engraved with a trident motif, lets its tip slip through hairline wounds in reality instead of the space between: it cuts past armour, and a solid blow can shunt its target bodily aside.  As the Keepers taught, let every wound in The Veil be a necessary one, or else leave no mark.",
-    "occupied_bodyparts": [
-      [
-        "arm_r",
-        4
-      ],
-      [
-        "hand_r",
-        1
-      ]
-    ],
+    "occupied_bodyparts": [ [ "arm_r", 4 ], [ "hand_r", 1 ] ],
     "act_cost": "50 J",
     "react_cost": "100 J",
     "time": "1 s",
     "fake_weapon": "afs_bio_whip_weapon_keeper",
-    "flags": [
-      "BIONIC_TOGGLED",
-      "BIONIC_WEAPON",
-      "BIONIC_NPC_USABLE"
-    ]
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
   }
 ]

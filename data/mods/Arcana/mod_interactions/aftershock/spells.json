@@ -2,41 +2,20 @@
   {
     "id": "arcana_sanctified_slug_consecrate",
     "type": "SPELL",
-    "name": {
-      "str": "Sanctified Coiler Slug Consecration",
-      "//~": "NO_I18N"
-    },
+    "name": { "str": "Sanctified Coiler Slug Consecration", "//~": "NO_I18N" },
     "description": {
       "str": "Scours otherworldly corruption in a small radius around the impact and channels consecrated energy into extraplanar intruders and summoned creatures struck by the slug.",
       "//~": "NO_I18N"
     },
-    "valid_targets": [
-      "self",
-      "ally",
-      "hostile",
-      "ground",
-      "vehicle"
-    ],
+    "valid_targets": [ "self", "ally", "hostile", "ground", "vehicle" ],
     "message": "",
-    "flags": [
-      "NO_HANDS",
-      "NO_LEGS",
-      "SILENT",
-      "IGNORE_WALLS",
-      "NO_PROJECTILE"
-    ],
+    "flags": [ "NO_HANDS", "NO_LEGS", "SILENT", "IGNORE_WALLS", "NO_PROJECTILE" ],
     "effect": "ter_transform",
     "shape": "blast",
     "effect_str": "arcana_consecrate",
     "extra_effects": [
-      {
-        "id": "arcana_sanctified_slug_intruders",
-        "hit_self": false
-      },
-      {
-        "id": "arcana_sanctified_slug_summons",
-        "hit_self": false
-      }
+      { "id": "arcana_sanctified_slug_intruders", "hit_self": false },
+      { "id": "arcana_sanctified_slug_summons", "hit_self": false }
     ],
     "min_damage": 1,
     "max_damage": 1,
@@ -46,17 +25,12 @@
   {
     "id": "arcana_sanctified_slug_intruders",
     "type": "SPELL",
-    "name": {
-      "str": "Sanctified Coiler Slug Intruder Disruption",
-      "//~": "NO_I18N"
-    },
+    "name": { "str": "Sanctified Coiler Slug Intruder Disruption", "//~": "NO_I18N" },
     "description": {
       "str": "Deals pure damage and dazes extraplanar intruders directly struck by a sanctified coiler slug.",
       "//~": "NO_I18N"
     },
-    "valid_targets": [
-      "hostile"
-    ],
+    "valid_targets": [ "hostile" ],
     "targeted_monster_species": [
       "NETHER",
       "NETHER_BURROWING",
@@ -70,18 +44,9 @@
       "LEECH_PLANT",
       "PLANT"
     ],
-    "ignored_monster_species": [
-      "ARCANA_SUMMONED"
-    ],
+    "ignored_monster_species": [ "ARCANA_SUMMONED" ],
     "message": "",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "SILENT",
-      "IGNORE_WALLS",
-      "NO_PROJECTILE",
-      "RANDOM_DAMAGE",
-      "RANDOM_DURATION"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "SILENT", "IGNORE_WALLS", "NO_PROJECTILE", "RANDOM_DAMAGE", "RANDOM_DURATION" ],
     "effect": "attack",
     "shape": "blast",
     "effect_str": "dazed",
@@ -96,29 +61,15 @@
   {
     "id": "arcana_sanctified_slug_summons",
     "type": "SPELL",
-    "name": {
-      "str": "Sanctified Coiler Slug Summon Banishment",
-      "//~": "NO_I18N"
-    },
+    "name": { "str": "Sanctified Coiler Slug Summon Banishment", "//~": "NO_I18N" },
     "description": {
       "str": "Deals heavy pure damage and dazes summoned creatures directly struck by a sanctified coiler slug.",
       "//~": "NO_I18N"
     },
-    "valid_targets": [
-      "hostile"
-    ],
-    "targeted_monster_species": [
-      "ARCANA_SUMMONED"
-    ],
+    "valid_targets": [ "hostile" ],
+    "targeted_monster_species": [ "ARCANA_SUMMONED" ],
     "message": "",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "SILENT",
-      "IGNORE_WALLS",
-      "NO_PROJECTILE",
-      "RANDOM_DAMAGE",
-      "RANDOM_DURATION"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "SILENT", "IGNORE_WALLS", "NO_PROJECTILE", "RANDOM_DAMAGE", "RANDOM_DURATION" ],
     "effect": "attack",
     "shape": "blast",
     "effect_str": "dazed",
@@ -133,17 +84,9 @@
   {
     "id": "arcana_monowhip_cf_scour",
     "type": "SPELL",
-    "name": {
-      "str": "Hunter's Lash Scour",
-      "//~": "NO_I18N"
-    },
-    "description": {
-      "str": "Deals pure damage and dazes extraplanar creatures struck by a hunter's lash.",
-      "//~": "NO_I18N"
-    },
-    "valid_targets": [
-      "hostile"
-    ],
+    "name": { "str": "Hunter's Lash Scour", "//~": "NO_I18N" },
+    "description": { "str": "Deals pure damage and dazes extraplanar creatures struck by a hunter's lash.", "//~": "NO_I18N" },
+    "valid_targets": [ "hostile" ],
     "targeted_monster_species": [
       "NETHER",
       "NETHER_BURROWING",
@@ -157,17 +100,9 @@
       "LEECH_PLANT",
       "PLANT"
     ],
-    "ignored_monster_species": [
-      "ARCANA_SUMMONED"
-    ],
+    "ignored_monster_species": [ "ARCANA_SUMMONED" ],
     "message": "",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "SILENT",
-      "NO_PROJECTILE",
-      "RANDOM_DAMAGE",
-      "RANDOM_DURATION"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "SILENT", "NO_PROJECTILE", "RANDOM_DAMAGE", "RANDOM_DURATION" ],
     "effect": "attack",
     "shape": "blast",
     "effect_str": "dazed",
@@ -182,17 +117,9 @@
   {
     "id": "arcana_monowhip_sanguine_drain",
     "type": "SPELL",
-    "name": {
-      "str": "Sanguine Lash Chill",
-      "//~": "NO_I18N"
-    },
-    "description": {
-      "str": "Leaves a lingering chill in the victim of a sanguine lash.",
-      "//~": "NO_I18N"
-    },
-    "valid_targets": [
-      "hostile"
-    ],
+    "name": { "str": "Sanguine Lash Chill", "//~": "NO_I18N" },
+    "description": { "str": "Leaves a lingering chill in the victim of a sanguine lash.", "//~": "NO_I18N" },
+    "valid_targets": [ "hostile" ],
     "message": "",
     "effect_str": "arcana_lingering_chill",
     "min_range": 3,
@@ -201,65 +128,33 @@
     "max_duration": 300,
     "effect": "attack",
     "shape": "blast",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "SILENT",
-      "RANDOM_DURATION"
-    ]
+    "flags": [ "NO_EXPLOSION_SFX", "SILENT", "RANDOM_DURATION" ]
   },
   {
     "id": "arcana_monowhip_sanguine_drain_2",
     "type": "SPELL",
-    "name": {
-      "str": "Sanguine Lash Mending",
-      "//~": "NO_I18N"
-    },
-    "description": {
-      "str": "Heals the wielder of a sanguine lash.",
-      "//~": "NO_I18N"
-    },
+    "name": { "str": "Sanguine Lash Mending", "//~": "NO_I18N" },
+    "description": { "str": "Heals the wielder of a sanguine lash.", "//~": "NO_I18N" },
     "message": "",
-    "valid_targets": [
-      "self"
-    ],
+    "valid_targets": [ "self" ],
     "effect": "attack",
     "shape": "blast",
     "effect_str": "drain_life_mending",
     "min_damage": -1,
     "max_damage": -3,
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "RANDOM_DURATION",
-      "RANDOM_DAMAGE",
-      "SILENT"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "RANDOM_DURATION", "RANDOM_DAMAGE", "SILENT" ],
     "min_duration": 500,
     "max_duration": 1000
   },
   {
     "id": "arcana_monowhip_keeper_phase_cut",
     "type": "SPELL",
-    "name": {
-      "str": "Veilthread Lash Phase Cut",
-      "//~": "NO_I18N"
-    },
-    "description": {
-      "str": "Deals pure damage that bypasses armour to the victim of a veilthread lash.",
-      "//~": "NO_I18N"
-    },
-    "valid_targets": [
-      "hostile"
-    ],
-    "ignored_monster_species": [
-      "ARCANA_SUMMONED"
-    ],
+    "name": { "str": "Veilthread Lash Phase Cut", "//~": "NO_I18N" },
+    "description": { "str": "Deals pure damage that bypasses armour to the victim of a veilthread lash.", "//~": "NO_I18N" },
+    "valid_targets": [ "hostile" ],
+    "ignored_monster_species": [ "ARCANA_SUMMONED" ],
     "message": "",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "SILENT",
-      "NO_PROJECTILE",
-      "RANDOM_DAMAGE"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "SILENT", "NO_PROJECTILE", "RANDOM_DAMAGE" ],
     "effect": "attack",
     "shape": "blast",
     "damage_type": "pure",
@@ -271,26 +166,14 @@
   {
     "id": "arcana_monowhip_keeper_backlash",
     "type": "SPELL",
-    "name": {
-      "str": "Veilthread Lash Backlash",
-      "//~": "NO_I18N"
-    },
-    "description": {
-      "str": "Rarely marks the wielder of a veilthread lash with a teleport glow.",
-      "//~": "NO_I18N"
-    },
+    "name": { "str": "Veilthread Lash Backlash", "//~": "NO_I18N" },
+    "description": { "str": "Rarely marks the wielder of a veilthread lash with a teleport glow.", "//~": "NO_I18N" },
     "message": "Something on the far side of The Veil notices the wound your lash left.",
-    "valid_targets": [
-      "self"
-    ],
+    "valid_targets": [ "self" ],
     "effect": "attack",
     "shape": "blast",
     "effect_str": "teleglow",
-    "flags": [
-      "NO_EXPLOSION_SFX",
-      "RANDOM_DURATION",
-      "SILENT"
-    ],
+    "flags": [ "NO_EXPLOSION_SFX", "RANDOM_DURATION", "SILENT" ],
     "min_duration": 3000,
     "max_duration": 6000
   }

@@ -3,12 +3,8 @@
     "id": "bn_bio_solar",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Solar Panels CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Solar Panels CBM" },
     "description": "Installed on your back is a set of retractable solar panels.  When in direct sunlight, they will automatically deploy and slowly recharge your power level.",
     "price": "350000 cent",
     "difficulty": 4
@@ -17,12 +13,8 @@
     "id": "afs_bio_missiles",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Deployable Grenade Launcher CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Deployable Grenade Launcher CBM" },
     "description": "A small, folding tube that attaches to your right arm.  Once implanted, it can serve as a portable, integrated tool for firing 40mm grenades and canisters.",
     "price": "100000 cent",
     "difficulty": 5
@@ -31,12 +23,8 @@
     "id": "afs_bio_monowhip",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Monofilament Whip CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Monofilament Whip CBM" },
     "description": "A carbon nanotube wire covertly installed in your right arm.  When activated, it extends to its full length and can be used to strike enemies both at close and long range.",
     "price": "15 kUSD",
     "difficulty": 5
@@ -45,12 +33,8 @@
     "id": "afs_bio_monowhip_shock",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Shock Whip CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Shock Whip CBM" },
     "description": "A segmented monofilament whip with a forearm pulse generator.  Its nerve mode locks the muscles of anything it wraps; its inductive mode fries robots and bionics on contact.",
     "price": "25 kUSD",
     "difficulty": 6
@@ -59,12 +43,8 @@
     "id": "afs_bio_monowhip_thermal",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Superheated Whip CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Superheated Whip CBM" },
     "description": "A monofilament whip with a boron nitride sheath, held at about 700 °C by current through its core so that it burns as it cuts.",
     "price": "22 kUSD",
     "difficulty": 6
@@ -73,12 +53,8 @@
     "id": "afs_bio_monowhip_snare",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Snare Whip CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Snare Whip CBM" },
     "description": "A monofilament whip sheathed in electroactive polymer actuators that coil, stiffen or contract it on impact, for disarming, wrapping and reeling in targets.",
     "price": "20 kUSD",
     "difficulty": 5
@@ -87,12 +63,8 @@
     "id": "afs_bio_linguistic_coprocessor",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Linguistic Coprocessor CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Linguistic Coprocessor CBM" },
     "description": "A microcomputer installed into the left hemisphere of your brain to increase the speed that it processes language.  When installed, it provides a passive boost to reading speed.",
     "price": "100000 cent",
     "price_postapoc": "50000 cent",
@@ -102,13 +74,8 @@
     "id": "bio_power_storage_salvaged",
     "copy-from": "bionic_general_npc_usable",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Salvaged Power Storage",
-      "str_pl": "Several Salvaged Power Storage CBMs"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Salvaged Power Storage", "str_pl": "Several Salvaged Power Storage CBMs" },
     "looks_like": "bio_int_enhancer",
     "description": "A battered and used Compact Bionics Module that upgrades the user's power capacity by 50 units.  Having at least one of these is a prerequisite to using powered bionics.  The user will also need a power supply, found in various CBMs.",
     "price": "380000 cent",
@@ -119,12 +86,8 @@
     "id": "afs_bio_dopamine_stimulators",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Dopamine Stimulators CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Dopamine Stimulators CBM" },
     "description": "A set of tiny bionic nerve stimulators that install into the reward center of your brain.  When run with bionic power, it periodically releases a hit of dopamine and other reward chemicals, inducing a state of euphoria and suppressing fear.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -134,12 +97,8 @@
     "id": "afs_bio_melee_counteraction",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Counteractive Reflexes CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Counteractive Reflexes CBM" },
     "description": "Cybernetic stimulators installed across your nervous system boost your reflexes whenever you are hit in melee, granting you an extra action.  This bionic must be active to function.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -149,12 +108,8 @@
     "id": "afs_bio_melee_optimization_unit",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Melee Optimization Unit CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Melee Optimization Unit CBM" },
     "description": "An implanted AI executes the optimal followup for each of your melee strikes, allowing you to chain them with unnatural speed and grace.  This bionic must be active to function.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -164,12 +119,8 @@
     "id": "afs_bio_neurosoft_aeronautics",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Neurosoft: Aeronautics CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Neurosoft: Aeronautics CBM" },
     "description": "A brain implant that grants instinctual knowledge about the operation of flying machines.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -179,12 +130,8 @@
     "id": "afs_bio_cranialbomb",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Cranium Bomb CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Cranium Bomb CBM" },
     "description": "A bomb installed where your spine meets your brain stem.  It's on a timer from installation and you don't have the codes to reset the timer.",
     "price": "0 cent",
     "price_postapoc": "0 cent",
@@ -194,12 +141,8 @@
     "id": "afs_bio_chemical_enhancement_rig",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Chemical Enhancement Rig and computer CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Chemical Enhancement Rig and computer CBM" },
     "description": "An implanted AI module and medication dispenser calculates the optimal chemical mix to keep you on your toes and ready for combat.  This bionic must be active to function and while it functions your body is at a heightened performance but if it turns off it will take you several days to get back to normal.  There are a significant number of baseline bonuses granted by this setup but people around will notice your junkie behavior.  This bionic must be active to function.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -209,12 +152,8 @@
     "id": "afs_speed_injection",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Speed Injection System CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Speed Injection System CBM" },
     "description": "Should never be found outside of the chemical enhancement rig, but probably can be uninstalled, there is no point to doing that.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -224,12 +163,8 @@
     "id": "afs_healing_injection",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Pain Suppression Injection System CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Pain Suppression Injection System CBM" },
     "description": "Should never be found outside of the chemical enhancement rig, but probably can be uninstalled, there is no point to doing that.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -239,12 +174,8 @@
     "id": "afs_strength_injection",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Strength Injection System CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Strength Injection System CBM" },
     "description": "Should never be found outside of the chemical enhancement rig, but probably can be uninstalled, there is no point to doing that.",
     "price": "1000000 cent",
     "price_postapoc": "100000 cent",
@@ -254,12 +185,8 @@
     "id": "afs_bio_skullgun",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Skullgun CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Skullgun CBM" },
     "description": "A single shot 10mm gun which implants into the forehead.  It has the shortest time from thought to shot of all bionic guns which makes it popular among street punks for whom every millisecond counts, but this poorly conceived bionic removes a distressing amount of grey matter to make room for it and gives you a concussion every time you fire it.",
     "price": "100000 cent",
     "price_postapoc": "1500 cent",
@@ -269,12 +196,8 @@
     "id": "afs_bio_translocator",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Implanted Translocator CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Implanted Translocator CBM" },
     "description": "An experimental teleportation system carefully weaved into bone marrow and coiled alongside the skeletal system.  It allows its user to safely and readily teleport towards a previously activated telepad.",
     "price": "30 kUSD",
     "difficulty": 16
@@ -283,12 +206,8 @@
     "id": "bio_cold_absorber",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Emergency Insulation CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Emergency Insulation CBM" },
     "description": "A system designed to prevent instantaneous frostbite in workers exposed to extreme cryogenics such as liquid nitrogen.",
     "price": "100000 cent",
     "price_postapoc": "1500 cent",
@@ -298,12 +217,8 @@
     "id": "bio_forcefield_bash_cut_weak",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Shady Hills Forcefield Mark I CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Shady Hills Forcefield Mark I CBM" },
     "description": "Imagine a computer inside your body playing pong against the universe.  The paddles are made of energy fields, and how it causes this to happen is a trade secret.  -From the owner's manual of the Shady Hills Corporation Forcefield Mark I.  Activating the field will reduce incoming bashing and cut damage by 5 points.",
     "price": "100000 cent",
     "price_postapoc": "2500 cent",
@@ -313,12 +228,8 @@
     "id": "bio_forcefield_bash_cut_medium",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Shady Hills Forcefield Mark II CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Shady Hills Forcefield Mark II CBM" },
     "description": "The Shady Hills Corporation Forcefield Mark II was designed for police actions during food riots and other civilian uprisings.  It has proven capable of protecting against most improvised weapons.  Activating the field will reduce incoming bashing and cut damage by 15 points.",
     "price": "100000 cent",
     "price_postapoc": "3500 cent",
@@ -328,12 +239,8 @@
     "id": "bio_forcefield_bash_cut_heavy",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Shady Hills Forcefield Mark III CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Shady Hills Forcefield Mark III CBM" },
     "description": "This class of personal energy field was built for Shady Hills Corporation's heavy security teams and high-risk containment breaches.  It remains practically impenetrable to melee weapons that lack sharp piercing points.  Activating the field will reduce incoming bashing and cut damage by 25 points.",
     "price": "100000 cent",
     "price_postapoc": "6500 cent",
@@ -343,12 +250,8 @@
     "id": "bio_forcefield_ballistic_weak",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Point Energy Conversion Field CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Point Energy Conversion Field CBM" },
     "description": "A personal kinetic attenuation field that slows incoming projectiles by converting their kinetic energy into bursts of visible light.  Although this version is not powerful enough to defeat most pistol or rifle cartridges by itself, it greatly increases survival odds when combined with traditional ballistic armor.  Activating the field will reduce incoming ballistic and piercing damage by 10 points.",
     "price": "100000 cent",
     "price_postapoc": "2500 cent",
@@ -358,12 +261,8 @@
     "id": "bio_forcefield_ballistic_medium",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Holtzman Personal Shield Generator CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Holtzman Personal Shield Generator CBM" },
     "description": "A military grade kinetic attenuation system developed for the Army's special operations units.  Although far beyond anything on the open market, it remains a pale imitation of the anomalous artifact XEDRA reverse engineered it from.  A side effect its engineers never solved is the tendency for this unit to release electrical fields when hit.  Activating the field will reduce incoming ballistic and piercing damage by 20 points.",
     "price": "100000 cent",
     "price_postapoc": "6500 cent",
@@ -373,12 +272,8 @@
     "id": "bio_forcefield_ballistic_heavy",
     "copy-from": "bionic_general",
     "type": "ITEM",
-    "subtypes": [
-      "BIONIC_ITEM"
-    ],
-    "name": {
-      "str": "Kinetic Annulment System CBM"
-    },
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Kinetic Annulment System CBM" },
     "description": "A kinetic attenuation system salvaged from a Northrop combat robot, crudely adapted for compatibility with biological hosts.  Powerful enough to completely stop most rifle cartridges.  Activating the field will reduce incoming ballistic and piercing damage by 40 points.",
     "price": "100000 cent",
     "price_postapoc": "12500 cent",

@@ -5,27 +5,13 @@
     "name": "Pressure Crunch",
     "unarmed_allowed": true,
     "melee_allowed": true,
-    "skill_requirements": [
-      {
-        "name": "melee",
-        "level": 3
-      }
-    ],
+    "skill_requirements": [ { "name": "melee", "level": 3 } ],
     "crit_tec": true,
-    "mult_bonuses": [
-      {
-        "stat": "damage",
-        "type": "bash",
-        "scale": 1.5
-      }
-    ],
+    "mult_bonuses": [ { "stat": "damage", "type": "bash", "scale": 1.5 } ],
     "stun_dur": 3,
     "knockback_dist": 2,
     "weighting": 1,
-    "messages": [
-      "You smash %s with a pressurized slam",
-      "<npcname> smashes %s with a pressurized slam"
-    ],
+    "messages": [ "You smash %s with a pressurized slam", "<npcname> smashes %s with a pressurized slam" ],
     "description": "Heavy stun and knockback, 1.5x bash damage, crit only"
   },
   {
@@ -33,70 +19,23 @@
     "id": "afs_tec_monowhip_shock_wrap",
     "name": "Shock Wrap",
     "melee_allowed": true,
-    "skill_requirements": [
-      {
-        "name": "melee",
-        "level": 3
-      }
-    ],
+    "skill_requirements": [ { "name": "melee", "level": 3 } ],
     "condition": {
       "and": [
-        {
-          "not": {
-            "compare_string": [
-              "yes",
-              {
-                "u_val": "afs_monowhip_emp_mode"
-              }
-            ]
-          }
-        },
-        {
-          "math": [
-            "u_val('size') + 1 >= n_val('size')"
-          ]
-        },
-        {
-          "math": [
-            "n_val('size') != 1"
-          ]
-        },
-        {
-          "not": {
-            "npc_bodytype": "blob"
-          }
-        },
-        {
-          "not": {
-            "npc_bodytype": "fish"
-          }
-        },
-        {
-          "not": {
-            "npc_bodytype": "snake"
-          }
-        },
-        {
-          "not": {
-            "npc_has_flag": "ELECTRIC"
-          }
-        },
-        {
-          "not": {
-            "npc_has_flag": "ELECTRONIC"
-          }
-        }
+        { "not": { "compare_string": [ "yes", { "u_val": "afs_monowhip_emp_mode" } ] } },
+        { "math": [ "u_val('size') + 1 >= n_val('size')" ] },
+        { "math": [ "n_val('size') != 1" ] },
+        { "not": { "npc_bodytype": "blob" } },
+        { "not": { "npc_bodytype": "fish" } },
+        { "not": { "npc_bodytype": "snake" } },
+        { "not": { "npc_has_flag": "ELECTRIC" } },
+        { "not": { "npc_has_flag": "ELECTRONIC" } }
       ]
     },
     "condition_desc": "* Only works on a living or undead target of <info>similar size</info> with limbs to catch, in nerve mode",
     "stun_dur": 3,
-    "messages": [
-      "You wrap up %s and lock their muscles",
-      "<npcname> wraps up %s and locks their muscles"
-    ],
+    "messages": [ "You wrap up %s and lock their muscles", "<npcname> wraps up %s and locks their muscles" ],
     "description": "Stun 3 turns, min 3 melee, nerve mode only",
-    "attack_vectors": [
-      "vector_null"
-    ]
+    "attack_vectors": [ "vector_null" ]
   }
 ]

@@ -4,12 +4,7 @@
     "id": "arcana_tec_monowhip_veil_skip",
     "name": "Veil Skip",
     "melee_allowed": true,
-    "skill_requirements": [
-      {
-        "name": "melee",
-        "level": 3
-      }
-    ],
+    "skill_requirements": [ { "name": "melee", "level": 3 } ],
     "crit_tec": true,
     "knockback_dist": 2,
     "stun_dur": 1,
@@ -18,8 +13,6 @@
       "<npcname>'s lash skips through The Veil and shunts %s aside"
     ],
     "description": "Knockback 2 and stun 1 turn, crit only, min 3 melee",
-    "attack_vectors": [
-      "vector_null"
-    ]
+    "attack_vectors": [ "vector_null" ]
   }
 ]

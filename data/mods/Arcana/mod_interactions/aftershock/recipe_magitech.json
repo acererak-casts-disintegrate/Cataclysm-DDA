@@ -6,95 +6,19 @@
     "category": "CC_ARCANA",
     "subcategory": "CSC_ARCANA_MAGITECH",
     "skill_used": "magic",
-    "skills_required": [
-      [
-        "electronics",
-        6
-      ],
-      [
-        "fabrication",
-        5
-      ]
-    ],
+    "skills_required": [ [ "electronics", 6 ], [ "fabrication", 5 ] ],
     "difficulty": 6,
     "time": "4 h",
-    "book_learn": [
-      [
-        "book_bloodmagic",
-        6
-      ],
-      [
-        "recipe_lab_arcana",
-        6
-      ]
-    ],
-    "using": [
-      [
-        "soldering_standard",
-        20
-      ]
-    ],
-    "qualities": [
-      {
-        "id": "SCREW",
-        "level": 1
-      },
-      {
-        "id": "SCREW_FINE",
-        "level": 1
-      }
-    ],
-    "tools": [
-      [
-        [
-          "book_bloodmagic",
-          -1
-        ]
-      ],
-      [
-        [
-          "recipe_lab_arcana",
-          -1
-        ]
-      ],
-      [
-        [
-          "candle_warding_active",
-          -1
-        ]
-      ]
-    ],
+    "book_learn": [ [ "book_bloodmagic", 6 ], [ "recipe_lab_arcana", 6 ] ],
+    "using": [ [ "soldering_standard", 20 ] ],
+    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "book_bloodmagic", -1 ] ], [ [ "recipe_lab_arcana", -1 ] ], [ [ "candle_warding_active", -1 ] ] ],
     "components": [
-      [
-        [
-          "afs_smart_coilgun_pdw",
-          1
-        ]
-      ],
-      [
-        [
-          "silver_small",
-          35
-        ]
-      ],
-      [
-        [
-          "essence_blood",
-          6
-        ]
-      ],
-      [
-        [
-          "cable",
-          10
-        ]
-      ],
-      [
-        [
-          "amplifier",
-          2
-        ]
-      ]
+      [ [ "afs_smart_coilgun_pdw", 1 ] ],
+      [ [ "silver_small", 35 ] ],
+      [ [ "essence_blood", 6 ] ],
+      [ [ "cable", 10 ] ],
+      [ [ "amplifier", 2 ] ]
     ]
   },
   {
@@ -103,76 +27,16 @@
     "category": "CC_ARCANA",
     "subcategory": "CSC_ARCANA_MAGITECH",
     "skill_used": "magic",
-    "skills_required": [
-      [
-        "electronics",
-        6
-      ],
-      [
-        "firstaid",
-        5
-      ]
-    ],
+    "skills_required": [ [ "electronics", 6 ], [ "firstaid", 5 ] ],
     "difficulty": 6,
     "time": "6 h",
     "activity_level": "LIGHT_EXERCISE",
-    "book_learn": [
-      [
-        "book_hexenhammer",
-        6
-      ],
-      [
-        "recipe_lab_arcana",
-        6
-      ]
-    ],
-    "using": [
-      [
-        "arcana_purification_standard",
-        1
-      ],
-      [
-        "soldering_standard",
-        20
-      ]
-    ],
-    "qualities": [
-      {
-        "id": "SCREW_FINE",
-        "level": 1
-      }
-    ],
-    "tools": [
-      [
-        [
-          "candle_warding_active",
-          -1
-        ]
-      ]
-    ],
-    "components": [
-      [
-        [
-          "afs_bio_monowhip",
-          1
-        ]
-      ],
-      [
-        [
-          "silver_small",
-          40
-        ]
-      ],
-      [
-        [
-          "essence_dull",
-          120
-        ]
-      ]
-    ],
-    "flags": [
-      "SECRET"
-    ]
+    "book_learn": [ [ "book_hexenhammer", 6 ], [ "recipe_lab_arcana", 6 ] ],
+    "using": [ [ "arcana_purification_standard", 1 ], [ "soldering_standard", 20 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "candle_warding_active", -1 ] ] ],
+    "components": [ [ [ "afs_bio_monowhip", 1 ] ], [ [ "silver_small", 40 ] ], [ [ "essence_dull", 120 ] ] ],
+    "flags": [ "SECRET" ]
   },
   {
     "type": "recipe",
@@ -180,76 +44,16 @@
     "category": "CC_ARCANA",
     "subcategory": "CSC_ARCANA_MAGITECH",
     "skill_used": "magic",
-    "skills_required": [
-      [
-        "electronics",
-        6
-      ],
-      [
-        "firstaid",
-        5
-      ]
-    ],
+    "skills_required": [ [ "electronics", 6 ], [ "firstaid", 5 ] ],
     "difficulty": 6,
     "time": "6 h",
     "activity_level": "LIGHT_EXERCISE",
-    "book_learn": [
-      [
-        "book_bloodmagic",
-        6
-      ],
-      [
-        "recipe_lab_arcana",
-        6
-      ]
-    ],
-    "using": [
-      [
-        "arcana_purification_standard",
-        1
-      ],
-      [
-        "soldering_standard",
-        20
-      ]
-    ],
-    "qualities": [
-      {
-        "id": "SCREW_FINE",
-        "level": 1
-      }
-    ],
-    "tools": [
-      [
-        [
-          "candle_warding_active",
-          -1
-        ]
-      ]
-    ],
-    "components": [
-      [
-        [
-          "afs_bio_monowhip",
-          1
-        ]
-      ],
-      [
-        [
-          "silver_small",
-          35
-        ]
-      ],
-      [
-        [
-          "essence_blood",
-          12
-        ]
-      ]
-    ],
-    "flags": [
-      "SECRET"
-    ]
+    "book_learn": [ [ "book_bloodmagic", 6 ], [ "recipe_lab_arcana", 6 ] ],
+    "using": [ [ "arcana_purification_standard", 1 ], [ "soldering_standard", 20 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "candle_warding_active", -1 ] ] ],
+    "components": [ [ [ "afs_bio_monowhip", 1 ] ], [ [ "silver_small", 35 ] ], [ [ "essence_blood", 12 ] ] ],
+    "flags": [ "SECRET" ]
   },
   {
     "type": "recipe",
@@ -257,81 +61,15 @@
     "category": "CC_ARCANA",
     "subcategory": "CSC_ARCANA_MAGITECH",
     "skill_used": "magic",
-    "skills_required": [
-      [
-        "electronics",
-        6
-      ],
-      [
-        "firstaid",
-        5
-      ]
-    ],
+    "skills_required": [ [ "electronics", 6 ], [ "firstaid", 5 ] ],
     "difficulty": 6,
     "time": "6 h",
     "activity_level": "LIGHT_EXERCISE",
-    "book_learn": [
-      [
-        "book_sacrifice",
-        7
-      ],
-      [
-        "recipe_lab_arcana",
-        6
-      ]
-    ],
-    "using": [
-      [
-        "arcana_purification_standard",
-        1
-      ],
-      [
-        "soldering_standard",
-        20
-      ]
-    ],
-    "qualities": [
-      {
-        "id": "SCREW_FINE",
-        "level": 1
-      }
-    ],
-    "tools": [
-      [
-        [
-          "candle_warding_active",
-          -1
-        ]
-      ]
-    ],
-    "components": [
-      [
-        [
-          "afs_bio_monowhip",
-          1
-        ]
-      ],
-      [
-        [
-          "silver_small",
-          25
-        ]
-      ],
-      [
-        [
-          "gold_small",
-          10
-        ]
-      ],
-      [
-        [
-          "essence_pure",
-          1
-        ]
-      ]
-    ],
-    "flags": [
-      "SECRET"
-    ]
+    "book_learn": [ [ "book_sacrifice", 7 ], [ "recipe_lab_arcana", 6 ] ],
+    "using": [ [ "arcana_purification_standard", 1 ], [ "soldering_standard", 20 ] ],
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 } ],
+    "tools": [ [ [ "candle_warding_active", -1 ] ] ],
+    "components": [ [ [ "afs_bio_monowhip", 1 ] ], [ [ "silver_small", 25 ] ], [ [ "gold_small", 10 ] ], [ [ "essence_pure", 1 ] ] ],
+    "flags": [ "SECRET" ]
   }
 ]
