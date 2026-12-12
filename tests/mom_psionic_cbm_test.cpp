@@ -6,6 +6,9 @@
 #include "character.h"
 #include "dialogue.h"
 #include "effect_on_condition.h"
+#include "item.h"
+#include "magic.h"
+#include "magic_enchantment.h"
 #include "math_parser.h"
 #include "math_parser_diag_value.h"
 #include "player_helpers.h"
@@ -17,17 +20,58 @@
 
 static const bionic_id bio_psi_cortical_mesh( "bio_psi_cortical_mesh" );
 static const bionic_id bio_psi_electronoetic_coupler( "bio_psi_electronoetic_coupler" );
+static const bionic_id bio_psi_feedback_shunt( "bio_psi_feedback_shunt" );
+static const bionic_id bio_psi_matrix_resonator( "bio_psi_matrix_resonator" );
 static const bionic_id bio_psi_noetic_coprocessor( "bio_psi_noetic_coprocessor" );
+static const bionic_id bio_psi_pattern_cache( "bio_psi_pattern_cache" );
 
 static const effect_on_condition_id
 EOC_PSI_CAPACITOR_ACTIVATE( "EOC_PSI_CAPACITOR_ACTIVATE" );
 static const effect_on_condition_id
+EOC_DRAIN_EFFECT_CHECK_NOSEBLEED( "EOC_DRAIN_EFFECT_CHECK_NOSEBLEED" );
+static const effect_on_condition_id
 EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT( "EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT" );
+static const effect_on_condition_id
+EOC_PSI_PATTERN_CACHE_ADJUSTMENT( "EOC_PSI_PATTERN_CACHE_ADJUSTMENT" );
+static const effect_on_condition_id EOC_PSI_PATTERN_CACHE_PRIME( "EOC_PSI_PATTERN_CACHE_PRIME" );
+static const effect_on_condition_id
+EOC_PSI_PATTERN_CACHE_RECORD( "EOC_PSI_PATTERN_CACHE_RECORD" );
+static const effect_on_condition_id
+EOC_PSI_PRECOG_BUFFER_PROCESS( "EOC_PSI_PRECOG_BUFFER_PROCESS" );
+static const effect_on_condition_id
+EOC_PSI_PRECOG_BUFFER_TRIGGER( "EOC_PSI_PRECOG_BUFFER_TRIGGER" );
+static const effect_on_condition_id
+EOC_PSI_RESONATOR_BOOST_TELEKINETIC( "EOC_PSI_RESONATOR_BOOST_TELEKINETIC" );
+static const effect_on_condition_id EOC_PSI_RESONATOR_EJECT( "EOC_PSI_RESONATOR_EJECT" );
+static const effect_on_condition_id
+EOC_PSI_RESONATOR_LOAD_TELEKINETIC( "EOC_PSI_RESONATOR_LOAD_TELEKINETIC" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_ABSORB_MINOR( "EOC_PSI_SHUNT_ABSORB_MINOR" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_ABSORB_MODERATE( "EOC_PSI_SHUNT_ABSORB_MODERATE" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_ABSORB_SEVERE( "EOC_PSI_SHUNT_ABSORB_SEVERE" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR( "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE( "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" );
+static const effect_on_condition_id
+EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE( "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" );
 
+static const efftype_id effect_bleed( "bleed" );
+static const efftype_id effect_clair_premonition( "effect_clair_premonition" );
 static const efftype_id effect_noetic_resilience( "effect_noetic_resilience" );
 static const efftype_id effect_psi_capacitor_armed( "effect_psi_capacitor_armed" );
 static const efftype_id effect_psi_capacitor_cooldown( "effect_psi_capacitor_cooldown" );
+static const efftype_id effect_psi_pattern_primed( "effect_psi_pattern_primed" );
+static const efftype_id effect_psi_precog_foresight( "effect_psi_precog_foresight" );
+static const efftype_id effect_psi_precog_stored( "effect_psi_precog_stored" );
+static const efftype_id effect_psi_shunt_cooldown( "effect_psi_shunt_cooldown" );
+static const efftype_id effect_psionic_overload( "psionic_overload" );
 static const efftype_id effect_winded( "winded" );
+
+static const itype_id itype_backpack( "backpack" );
+static const itype_id itype_matrix_crystal_telekinesis( "matrix_crystal_telekinesis" );
 
 static const jmath_func_id
 psionic_power_success_formula_modifiers( "psionic_power_success_formula_modifiers" );
@@ -36,6 +80,9 @@ static const proficiency_id prof_concentration_basic( "prof_concentration_basic"
 
 static const skill_id skill_metaphysics( "metaphysics" );
 
+static const spell_id spell_telekinetic_pull( "telekinetic_pull" );
+
+static const trait_id trait_CLAIRSENTIENT( "CLAIRSENTIENT" );
 static const trait_id trait_PSI_EXTENDED_CHANNELING_active( "PSI_EXTENDED_CHANNELING_active" );
 static const trait_id trait_PSI_TORRENTIAL_CHANNELING_active( "PSI_TORRENTIAL_CHANNELING_active" );
 static const trait_id trait_TELEKINETIC( "TELEKINETIC" );
@@ -160,4 +207,178 @@ TEST_CASE( "mom_emergency_capacitor_arms_once", "[mindovermatter][psionics][bion
     EOC_PSI_CAPACITOR_ACTIVATE->activate( d );
     CHECK( you.has_effect( effect_psi_capacitor_armed ) );
     CHECK( you.has_effect( effect_psi_capacitor_cooldown ) );
+}
+
+// Installs a toggled bionic and switches it on without running its activation effects.
+static void give_powered_bionic( Character &you, const bionic_id &bioid )
+{
+    you.add_bionic( bioid );
+    for( size_t i = 0; i < you.my_bionics->size(); i++ ) {
+        bionic &bio = you.bionic_at_index( i );
+        if( bio.id == bioid ) {
+            bio.powered = true;
+        }
+    }
+    REQUIRE( you.has_active_bionic( bioid ) );
+}
+
+TEST_CASE( "mom_feedback_shunt_absorbs_backlash", "[mindovermatter][psionics][bionics]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.set_mutation( trait_TELEKINETIC );
+    you.set_max_power_level( 200_kJ );
+    you.set_power_level( 200_kJ );
+    give_and_activate_bionic( you, bio_psi_feedback_shunt );
+    you.set_power_level( 100_kJ );
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "minor backlash costs 10 kJ and never starts the recovery period" ) {
+        REQUIRE( EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR->test_condition( d ) );
+        EOC_PSI_SHUNT_ABSORB_MINOR->activate( d );
+        CHECK( units::to_kilojoule( you.get_power_level() ) == 90 );
+        CHECK_FALSE( you.has_effect( effect_psi_shunt_cooldown ) );
+    }
+    SECTION( "moderate backlash costs 25 kJ and blocks all but minor interceptions" ) {
+        REQUIRE( EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE->test_condition( d ) );
+        EOC_PSI_SHUNT_ABSORB_MODERATE->activate( d );
+        CHECK( units::to_kilojoule( you.get_power_level() ) == 75 );
+        CHECK( you.has_effect( effect_psi_shunt_cooldown ) );
+        CHECK_FALSE( EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE->test_condition( d ) );
+        CHECK_FALSE( EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE->test_condition( d ) );
+        CHECK( EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR->test_condition( d ) );
+    }
+    SECTION( "severe backlash costs 75 kJ and overloads the user" ) {
+        REQUIRE( EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE->test_condition( d ) );
+        EOC_PSI_SHUNT_ABSORB_SEVERE->activate( d );
+        CHECK( units::to_kilojoule( you.get_power_level() ) == 25 );
+        CHECK( you.has_effect( effect_psi_shunt_cooldown ) );
+        CHECK( you.has_effect( effect_psionic_overload ) );
+    }
+    SECTION( "a consequence is absorbed while power lasts and lands once it runs short" ) {
+        you.vitamin_set( vitamin_psionic_drain, 30 );
+        // Difficulty 40 makes the consequence roll certain.
+        you.set_value( "latest_channeled_power_difficulty", 40 );
+        EOC_DRAIN_EFFECT_CHECK_NOSEBLEED->activate( d );
+        CHECK( units::to_kilojoule( you.get_power_level() ) == 90 );
+        CHECK_FALSE( you.has_effect( effect_bleed ) );
+        you.set_power_level( 5_kJ );
+        CHECK_FALSE( EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR->test_condition( d ) );
+        EOC_DRAIN_EFFECT_CHECK_NOSEBLEED->activate( d );
+        CHECK( units::to_kilojoule( you.get_power_level() ) == 5 );
+        CHECK( you.has_effect( effect_bleed ) );
+    }
+}
+
+TEST_CASE( "mom_matrix_resonator_socket", "[mindovermatter][psionics][bionics]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.set_mutation( trait_TELEKINETIC );
+    REQUIRE( you.wear_item( item( itype_backpack ), false ) );
+    you.i_add( item( itype_matrix_crystal_telekinesis ) );
+    give_powered_bionic( you, bio_psi_matrix_resonator );
+    dialogue d( get_talker_for( you ), nullptr );
+
+    REQUIRE( EOC_PSI_RESONATOR_LOAD_TELEKINETIC->test_condition( d ) );
+    EOC_PSI_RESONATOR_LOAD_TELEKINETIC->activate( d );
+    CHECK_FALSE( you.has_amount( itype_matrix_crystal_telekinesis, 1 ) );
+    CHECK( you.get_value( "psi_resonator_school" ).str() == "TELEKINETIC" );
+    CHECK_FALSE( EOC_PSI_RESONATOR_LOAD_TELEKINETIC->test_condition( d ) );
+
+    SECTION( "a loaded crystal raises its school by two levels" ) {
+        const double before = eval_u( "u_school_level_adjustment('TELEKINETIC')" );
+        EOC_PSI_RESONATOR_BOOST_TELEKINETIC->activate( d );
+        CHECK( eval_u( "u_school_level_adjustment('TELEKINETIC')" ) == Approx( before + 2 ) );
+    }
+    SECTION( "wielding a crystal of the same school suppresses the bonus" ) {
+        item crystal( itype_matrix_crystal_telekinesis );
+        REQUIRE( you.wield( crystal ) );
+        CHECK_FALSE( EOC_PSI_RESONATOR_BOOST_TELEKINETIC->test_condition( d ) );
+    }
+    SECTION( "ejecting returns the crystal undamaged" ) {
+        EOC_PSI_RESONATOR_EJECT->activate( d );
+        CHECK( you.has_amount( itype_matrix_crystal_telekinesis, 1 ) );
+        CHECK( you.maybe_get_value( "psi_resonator_school" ) == nullptr );
+        CHECK_FALSE( EOC_PSI_RESONATOR_BOOST_TELEKINETIC->test_condition( d ) );
+    }
+}
+
+TEST_CASE( "mom_pattern_cache_prepares_a_power", "[mindovermatter][psionics][bionics]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.set_mutation( trait_TELEKINETIC );
+    you.magic->learn_spell( spell_telekinetic_pull, you, true );
+    you.add_bionic( bio_psi_pattern_cache );
+    you.set_max_power_level( 10_kJ );
+    you.set_power_level( 10_kJ );
+
+    dialogue cast( get_talker_for( you ), nullptr );
+    cast.set_value( "spell", spell_telekinetic_pull.str() );
+    cast.set_value( "school", std::string( "TELEKINETIC" ) );
+    EOC_PSI_PATTERN_CACHE_RECORD->activate( cast );
+    CHECK( you.get_value( "psi_cache_last_spell" ).str() == spell_telekinetic_pull.str() );
+
+    dialogue d( get_talker_for( you ), nullptr );
+    EOC_PSI_PATTERN_CACHE_PRIME->activate( d );
+    REQUIRE( you.has_effect( effect_psi_pattern_primed ) );
+
+    spell &sp = you.magic->get_spell( spell_telekinetic_pull );
+    const int base_time = sp.casting_time( you );
+    const int base_difficulty = sp.get_difficulty( you );
+    EOC_PSI_PATTERN_CACHE_ADJUSTMENT->activate( d );
+    CHECK( sp.casting_time( you ) == base_time / 2 );
+    CHECK( sp.get_difficulty( you ) == base_difficulty - 3 );
+
+    // Using the power clears the pattern.
+    EOC_PSI_PATTERN_CACHE_RECORD->activate( cast );
+    CHECK_FALSE( you.has_effect( effect_psi_pattern_primed ) );
+}
+
+TEST_CASE( "mom_precognitive_buffer", "[mindovermatter][psionics][bionics]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.set_mutation( trait_CLAIRSENTIENT );
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "no prediction is stored without Premonition or Combat Sense" ) {
+        for( int i = 0; i < 200; i++ ) {
+            EOC_PSI_PRECOG_BUFFER_PROCESS->activate( d );
+        }
+        CHECK_FALSE( you.has_effect( effect_psi_precog_stored ) );
+    }
+    SECTION( "two minutes of Premonition store one prediction" ) {
+        you.add_effect( effect_clair_premonition, 1_hours );
+        for( int i = 0; i < 119; i++ ) {
+            EOC_PSI_PRECOG_BUFFER_PROCESS->activate( d );
+        }
+        CHECK_FALSE( you.has_effect( effect_psi_precog_stored ) );
+        EOC_PSI_PRECOG_BUFFER_PROCESS->activate( d );
+        CHECK( you.has_effect( effect_psi_precog_stored ) );
+    }
+    SECTION( "taking damage spends the prediction for a burst of evasion" ) {
+        you.add_effect( effect_psi_precog_stored, 1_turns, true );
+        dialogue hit( get_talker_for( you ), nullptr );
+        hit.set_value( "damage", 5.0 );
+        EOC_PSI_PRECOG_BUFFER_TRIGGER->activate( hit );
+        CHECK_FALSE( you.has_effect( effect_psi_precog_stored ) );
+        REQUIRE( you.has_effect( effect_psi_precog_foresight ) );
+        you.recalculate_enchantment_cache();
+        CHECK( you.enchantment_cache->modify_value( enchant_vals::mod::EVASION, 0.0 ) ==
+               Approx( 0.2 ) );
+    }
 }

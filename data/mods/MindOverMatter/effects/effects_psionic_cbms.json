@@ -18,5 +18,44 @@
     "rating": "neutral",
     "max_duration": "5 m",
     "max_intensity": 1
+  },
+  {
+    "type": "effect_type",
+    "id": "effect_psi_shunt_cooldown",
+    "name": [ "Shunt Recovering" ],
+    "desc": [ "Your Noetic Feedback Shunt is recovering and can only absorb minor backlash." ],
+    "remove_message": "Your Noetic Feedback Shunt is fully ready again.",
+    "rating": "neutral",
+    "max_duration": "3 m",
+    "max_intensity": 1
+  },
+  {
+    "type": "effect_type",
+    "id": "effect_psi_pattern_primed",
+    "name": [ "Pattern Primed" ],
+    "desc": [ "Your Noetic Pattern Cache holds a prepared power.  Its next use will be faster and easier." ],
+    "remove_message": "The pattern in your Noetic Pattern Cache dissolves.",
+    "rating": "good",
+    "max_duration": "1 h",
+    "max_intensity": 1
+  },
+  {
+    "type": "effect_type",
+    "id": "effect_psi_precog_stored",
+    "name": [ "Prediction Stored" ],
+    "desc": [ "Your Precognitive Buffer holds a prediction, ready for the next blow." ],
+    "rating": "good",
+    "max_intensity": 1
+  },
+  {
+    "type": "effect_type",
+    "id": "effect_psi_precog_foresight",
+    "name": [ "Foresight" ],
+    "desc": [ "You saw this coming." ],
+    "apply_message": "Your Precognitive Buffer replays the moment before the blow.",
+    "rating": "good",
+    "max_duration": "3 s",
+    "max_intensity": 1,
+    "enchantments": [ { "values": [ { "value": "EVASION", "add": 0.2 } ] } ]
   }
 ]

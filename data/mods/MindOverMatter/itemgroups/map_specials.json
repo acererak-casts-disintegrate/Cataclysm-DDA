@@ -40,6 +40,12 @@
         "custom-flags": [ "NO_STERILE", "NO_PACKED", "FILTHY" ]
       },
       {
+        "item": "bio_psi_matrix_resonator",
+        "prob": 30,
+        "damage": [ 1, 3 ],
+        "custom-flags": [ "NO_STERILE", "NO_PACKED", "FILTHY" ]
+      },
+      {
         "item": "mom_fifth_sun_standard_body_armor_non_fifth_sun",
         "prob": 70,
         "damage": [ 1, 3 ],

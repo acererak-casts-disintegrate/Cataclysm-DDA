@@ -415,12 +415,18 @@
           }
         },
         "then": [
-          { "u_message": "Your head begins to throb.", "type": "bad" },
           {
-            "u_add_effect": "psionic_overload",
-            "duration": {
-              "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "Your head begins to throb.", "type": "bad" },
+              {
+                "u_add_effect": "psionic_overload",
+                "duration": {
+                  "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -445,8 +451,14 @@
           }
         },
         "then": [
-          { "u_message": "The temperature suddenly drops!", "type": "bad" },
-          { "u_cast_spell": { "id": "nether_attunement_cold_chill", "hit_self": true } }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "The temperature suddenly drops!", "type": "bad" },
+              { "u_cast_spell": { "id": "nether_attunement_cold_chill", "hit_self": true } }
+            ]
+          }
         ]
       }
     ],
@@ -470,8 +482,14 @@
           }
         },
         "then": [
-          { "u_message": "You feel a strange tingling sensation.", "type": "mixed" },
-          { "math": [ "u_vitamin('vitamin_psionic_drain')", "+=", "rand(5) + 2" ] }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "You feel a strange tingling sensation.", "type": "mixed" },
+              { "math": [ "u_vitamin('vitamin_psionic_drain')", "+=", "rand(5) + 2" ] }
+            ]
+          }
         ]
       }
     ],
@@ -523,8 +541,14 @@
           }
         },
         "then": [
-          { "u_message": "As you unleash your powers, your stomach churns!", "type": "bad" },
-          { "u_cast_spell": { "id": "nether_attunement_vomit", "hit_self": true } }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "As you unleash your powers, your stomach churns!", "type": "bad" },
+              { "u_cast_spell": { "id": "nether_attunement_vomit", "hit_self": true } }
+            ]
+          }
         ]
       }
     ],
@@ -548,9 +572,15 @@
           }
         },
         "then": [
-          { "u_message": "Blood drips from your nose.", "type": "bad" },
-          { "u_add_effect": "bleed", "intensity": 1, "target_part": "head", "duration": "5 minutes" },
-          { "math": [ "u_hp('head')", "-=", "1" ] }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "Blood drips from your nose.", "type": "bad" },
+              { "u_add_effect": "bleed", "intensity": 1, "target_part": "head", "duration": "5 minutes" },
+              { "math": [ "u_hp('head')", "-=", "1" ] }
+            ]
+          }
         ]
       }
     ],
@@ -574,8 +604,14 @@
           }
         },
         "then": [
-          { "u_message": "You feel a sudden wave of fatigue.", "type": "bad" },
-          { "math": [ "u_val('stamina')", "-=", "rng(3000,9000)" ] }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "You feel a sudden wave of fatigue.", "type": "bad" },
+              { "math": [ "u_val('stamina')", "-=", "rng(3000,9000)" ] }
+            ]
+          }
         ]
       }
     ],
@@ -599,8 +635,14 @@
           }
         },
         "then": [
-          { "u_message": "You feel a sudden wave of exhaustion and stifle a yawn.", "type": "bad" },
-          { "math": [ "u_val('sleepiness')", "+=", "rng(30,90)" ] }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "You feel a sudden wave of exhaustion and stifle a yawn.", "type": "bad" },
+              { "math": [ "u_val('sleepiness')", "+=", "rng(30,90)" ] }
+            ]
+          }
         ]
       }
     ],
@@ -624,12 +666,18 @@
           }
         },
         "then": [
-          { "u_message": "You feel a strange tingling sensation that does not go away.", "type": "mixed" },
           {
-            "u_add_effect": "effect_nether_attunement_raiser",
-            "duration": {
-              "math": [ "time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "You feel a strange tingling sensation that does not go away.", "type": "mixed" },
+              {
+                "u_add_effect": "effect_nether_attunement_raiser",
+                "duration": {
+                  "math": [ "time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -654,13 +702,19 @@
           }
         },
         "then": [
-          { "u_message": "You feel a stabbing pain!", "type": "good" },
-          { "math": [ "u_pain()", "+=", "rand(7) + 3" ] },
           {
-            "u_add_effect": "effect_nether_attunement_feedback",
-            "duration": {
-              "math": [ "time(' 2 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "You feel a stabbing pain!", "type": "good" },
+              { "math": [ "u_pain()", "+=", "rand(7) + 3" ] },
+              {
+                "u_add_effect": "effect_nether_attunement_feedback",
+                "duration": {
+                  "math": [ "time(' 2 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -722,10 +776,16 @@
           }
         },
         "then": [
-          { "u_message": "You feel like you're being watched.", "type": "bad" },
           {
-            "u_add_effect": "psi_nether_attention",
-            "duration": { "math": [ "(u_vitamin('vitamin_psionic_drain') * rng(150,600)) + 86400" ] }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "You feel like you're being watched.", "type": "bad" },
+              {
+                "u_add_effect": "psi_nether_attention",
+                "duration": { "math": [ "(u_vitamin('vitamin_psionic_drain') * rng(150,600)) + 86400" ] }
+              }
+            ]
           }
         ]
       }
@@ -755,12 +815,18 @@
           }
         },
         "then": [
-          { "u_message": "Your body has as much substance as smoke!", "type": "bad" },
           {
-            "u_add_effect": "incorporeal",
-            "duration": {
-              "math": [ "time(' 1 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "Your body has as much substance as smoke!", "type": "bad" },
+              {
+                "u_add_effect": "incorporeal",
+                "duration": {
+                  "math": [ "time(' 1 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -790,12 +856,18 @@
           }
         },
         "then": [
-          { "u_message": "Your skin feels tight!", "type": "bad" },
           {
-            "u_add_effect": "effect_psi_teleport_lock",
-            "duration": {
-              "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "Your skin feels tight!", "type": "bad" },
+              {
+                "u_add_effect": "effect_psi_teleport_lock",
+                "duration": {
+                  "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -825,12 +897,18 @@
           }
         },
         "then": [
-          { "u_message": "Your throat and stomach feel warm.", "type": "bad" },
           {
-            "u_add_effect": "effect_nether_attunement_biokinetic_inversion",
-            "duration": {
-              "math": [ "time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "Your throat and stomach feel warm.", "type": "bad" },
+              {
+                "u_add_effect": "effect_nether_attunement_biokinetic_inversion",
+                "duration": {
+                  "math": [ "time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -860,14 +938,20 @@
           }
         },
         "then": [
-          { "u_message": "Your skin breaks out in goosebumps.", "type": "bad" },
           {
-            "u_add_effect": "effect_nether_attunement_electrokinetic_power_drain",
-            "duration": {
-              "math": [ "time(' 15 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
-          },
-          { "run_eocs": "EOC_NETHER_EFFECT_ELECTROKINETIC_POWER_DRAIN" }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "Your skin breaks out in goosebumps.", "type": "bad" },
+              {
+                "u_add_effect": "effect_nether_attunement_electrokinetic_power_drain",
+                "duration": {
+                  "math": [ "time(' 15 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              },
+              { "run_eocs": "EOC_NETHER_EFFECT_ELECTROKINETIC_POWER_DRAIN" }
+            ]
+          }
         ]
       }
     ],
@@ -891,12 +975,18 @@
           }
         },
         "then": [
-          { "u_message": "Your muscles tremble and weaken.", "type": "bad" },
           {
-            "u_add_effect": "effect_biokin_overload",
-            "duration": {
-              "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "Your muscles tremble and weaken.", "type": "bad" },
+              {
+                "u_add_effect": "effect_biokin_overload",
+                "duration": {
+                  "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -959,8 +1049,17 @@
           }
         },
         "then": [
-          { "u_message": "As you unleash your powers, your stomach rumbles!", "type": "bad" },
-          { "u_add_effect": "effect_nether_attunement_extra_kcal", "duration": { "math": [ "7200 + rand(86400)" ] } }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "As you unleash your powers, your stomach rumbles!", "type": "bad" },
+              {
+                "u_add_effect": "effect_nether_attunement_extra_kcal",
+                "duration": { "math": [ "7200 + rand(86400)" ] }
+              }
+            ]
+          }
         ]
       }
     ],
@@ -986,12 +1085,18 @@
           }
         },
         "then": [
-          { "u_message": "The flow of Netherum energy resists your control.", "type": "bad" },
           {
-            "u_add_effect": "effect_nether_attunement_attenuation",
-            "duration": {
-              "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "The flow of Netherum energy resists your control.", "type": "bad" },
+              {
+                "u_add_effect": "effect_nether_attunement_attenuation",
+                "duration": {
+                  "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -1016,12 +1121,18 @@
           }
         },
         "then": [
-          { "u_message": "You gasp and your breath gives out.", "type": "bad" },
           {
-            "u_add_effect": "effect_psi_reduced_breathing",
-            "duration": {
-              "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MINOR" } ],
+            "else": [
+              { "u_message": "You gasp and your breath gives out.", "type": "bad" },
+              {
+                "u_add_effect": "effect_psi_reduced_breathing",
+                "duration": {
+                  "math": [ "time(' 30 s') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              }
+            ]
           }
         ]
       }
@@ -1081,8 +1192,14 @@
           }
         },
         "then": [
-          { "u_message": "A soundless explosion hurls you off your feet.", "type": "bad" },
-          { "u_cast_spell": { "id": "nether_attunement_everyone_downed", "hit_self": true } }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_MODERATE" } ],
+            "else": [
+              { "u_message": "A soundless explosion hurls you off your feet.", "type": "bad" },
+              { "u_cast_spell": { "id": "nether_attunement_everyone_downed", "hit_self": true } }
+            ]
+          }
         ]
       }
     ],
@@ -1106,14 +1223,20 @@
           }
         },
         "then": [
-          { "u_message": "The flow of Nether energy is suddenly cut off!", "type": "bad" },
           {
-            "u_add_effect": "effect_psi_null_unbound",
-            "duration": {
-              "math": [ "time(' 3 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
-            }
-          },
-          { "u_add_effect": "effect_psi_neutralized", "duration": 2 }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_message": "The flow of Nether energy is suddenly cut off!", "type": "bad" },
+              {
+                "u_add_effect": "effect_psi_null_unbound",
+                "duration": {
+                  "math": [ "time(' 3 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) )" ]
+                }
+              },
+              { "u_add_effect": "effect_psi_neutralized", "duration": 2 }
+            ]
+          }
         ]
       }
     ],
@@ -1155,80 +1278,86 @@
         },
         "then": [
           {
-            "switch": { "math": [ "rand(2)" ] },
-            "cases": [
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
               {
-                "case": 0,
-                "effect": [
+                "switch": { "math": [ "rand(2)" ] },
+                "cases": [
                   {
-                    "u_location_variable": { "context_val": "teleport_mishap_location" },
-                    "target_params": {
-                      "om_terrain": "field",
-                      "om_terrain_match_type": "CONTAINS",
-                      "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "z": 0,
-                      "random": true
-                    }
+                    "case": 0,
+                    "effect": [
+                      {
+                        "u_location_variable": { "context_val": "teleport_mishap_location" },
+                        "target_params": {
+                          "om_terrain": "field",
+                          "om_terrain_match_type": "CONTAINS",
+                          "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "z": 0,
+                          "random": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "case": 1,
+                    "effect": [
+                      {
+                        "u_location_variable": { "context_val": "teleport_mishap_location" },
+                        "target_params": {
+                          "om_terrain": "forest",
+                          "om_terrain_match_type": "CONTAINS",
+                          "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "z": 0,
+                          "random": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "case": 2,
+                    "effect": [
+                      {
+                        "u_location_variable": { "context_val": "teleport_mishap_location" },
+                        "target_params": {
+                          "om_terrain": "house",
+                          "om_terrain_match_type": "CONTAINS",
+                          "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
+                          "z": 0,
+                          "random": true
+                        }
+                      }
+                    ]
                   }
                 ]
               },
+              { "u_teleport": { "context_val": "teleport_mishap_location" }, "force_safe": true },
               {
-                "case": 1,
-                "effect": [
-                  {
-                    "u_location_variable": { "context_val": "teleport_mishap_location" },
-                    "target_params": {
-                      "om_terrain": "forest",
-                      "om_terrain_match_type": "CONTAINS",
-                      "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "z": 0,
-                      "random": true
-                    }
-                  }
-                ]
+                "u_message": "The world around you abruptly vanishes, and you careen wildly through a darkness so cold you feel like your bones will freeze before abruptly emerging somewhere unfamiliar.",
+                "type": "bad"
               },
               {
-                "case": 2,
-                "effect": [
+                "run_eocs": [
                   {
-                    "u_location_variable": { "context_val": "teleport_mishap_location" },
-                    "target_params": {
-                      "om_terrain": "house",
-                      "om_terrain_match_type": "CONTAINS",
-                      "search_range": { "math": [ "300 + (50 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "min_distance": { "math": [ "100 + (10 * clamp( ( (u_vitamin('vitamin_psionic_drain') - 149 ) / 10 ), 1, 15) )" ] },
-                      "z": 0,
-                      "random": true
-                    }
+                    "id": "EOC_NETHER_EFFECT_CHECK_TELEPORT_MISJUMP_APPLY_HOUNDS",
+                    "effect": [
+                      {
+                        "u_add_effect": "effect_teleport_mishap_tindrift_warning",
+                        "duration": {
+                          "math": [
+                            "time(' 3 h') + ( time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) ) )"
+                          ]
+                        }
+                      }
+                    ]
                   }
-                ]
+                ],
+                "time_in_future": 0
               }
             ]
-          },
-          { "u_teleport": { "context_val": "teleport_mishap_location" }, "force_safe": true },
-          {
-            "u_message": "The world around you abruptly vanishes, and you careen wildly through a darkness so cold you feel like your bones will freeze before abruptly emerging somewhere unfamiliar.",
-            "type": "bad"
-          },
-          {
-            "run_eocs": [
-              {
-                "id": "EOC_NETHER_EFFECT_CHECK_TELEPORT_MISJUMP_APPLY_HOUNDS",
-                "effect": [
-                  {
-                    "u_add_effect": "effect_teleport_mishap_tindrift_warning",
-                    "duration": {
-                      "math": [
-                        "time(' 3 h') + ( time(' 10 m') * rng( ( u_vitamin('vitamin_psionic_drain') / 2 ), ( u_vitamin('vitamin_psionic_drain') * 2 ) ) )"
-                      ]
-                    }
-                  }
-                ]
-              }
-            ],
-            "time_in_future": 0
           }
         ]
       }
@@ -1258,8 +1387,14 @@
           }
         },
         "then": [
-          { "u_message": "There's a sudden burst of light and your hair stands on end!", "type": "bad" },
-          { "u_explosion": { "power": 10 }, "emp_blast": true }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_message": "There's a sudden burst of light and your hair stands on end!", "type": "bad" },
+              { "u_explosion": { "power": 10 }, "emp_blast": true }
+            ]
+          }
         ]
       }
     ],
@@ -1285,8 +1420,14 @@
           }
         },
         "then": [
-          { "u_message": "Crackling energy erupts all around you!", "type": "bad" },
-          { "u_cast_spell": { "id": "nether_attunement_nether_lightning", "hit_self": false } }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_message": "Crackling energy erupts all around you!", "type": "bad" },
+              { "u_cast_spell": { "id": "nether_attunement_nether_lightning", "hit_self": false } }
+            ]
+          }
         ]
       }
     ],
@@ -1312,14 +1453,20 @@
           }
         },
         "then": [
-          { "u_location_variable": { "context_val": "loc" }, "min_radius": 1, "max_radius": 3 },
           {
-            "u_set_field": "fd_tear_in_reality_temporary",
-            "radius": 0,
-            "intensity": 3,
-            "target_var": { "context_val": "loc" }
-          },
-          { "message": "The nearby air cracks.", "type": "bad" }
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_location_variable": { "context_val": "loc" }, "min_radius": 1, "max_radius": 3 },
+              {
+                "u_set_field": "fd_tear_in_reality_temporary",
+                "radius": 0,
+                "intensity": 3,
+                "target_var": { "context_val": "loc" }
+              },
+              { "message": "The nearby air cracks.", "type": "bad" }
+            ]
+          }
         ]
       }
     ],
@@ -1348,9 +1495,15 @@
           }
         },
         "then": [
-          { "u_add_effect": "tindrift", "duration": "1 day" },
-          { "u_message": "You feel a horrible sensation of watching eyes.", "type": "bad" },
-          { "give_achievement": "mom_get_the_hounds_on_your_trail" }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_add_effect": "tindrift", "duration": "1 day" },
+              { "u_message": "You feel a horrible sensation of watching eyes.", "type": "bad" },
+              { "give_achievement": "mom_get_the_hounds_on_your_trail" }
+            ]
+          }
         ]
       }
     ],
@@ -1374,8 +1527,14 @@
           }
         },
         "then": [
-          { "run_eocs": "EOC_NETHER_ATTUNEMENT_MUTATION_GAINER" },
-          { "u_message": "You feel an internal wrenching sensation.", "type": "bad" }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "run_eocs": "EOC_NETHER_ATTUNEMENT_MUTATION_GAINER" },
+              { "u_message": "You feel an internal wrenching sensation.", "type": "bad" }
+            ]
+          }
         ]
       }
     ],
@@ -1404,8 +1563,14 @@
           }
         },
         "then": [
-          { "u_set_field": "fd_fatigue", "radius": 0, "intensity": 3, "hit_player": false },
-          { "u_message": "The air around you twists and warps in on itself.", "type": "bad" }
+          {
+            "if": { "test_eoc": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" },
+            "then": [ { "run_eocs": "EOC_PSI_SHUNT_ABSORB_SEVERE" } ],
+            "else": [
+              { "u_set_field": "fd_fatigue", "radius": 0, "intensity": 3, "hit_player": false },
+              { "u_message": "The air around you twists and warps in on itself.", "type": "bad" }
+            ]
+          }
         ]
       }
     ],

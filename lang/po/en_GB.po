@@ -26494,6 +26494,12 @@ msgstr "A miniature noetic resonance detector implanted at the base of your skul
 msgid "A lattice of refined matrix crystals and phase-adjustable coils moderates how quickly your nervous system attunes itself to the Nether.  While powered, it works like a noetic resilience treatment: you gain Nether Attunement more slowly, your powers are held at a steady strength instead of scaling with attunement, and the attunement's pull on your channeling is halved.  There is no comedown when you switch it off.  It does nothing for someone without psionic abilities.  Activate to toggle on."
 msgstr "A lattice of refined matrix crystals and phase-adjustable coils moderates how quickly your nervous system attunes itself to the Nether.  While powered, it works like a noetic resilience treatment: you gain Nether Attunement more slowly, your powers are held at a steady strength instead of scaling with attunement, and the attunement's pull on your channelling is halved.  There is no comedown when you switch it off.  It does nothing for someone without psionic abilities.  Activate to toggle on."
 
+msgid "A socket of Fifth Sun design that holds a single matrix crystal against your nervous system.  Switching it on lets you keep the loaded crystal, load another from your inventory, or eject it; changing crystals takes five minutes.  While powered, a crystal matching one of your disciplines raises that discipline's powers by two levels, hands-free.  It gives no bonus while you are wielding a crystal of the same color, whose stronger effect takes precedence.  Removing the implant destroys any loaded crystal.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+msgstr "A socket of Fifth Sun design that holds a single matrix crystal against your nervous system.  Switching it on lets you keep the loaded crystal, load another from your inventory, or eject it; changing crystals takes five minutes.  While powered, a crystal matching one of your disciplines raises that discipline's powers by two levels, hands-free.  It gives no bonus while you are wielding a crystal of the same colour, whose stronger effect takes precedence.  Removing the implant destroys any loaded crystal.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+
+msgid "A crystalline buffer that keeps an imprint of the last power you channeled.  Activate it to spend a minute laying that pattern down in full.  For the next hour, the next time you use that power it takes half as long to channel and is three steps easier to control.  Using the power, successfully or not, clears the pattern.  It does nothing for someone without psionic abilities."
+msgstr "A crystalline buffer that keeps an imprint of the last power you channelled.  Activate it to spend a minute laying that pattern down in full.  For the next hour, the next time you use that power it takes half as long to channel and is three steps easier to control.  Using the power, successfully or not, clears the pattern.  It does nothing for someone without psionic abilities."
+
 msgid "3) Electrokinesis: Control over electricity and some electrochemical processes, including the function of neurons and computers.  Master electrokinetics can shock opponents by touch, recharge electronics on their person, stun or shut down robots, paralyze beings with a nervous system, speed up their own neural processes or those of others, and unleash blasts of lightning."
 msgstr "3) Electrokinesis: Control over electricity and some electrochemical processes, including the function of neurons and computers.  Master electrokinetics can shock opponents by touch, recharge electronics on their person, stun or shut down robots, paralyse beings with a nervous system, speed up their own neural processes or those of others, and unleash blasts of lightning."
 
@@ -26673,6 +26679,18 @@ msgstr "PHAVIAN noetic diagnostics: Nether Attunement <u_val:psi_monitor_attunem
 
 msgid "Warning: neural pathways strained by repeated channeling."
 msgstr "Warning: neural pathways strained by repeated channelling."
+
+msgid "You seat the gray crystal in your Programmable Matrix Resonator."
+msgstr "You seat the grey crystal in your Programmable Matrix Resonator."
+
+msgid "Load a gray crystal"
+msgstr "Load a grey crystal"
+
+msgid "Socket a strange gray crystal from your inventory.  Takes five minutes."
+msgstr "Socket a strange grey crystal from your inventory.  Takes five minutes."
+
+msgid "You spend a minute laying down the pattern of the last power you channeled."
+msgstr "You spend a minute laying down the pattern of the last power you channelled."
 
 msgid "You are glowing.  The light is a color you have no name for, a kind of actinic purple-red."
 msgstr "You are glowing.  The light is a colour you have no name for, a kind of actinic purple-red."

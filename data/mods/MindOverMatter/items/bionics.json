@@ -171,5 +171,49 @@
     "price": "8 kUSD",
     "weight": "500 g",
     "difficulty": 7
+  },
+  {
+    "id": "bio_psi_feedback_shunt",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Feedback Shunt CBM" },
+    "description": "Sacrificial crystalline resonators that divert Nether backlash away from a psion's nervous system and into their bionic power.",
+    "price": "14 kUSD",
+    "weight": "700 g",
+    "difficulty": 9
+  },
+  {
+    "id": "bio_psi_matrix_resonator",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Programmable Matrix Resonator CBM" },
+    "description": "An implantable socket of Fifth Sun manufacture that holds a matrix crystal against the user's nervous system.  PHAVIAN labels on the casing call it a captured device under study.",
+    "price": "20 kUSD",
+    "weight": "600 g",
+    "difficulty": 9
+  },
+  {
+    "id": "bio_psi_pattern_cache",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Pattern Cache CBM" },
+    "description": "A small crystalline buffer that lets a psion prepare a power in advance.",
+    "price": "7 kUSD",
+    "weight": "150 g",
+    "difficulty": 7
+  },
+  {
+    "id": "bio_psi_precog_buffer",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Precognitive Buffer CBM" },
+    "description": "A neural buffer that keeps a precognitive psion's fleeting impressions of danger.",
+    "price": "8 kUSD",
+    "weight": "150 g",
+    "difficulty": 7
   }
 ]

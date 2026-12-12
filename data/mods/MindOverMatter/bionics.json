@@ -196,5 +196,51 @@
     "time": "1 s",
     "active_flags": [ "PSI_ELECTRONOETIC_COUPLER" ],
     "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_feedback_shunt",
+    "type": "bionic",
+    "name": { "str": "Noetic Feedback Shunt" },
+    "description": "An array of sacrificial crystalline resonators gives uncontrolled noetic energy somewhere to go other than your nervous system.  While active, it intercepts Nether Attunement backlash as it strikes, paying for it from your bionic power: 10 kJ for a minor backlash, 25 kJ for a moderate one, and 75 kJ for a severe one, which also burns you as the surge is dumped through your body and leaves your powers briefly overloaded.  After a moderate or severe interception it needs time to recover before it can take another; minor ones need no recovery.  If your power runs short, the backlash lands as normal.  Beneficial surges pass through untouched.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 2 ], [ "torso", 6 ] ],
+    "act_cost": "10 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_FEEDBACK_SHUNT" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_matrix_resonator",
+    "type": "bionic",
+    "name": { "str": "Programmable Matrix Resonator" },
+    "description": "A socket of Fifth Sun design that holds a single matrix crystal against your nervous system.  Switching it on lets you keep the loaded crystal, load another from your inventory, or eject it; changing crystals takes five minutes.  While powered, a crystal matching one of your disciplines raises that discipline's powers by two levels, hands-free.  It gives no bonus while you are wielding a crystal of the same color, whose stronger effect takes precedence.  Removing the implant destroys any loaded crystal.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 3 ], [ "torso", 4 ] ],
+    "act_cost": "50 J",
+    "react_cost": "50 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_MATRIX_RESONATOR" ],
+    "activated_eocs": [ "EOC_PSI_RESONATOR_MENU" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_pattern_cache",
+    "type": "bionic",
+    "name": { "str": "Noetic Pattern Cache" },
+    "description": "A crystalline buffer that keeps an imprint of the last power you channeled.  Activate it to spend a minute laying that pattern down in full.  For the next hour, the next time you use that power it takes half as long to channel and is three steps easier to control.  Using the power, successfully or not, clears the pattern.  It does nothing for someone without psionic abilities.",
+    "occupied_bodyparts": [ [ "head", 2 ] ],
+    "act_cost": "2 kJ",
+    "activated_eocs": [ "EOC_PSI_PATTERN_CACHE_PRIME" ]
+  },
+  {
+    "id": "bio_psi_precog_buffer",
+    "type": "bionic",
+    "name": { "str": "Precognitive Buffer" },
+    "description": "A neural buffer that keeps hold of the fleeting precognitive impressions most psions discard.  While powered and while you maintain Premonition or Combat Sense, it stores one prediction every two minutes, holding at most one.  When you are hurt while a prediction is stored, the buffer replays the moment before the blow, and for three seconds you are much more likely to evade attacks.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 2 ] ],
+    "act_cost": "30 J",
+    "react_cost": "30 J",
+    "time": "1 s",
+    "processed_eocs": [ "EOC_PSI_PRECOG_BUFFER_PROCESS" ],
+    "deactivated_eocs": [ "EOC_PSI_PRECOG_BUFFER_CLEAR" ],
+    "flags": [ "BIONIC_TOGGLED" ]
   }
 ]

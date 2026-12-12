@@ -78,7 +78,11 @@
       [ "bio_psi_emergency_capacitor", 8 ],
       [ "bio_psi_nether_governor", 6 ],
       [ "bio_psi_spatial_envelope", 6 ],
-      [ "bio_psi_matrix_amplifier", 4 ]
+      [ "bio_psi_matrix_amplifier", 4 ],
+      [ "bio_psi_feedback_shunt", 4 ],
+      [ "bio_psi_matrix_resonator", 2 ],
+      [ "bio_psi_pattern_cache", 6 ],
+      [ "bio_psi_precog_buffer", 6 ]
     ]
   },
   {

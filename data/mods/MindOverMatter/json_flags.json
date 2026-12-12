@@ -147,5 +147,15 @@
     "id": "PSI_ELECTRONOETIC_COUPLER",
     "type": "json_flag",
     "info": "Your Electronoetic Power Coupler routes Electron Overflow into your bionic power."
+  },
+  {
+    "id": "PSI_FEEDBACK_SHUNT",
+    "type": "json_flag",
+    "info": "Your Noetic Feedback Shunt is ready to intercept Nether backlash."
+  },
+  {
+    "id": "PSI_MATRIX_RESONATOR",
+    "type": "json_flag",
+    "info": "Your Programmable Matrix Resonator is powered."
   }
 ]
