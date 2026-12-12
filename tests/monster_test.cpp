@@ -387,6 +387,12 @@ TEST_CASE( "monster_speed_trig", "[speed]" )
 
 TEST_CASE( "monster_special_move", "[speed]" )
 {
+    // Put the player back afterwards: clear_map() does not reset the rock at z = -2, so tests
+    // that spawn creatures next to the player would otherwise spawn them inside it.
+    const tripoint_abs_ms player_start = get_avatar().pos_abs();
+    on_out_of_scope restore_player( [&player_start]() {
+        get_avatar().setpos( player_start );
+    } );
     clear_map_and_put_player_underground();
 
     map &here = get_map();
@@ -625,6 +631,8 @@ TEST_CASE( "monster_broken_verify", "[monster]" )
 
 TEST_CASE( "limit_mod_size_bonus", "[monster]" )
 {
+    // Speed tests leave their last monster on this tile.
+    clear_creatures();
     const std::string monster_type = "mon_zombie";
     monster &test_monster = spawn_test_monster( monster_type, tripoint_bub_ms::zero );
 
