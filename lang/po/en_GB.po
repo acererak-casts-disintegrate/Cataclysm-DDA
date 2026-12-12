@@ -23729,8 +23729,8 @@ msgstr "Your armour whirrs with activity."
 msgid "Your armor's engine floods and cuts out!"
 msgstr "Your armour's engine floods and cuts out!"
 
-msgid "This implant provides an experimental military hydrogen cell, able to produce large spikes of power for intense usage.  Its network of pressurized storage has two chambers, one can hold 500 ml of hydrogen gas, the other 5 rounds of denser hydrogen canisters used in plasma weaponry.  The label advises not to use it in confined spaces, and to keep moving if used during a military operation, due to hazardous levels of waste heat."
-msgstr "This implant provides an experimental military hydrogen cell, able to produce large spikes of power for intense usage.  Its network of pressurised storage has two chambers, one can hold 500 ml of hydrogen gas, the other 5 rounds of denser hydrogen canisters used in plasma weaponry.  The label advises not to use it in confined spaces, and to keep moving if used during a military operation, due to hazardous levels of waste heat."
+msgid "This implant provides an experimental military hydrogen cell, able to produce large spikes of power for intense usage.  Its network of pressurized storage has two chambers, one can hold 23 grams of compressed hydrogen gas, the other 5 rounds of denser hydrogen canisters used in plasma weaponry.  The label advises not to use it in confined spaces, and to keep moving if used during a military operation, due to hazardous levels of waste heat."
+msgstr "This implant provides an experimental military hydrogen cell, able to produce large spikes of power for intense usage.  Its network of pressurised storage has two chambers, one can hold 23 grams of compressed hydrogen gas, the other 5 rounds of denser hydrogen canisters used in plasma weaponry.  The label advises not to use it in confined spaces, and to keep moving if used during a military operation, due to hazardous levels of waste heat."
 
 msgid "Hazard Stabilizer System CBM"
 msgid_plural "Hazard Stabilizer System CBMs"
@@ -23860,9 +23860,6 @@ msgstr ""
 "\n"
 "Movement speed increased by 30% of strength, armour penetration increased by 20% of strength.  Enables \"Foe-Tossing Charge\" technique.\n"
 "Lasts 3 turns, stacks 3 times."
-
-msgid "Pressurized hydrogen"
-msgstr "Pressurised hydrogen"
 
 msgid "JOINT RESEARCH PROJECT TO INCREASE JOBS: A recent announcement confirmed rumors of a joint research project between several commercial and military research firms, with the stated goal of collaborating to advance several cutting-edge fields.  Though details are still sparse at this time, the project is expected to open thousands of employment opportunities in various fields and departments."
 msgstr "JOINT RESEARCH PROJECT TO INCREASE JOBS: A recent announcement confirmed rumours of a joint research project between several commercial and military research firms, with the stated goal of collaborating to advance several cutting-edge fields.  Though details are still sparse at this time, the project is expected to open thousands of employment opportunities in various fields and departments."

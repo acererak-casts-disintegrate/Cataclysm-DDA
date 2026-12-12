@@ -36,23 +36,5 @@
     "name": "Alphavoltaic Power",
     "fuel_data": { "energy": "1000 kJ", "perpetual": true },
     "copy-from": "pseudo_fuel"
-  },
-  {
-    "type": "material",
-    "id": "c_hydrogen_gas",
-    "name": "Pressurized hydrogen",
-    "density": 1,
-    "specific_heat_liquid": 0.82,
-    "specific_heat_solid": 0.45,
-    "resist": { "bash": 0, "cut": 0, "acid": 0, "heat": 0, "bullet": 0 },
-    "chip_resist": 0,
-    "dmg_adj": [ "scratched", "cut", "cracked", "shattered" ],
-    "bash_dmg_verb": "dented",
-    "cut_dmg_verb": "gouged",
-    "fuel_data": {
-      "//": "Compressed gaseous hydrogen has 9.2 MJ/L.  The solid hydrogen canisters have roughly 4 times the density, energy figure here reduced a bit to make for easier calculations.",
-      "energy": "1000000 kJ",
-      "explosion_data": { "chance_hot": 2, "chance_cold": 2, "factor": 0.5, "fiery": true, "size_factor": 0.1 }
-    }
   }
 ]

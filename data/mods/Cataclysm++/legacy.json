@@ -1097,7 +1097,7 @@
     "install_time": "30 m",
     "min_skills": [ [ "weapon", 3 ], [ "electronics", 2 ] ],
     "acceptable_ammo": [ "plasma" ],
-    "ammo_modifier": [ "c_hydrogen" ]
+    "ammo_modifier": [ "hydrogen" ]
   },
   {
     "result": "hydrogen_convertor",

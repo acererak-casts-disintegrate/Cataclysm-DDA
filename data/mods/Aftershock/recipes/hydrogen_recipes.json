@@ -1,0 +1,45 @@
+[
+  {
+    "type": "recipe",
+    "result": "afs_shydrogen",
+    "charges": 8,
+    "container": "pressurized_canister",
+    "id_suffix": "decant_plasma_canister",
+    "activity_level": "LIGHT_EXERCISE",
+    "category": "CC_CHEM",
+    "subcategory": "CSC_CHEM_CHEMICALS",
+    "skill_used": "chemistry",
+    "skills_required": [ "mechanics", 2 ],
+    "difficulty": 3,
+    "time": "10 m",
+    "//": "A 100 ml military canister holds 8.67 g of solid hydrogen (86.7 kg/m3 at the triple point); 8 g survive decanting.  The emptied canister shell is the result container.  No reverse recipe: cryo-compression is pre-Cataclysm industry.",
+    "autolearn": [ [ "chemistry", 4 ], [ "mechanics", 3 ] ],
+    "qualities": [ { "id": "PRESSURIZATION", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
+    "components": [ [ [ "plasma", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "result": "hydrogen",
+    "charges": 2,
+    "container": "pressurized_canister",
+    "id_suffix": "from_alien_sacs",
+    "activity_level": "LIGHT_EXERCISE",
+    "category": "CC_CHEM",
+    "subcategory": "CSC_CHEM_CHEMICALS",
+    "skill_used": "chemistry",
+    "skills_required": [ "survival", 2 ],
+    "difficulty": 3,
+    "time": "5 m",
+    "//": "Mirrors core hydrogen_from_bugs; alien_hydrogen_sacs is a copy of mutant_bug_hydrogen_sacs.",
+    "autolearn": [ [ "chemistry", 5 ], [ "survival", 3 ] ],
+    "book_learn": [
+      [ "adv_chemistry", 3 ],
+      [ "textbook_chemistry", 3 ],
+      [ "recipe_labchem", 3 ],
+      [ "textbook_gaswarfare", 4 ],
+      [ "atomic_survival", 4 ]
+    ],
+    "qualities": [ { "id": "CUT_FINE", "level": 1 }, { "id": "PRESSURIZATION", "level": 1 } ],
+    "components": [ [ [ "alien_hydrogen_sacs", 5 ] ] ]
+  }
+]

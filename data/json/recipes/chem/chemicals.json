@@ -408,5 +408,56 @@
       [ [ "nitrogen_generator", 150 ] ]
     ],
     "components": [ [ [ "salt", 10 ] ], [ [ "water_clean", 2 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "result": "hydrogen",
+    "charges": 2,
+    "container": "pressurized_canister",
+    "activity_level": "LIGHT_EXERCISE",
+    "category": "CC_CHEM",
+    "subcategory": "CSC_CHEM_CHEMICALS",
+    "skill_used": "chemistry",
+    "skills_required": [ "electronics", 2 ],
+    "difficulty": 3,
+    "time": "25 m",
+    "batch_time_factors": [ 90, 4 ],
+    "//": "Low-temperature electrolysis of water, then compression.  Inherited from Cataclysm++ (2.3 g for 1750 kJ), rescaled to 1 g charges.  Ideal cost at 57% efficiency is about 250 kJ/g (HHV 141.7 MJ/kg); the extra covers compression and makeshift losses.",
+    "autolearn": [ [ "chemistry", 5 ], [ "electronics", 3 ] ],
+    "book_learn": [
+      [ "adv_chemistry", 3 ],
+      [ "textbook_chemistry", 3 ],
+      [ "recipe_labchem", 3 ],
+      [ "textbook_gaswarfare", 4 ],
+      [ "atomic_survival", 4 ]
+    ],
+    "qualities": [ { "id": "CHEM", "level": 2 }, { "id": "PRESSURIZATION", "level": 1 } ],
+    "tools": [ [ [ "electrolysis_kit", 1750 ] ] ],
+    "components": [ [ [ "water_clean", 1 ], [ "water", 1 ] ] ]
+  },
+  {
+    "type": "recipe",
+    "result": "hydrogen",
+    "charges": 2,
+    "container": "pressurized_canister",
+    "activity_level": "LIGHT_EXERCISE",
+    "id_suffix": "from_bugs",
+    "category": "CC_CHEM",
+    "subcategory": "CSC_CHEM_CHEMICALS",
+    "skill_used": "chemistry",
+    "skills_required": [ "survival", 2 ],
+    "difficulty": 3,
+    "time": "5 m",
+    "//": "Inherited from Cataclysm++ (2.3 g per 5 sacs), rescaled to 1 g charges.",
+    "autolearn": [ [ "chemistry", 5 ], [ "survival", 3 ] ],
+    "book_learn": [
+      [ "adv_chemistry", 3 ],
+      [ "textbook_chemistry", 3 ],
+      [ "recipe_labchem", 3 ],
+      [ "textbook_gaswarfare", 4 ],
+      [ "atomic_survival", 4 ]
+    ],
+    "qualities": [ { "id": "CUT_FINE", "level": 1 }, { "id": "PRESSURIZATION", "level": 1 } ],
+    "components": [ [ [ "mutant_bug_hydrogen_sacs", 5 ] ] ]
   }
 ]
