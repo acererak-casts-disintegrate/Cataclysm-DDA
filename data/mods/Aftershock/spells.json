@@ -158,43 +158,6 @@
     "effect_str": "afs_motion_sensor_eoc"
   },
   {
-    "id": "bio_blade_electric_arc",
-    "type": "SPELL",
-    "name": "Superconductive Arc",
-    "description": "Your bionic weapon arcs electricity to a nearby target.",
-    "effect": "attack",
-    "shape": "blast",
-    "valid_targets": [ "hostile" ],
-    "flags": [ "SOMATIC", "NO_LEGS", "RANDOM_TARGET", "RANDOM_DAMAGE" ],
-    "max_level": 1,
-    "min_damage": 5,
-    "max_damage": 15,
-    "min_range": 1,
-    "max_range": 1,
-    "extra_effects": [ { "id": "bio_blade_electric_arc_2" } ],
-    "difficulty": 1,
-    "sound_description": "a crackle",
-    "damage_type": "electric"
-  },
-  {
-    "id": "bio_blade_electric_arc_2",
-    "type": "SPELL",
-    "name": "Superconductive Arc",
-    "description": "Your bionic weapon arcs electricity to a nearby target.",
-    "effect": "attack",
-    "shape": "blast",
-    "valid_targets": [ "hostile" ],
-    "flags": [ "SOMATIC", "NO_LEGS", "RANDOM_TARGET", "RANDOM_DAMAGE" ],
-    "max_level": 1,
-    "min_damage": 5,
-    "max_damage": 15,
-    "min_range": 1,
-    "max_range": 1,
-    "difficulty": 1,
-    "sound_description": "a crackle",
-    "damage_type": "electric"
-  },
-  {
     "id": "cream_greater_prot_cold",
     "type": "SPELL",
     "name": "Heat Retention Cream Xtreme",
@@ -262,5 +225,30 @@
     "max_field_intensity": 4,
     "field_intensity_increment": 0.5,
     "damage_type": "cold"
+  },
+  {
+    "id": "afs_monowhip_emp_discharge",
+    "type": "SPELL",
+    "name": { "str": "Shock Whip Discharge", "//~": "NO_I18N" },
+    "description": { "str": "Runs the shock whip inductive-mode discharge on the creature hit.", "//~": "NO_I18N" },
+    "valid_targets": [ "hostile", "ally" ],
+    "effect": "effect_on_condition",
+    "effect_str": "eoc_afs_monowhip_emp_discharge",
+    "shape": "blast",
+    "flags": [ "SILENT", "NO_EXPLOSION_SFX" ],
+    "min_range": 3,
+    "max_range": 3
+  },
+  {
+    "id": "afs_monowhip_snare_reel",
+    "type": "SPELL",
+    "name": { "str": "snare whip" },
+    "description": { "str": "The snare whip contracts and reels its target in.", "//~": "NO_I18N" },
+    "valid_targets": [ "hostile" ],
+    "effect": "pull_target",
+    "shape": "blast",
+    "flags": [ "SILENT", "NO_EXPLOSION_SFX" ],
+    "min_range": 3,
+    "max_range": 3
   }
 ]

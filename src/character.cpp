@@ -694,6 +694,10 @@ item_location Character::get_wielded_item()
 void Character::set_wielded_item( const item &to_wield )
 {
     weapon = to_wield;
+    // The inventory search caches hold references to items found when they were built, so an
+    // item swapped in here (such as a bionic's fake weapon) would otherwise stay invisible to
+    // them, and its relic enchantments would never apply.
+    clear_inventory_search_cache();
 }
 
 std::vector<matype_id> Character::known_styles( bool teachable_only ) const
