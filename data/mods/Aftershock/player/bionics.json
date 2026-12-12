@@ -32,6 +32,54 @@
     "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
   },
   {
+    "type": "bionic",
+    "id": "afs_bio_monowhip_shock",
+    "name": { "str": "Shock Whip" },
+    "description": "A monofilament whip built from short carbon nanotube segments of alternating polarity, joined by insulating boron nitride links and fed by a pulse generator in your right forearm.  In nerve mode, a glancing hit only burns, but a wrap lays segments of both polarities along the limb it catches, locking its muscles for as long as the coil holds.  Its inductive mode, toggled separately, swaps the nerve-capture waveform for a single steep transient that fries electronics and bionics on contact, at 5 kJ a discharge.",
+    "occupied_bodyparts": [ [ "arm_r", 5 ], [ "hand_r", 1 ] ],
+    "act_cost": "50 J",
+    "react_cost": "20 J",
+    "time": "1 s",
+    "fake_weapon": "afs_bio_whip_weapon_shock",
+    "included_bionics": [ "afs_bio_monowhip_shock_emp" ],
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
+  },
+  {
+    "type": "bionic",
+    "id": "afs_bio_monowhip_shock_emp",
+    "name": { "str": "Shock Whip Inductive Mode" },
+    "description": "Switches your shock whip's pulse generator from nerve capture to inductive discharge.  While this mode is on, the whip no longer shocks flesh or locks muscles, but each hit on a robot, cyborg or bionic-equipped person dumps a 5 kJ transient into it, at most once every 5 seconds.",
+    "included": true,
+    "act_cost": "1 J",
+    "activated_eocs": [ "eoc_afs_monowhip_emp_mode_on" ],
+    "deactivated_eocs": [ "eoc_afs_monowhip_emp_mode_off" ],
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ]
+  },
+  {
+    "type": "bionic",
+    "id": "afs_bio_monowhip_thermal",
+    "name": { "str": "Superheated Whip" },
+    "description": "A monofilament whip whose carbon nanotube core is sheathed in boron nitride nanotubes, which resist oxidation in air at temperatures that would burn bare nanotubes away.  Current through the core holds the filament at about 700 °C, a dull red glow, hot enough to decompose aramid and melt polyethylene fibre, so it parts synthetic armour as easily as flesh.  The sheath insulates it electrically.",
+    "occupied_bodyparts": [ [ "arm_r", 5 ], [ "hand_r", 1 ] ],
+    "act_cost": "50 J",
+    "react_cost": "300 J",
+    "time": "1 s",
+    "fake_weapon": "afs_bio_whip_weapon_thermal",
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
+  },
+  {
+    "type": "bionic",
+    "id": "afs_bio_monowhip_snare",
+    "name": { "str": "Snare Whip" },
+    "description": "A carbon nanotube filament braided inside a sheath of electroactive polymer actuators and dry-adhesive microfibres, built for corporate security and bounty retrieval rather than dismemberment.  Pulses from your forearm stiffen, coil or contract the line on impact, so it can wrap a limb, strip a weapon from a hand or reel a target in.  It cuts less deeply than a bare monofilament.",
+    "occupied_bodyparts": [ [ "arm_r", 5 ], [ "hand_r", 1 ] ],
+    "act_cost": "50 J",
+    "react_cost": "50 J",
+    "time": "1 s",
+    "fake_weapon": "afs_bio_whip_weapon_snare",
+    "flags": [ "BIONIC_TOGGLED", "BIONIC_WEAPON", "BIONIC_NPC_USABLE" ]
+  },
+  {
     "id": "afs_bio_linguistic_coprocessor",
     "type": "bionic",
     "name": { "str": "Linguistic Coprocessor" },
@@ -293,59 +341,6 @@
     "act_cost": "1 kJ",
     "react_cost": "1 kJ",
     "time": "10 s"
-  },
-  {
-    "id": "afs_bio_blade_fire",
-    "type": "bionic",
-    "name": { "str": "Bioweapon Thermal Conduits" },
-    "description": "An improved ulnar sheath equipped with thermal inductors allows for the super heating of all types of implanted bladed weaponry.  While this bionic is active, any deployed bionic blades will deal additional fire damage to targets.",
-    "occupied_bodyparts": [ [ "arm_r", 7 ] ],
-    "encumbrance": [ [ "arm_r", 2 ] ],
-    "act_cost": "1500 J",
-    "react_cost": "250 J",
-    "activated_eocs": [ "eoc_bio_superheater_on" ],
-    "deactivated_eocs": [ "eoc_bio_superheater_off" ],
-    "flags": [ "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ],
-    "enchantments": [
-      {
-        "name": { "str": "Super Heated Bionic Weapon" },
-        "description": "The superheated bionic weapon cuts and burns with ease.",
-        "condition": {
-          "and": [
-            { "compare_string": [ "yes", { "u_val": "bio_superheater_on" } ] },
-            { "u_has_wielded_with_flag": "BIONIC_WEAPON_MELEE" }
-          ]
-        },
-        "melee_damage_bonus": [ { "type": "heat", "add": 35 } ]
-      }
-    ]
-  },
-  {
-    "id": "afs_bio_blade_electric",
-    "type": "bionic",
-    "name": { "str": "Bioweapon Superconductive Channels" },
-    "description": "Paired capacitor banks maintain implanted bladed weaponry under constant electrical charge.  While this bionic is active, any deployed bionic blades will deal additional electric damage with a chance of the damage arcing to other nearby targets.",
-    "occupied_bodyparts": [ [ "arm_r", 7 ] ],
-    "encumbrance": [ [ "arm_r", 2 ] ],
-    "act_cost": "1500 J",
-    "react_cost": "1000 J",
-    "activated_eocs": [ "eoc_bio_blade_electric_on" ],
-    "deactivated_eocs": [ "eoc_bio_blade_electric_off" ],
-    "flags": [ "BIONIC_TOGGLED", "BIONIC_NPC_USABLE" ],
-    "enchantments": [
-      {
-        "name": { "str": "Charged Bionic Weapon" },
-        "description": "Your bionic weapon sparks under constant electrical charge.",
-        "condition": {
-          "and": [
-            { "compare_string": [ "yes", { "u_val": "bio_blade_electric_on" } ] },
-            { "u_has_wielded_with_flag": "BIONIC_WEAPON_MELEE" }
-          ]
-        },
-        "hit_you_effect": [ { "id": "bio_blade_electric_arc" } ],
-        "melee_damage_bonus": [ { "type": "electric", "add": 10 } ]
-      }
-    ]
   },
   {
     "type": "bionic",

@@ -280,5 +280,13 @@
     "base_mods": { "speed_mod": [ -5 ], "stamina_min": [ -10 ], "str_mod": [ -4 ], "dex_mod": [ -2 ] },
     "blood_analysis_description": "Dangerous levels of steroids.",
     "show_in_info": true
+  },
+  {
+    "type": "effect_type",
+    "id": "afs_monowhip_emp_recharge",
+    "name": [ "Shock Whip Recharging" ],
+    "desc": [ "Your shock whip's inductive bank is recharging." ],
+    "max_duration": "5 s",
+    "rating": "neutral"
   }
 ]
