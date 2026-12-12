@@ -3167,7 +3167,8 @@ std::vector<item_location> Character::nearby( const
     return res;
 }
 
-std::list<item> Character::remove_worn_items_with( const std::function<bool( item & )> &filter )
+std::list<item> Character::remove_worn_items_with( const std::function<bool( const item & )>
+        &filter )
 {
     invalidate_inventory_validity_cache();
     invalidate_leak_level_cache();

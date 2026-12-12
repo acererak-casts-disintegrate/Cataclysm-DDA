@@ -190,6 +190,74 @@ void pocket_favorite_callback::refresh_columns( uilist *menu )
     menu->setup();
 }
 
+/**
+ * Return true, if item_pocket* needle is (eventually) in item* haystack.
+ */
+static bool is_pocket_in_item( const item *haystack, const item_pocket *needle )
+{
+    for( const item_pocket *pocket : haystack->get_all_standard_pockets() ) {
+        if( needle == pocket ) {
+            return true;
+        }
+        for( const item *itm : pocket->all_items_top() ) {
+            if( is_pocket_in_item( itm, needle ) ) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/**
+ * Return length of the longest nesting chain below @p it.
+ * For A > B > C, return 2.
+ */
+static int nesting_below( const item *it )
+{
+    int max_nest = 0;
+    for( const item *son : it->all_items_top() ) {
+        max_nest = std::max( max_nest, 1 + nesting_below( son ) );
+    }
+    return max_nest;
+}
+
+/**
+ * Return how many items deep the item owning @p needle sits in @p haystack,
+ * counting @p haystack itself as 1, or 0 if @p needle is not in it.
+ */
+static int pocket_owner_depth( const item *haystack, const item_pocket *needle )
+{
+    for( const item_pocket *pocket : haystack->get_all_standard_pockets() ) {
+        if( needle == pocket ) {
+            return 1;
+        }
+        for( const item *itm : pocket->all_items_top() ) {
+            const int depth = pocket_owner_depth( itm, needle );
+            if( depth > 0 ) {
+                return depth + 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/**
+ * True if putting @p moved into @p target would make a chain of nested items
+ * longer than 12, counting from the outermost item being organised. Matches
+ * the limit item_location::parents_can_contain_recursive applies elsewhere.
+ */
+static bool nesting_too_deep( const std::vector<item *> &roots, const item *moved,
+                              const item_pocket *target )
+{
+    for( const item *root : roots ) {
+        const int depth = pocket_owner_depth( root, target );
+        if( depth > 0 ) {
+            return depth + 1 + nesting_below( moved ) > 12;
+        }
+    }
+    return false;
+}
+
 void pocket_favorite_callback::move_item( uilist *menu, item_pocket *selected_pocket )
 {
     uilist selector_menu;
@@ -237,12 +305,14 @@ void pocket_favorite_callback::move_item( uilist *menu, item_pocket *selected_po
                 }
 
                 // make sure we dont try to put anything in itself
-                if( entry.enabled ) {
-                    for( item_pocket *pocket : item_to_move.first->get_all_standard_pockets() ) {
-                        if( std::get<0>( *itt ) == pocket ) {
-                            entry.enabled = false;
-                        }
-                    }
+                if( entry.enabled && is_pocket_in_item( item_to_move.first, std::get<0>( *itt ) ) ) {
+                    entry.enabled = false;
+                }
+
+                // Deep nesting would lead to stack overflow error on loading
+                if( entry.enabled && nesting_too_deep( to_organize, item_to_move.first,
+                                                       std::get<0>( *itt ) ) ) {
+                    entry.enabled = false;
                 }
 
                 // move through the pockets as you process entries
