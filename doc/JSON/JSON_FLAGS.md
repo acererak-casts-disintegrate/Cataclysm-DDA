@@ -1502,6 +1502,7 @@ Techniques may be used by tools, armors, weapons and anything else that can be w
 - ```RADIO_MOD``` The item has been made into a radio-activated item.
 - ```RECHARGE``` Gain charges when placed in a cargo area with a recharge station.
 - ```SAFECRACK``` This item can be used to unlock safes.
+- ```SUSTAINED_UPS_DRAW``` An active tool with this flag draws its `power_draw` from a UPS every second while it also burns its own ammunition at `turns_per_charge`, and shuts off when either runs out or nobody is carrying it.  Use it instead of `USE_UPS`, which makes UPS power replace the ammunition.
 - ```USES_BIONIC_POWER``` Allows item to use energy from player bionic power to satisfy its `energy_drain`.  Tools can also consume bionic power instead of battery ammo.
 - ```USE_PLAYER_ENERGY``` Item with `use_action` that `cast_spell` consumes the specified `base_energy_cost`.
 - ```USE_UPS``` Allows item to use energy from UPS to satisfy its `energy_drain`.  Tools can also consume UPS instead of battery ammo.

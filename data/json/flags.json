@@ -1946,6 +1946,10 @@
     "type": "json_flag"
   },
   {
+    "id": "SUSTAINED_UPS_DRAW",
+    "type": "json_flag"
+  },
+  {
     "id": "TRADER_AVOID",
     "type": "json_flag"
   },

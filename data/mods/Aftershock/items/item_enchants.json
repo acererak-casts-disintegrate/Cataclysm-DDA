@@ -34,6 +34,24 @@
   },
   {
     "type": "enchantment",
+    "id": "afs_ench_plasma_brand",
+    "has": "WIELD",
+    "condition": "ACTIVE",
+    "name": { "str": "Plasma Column" },
+    "description": "The roaring plasma column melts through what it strikes and sets it alight.",
+    "melee_damage_bonus": [ { "type": "cut", "add": 20 }, { "type": "heat", "add": 40 } ]
+  },
+  {
+    "type": "enchantment",
+    "id": "afs_ench_plasma_brand_gas",
+    "has": "WIELD",
+    "condition": "ACTIVE",
+    "name": { "str": "Gas-fed Plasma Column" },
+    "description": "The thinner, cooler plasma column still melts through what it strikes and sets it alight.",
+    "melee_damage_bonus": [ { "type": "cut", "add": 12 }, { "type": "heat", "add": 25 } ]
+  },
+  {
+    "type": "enchantment",
     "id": "afs_ench_exo_big_carry",
     "has": "WORN",
     "condition": "ACTIVE",

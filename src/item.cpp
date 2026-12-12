@@ -203,6 +203,8 @@ static const itype_id itype_water( "water" );
 static const itype_id itype_water_clean( "water_clean" );
 static const itype_id itype_waterproof_gunmod( "waterproof_gunmod" );
 
+static const flag_id json_flag_SUSTAINED_UPS_DRAW( "SUSTAINED_UPS_DRAW" );
+
 static const json_character_flag json_flag_CANNIBAL( "CANNIBAL" );
 static const json_character_flag json_flag_CARNIVORE_DIET( "CARNIVORE_DIET" );
 static const json_character_flag json_flag_IMMUNE_SPOIL( "IMMUNE_SPOIL" );
@@ -14955,6 +14957,25 @@ bool item::process_tool( Character *carrier, const tripoint_bub_ms &pos )
         } else {
             return true;
         }
+    }
+
+    // A tool that burns its own ammunition can also hold a steady UPS draw while it runs, such
+    // as the field coils of a plasma blade.  The ammunition is charged below; the UPS draw is
+    // charged here, and the tool shuts down when either runs out or nobody is carrying it.
+    if( type->tool->power_draw > 0_W && has_flag( json_flag_SUSTAINED_UPS_DRAW ) ) {
+        const units::energy draw = type->tool->power_draw * 1_seconds;
+        if( carrier == nullptr || carrier->available_ups() < draw ) {
+            if( carrier ) {
+                carrier->add_msg_if_player( m_info, _( "You need an UPS to run the %s!" ), tname() );
+            }
+            if( type->revert_to.has_value() ) {
+                deactivate( carrier );
+                return false;
+            } else {
+                return true;
+            }
+        }
+        carrier->consume_ups( draw );
     }
 
     if( type->tool->max_operating_temp && type->revert_to.has_value() &&
