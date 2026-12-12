@@ -78,7 +78,13 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_RAISE_ATTUNEMENT_BELOW_THRESHOLD",
-    "condition": { "or": [ { "u_has_effect": "effect_noetic_resilience" }, { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" } ] },
+    "condition": {
+      "or": [
+        { "u_has_effect": "effect_noetic_resilience" },
+        { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" },
+        { "u_has_flag": "PSI_NETHER_GOVERNOR" }
+      ]
+    },
     "effect": [
       { "u_message": "As you unleash your powers, you feel a strange tingling sensation.", "type": "mixed" },
       {
@@ -95,7 +101,13 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_RAISE_ATTUNEMENT_ABOVE_THRESHOLD",
-    "condition": { "or": [ { "u_has_effect": "effect_noetic_resilience" }, { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" } ] },
+    "condition": {
+      "or": [
+        { "u_has_effect": "effect_noetic_resilience" },
+        { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" },
+        { "u_has_flag": "PSI_NETHER_GOVERNOR" }
+      ]
+    },
     "effect": [
       { "u_message": "As you unleash your powers, you feel a strange tingling sensation.", "type": "mixed" },
       {
@@ -172,7 +184,13 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_RAISE_ATTUNEMENT_BELOW_THRESHOLD_MAINTENANCE",
-    "condition": { "or": [ { "u_has_effect": "effect_noetic_resilience" }, { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" } ] },
+    "condition": {
+      "or": [
+        { "u_has_effect": "effect_noetic_resilience" },
+        { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" },
+        { "u_has_flag": "PSI_NETHER_GOVERNOR" }
+      ]
+    },
     "effect": [
       { "u_message": "As you concentrate on your powers, you feel a strange tingling sensation.", "type": "mixed" },
       {
@@ -189,7 +207,13 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_RAISE_ATTUNEMENT_ABOVE_THRESHOLD_MAINTENANCE",
-    "condition": { "or": [ { "u_has_effect": "effect_noetic_resilience" }, { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" } ] },
+    "condition": {
+      "or": [
+        { "u_has_effect": "effect_noetic_resilience" },
+        { "u_has_trait": "PSI_EXTENDED_CHANNELING_active" },
+        { "u_has_flag": "PSI_NETHER_GOVERNOR" }
+      ]
+    },
     "effect": [
       { "u_message": "As you concentrate on your powers, you feel a strange tingling sensation.", "type": "mixed" },
       {
@@ -249,7 +273,9 @@
     "id": "EOC_PSIONICS_SET_NETHER_ATTUNEMENT_BOOST",
     "eoc_type": "EVENT",
     "required_event": "opens_spellbook",
-    "condition": { "not": { "u_has_effect": "effect_noetic_resilience" } },
+    "condition": {
+      "and": [ { "not": { "u_has_effect": "effect_noetic_resilience" } }, { "not": { "u_has_flag": "PSI_NETHER_GOVERNOR" } } ]
+    },
     "effect": [
       {
         "run_eocs": [
@@ -1845,6 +1871,10 @@
             "effect": [ { "math": [ "n_val('power')", "-=", "rand(2) + 1" ] } ]
           }
         ]
+      },
+      {
+        "if": { "u_has_bionics": "bio_psi_electronoetic_coupler" },
+        "then": [ { "math": [ "u_val('power') = max( u_val('power') - ( ( rand(2) + 1 ) * energy('1 kJ') ), 0 )" ] } ]
       }
     ]
   }

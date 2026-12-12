@@ -79,13 +79,14 @@
     "type": "jmath_function",
     "id": "psionic_power_success_formula_modifiers",
     "num_args": 0,
-    "return": "psionic_power_success_formula_torrential_channeling() + u_has_trait('PSI_EXTENDED_CHANNELING_active') ? (8 + u_skill('metaphysics') ) ) : 0"
+    "return": "psionic_power_success_formula_torrential_channeling() + ( u_has_trait('PSI_EXTENDED_CHANNELING_active') ? ( 8 + u_skill('metaphysics') ) : 0 )"
   },
   {
     "type": "jmath_function",
     "id": "psionic_power_success_formula_torrential_channeling",
+    "//": "Nether Attunement thins realspace around the psion and makes powers easier to initiate.  Untrained minds feel the pull most (see the proficiency divisors).  Torrential Channeling doubles it; Noetic Resilience and the Nether Resonance Governor halve it.",
     "num_args": 0,
-    "return": "u_has_trait('PSI_TORRENTIAL_CHANNELING_active') ? max( (psionic_power_success_formula_nether_attunement_calculations() * -2), -35) : (psionic_power_success_formula_nether_attunement_calculations() * -1)"
+    "return": "( u_has_trait('PSI_TORRENTIAL_CHANNELING_active') ? min( (psionic_power_success_formula_nether_attunement_calculations() * 2), 20) : min( psionic_power_success_formula_nether_attunement_calculations(), 12) ) * ( ( ( u_effect_intensity('effect_noetic_resilience') > -1 ) + u_has_flag('PSI_NETHER_GOVERNOR') ) > 0 ? 0.5 : 1 )"
   },
   {
     "type": "jmath_function",
@@ -115,7 +116,7 @@
     "type": "jmath_function",
     "id": "psionics_kcal_cost",
     "num_args": 1,
-    "return": "(4 * _0) * rng( 0.3, 1.7) * u_nether_attunement_power_scaling * (u_effect_intensity('effect_nether_attunement_extra_kcal') > 0 ? 3 : 1) + (1 * u_has_trait('SCEN_HEART_OF_FIRE') * 0.5)"
+    "return": "(4 * _0) * rng( 0.3, 1.7) * u_nether_attunement_power_scaling * (u_effect_intensity('effect_nether_attunement_extra_kcal') > 0 ? 3 : 1) * (u_has_flag('PSI_METABOLIC_ASSIST') ? 0.85 : 1) * (u_has_flag('PSI_MATRIX_AMPLIFIER') ? 1.2 : 1) + (1 * u_has_trait('SCEN_HEART_OF_FIRE') * 0.5)"
   },
   {
     "type": "jmath_function",
@@ -140,13 +141,20 @@
     "id": "concentration_trait_bonuses",
     "num_args": 0,
     "//": "Effects with an intelligence penalty have not been included below to avoid double counting",
-    "return": "(u_has_trait('CONCENTRATION_GOOD')) + (u_has_trait('CONCENTRATION_BAD') ? -1 : 0) + (u_has_trait('INT_ALPHA')) + (u_has_trait('NOMAD2') ? -1 : 0) + (u_has_trait('NOMAD3') ? -1 : 0) + (u_has_trait('PER_SLIME') ? -15 : 0) + (u_has_trait('CONCENTRATION_DEBUG') ? 50 : 0) + (u_has_proficiency('prof_concentration_basic')) + (u_has_proficiency('prof_concentration_intermediate')) + (u_has_proficiency('prof_concentration_master') * 2) + (u_effect_intensity('effect_disease_psionic_drain') > 4 ? -1 : 0) + (u_effect_intensity('effect_disease_psionic_drain') > 10 ? -1 : 0) + (u_effect_intensity('hallu') > 0 ? -1 : 0) + (u_effect_intensity('winded') > 0 ? -2 : 0) + (u_effect_intensity('nausea') > 0 ? -1 : 0) + (u_effect_intensity('nausea') > 3 ? -1 : 0) +  (u_effect_intensity('cold') > 1 ? -1 : 0) + (u_effect_intensity('hot') > 1 ? -1 : 0) + (u_effect_intensity('asthma') > 0 ? -3 : 0) + (u_effect_intensity('datura') > 0 ? -3 : 0) + (u_effect_intensity('dazed') > 0 ? -2 : 0) + (u_effect_intensity('psi_dazed') > 0 ? -2 : 0) + (u_effect_intensity('psi_dazed_zap') > 0 ? -1 : 0) + (u_effect_intensity('downed') > 0 ? -2 : 0) + (u_effect_intensity('boomered') > 0 ? -1 : 0) + (u_effect_intensity('conjunctivitis') > 0 ? -1 : 0) + (u_effect_intensity('teargas') > 0 ? -3 : 0) + (u_effect_intensity('smoke_eyes') > 0 ? -1 : 0) + (u_effect_intensity('smoke_lungs') > 0 ? -2 : 0) + (u_effect_intensity('effect_whispering_amalgamation_whispers') > 0 ? -2 : 0)"
+    "return": "(u_has_trait('CONCENTRATION_GOOD')) + (u_has_trait('CONCENTRATION_BAD') ? -1 : 0) + (u_has_trait('INT_ALPHA')) + (u_has_trait('NOMAD2') ? -1 : 0) + (u_has_trait('NOMAD3') ? -1 : 0) + (u_has_trait('PER_SLIME') ? -15 : 0) + (u_has_trait('CONCENTRATION_DEBUG') ? 50 : 0) + (u_has_proficiency('prof_concentration_basic')) + (u_has_proficiency('prof_concentration_intermediate')) + (u_has_proficiency('prof_concentration_master') * 2) + (u_effect_intensity('effect_disease_psionic_drain') > 4 ? -1 : 0) + (u_effect_intensity('effect_disease_psionic_drain') > 10 ? -1 : 0) + (u_effect_intensity('hallu') > 0 ? -1 : 0) + (u_effect_intensity('winded') > 0 ? -2 : 0) + (u_effect_intensity('nausea') > 0 ? -1 : 0) + (u_effect_intensity('nausea') > 3 ? -1 : 0) +  (u_effect_intensity('cold') > 1 ? -1 : 0) + (u_effect_intensity('hot') > 1 ? -1 : 0) + (u_effect_intensity('asthma') > 0 ? -3 : 0) + (u_effect_intensity('datura') > 0 ? -3 : 0) + (u_effect_intensity('dazed') > 0 ? -2 : 0) + (u_effect_intensity('psi_dazed') > 0 ? -2 : 0) + (u_effect_intensity('psi_dazed_zap') > 0 ? -1 : 0) + (u_effect_intensity('downed') > 0 ? -2 : 0) + (u_effect_intensity('boomered') > 0 ? -1 : 0) + (u_effect_intensity('conjunctivitis') > 0 ? -1 : 0) + (u_effect_intensity('teargas') > 0 ? -3 : 0) + (u_effect_intensity('smoke_eyes') > 0 ? -1 : 0) + (u_effect_intensity('smoke_lungs') > 0 ? -2 : 0) + (u_effect_intensity('effect_whispering_amalgamation_whispers') > 0 ? -2 : 0) + (u_has_flag('PSI_CORTICAL_MESH') ? concentration_isolation_mesh_recovery() : 0)"
+  },
+  {
+    "type": "jmath_function",
+    "id": "concentration_isolation_mesh_recovery",
+    "num_args": 0,
+    "//": "Cortical Isolation Mesh: each listed physical disruption costs one point less concentration, up to two points in total.",
+    "return": "min( (u_effect_intensity('winded') > 0) + (u_effect_intensity('dazed') > 0) + (u_effect_intensity('downed') > 0) + (u_effect_intensity('asthma') > 0) + (u_effect_intensity('teargas') > 0) + (u_effect_intensity('smoke_lungs') > 0) + (u_effect_intensity('nausea') > 0), 2 )"
   },
   {
     "type": "jmath_function",
     "id": "concentration_calculations",
     "num_args": 0,
-    "return": "(u_val('intelligence') / 4) + u_bonus_concentration_powers + concentration_trait_bonuses()"
+    "return": "(u_val('intelligence') / 4) + u_bonus_concentration_powers + concentration_trait_bonuses() + u_has_flag('PSI_NOETIC_COPROCESSOR')"
   },
   {
     "type": "jmath_function",

@@ -1,0 +1,22 @@
+[
+  {
+    "type": "effect_type",
+    "id": "effect_psi_capacitor_armed",
+    "name": [ "Capacitor Armed" ],
+    "desc": [ "Your Psionic Emergency Capacitor is primed.  The next power you channel costs no stamina." ],
+    "remove_message": "Your Psionic Emergency Capacitor discharges.",
+    "rating": "good",
+    "max_duration": "15 s",
+    "max_intensity": 1
+  },
+  {
+    "type": "effect_type",
+    "id": "effect_psi_capacitor_cooldown",
+    "name": [ "Capacitor Recharging" ],
+    "desc": [ "Your Psionic Emergency Capacitor is still recovering from its last discharge." ],
+    "remove_message": "Your Psionic Emergency Capacitor is ready again.",
+    "rating": "neutral",
+    "max_duration": "5 m",
+    "max_intensity": 1
+  }
+]

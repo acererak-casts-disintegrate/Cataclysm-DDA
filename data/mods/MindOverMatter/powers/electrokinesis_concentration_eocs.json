@@ -356,6 +356,7 @@
           "( (u_spell_level('electrokinetic_personal_battery') / 5) + 1) * scaling_factor(u_val('intelligence') ) * u_nether_attunement_power_scaling"
         ]
       },
+      { "run_eocs": "EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT" },
       { "run_eocs": "EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT" }
     ]
   },

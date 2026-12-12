@@ -26485,6 +26485,15 @@ msgstr ""
 msgid "sterilizing"
 msgstr "sterilising"
 
+msgid "A specialized regulator that accelerates the recovery of neural pathways stressed by repeated psionic activity.  While powered, the strain of channeling powers in quick succession fades roughly twice as fast.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+msgstr "A specialised regulator that accelerates the recovery of neural pathways stressed by repeated psionic activity.  While powered, the strain of channelling powers in quick succession fades roughly twice as fast.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+
+msgid "A miniature noetic resonance detector implanted at the base of your skull.  Activate it for a diagnostic readout of your Nether Attunement, concentration load, and the lingering strain of recent channeling."
+msgstr "A miniature noetic resonance detector implanted at the base of your skull.  Activate it for a diagnostic readout of your Nether Attunement, concentration load, and the lingering strain of recent channelling."
+
+msgid "A lattice of refined matrix crystals and phase-adjustable coils moderates how quickly your nervous system attunes itself to the Nether.  While powered, it works like a noetic resilience treatment: you gain Nether Attunement more slowly, your powers are held at a steady strength instead of scaling with attunement, and the attunement's pull on your channeling is halved.  There is no comedown when you switch it off.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+msgstr "A lattice of refined matrix crystals and phase-adjustable coils moderates how quickly your nervous system attunes itself to the Nether.  While powered, it works like a noetic resilience treatment: you gain Nether Attunement more slowly, your powers are held at a steady strength instead of scaling with attunement, and the attunement's pull on your channelling is halved.  There is no comedown when you switch it off.  It does nothing for someone without psionic abilities.  Activate to toggle on."
+
 msgid "3) Electrokinesis: Control over electricity and some electrochemical processes, including the function of neurons and computers.  Master electrokinetics can shock opponents by touch, recharge electronics on their person, stun or shut down robots, paralyze beings with a nervous system, speed up their own neural processes or those of others, and unleash blasts of lightning."
 msgstr "3) Electrokinesis: Control over electricity and some electrochemical processes, including the function of neurons and computers.  Master electrokinetics can shock opponents by touch, recharge electronics on their person, stun or shut down robots, paralyse beings with a nervous system, speed up their own neural processes or those of others, and unleash blasts of lightning."
 
@@ -26658,6 +26667,13 @@ msgstr "You feel filled with vigour."
 msgid "Mood Stabilization"
 msgstr "Mood Stabilisation"
 
+#, c-format
+msgid "PHAVIAN noetic diagnostics: Nether Attunement <u_val:psi_monitor_attunement> of 250.  Power scaling at last channeling <u_val:psi_monitor_scaling>%.  Maintaining <u_val:psi_monitor_load> powers against a concentration limit of <u_val:psi_monitor_capacity>.  Repeated-channeling strain <u_val:psi_monitor_burden>."
+msgstr "PHAVIAN noetic diagnostics: Nether Attunement <u_val:psi_monitor_attunement> of 250.  Power scaling at last channelling <u_val:psi_monitor_scaling>%.  Maintaining <u_val:psi_monitor_load> powers against a concentration limit of <u_val:psi_monitor_capacity>.  Repeated-channelling strain <u_val:psi_monitor_burden>."
+
+msgid "Warning: neural pathways strained by repeated channeling."
+msgstr "Warning: neural pathways strained by repeated channelling."
+
 msgid "You are glowing.  The light is a color you have no name for, a kind of actinic purple-red."
 msgstr "You are glowing.  The light is a colour you have no name for, a kind of actinic purple-red."
 
@@ -26735,6 +26751,9 @@ msgstr "An alien tree, a group of individual dark-coloured trunks that intertwin
 
 msgid "An alien tree, a group of thick dark-colored trunks half-fused together.  The drooping branches have nodes of dark red leaves interspersed along their lengths.  You're not entirely sure it's moving with the wind."
 msgstr "An alien tree, a group of thick dark-coloured trunks half-fused together.  The drooping branches have nodes of dark red leaves interspersed along their lengths.  You're not entirely sure it's moving with the wind."
+
+msgid "A PHAVIAN neural regulator that helps a psion recover from channeling powers in quick succession."
+msgstr "A PHAVIAN neural regulator that helps a psion recover from channelling powers in quick succession."
 
 msgid "Report: Channeling Protocol PGS38"
 msgid_plural "copies of Report: Channeling Protocol PGS38"
@@ -27071,6 +27090,9 @@ msgstr "The active trait for Extended Channelling.  It's a bug if you can see it
 
 msgid "Torrential Channeling"
 msgstr "Torrential Channelling"
+
+msgid "You can draw deeply on the Nether, increasing the strength of your powers and doubling the pull Nether Attunement exerts on them.  Powers come more readily, but channeling them in quick succession is much harder to control, and you attune to the Nether far faster."
+msgstr "You can draw deeply on the Nether, increasing the strength of your powers and doubling the pull Nether Attunement exerts on them.  Powers come more readily, but channelling them in quick succession is much harder to control, and you attune to the Nether far faster."
 
 msgid "Torrential Channeling Active"
 msgstr "Torrential Channelling Active"

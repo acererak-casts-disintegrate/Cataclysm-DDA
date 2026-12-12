@@ -75,5 +75,126 @@
     "time": "1 s",
     "enchantments": [ { "condition": "ACTIVE", "values": [ { "value": "STEALTH_MODIFIER", "add": 50 } ] } ],
     "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_noetic_coprocessor",
+    "type": "bionic",
+    "name": { "str": "Noetic Coprocessor" },
+    "description": "A PHAVIAN neural coprocessor wired into the regions of your brain that sustain noetic activity.  While powered, it monitors and corrects the repetitive neural patterns of your maintained powers, letting you concentrate on one more power than you otherwise could.  If it loses power, the extra capacity vanishes at once.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 4 ] ],
+    "act_cost": "25 J",
+    "react_cost": "25 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_NOETIC_COPROCESSOR" ],
+    "activated_eocs": [ "EOC_PSI_CBM_CONCENTRATION_RECHECK" ],
+    "deactivated_eocs": [ "EOC_PSI_CBM_CONCENTRATION_LOSS" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_cortical_mesh",
+    "type": "bionic",
+    "name": { "str": "Cortical Isolation Mesh" },
+    "description": "A network of implanted neural filters segregates the pathways that sustain your psionic powers from those processing disruptive sensations.  While powered, being winded, dazed, knocked down, nauseous, short of breath, or exposed to smoke or tear gas each costs you one point less concentration, up to two points in total.  The physical effects themselves are unchanged.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 4 ] ],
+    "act_cost": "40 J",
+    "react_cost": "40 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_CORTICAL_MESH" ],
+    "activated_eocs": [ "EOC_PSI_CBM_CONCENTRATION_RECHECK" ],
+    "deactivated_eocs": [ "EOC_PSI_CBM_CONCENTRATION_LOSS" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_refractory_regulator",
+    "type": "bionic",
+    "name": { "str": "Neural Refractory Regulator" },
+    "description": "A specialized regulator that accelerates the recovery of neural pathways stressed by repeated psionic activity.  While powered, the strain of channeling powers in quick succession fades roughly twice as fast.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 3 ] ],
+    "act_cost": "40 J",
+    "react_cost": "40 J",
+    "time": "1 s",
+    "processed_eocs": [
+      {
+        "id": "EOC_PSI_REFRACTORY_REGULATOR_PROCESS",
+        "condition": { "and": [ { "math": [ "u_nether_conduit_repeated_channeling_value > 0" ] }, { "x_in_y_chance": { "x": 1, "y": 9 } } ] },
+        "effect": [
+          { "math": [ "u_nether_conduit_repeated_channeling_value = max( u_nether_conduit_repeated_channeling_value - 1, 0 )" ] }
+        ]
+      }
+    ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_resonance_monitor",
+    "type": "bionic",
+    "name": { "str": "Noetic Resonance Monitor" },
+    "description": "A miniature noetic resonance detector implanted at the base of your skull.  Activate it for a diagnostic readout of your Nether Attunement, concentration load, and the lingering strain of recent channeling.",
+    "occupied_bodyparts": [ [ "head", 1 ] ],
+    "act_cost": "10 J",
+    "activated_eocs": [ "EOC_PSI_RESONANCE_MONITOR_REPORT" ]
+  },
+  {
+    "id": "bio_psi_nether_governor",
+    "type": "bionic",
+    "name": { "str": "Nether Resonance Governor" },
+    "description": "A lattice of refined matrix crystals and phase-adjustable coils moderates how quickly your nervous system attunes itself to the Nether.  While powered, it works like a noetic resilience treatment: you gain Nether Attunement more slowly, your powers are held at a steady strength instead of scaling with attunement, and the attunement's pull on your channeling is halved.  There is no comedown when you switch it off.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 3 ], [ "torso", 4 ] ],
+    "act_cost": "75 J",
+    "react_cost": "75 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_NETHER_GOVERNOR" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_metabolic_assist",
+    "type": "bionic",
+    "name": { "str": "Psychometabolic Assist System" },
+    "description": "Synthetic metabolic support organs and electrically assisted cellular machinery help meet the physiological demands of psionic activity.  While powered, each successful use of a power refunds a fifth of its stamina cost, drawing 20 J of bionic power for each point refunded, and your powers burn 15% fewer calories.  It does nothing for ordinary physical exertion.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "torso", 8 ] ],
+    "act_cost": "10 J",
+    "react_cost": "5 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_METABOLIC_ASSIST" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_emergency_capacitor",
+    "type": "bionic",
+    "name": { "str": "Psionic Emergency Capacitor" },
+    "description": "A bank of electronoetic capacitors that can discharge directly into your noetic pathways.  Activating it arms the capacitor for 15 seconds: the next power you channel in that window costs no stamina.  The calorie cost, Nether Attunement, and the chance of failure still apply, and the charge is spent even if the power fails.  The capacitor needs five minutes to recover between discharges.  It does nothing for someone without psionic abilities.",
+    "occupied_bodyparts": [ [ "torso", 5 ] ],
+    "act_cost": "40 kJ",
+    "activated_eocs": [ "EOC_PSI_CAPACITOR_ACTIVATE" ]
+  },
+  {
+    "id": "bio_psi_matrix_amplifier",
+    "type": "bionic",
+    "name": { "str": "Matrix Resonance Amplifier" },
+    "description": "An array of precisely aligned matrix crystals encircles your upper spinal cord.  While powered, the crystals resonate with your psionic activity and your powers act as if they were two levels higher, much as they do near places where the Nether bleeds through.  The resonance draws you deeper into the Nether: your powers burn 20% more calories and you gain extra Nether Attunement each time you channel.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "head", 4 ], [ "torso", 6 ] ],
+    "act_cost": "1 kJ",
+    "react_cost": "100 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_MATRIX_AMPLIFIER" ],
+    "flags": [ "BIONIC_TOGGLED" ]
+  },
+  {
+    "id": "bio_psi_spatial_envelope",
+    "type": "bionic",
+    "name": { "str": "Spatial Envelope Extender" },
+    "description": "A network of extradimensional resonators threaded through your body extends the boundary of your personal spatial envelope.  When you teleport yourself, the equipment you carry counts as 30% less bulky against your power's limit.  It needs no bionic power.  It does nothing for someone without psionic abilities.",
+    "occupied_bodyparts": [ [ "torso", 6 ], [ "arm_l", 2 ], [ "arm_r", 2 ], [ "leg_l", 2 ], [ "leg_r", 2 ] ],
+    "flags": [ "PSI_SPATIAL_ENVELOPE" ]
+  },
+  {
+    "id": "bio_psi_electronoetic_coupler",
+    "type": "bionic",
+    "name": { "str": "Electronoetic Power Coupler" },
+    "description": "An array of electronoetic transducers links your electrokinetic abilities to your internal power network.  While active, energy from Electron Overflow charges your bionic power first, at 75% efficiency, and only the remainder reaches carried devices.  The coupling works both ways: when the Nether drains your batteries, it drains your bionic power too.  It does nothing for someone without psionic abilities.  Activate to toggle on.",
+    "occupied_bodyparts": [ [ "torso", 6 ], [ "arm_l", 1 ], [ "arm_r", 1 ] ],
+    "act_cost": "10 J",
+    "time": "1 s",
+    "active_flags": [ "PSI_ELECTRONOETIC_COUPLER" ],
+    "flags": [ "BIONIC_TOGGLED" ]
   }
 ]

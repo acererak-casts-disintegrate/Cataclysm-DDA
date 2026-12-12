@@ -1,6 +1,9 @@
 # Nether Attunement
 Nether attunement is gained primarily from activating or concentrating on powers. Nether attunement is tracked via a vitamin and each rank of nether attunement corresponds to a certain amount of the attunement vitamin. Overall gain is not linear, when you have no attunement ranks, vitamin gain is slower but when you have any ranks of attunement, you gain more vitamin, faster.
 
+## Attunement and Channeling Success
+Nether attunement thins realspace around a psion, which makes powers easier to channel. The bonus to your effective channeling score is your attunement vitamin divided by 10 without the Concentration proficiencies, by 15 with Basic, by 25 with Intermediate and by 40 with Master, capped at +12. Untrained minds feel the pull hardest. Torrential Channeling doubles the bonus, capped at +20. Noetic Resilience and the Nether Resonance Governor CBM halve it. The proficiency caps on your channeling score still apply, so the bonus cannot push you past them. Extended Channeling adds its own separate bonus of 8 plus your Metaphysics skill.
+
 ## Chance to Gain Attunement
 Every time you activate a power, you have a chance to gain attunement vitamin based on the difficulty of the power, how many powers you activated recently and how many powers you are concentrating on. The base chance is the difficulty of the power squared, modified by the other factors. When you have no ranks of attunement, the chance to gain attunement vitamin based on recent power usage is lower.
 

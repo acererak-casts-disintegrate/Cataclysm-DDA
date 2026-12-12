@@ -337,7 +337,7 @@
     "id": "PSI_TORRENTIAL_CHANNELING",
     "name": { "str": "Torrential Channeling" },
     "points": 0,
-    "description": "You can draw deeply on the Nether, increasing the strength of your powers but making making them harder to initiate and control.",
+    "description": "You can draw deeply on the Nether, increasing the strength of your powers and doubling the pull Nether Attunement exerts on them.  Powers come more readily, but channeling them in quick succession is much harder to control, and you attune to the Nether far faster.",
     "active": true,
     "activated_is_setup": true,
     "valid": false,
