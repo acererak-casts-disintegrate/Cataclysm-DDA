@@ -159,7 +159,7 @@
     "id": "ench_jagged_claws_when_bramble_bite",
     "has": "WORN",
     "condition": { "u_has_trait": "ARVORE_WOOD_WEAPON_DAMAGE" },
-    "values": [ { "value": "MELEE_DAMAGE", "multiply": 0.25 } ]
+    "melee_damage_bonus": [ { "type": "bash", "multiply": 0.25 }, { "type": "cut", "multiply": 0.25 }, { "type": "stab", "multiply": 0.25 } ]
   },
   {
     "type": "enchantment",

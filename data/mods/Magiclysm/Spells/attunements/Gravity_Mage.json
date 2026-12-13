@@ -141,11 +141,8 @@
     "show_intensity": false,
     "enchantments": [
       {
-        "values": [
-          { "value": "ATTACK_SPEED", "add": -30 },
-          { "value": "BONUS_BLOCK", "add": 2 },
-          { "value": "MELEE_DAMAGE", "multiply": 1 }
-        ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 1 }, { "type": "cut", "multiply": 1 }, { "type": "stab", "multiply": 1 } ],
+        "values": [ { "value": "ATTACK_SPEED", "add": -30 }, { "value": "BONUS_BLOCK", "add": 2 } ]
       }
     ]
   }

@@ -1247,9 +1247,9 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -0.95 }, { "type": "cut", "multiply": -0.95 }, { "type": "stab", "multiply": -0.95 } ],
         "values": [
           { "value": "SPEED", "multiply": 0.1 },
-          { "value": "MELEE_DAMAGE", "multiply": -0.95 },
           { "value": "NIGHT_VIS", "add": 6 },
           { "value": "DEXTERITY", "add": 8 },
           { "value": "CRAFTING_SPEED_MULTIPLIER", "multiply": -1000 }
@@ -1259,7 +1259,8 @@
       },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       },
       { "condition": { "u_is_on_terrain": "t_open_air" }, "values": [ { "value": "MOVE_COST", "multiply": -0.6 } ] }
     ],
@@ -1296,12 +1297,12 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 0.2 }, { "type": "cut", "multiply": 0.2 }, { "type": "stab", "multiply": 0.2 } ],
         "values": [
           { "value": "SPEED", "multiply": 0.2 },
           { "value": "RANGE", "multiply": -1 },
           { "value": "DEXTERITY", "add": 2 },
           { "value": "NIGHT_VIS", "add": 8 },
-          { "value": "MELEE_DAMAGE", "multiply": 0.2 },
           { "value": "CRAFTING_SPEED_MULTIPLIER", "multiply": -1000 }
         ],
         "mutations": [ "FANGS", "MUZZLE", "TAIL_FLUFFY", "PAWS", "LUPINE_FUR", "LUPINE_EARS", "PERSISTENCE_HUNTER2", "PRED3" ]
@@ -1314,7 +1315,8 @@
       { "condition": { "u_has_move_mode": "run" }, "values": [ { "value": "MOVE_COST", "multiply": -0.25 } ] },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       }
     ],
     "flags": [ "MUTE", "QUADRUPED_RUN", "TOUGH_FEET", "TEMPORARY_SHAPESHIFT" ],
