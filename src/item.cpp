@@ -7067,9 +7067,11 @@ std::string item::display_name( unsigned int quantity ) const
         const itype *adata = mag->ammo_data();
         if( adata ) {
             max_amount = mag->ammo_capacity( adata->ammo->type );
-        } else {
-            max_amount = mag->ammo_capacity( item_controller->find_template(
-                                                 mag->ammo_default() )->ammo->type );
+        } else if( !mag->ammo_default().is_null() ) {
+            const itype *tmpl = item_controller->find_template( mag->ammo_default() );
+            if( tmpl && tmpl->ammo ) {
+                max_amount = mag->ammo_capacity( tmpl->ammo->type );
+            }
         }
     } else if( is_tool() && has_flag( flag_USES_NEARBY_AMMO ) ) {
         show_amt = true;
@@ -7081,8 +7083,13 @@ std::string item::display_name( unsigned int quantity ) const
         const itype *adata = ammo_data();
         if( adata ) {
             max_amount = ammo_capacity( adata->ammo->type );
-        } else {
-            max_amount = ammo_capacity( item_controller->find_template( ammo_default() )->ammo->type );
+        } else if( !ammo_default().is_null() ) {
+            // Barrel-swappable guns ("ammo": [ "NULL" ]) resolve to a
+            // template with a null ammo slot.
+            const itype *tmpl = item_controller->find_template( ammo_default() );
+            if( tmpl && tmpl->ammo ) {
+                max_amount = ammo_capacity( tmpl->ammo->type );
+            }
         }
         show_amt = !has_flag( flag_RELOAD_AND_SHOOT );
     } else if( count_by_charges() && !has_infinite_charges() ) {
