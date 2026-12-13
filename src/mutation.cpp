@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <functional>
+#include <list>
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
@@ -586,7 +587,11 @@ void Character::mutation_effect( const trait_id &mut, const bool worn_destroyed_
         wear_item( tmparmor, false, true, true, true );
     }
 
-    remove_worn_items_with( [&]( item & armor ) {
+    const bool will_destroy_items = branch.destroys_gear && !worn_destroyed_override;
+    // Rigid items are always pushed off, never destroyed. std::list::splice keeps
+    // the removed items at the same addresses, so they can be matched by pointer.
+    std::unordered_set<const item *> keep_rigid_armors;
+    std::list<item> removed_items = remove_worn_items_with( [&]( const item & armor ) {
         // Check for exceptions first
         if( armor.has_flag( STATIC( flag_id( "OVERSIZE" ) ) ) ) {
             return false;
@@ -596,11 +601,9 @@ void Character::mutation_effect( const trait_id &mut, const bool worn_destroyed_
         }
         // initial check for rigid items to pull off, doesn't matter what else the item has you can only wear one rigid item
         if( branch.conflicts_with_item_rigid( armor ) ) {
-            add_msg_player_or_npc( m_bad,
-                                   _( "Your %s is pushed off!" ),
-                                   _( "<npcname>'s %s is pushed off!" ),
-                                   armor.tname() );
-            here.add_item_or_charges( pos_bub(), armor );
+            if( will_destroy_items ) {
+                keep_rigid_armors.insert( &armor );
+            }
             return true;
         }
         if( !branch.conflicts_with_item( armor ) ) {
@@ -623,7 +626,11 @@ void Character::mutation_effect( const trait_id &mut, const bool worn_destroyed_
                 }
             }
         }
-        if( !worn_destroyed_override && branch.destroys_gear ) {
+        return true;
+    } );
+
+    for( item &armor : removed_items ) {
+        if( will_destroy_items && keep_rigid_armors.count( &armor ) == 0 ) {
             add_msg_player_or_npc( m_bad,
                                    _( "Your %s is destroyed!" ),
                                    _( "<npcname>'s %s is destroyed!" ),
@@ -636,8 +643,7 @@ void Character::mutation_effect( const trait_id &mut, const bool worn_destroyed_
                                    armor.tname() );
             here.add_item_or_charges( pos_bub(), armor );
         }
-        return true;
-    } );
+    }
 
     for( const std::pair<const mtype_id, int> &moncam : branch.moncams ) {
         add_moncam( moncam );
@@ -667,9 +673,15 @@ void Character::mutation_loss_effect( const trait_id &mut )
     const mutation_branch &branch = mut.obj();
 
     for( const itype_id &popped_armor : branch.integrated_armor ) {
-        remove_worn_items_with( [&]( item & armor ) {
+        std::list<item> removed_items = remove_worn_items_with( [&]( const item & armor ) {
             return armor.typeId() == popped_armor;
         } );
+
+        for( item &armor : removed_items ) {
+            if( armor.can_unload() ) {
+                armor.spill_contents( *this );
+            }
+        }
     }
 
     if( !branch.enchantments.empty() ) {
