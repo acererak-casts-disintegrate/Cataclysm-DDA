@@ -1979,7 +1979,10 @@ void npc::execute_action( npc_action action )
 
         case npc_noop:
             add_msg_debug( debugmode::DF_NPC, "%s skips turn (noop)", disp_name() );
-            return;
+            if( oldmoves == moves ) {
+                move_pause();
+            }
+            break;
 
         default:
             debugmsg( "Unknown NPC action (%d)", action );
@@ -2564,8 +2567,8 @@ npc_action npc::address_needs( float danger )
     }
 
     // Extreme thirst or hunger, bypass safety check.
-    if( get_thirst() > 80 ||
-        get_stored_kcal() + stomach.get_calories() < get_healthy_kcal() * 0.75 ) {
+    if( needs_food() && ( get_thirst() > 80 ||
+                          get_stored_kcal() + stomach.get_calories() < get_healthy_kcal() * 0.75 ) ) {
         if( consume_food_from_camp() ) {
             return npc_noop;
         }
@@ -2582,8 +2585,8 @@ npc_action npc::address_needs( float danger )
         return npc_undecided;
     }
 
-    if( one_in( 3 ) && ( get_thirst() > NPC_THIRST_CONSUME ||
-                         get_hunger() > NPC_HUNGER_CONSUME ) ) {
+    if( needs_food() && one_in( 3 ) && ( get_thirst() > NPC_THIRST_CONSUME ||
+                                         get_hunger() > NPC_HUNGER_CONSUME ) ) {
         if( consume_food_from_camp() ) {
             return npc_noop;
         }
