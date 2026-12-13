@@ -1,0 +1,755 @@
+[
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_CBM_CONCENTRATION_RECHECK",
+    "//": "Run when a concentration CBM switches on: may lift the Intense Concentration effect.",
+    "effect": [ { "run_eocs": "EOC_CONCENTRATION_VS_LIMIT_CALCULATIONS" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_CBM_CONCENTRATION_LOSS",
+    "//": "Run when a concentration CBM switches off or loses power: the lost capacity is felt at once.",
+    "effect": [
+      { "run_eocs": "EOC_CONCENTRATION_VS_LIMIT_CALCULATIONS" },
+      {
+        "if": {
+          "and": [
+            { "math": [ "u_vitamin('vitamin_maintained_powers') >= 1" ] },
+            { "math": [ "u_vitamin('vitamin_maintained_powers') >= concentration_calculations()" ] }
+          ]
+        },
+        "then": [ { "run_eocs": "EOC_POWER_MAINTENANCE_CONCENTRATION_CHECK" } ]
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONANCE_MONITOR_REPORT",
+    "effect": [
+      { "math": [ "u_psi_monitor_attunement = u_vitamin('vitamin_psionic_drain')" ] },
+      { "math": [ "u_psi_monitor_scaling = round( u_nether_attunement_power_scaling * 100 )" ] },
+      { "math": [ "u_psi_monitor_load = u_vitamin('vitamin_maintained_powers')" ] },
+      { "math": [ "u_psi_monitor_capacity = round( concentration_calculations() * 10 ) / 10" ] },
+      { "math": [ "u_psi_monitor_burden = round( u_nether_conduit_repeated_channeling_value * 10 ) / 10" ] },
+      {
+        "u_message": "PHAVIAN noetic diagnostics: Nether Attunement <u_val:psi_monitor_attunement> of 250.  Power scaling at last channeling <u_val:psi_monitor_scaling>%.  Maintaining <u_val:psi_monitor_load> powers against a concentration limit of <u_val:psi_monitor_capacity>.  Repeated-channeling strain <u_val:psi_monitor_burden>.",
+        "type": "info"
+      },
+      {
+        "if": {
+          "and": [
+            { "math": [ "u_vitamin('vitamin_maintained_powers') >= 1" ] },
+            { "math": [ "u_vitamin('vitamin_maintained_powers') >= concentration_calculations()" ] }
+          ]
+        },
+        "then": { "u_message": "Warning: concentration at or beyond its limit.  Maintained powers may collapse.", "type": "bad" }
+      },
+      {
+        "if": { "math": [ "u_vitamin('vitamin_psionic_drain') >= 135" ] },
+        "then": { "u_message": "Warning: elevated risk of noetic feedback.", "type": "bad" }
+      },
+      {
+        "if": { "math": [ "u_nether_conduit_repeated_channeling_value >= 15" ] },
+        "then": { "u_message": "Warning: neural pathways strained by repeated channeling.", "type": "bad" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_METABOLIC_ASSIST_REFUND",
+    "eoc_type": "EVENT",
+    "required_event": "spellcasting_finish",
+    "condition": {
+      "and": [
+        { "test_eoc": "EOC_CONDITION_SPELLCASTING_FINISH_TRAIT_AND_SCHOOL_LIST" },
+        { "u_has_flag": "PSI_METABOLIC_ASSIST" },
+        { "math": [ "_success == true" ] },
+        { "math": [ "_cost > 0" ] },
+        { "math": [ "u_val('power') >= _cost * 0.2 * energy('20 J')" ] }
+      ]
+    },
+    "effect": [
+      { "math": [ "u_val('power')", "-=", "_cost * 0.2 * energy('20 J')" ] },
+      { "math": [ "u_val('stamina')", "+=", "_cost * 0.2" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_CAPACITOR_ACTIVATE",
+    "effect": [
+      {
+        "if": {
+          "not": {
+            "u_has_any_trait": [
+              "BIOKINETIC",
+              "CLAIRSENTIENT",
+              "ELECTROKINETIC",
+              "PHOTOKINETIC",
+              "PYROKINETIC",
+              "TELEKINETIC",
+              "TELEPATH",
+              "TELEPORTER",
+              "VITAKINETIC"
+            ]
+          }
+        },
+        "then": [
+          { "u_message": "Your capacitor finds no noetic pathways to discharge into.", "type": "info" },
+          { "run_eocs": "refund_power" }
+        ],
+        "else": {
+          "if": { "u_has_effect": "effect_psi_capacitor_cooldown" },
+          "then": [
+            { "u_message": "Your Psionic Emergency Capacitor is still recharging.", "type": "info" },
+            { "run_eocs": "refund_power" }
+          ],
+          "else": [
+            { "u_message": "Your Psionic Emergency Capacitor hums as it primes your noetic pathways.", "type": "good" },
+            { "u_add_effect": "effect_psi_capacitor_armed", "duration": "15 s" },
+            { "u_add_effect": "effect_psi_capacitor_cooldown", "duration": "5 m" }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_CAPACITOR_COST_ADJUSTMENT",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": { "u_has_effect": "effect_psi_capacitor_armed" },
+    "effect": [ { "math": [ "u_spellcasting_adjustment('cost', 'flag_whitelist': 'PSIONIC')", "=", "-1" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_CAPACITOR_DISCHARGE",
+    "eoc_type": "EVENT",
+    "required_event": "spellcasting_finish",
+    "condition": {
+      "and": [
+        { "test_eoc": "EOC_CONDITION_SPELLCASTING_FINISH_TRAIT_AND_SCHOOL_LIST" },
+        { "u_has_effect": "effect_psi_capacitor_armed" }
+      ]
+    },
+    "effect": [ { "u_lose_effect": "effect_psi_capacitor_armed" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_MATRIX_AMPLIFIER_BOOST",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": { "u_has_flag": "PSI_MATRIX_AMPLIFIER" },
+    "effect": [ { "math": [ "u_spellcasting_adjustment('caster_level', 'flag_whitelist': 'PSIONIC')", "=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_MATRIX_AMPLIFIER_ATTUNEMENT",
+    "eoc_type": "EVENT",
+    "required_event": "spellcasting_finish",
+    "condition": {
+      "and": [ { "test_eoc": "EOC_CONDITION_SPELLCASTING_FINISH_TRAIT_AND_SCHOOL_LIST" }, { "u_has_flag": "PSI_MATRIX_AMPLIFIER" } ]
+    },
+    "effect": [ { "math": [ "u_vitamin('vitamin_psionic_drain')", "+=", "rand( 1 + floor( _difficulty / 3 ) )" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT",
+    "//": "Electron Overflow output is counted in battery charges (1 kJ each).  Fill bionic power first at 75% efficiency; the remainder goes on to carried devices.",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_ELECTRONOETIC_COUPLER" },
+        { "math": [ "u_electrokin_personal_battery_power_count >= 1" ] },
+        { "math": [ "u_val('power') < u_val('power_max')" ] }
+      ]
+    },
+    "effect": [
+      {
+        "math": [
+          "_psi_coupler_moved",
+          "=",
+          "min( floor( u_electrokin_personal_battery_power_count ), ceil( ( ( u_val('power_max') - u_val('power') ) / energy('1 kJ') ) / 0.75 ) )"
+        ]
+      },
+      {
+        "math": [ "u_val('power') = min( u_val('power') + ( _psi_coupler_moved * 0.75 * energy('1 kJ') ), u_val('power_max') )" ]
+      },
+      { "math": [ "u_electrokin_personal_battery_power_count", "-=", "_psi_coupler_moved" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR",
+    "condition": { "and": [ { "u_has_flag": "PSI_FEEDBACK_SHUNT" }, { "math": [ "u_val('power') >= energy('10 kJ')" ] } ] }
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_FEEDBACK_SHUNT" },
+        { "not": { "u_has_effect": "effect_psi_shunt_cooldown" } },
+        { "math": [ "u_val('power') >= energy('25 kJ')" ] }
+      ]
+    }
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_FEEDBACK_SHUNT" },
+        { "not": { "u_has_effect": "effect_psi_shunt_cooldown" } },
+        { "math": [ "u_val('power') >= energy('75 kJ')" ] }
+      ]
+    }
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_ABSORB_MINOR",
+    "effect": [
+      { "math": [ "u_val('power')", "-=", "energy('10 kJ')" ] },
+      {
+        "u_message": "Your Noetic Feedback Shunt crackles as a flicker of backlash bleeds away into it.",
+        "type": "neutral"
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_ABSORB_MODERATE",
+    "effect": [
+      { "math": [ "u_val('power')", "-=", "energy('25 kJ')" ] },
+      { "u_add_effect": "effect_psi_shunt_cooldown", "duration": "60 s" },
+      { "u_message": "Your Noetic Feedback Shunt whines as it swallows a surge of backlash.", "type": "neutral" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_SHUNT_ABSORB_SEVERE",
+    "effect": [
+      { "math": [ "u_val('power')", "-=", "energy('75 kJ')" ] },
+      { "u_add_effect": "effect_psi_shunt_cooldown", "duration": "3 m" },
+      {
+        "u_message": "Your Noetic Feedback Shunt shrieks as it catches a torrent of backlash and dumps it through your body!",
+        "type": "bad"
+      },
+      { "u_deal_damage": "electric", "amount": { "math": [ "rng(5,15)" ] }, "bodypart": "torso" },
+      { "u_add_effect": "psionic_overload", "duration": "30 s" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_KEEP",
+    "condition": { "math": [ "has_var(u_psi_resonator_school)" ] },
+    "effect": [ { "u_message": "Your Programmable Matrix Resonator hums with the loaded crystal.", "type": "neutral" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_BIOKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "BIOKINETIC" },
+        { "u_has_item": "matrix_crystal_biokinesis" },
+        { "not": { "compare_string": [ "BIOKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_biokinesis", "count": 1 },
+      { "set_string_var": "BIOKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the pink crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_BIOKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "BIOKINETIC" },
+        { "compare_string": [ "BIOKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_BIOKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('BIOKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_CLAIRSENTIENT",
+    "condition": {
+      "and": [
+        { "u_has_trait": "CLAIRSENTIENT" },
+        { "u_has_item": "matrix_crystal_clairsentience" },
+        { "not": { "compare_string": [ "CLAIRSENTIENT", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_clairsentience", "count": 1 },
+      { "set_string_var": "CLAIRSENTIENT", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the gray crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_CLAIRSENTIENT",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "CLAIRSENTIENT" },
+        { "compare_string": [ "CLAIRSENTIENT", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_CLAIRSENTIENCE" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('CLAIRSENTIENT')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_ELECTROKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "ELECTROKINETIC" },
+        { "u_has_item": "matrix_crystal_electrokinesis" },
+        { "not": { "compare_string": [ "ELECTROKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_electrokinesis", "count": 1 },
+      { "set_string_var": "ELECTROKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the cyan crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_ELECTROKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "ELECTROKINETIC" },
+        { "compare_string": [ "ELECTROKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_ELECTROKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('ELECTROKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_PHOTOKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "PHOTOKINETIC" },
+        { "u_has_item": "matrix_crystal_photokinesis" },
+        { "not": { "compare_string": [ "PHOTOKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_photokinesis", "count": 1 },
+      { "set_string_var": "PHOTOKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the golden crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_PHOTOKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "PHOTOKINETIC" },
+        { "compare_string": [ "PHOTOKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_PHOTOKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('PHOTOKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_PYROKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "PYROKINETIC" },
+        { "u_has_item": "matrix_crystal_pyrokinesis" },
+        { "not": { "compare_string": [ "PYROKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_pyrokinesis", "count": 1 },
+      { "set_string_var": "PYROKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the red crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_PYROKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "PYROKINETIC" },
+        { "compare_string": [ "PYROKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_PYROKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('PYROKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_TELEKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "TELEKINETIC" },
+        { "u_has_item": "matrix_crystal_telekinesis" },
+        { "not": { "compare_string": [ "TELEKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_telekinesis", "count": 1 },
+      { "set_string_var": "TELEKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the yellow crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_TELEKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "TELEKINETIC" },
+        { "compare_string": [ "TELEKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_TELEKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('TELEKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_TELEPATH",
+    "condition": {
+      "and": [
+        { "u_has_trait": "TELEPATH" },
+        { "u_has_item": "matrix_crystal_telepathy" },
+        { "not": { "compare_string": [ "TELEPATH", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_telepathy", "count": 1 },
+      { "set_string_var": "TELEPATH", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the white crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_TELEPATH",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "TELEPATH" },
+        { "compare_string": [ "TELEPATH", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_TELEPATHY" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('TELEPATH')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_TELEPORTER",
+    "condition": {
+      "and": [
+        { "u_has_trait": "TELEPORTER" },
+        { "u_has_item": "matrix_crystal_teleportation" },
+        { "not": { "compare_string": [ "TELEPORTER", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_teleportation", "count": 1 },
+      { "set_string_var": "TELEPORTER", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the blue crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_TELEPORTER",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "TELEPORTER" },
+        { "compare_string": [ "TELEPORTER", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_TELEPORTATION" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('TELEPORTER')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_LOAD_VITAKINETIC",
+    "condition": {
+      "and": [
+        { "u_has_trait": "VITAKINETIC" },
+        { "u_has_item": "matrix_crystal_vitakinesis" },
+        { "not": { "compare_string": [ "VITAKINETIC", { "u_val": "psi_resonator_school" } ] } }
+      ]
+    },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "u_consume_item": "matrix_crystal_vitakinesis", "count": 1 },
+      { "set_string_var": "VITAKINETIC", "target_var": { "u_val": "psi_resonator_school" } },
+      { "turn_cost": "5 m" },
+      { "u_message": "You seat the green crystal in your Programmable Matrix Resonator.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_BOOST_VITAKINETIC",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": {
+      "and": [
+        { "u_has_flag": "PSI_MATRIX_RESONATOR" },
+        { "u_has_trait": "VITAKINETIC" },
+        { "compare_string": [ "VITAKINETIC", { "u_val": "psi_resonator_school" } ] },
+        { "not": { "u_has_wielded_with_flag": "MATRIX_CRYSTAL_VITAKINESIS" } }
+      ]
+    },
+    "effect": [ { "math": [ "u_school_level_adjustment('VITAKINETIC')", "+=", "2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_EJECT_SILENT",
+    "effect": [
+      {
+        "if": { "compare_string": [ "BIOKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_biokinesis", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "CLAIRSENTIENT", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_clairsentience", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "ELECTROKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_electrokinesis", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "PHOTOKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_photokinesis", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "PYROKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_pyrokinesis", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "TELEKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_telekinesis", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "TELEPATH", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_telepathy", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "TELEPORTER", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_teleportation", "suppress_message": true } ]
+      },
+      {
+        "if": { "compare_string": [ "VITAKINETIC", { "u_val": "psi_resonator_school" } ] },
+        "then": [ { "u_spawn_item": "matrix_crystal_vitakinesis", "suppress_message": true } ]
+      },
+      { "u_lose_var": "psi_resonator_school" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_EJECT",
+    "condition": { "math": [ "has_var(u_psi_resonator_school)" ] },
+    "effect": [
+      { "run_eocs": "EOC_PSI_RESONATOR_EJECT_SILENT" },
+      { "turn_cost": "1 m" },
+      { "u_message": "You ease the crystal out of your Programmable Matrix Resonator.", "type": "neutral" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_MENU",
+    "effect": [
+      {
+        "run_eoc_selector": [
+          "EOC_PSI_RESONATOR_KEEP",
+          "EOC_PSI_RESONATOR_LOAD_BIOKINETIC",
+          "EOC_PSI_RESONATOR_LOAD_CLAIRSENTIENT",
+          "EOC_PSI_RESONATOR_LOAD_ELECTROKINETIC",
+          "EOC_PSI_RESONATOR_LOAD_PHOTOKINETIC",
+          "EOC_PSI_RESONATOR_LOAD_PYROKINETIC",
+          "EOC_PSI_RESONATOR_LOAD_TELEKINETIC",
+          "EOC_PSI_RESONATOR_LOAD_TELEPATH",
+          "EOC_PSI_RESONATOR_LOAD_TELEPORTER",
+          "EOC_PSI_RESONATOR_LOAD_VITAKINETIC",
+          "EOC_PSI_RESONATOR_EJECT"
+        ],
+        "names": [
+          "Keep the loaded crystal",
+          "Load a pink crystal",
+          "Load a gray crystal",
+          "Load a cyan crystal",
+          "Load a golden crystal",
+          "Load a red crystal",
+          "Load a yellow crystal",
+          "Load a white crystal",
+          "Load a blue crystal",
+          "Load a green crystal",
+          "Eject the loaded crystal"
+        ],
+        "descriptions": [
+          "Leave the current crystal in the socket.",
+          "Socket a strange pink crystal from your inventory.  Takes five minutes.",
+          "Socket a strange gray crystal from your inventory.  Takes five minutes.",
+          "Socket a strange cyan crystal from your inventory.  Takes five minutes.",
+          "Socket a strange golden crystal from your inventory.  Takes five minutes.",
+          "Socket a strange red crystal from your inventory.  Takes five minutes.",
+          "Socket a strange yellow crystal from your inventory.  Takes five minutes.",
+          "Socket a strange white crystal from your inventory.  Takes five minutes.",
+          "Socket a strange blue crystal from your inventory.  Takes five minutes.",
+          "Socket a strange green crystal from your inventory.  Takes five minutes.",
+          "Remove the crystal from the socket and return it to your inventory."
+        ],
+        "title": "Programmable Matrix Resonator",
+        "hide_failing": true,
+        "allow_cancel": true
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_RESONATOR_REMOVED",
+    "eoc_type": "EVENT",
+    "required_event": "removes_cbm",
+    "condition": {
+      "and": [
+        { "compare_string": [ "bio_psi_matrix_resonator", { "context_val": "bionic" } ] },
+        { "math": [ "has_var(u_psi_resonator_school)" ] }
+      ]
+    },
+    "effect": [
+      { "u_lose_var": "psi_resonator_school" },
+      {
+        "u_message": "The crystal in your Programmable Matrix Resonator shatters as the implant is removed.",
+        "type": "bad"
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PATTERN_CACHE_RECORD",
+    "eoc_type": "EVENT",
+    "required_event": "spellcasting_finish",
+    "condition": {
+      "and": [
+        { "test_eoc": "EOC_CONDITION_SPELLCASTING_FINISH_TRAIT_AND_SCHOOL_LIST" },
+        { "u_has_bionics": "bio_psi_pattern_cache" }
+      ]
+    },
+    "effect": [
+      {
+        "if": {
+          "and": [
+            { "u_has_effect": "effect_psi_pattern_primed" },
+            { "compare_string": [ { "u_val": "psi_cache_primed_spell" }, { "context_val": "spell" } ] }
+          ]
+        },
+        "then": [ { "u_lose_effect": "effect_psi_pattern_primed" } ]
+      },
+      { "set_string_var": { "context_val": "spell" }, "target_var": { "u_val": "psi_cache_last_spell" } }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PATTERN_CACHE_PRIME",
+    "effect": [
+      {
+        "if": { "math": [ "has_var(u_psi_cache_last_spell)" ] },
+        "then": [
+          { "set_string_var": { "u_val": "psi_cache_last_spell" }, "target_var": { "u_val": "psi_cache_primed_spell" } },
+          { "turn_cost": "1 m" },
+          { "u_add_effect": "effect_psi_pattern_primed", "duration": "1 h" },
+          {
+            "u_message": "You spend a minute laying down the pattern of the last power you channeled.",
+            "type": "good"
+          }
+        ],
+        "else": [
+          { "u_message": "Your Noetic Pattern Cache holds no pattern yet.  Channel a power first.", "type": "info" },
+          { "run_eocs": "refund_power" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PATTERN_CACHE_ADJUSTMENT",
+    "eoc_type": "EVENT",
+    "required_event": "opens_spellbook",
+    "condition": { "u_has_effect": "effect_psi_pattern_primed" },
+    "effect": [
+      { "math": [ "u_spellcasting_adjustment('casting_time', 'spell': u_psi_cache_primed_spell)", "=", "-0.5" ] },
+      { "math": [ "u_spellcasting_adjustment('difficulty', 'spell': u_psi_cache_primed_spell)", "=", "-3" ] }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PRECOG_BUFFER_PROCESS",
+    "condition": {
+      "and": [
+        { "not": { "u_has_effect": "effect_psi_precog_stored" } },
+        { "or": [ { "u_has_effect": "effect_clair_premonition" }, { "u_has_effect": "effect_clair_dodge" } ] }
+      ]
+    },
+    "effect": [
+      { "math": [ "u_psi_precog_timer", "+=", "1" ] },
+      {
+        "if": { "math": [ "u_psi_precog_timer >= 120" ] },
+        "then": [ { "math": [ "u_psi_precog_timer = 0" ] }, { "u_add_effect": "effect_psi_precog_stored", "duration": "PERMANENT" } ]
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PRECOG_BUFFER_CLEAR",
+    "effect": [ { "u_lose_effect": "effect_psi_precog_stored" }, { "math": [ "u_psi_precog_timer = 0" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_PSI_PRECOG_BUFFER_TRIGGER",
+    "eoc_type": "EVENT",
+    "required_event": "character_takes_damage",
+    "condition": { "and": [ { "u_has_effect": "effect_psi_precog_stored" }, { "math": [ "_damage > 0" ] } ] },
+    "effect": [
+      { "u_lose_effect": "effect_psi_precog_stored" },
+      { "u_add_effect": "effect_psi_precog_foresight", "duration": "3 s" }
+    ]
+  }
+]

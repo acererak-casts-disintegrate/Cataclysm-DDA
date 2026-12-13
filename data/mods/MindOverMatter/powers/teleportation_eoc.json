@@ -26,6 +26,10 @@
           }
         ]
       },
+      {
+        "if": { "u_has_flag": "PSI_SPATIAL_ENVELOPE" },
+        "then": [ { "math": [ "u_teleport_total_carried_volume = u_teleport_total_carried_volume / 1.3" ] } ]
+      },
       { "u_message": "Your carried volume is <u_val:teleport_total_carried_volume>.", "type": "debug" }
     ]
   },

@@ -61,5 +61,159 @@
     "description": "Implants under the skin throughout the body that bend light when activated, making it much harder to spot the user from a distance.",
     "price": "9 kUSD",
     "difficulty": 9
+  },
+  {
+    "id": "bio_psi_noetic_coprocessor",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Coprocessor CBM" },
+    "description": "A PHAVIAN neural coprocessor for psions, designed to help them sustain more than one maintained power at once.",
+    "price": "9 kUSD",
+    "weight": "250 g",
+    "difficulty": 7
+  },
+  {
+    "id": "bio_psi_cortical_mesh",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Cortical Isolation Mesh CBM" },
+    "description": "A fine mesh of neural filters that keeps physical distractions from breaking a psion's concentration.",
+    "price": "8 kUSD",
+    "weight": "200 g",
+    "difficulty": 8
+  },
+  {
+    "id": "bio_psi_refractory_regulator",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Neural Refractory Regulator CBM" },
+    "description": "A PHAVIAN neural regulator that helps a psion recover from channeling powers in quick succession.",
+    "price": "7 kUSD",
+    "weight": "200 g",
+    "difficulty": 8
+  },
+  {
+    "id": "bio_psi_resonance_monitor",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Resonance Monitor CBM" },
+    "description": "A small diagnostic implant from Project PHAVIAN that reports on the state of a psion's connection to the Nether.",
+    "price": "2 kUSD",
+    "weight": "50 g",
+    "difficulty": 4
+  },
+  {
+    "id": "bio_psi_nether_governor",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Nether Resonance Governor CBM" },
+    "description": "Matrix crystals and electromagnetic coils that slow a psion's attunement to the Nether, an implanted version of the noetic resilience treatment.",
+    "price": "12 kUSD",
+    "weight": "600 g",
+    "difficulty": 8
+  },
+  {
+    "id": "bio_psi_metabolic_assist",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Psychometabolic Assist System CBM" },
+    "description": "Synthetic metabolic support organs that ease the physical toll of psionic powers.",
+    "price": "9 kUSD",
+    "weight": "900 g",
+    "difficulty": 6
+  },
+  {
+    "id": "bio_psi_emergency_capacitor",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Psionic Emergency Capacitor CBM" },
+    "description": "A bank of electronoetic capacitors that can fuel a single psionic power when the body has nothing left to give.",
+    "price": "10 kUSD",
+    "weight": "700 g",
+    "difficulty": 7
+  },
+  {
+    "id": "bio_psi_matrix_amplifier",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Matrix Resonance Amplifier CBM" },
+    "description": "An array of aligned matrix crystals that amplifies a psion's powers.  The PHAVIAN documentation is mostly warnings.",
+    "price": "18 kUSD",
+    "weight": "800 g",
+    "difficulty": 9
+  },
+  {
+    "id": "bio_psi_spatial_envelope",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Spatial Envelope Extender CBM" },
+    "description": "Extradimensional resonators that let a teleporting psion take more equipment along.",
+    "price": "11 kUSD",
+    "weight": "700 g",
+    "difficulty": 8
+  },
+  {
+    "id": "bio_psi_electronoetic_coupler",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Electronoetic Power Coupler CBM" },
+    "description": "Transducers that let an electrokinetic charge their own bionics with Electron Overflow.",
+    "price": "8 kUSD",
+    "weight": "500 g",
+    "difficulty": 7
+  },
+  {
+    "id": "bio_psi_feedback_shunt",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Feedback Shunt CBM" },
+    "description": "Sacrificial crystalline resonators that divert Nether backlash away from a psion's nervous system and into their bionic power.",
+    "price": "14 kUSD",
+    "weight": "700 g",
+    "difficulty": 9
+  },
+  {
+    "id": "bio_psi_matrix_resonator",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Programmable Matrix Resonator CBM" },
+    "description": "An implantable socket of Fifth Sun manufacture that holds a matrix crystal against the user's nervous system.  PHAVIAN labels on the casing call it a captured device under study.",
+    "price": "20 kUSD",
+    "weight": "600 g",
+    "difficulty": 9
+  },
+  {
+    "id": "bio_psi_pattern_cache",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Noetic Pattern Cache CBM" },
+    "description": "A small crystalline buffer that lets a psion prepare a power in advance.",
+    "price": "7 kUSD",
+    "weight": "150 g",
+    "difficulty": 7
+  },
+  {
+    "id": "bio_psi_precog_buffer",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Precognitive Buffer CBM" },
+    "description": "A neural buffer that keeps a precognitive psion's fleeting impressions of danger.",
+    "price": "8 kUSD",
+    "weight": "150 g",
+    "difficulty": 7
   }
 ]

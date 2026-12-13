@@ -1,6 +1,9 @@
 # Nether Attunement
 Nether attunement is gained primarily from activating or concentrating on powers. Nether attunement is tracked via a vitamin and each rank of nether attunement corresponds to a certain amount of the attunement vitamin. Overall gain is not linear, when you have no attunement ranks, vitamin gain is slower but when you have any ranks of attunement, you gain more vitamin, faster.
 
+## Attunement and Channeling Success
+Nether attunement thins realspace around a psion, which makes powers easier to channel. The bonus to your effective channeling score is your attunement vitamin divided by 10 without the Concentration proficiencies, by 15 with Basic, by 25 with Intermediate and by 40 with Master, capped at +12. Untrained minds feel the pull hardest. Torrential Channeling doubles the bonus, capped at +20. Noetic Resilience and the Nether Resonance Governor CBM halve it. The proficiency caps on your channeling score still apply, so the bonus cannot push you past them. Extended Channeling adds its own separate bonus of 8 plus your Metaphysics skill.
+
 ## Chance to Gain Attunement
 Every time you activate a power, you have a chance to gain attunement vitamin based on the difficulty of the power, how many powers you activated recently and how many powers you are concentrating on. The base chance is the difficulty of the power squared, modified by the other factors. When you have no ranks of attunement, the chance to gain attunement vitamin based on recent power usage is lower.
 
@@ -75,6 +78,13 @@ Once a consequence is selected, it has a chance to actually be applied. There is
 
 \* require you to be under the effect of Nether Conduit or Observed for them to trigger.  
 \+ are possible whenever you have Torrential Channeling active regardless of your attunement level
+
+### Noetic Feedback Shunt
+An active Noetic Feedback Shunt CBM checks each consequence after it has been selected and its chance roll has succeeded, and absorbs it in exchange for bionic power instead of letting it apply:
+- Minor consequences (Cold Wind, Vomit, Nosebleed, Stamina Loss, Sleepiness, Weakness, KCal Consumption, Short of Breath, Extra Attunement) cost 10 kJ each and never trigger the Shunt's recovery period.
+- Moderate consequences (Headache, Nether Conduit, Feedback, Observed, Incorporeality, Teleport Lock, Metabolic Inversion, Power Drain, Attenuation, Force Wave) cost 25 kJ and start a 60-second recovery period.
+- Severe consequences (Teleport Misjump, EMP Blast, Lightning Blast, Crack in Reality, Nullified, Hounds of Tindalos, Mutation, Reality Tear) cost 75 kJ, start a 3-minute recovery period, deal 5–15 electrical damage to the torso and overload your powers for 30 seconds.
+- During the recovery period only minor consequences are absorbed. Without enough bionic power, the consequence applies as normal. Power Surge and Health Change are never absorbed.
 
 ## Consequence Descriptions
 The effect of many consequences are amplified by your current attunement vitamin, in severity and/or in length of the effect. Chances listed below do not take into account the increased chance based on the difficulty of the power used.

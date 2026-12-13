@@ -112,5 +112,50 @@
     "id": "PHOTOKIN_IRRADIATION_READY",
     "type": "json_flag",
     "//": "Used to tag foods to be radiation sterilized"
+  },
+  {
+    "id": "PSI_NOETIC_COPROCESSOR",
+    "type": "json_flag",
+    "info": "Your Noetic Coprocessor raises your concentration limit by one."
+  },
+  {
+    "id": "PSI_CORTICAL_MESH",
+    "type": "json_flag",
+    "info": "Your Cortical Isolation Mesh reduces concentration penalties from physical disruption."
+  },
+  {
+    "id": "PSI_NETHER_GOVERNOR",
+    "type": "json_flag",
+    "info": "Your Nether Resonance Governor is moderating your Nether Attunement."
+  },
+  {
+    "id": "PSI_METABOLIC_ASSIST",
+    "type": "json_flag",
+    "info": "Your Psychometabolic Assist System supports the physiological cost of your powers."
+  },
+  {
+    "id": "PSI_MATRIX_AMPLIFIER",
+    "type": "json_flag",
+    "info": "Your Matrix Resonance Amplifier is strengthening your powers."
+  },
+  {
+    "id": "PSI_SPATIAL_ENVELOPE",
+    "type": "json_flag",
+    "info": "Your Spatial Envelope Extender lets more equipment accompany you when you teleport."
+  },
+  {
+    "id": "PSI_ELECTRONOETIC_COUPLER",
+    "type": "json_flag",
+    "info": "Your Electronoetic Power Coupler routes Electron Overflow into your bionic power."
+  },
+  {
+    "id": "PSI_FEEDBACK_SHUNT",
+    "type": "json_flag",
+    "info": "Your Noetic Feedback Shunt is ready to intercept Nether backlash."
+  },
+  {
+    "id": "PSI_MATRIX_RESONATOR",
+    "type": "json_flag",
+    "info": "Your Programmable Matrix Resonator is powered."
   }
 ]

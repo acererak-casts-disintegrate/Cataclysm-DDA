@@ -59,7 +59,30 @@
       { "group": "psionic_recipes_medicine", "prob": 2 },
       { "group": "psionic_recipes_powers", "prob": 2 },
       { "group": "psionic_recipes_advanced", "prob": 1 },
-      { "group": "dist_matrix_translocation_items", "prob": 2 }
+      { "group": "dist_matrix_translocation_items", "prob": 2 },
+      { "group": "dist_psionic_augmentation_cbms", "prob": 3 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "subtype": "distribution",
+    "id": "dist_psionic_augmentation_cbms",
+    "//": "PHAVIAN psionic-augmentation prototypes.  Weights favour the simpler implants.",
+    "items": [
+      [ "bio_psi_resonance_monitor", 30 ],
+      [ "bio_psi_noetic_coprocessor", 12 ],
+      [ "bio_psi_cortical_mesh", 12 ],
+      [ "bio_psi_refractory_regulator", 12 ],
+      [ "bio_psi_metabolic_assist", 10 ],
+      [ "bio_psi_electronoetic_coupler", 8 ],
+      [ "bio_psi_emergency_capacitor", 8 ],
+      [ "bio_psi_nether_governor", 6 ],
+      [ "bio_psi_spatial_envelope", 6 ],
+      [ "bio_psi_matrix_amplifier", 4 ],
+      [ "bio_psi_feedback_shunt", 4 ],
+      [ "bio_psi_matrix_resonator", 2 ],
+      [ "bio_psi_pattern_cache", 6 ],
+      [ "bio_psi_precog_buffer", 6 ]
     ]
   },
   {
@@ -250,7 +273,8 @@
       { "item": "blindfold", "prob": 10 },
       { "item": "syringe", "prob": 12 },
       { "item": "matrix_crystal_drained", "prob": 15 },
-      { "group": "dist_matrix_translocation_items", "prob": 2 }
+      { "group": "dist_matrix_translocation_items", "prob": 2 },
+      { "group": "dist_psionic_augmentation_cbms", "prob": 3 }
     ]
   },
   {
