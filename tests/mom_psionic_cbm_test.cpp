@@ -58,6 +58,10 @@ EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE( "EOC_PSI_SHUNT_CAN_INTERCEPT_MODERATE" );
 static const effect_on_condition_id
 EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE( "EOC_PSI_SHUNT_CAN_INTERCEPT_SEVERE" );
 
+static const damage_type_id damage_bash( "bash" );
+static const damage_type_id damage_cut( "cut" );
+static const damage_type_id damage_stab( "stab" );
+
 static const efftype_id effect_bleed( "bleed" );
 static const efftype_id effect_clair_premonition( "effect_clair_premonition" );
 static const efftype_id effect_noetic_resilience( "effect_noetic_resilience" );
@@ -68,6 +72,7 @@ static const efftype_id effect_psi_precog_foresight( "effect_psi_precog_foresigh
 static const efftype_id effect_psi_precog_stored( "effect_psi_precog_stored" );
 static const efftype_id effect_psi_shunt_cooldown( "effect_psi_shunt_cooldown" );
 static const efftype_id effect_psionic_overload( "psionic_overload" );
+static const efftype_id effect_teleport_warper_combat( "effect_teleport_warper_combat" );
 static const efftype_id effect_winded( "winded" );
 
 static const itype_id itype_backpack( "backpack" );
@@ -81,6 +86,7 @@ static const proficiency_id prof_concentration_basic( "prof_concentration_basic"
 static const skill_id skill_metaphysics( "metaphysics" );
 
 static const spell_id spell_telekinetic_pull( "telekinetic_pull" );
+static const spell_id spell_teleport_warper_combat( "teleport_warper_combat" );
 
 static const trait_id trait_CLAIRSENTIENT( "CLAIRSENTIENT" );
 static const trait_id trait_PSI_EXTENDED_CHANNELING_active( "PSI_EXTENDED_CHANNELING_active" );
@@ -380,5 +386,32 @@ TEST_CASE( "mom_precognitive_buffer", "[mindovermatter][psionics][bionics]" )
         you.recalculate_enchantment_cache();
         CHECK( you.enchantment_cache->modify_value( enchant_vals::mod::EVASION, 0.0 ) ==
                Approx( 0.2 ) );
+    }
+}
+
+// MoM's melee powers used the generic MELEE_DAMAGE enchantment value, which
+// 0.I applies only to damage types a weapon lacks, so they added nothing to an
+// ordinary hit.  They now use melee_damage_bonus for bash, cut and stab.
+TEST_CASE( "mom_warp_combat_raises_melee_damage", "[mindovermatter][psionics][melee]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.set_value( "nether_attunement_power_scaling", 1.0 );
+    you.magic->learn_spell( spell_teleport_warper_combat, you, true );
+    you.magic->get_spell( spell_teleport_warper_combat ).set_level( you, 10 );
+    you.recalculate_enchantment_cache();
+    REQUIRE( you.enchantment_cache->modify_melee_damage( damage_bash, 10.0 ) == Approx( 10.0 ) );
+
+    you.add_effect( effect_teleport_warper_combat, 1_hours );
+    you.recalculate_enchantment_cache();
+    // ( 10 * 0.03 + 0.05 ) * scaling_factor( intelligence 8 ) * 1.0, so above zero
+    for( const damage_type_id &dt : {
+             damage_bash, damage_cut, damage_stab
+         } ) {
+        CAPTURE( dt.str() );
+        CHECK( you.enchantment_cache->modify_melee_damage( dt, 10.0 ) > 10.0 );
     }
 }
