@@ -35,6 +35,10 @@ status_t character_oracle_t::needs_warmth_badly( std::string_view ) const
 
 status_t character_oracle_t::needs_water_badly( std::string_view ) const
 {
+    // NO_NPC_FOOD disables thirst for NPCs.
+    if( !subject->needs_food() ) {
+        return status_t::success;
+    }
     // Check thirst threshold.
     if( subject->get_thirst() > 520 ) {
         return status_t::running;
@@ -44,6 +48,10 @@ status_t character_oracle_t::needs_water_badly( std::string_view ) const
 
 status_t character_oracle_t::needs_food_badly( std::string_view ) const
 {
+    // NO_NPC_FOOD disables hunger for NPCs.
+    if( !subject->needs_food() ) {
+        return status_t::success;
+    }
     // Check hunger threshold.
     if( subject->get_hunger() >= 300 && subject->get_starvation() > base_metabolic_rate ) {
         return status_t::running;
