@@ -346,8 +346,9 @@ struct lua_call_scope_guard {
 };
 
 // Trampoline guaranteeing all C++ stack objects are destroyed before lua_pushlstring/lua_error longjmps.
+// Intentionally not noexcept: on MSVC x64, lua_error() longjmp unwinds via RtlUnwindEx.
 template<typename Fn>
-int lua_cpp_trampoline( lua_State *L, Fn &&fn ) noexcept
+int lua_cpp_trampoline( lua_State *L, Fn &&fn )
 {
     int nresults = 0;
     bool has_error = false;
