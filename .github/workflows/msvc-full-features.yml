@@ -215,14 +215,7 @@ jobs:
     - name: Run tests
       if: ${{ github.ref_name != '0.I-branch' }}
       run: |
-          .\Cataclysm-test-vcpkg-static-Release-x64.exe "[lua]" --rng-seed time --order lex -r cata-ci-reporter
-          $lua_rc = $LASTEXITCODE
-          Write-Host ("Lua test exit code: {0} (0x{0:X8})" -f $lua_rc)
-          .\Cataclysm-test-vcpkg-static-Release-x64.exe --min-duration 20 --rng-seed time --order lex -r cata-ci-reporter --wait-for-keypress exit
-          $rc = $LASTEXITCODE
-          Write-Host ("Full suite exit code: {0} (0x{0:X8})" -f $rc)
-          if ($lua_rc -ne 0) { exit $lua_rc }
-          exit $rc
+          .\Cataclysm-test-vcpkg-static-Release-x64.exe --min-duration 20 --rng-seed time --order lex --wait-for-keypress exit
 
     - name: Dump disk usage logs if job failed
       if: failure()

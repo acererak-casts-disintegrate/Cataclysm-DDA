@@ -1183,7 +1183,7 @@ ifneq ($(TARGETSYSTEM), WINDOWS)
 endif
 
 $(ODIR)/third-party/lua/%.o: $(SRC_DIR)/third-party/lua/%.c
-	$(CXX) -x c $(CPPFLAGS) $(DEFINES) $(CFLAGS) $(LUA_CFLAGS) -w -MMD -MP -c $< -o $@
+	$(CXX) -x c++ $(CPPFLAGS) $(DEFINES) $(CXXFLAGS) $(LUA_CFLAGS) -w -MMD -MP -c $< -o $@
 
 $(ODIR)/third-party/%.o: $(SRC_DIR)/third-party/%.c
 	$(CXX) -x c $(CPPFLAGS) $(DEFINES) $(CFLAGS) -w -MMD -MP -c $< -o $@

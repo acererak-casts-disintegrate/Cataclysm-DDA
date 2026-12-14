@@ -232,7 +232,7 @@ target_link_libraries(
 if (CATA_LUA)
         file(GLOB LUA_HEADERS lua/*.h lua/*.hpp)
         file(GLOB LUA_SOURCES lua/*.c)
-        set_source_files_properties(${LUA_SOURCES} PROPERTIES LANGUAGE C)
+        set_source_files_properties(${LUA_SOURCES} PROPERTIES LANGUAGE CXX)
 
         add_library(
                 lua

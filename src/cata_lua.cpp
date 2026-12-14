@@ -4,7 +4,6 @@
 #include <cctype>
 #include <cstdint>
 #include <cstdlib>
-#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <limits>
@@ -37,7 +36,9 @@
 #include "units.h"
 
 #if defined(CATA_LUA) && CATA_LUA
-#include "lua/lua.hpp"
+#include "lua/lua.h"
+#include "lua/lauxlib.h"
+#include "lua/lualib.h"
 #endif
 
 namespace cata_lua
@@ -345,37 +346,20 @@ struct lua_call_scope_guard {
     lua_call_scope_guard &operator=( const lua_call_scope_guard & ) = delete;
 };
 
-// Trampoline guaranteeing all C++ stack objects are destroyed before lua_pushlstring/lua_error longjmps.
-// Intentionally not noexcept: on MSVC x64, lua_error() longjmp unwinds via RtlUnwindEx.
+// Trampoline translating C++ std::exception throws into Lua errors.
+// Lua is compiled as C++ (using native C++ exceptions for LUAI_THROW/LUAI_TRY),
+// so non-std::exception throws (specifically Lua's internal lua_longjmp *)
+// propagate cleanly through C++ stack unwinding to luaD_rawrunprotected.
 template<typename Fn>
 int lua_cpp_trampoline( lua_State *L, Fn &&fn )
 {
-    int nresults = 0;
-    bool has_error = false;
-    char err_buf[512];
-    std::size_t err_len = 0;
-    {
-        std::string err_msg;
-        try {
-            nresults = fn( L );
-        } catch( const std::exception &ex ) {
-            err_msg = ex.what();
-            has_error = true;
-        } catch( ... ) {
-            err_msg = "unknown C++ exception in Lua callback";
-            has_error = true;
-        }
-        if( has_error ) {
-            err_len = std::min( err_msg.size(), sizeof( err_buf ) - 1U );
-            std::memcpy( err_buf, err_msg.data(), err_len );
-            err_buf[err_len] = '\0';
-        }
+    try {
+        return fn( L );
+    } catch( const std::exception &ex ) {
+        const char *msg = ex.what();
+        lua_pushstring( L, msg != nullptr ? msg : "C++ exception in Lua callback" );
     }
-    if( has_error ) {
-        lua_pushlstring( L, err_buf, err_len );
-        return lua_error( L );
-    }
-    return nresults;
+    return lua_error( L );
 }
 
 lua_runtime &runtime_from_state( lua_State *L )
