@@ -33,7 +33,8 @@
     "name": { "str": "Hypocrite's Oath" },
     "description": "OH you aren't getting away with that.",
     "condition": { "u_has_effect": "iso_eff_hypo_o" },
-    "values": [ { "value": "MELEE_DAMAGE", "multiply": 0.5 }, { "value": "RANGED_DAMAGE", "multiply": 0.5 } ]
+    "melee_damage_bonus": [ { "type": "bash", "multiply": 0.5 }, { "type": "cut", "multiply": 0.5 }, { "type": "stab", "multiply": 0.5 } ],
+    "values": [ { "value": "RANGED_DAMAGE", "multiply": 0.5 } ]
   },
   {
     "type": "enchantment",
@@ -41,11 +42,8 @@
     "name": { "str": "Ancient vow" },
     "description": "Lightless monster!  I give you oblivion!\n\n Deal 15% more damage and regen 100% more stamina per turn when fighting high danger enemies.",
     "condition": { "u_has_effect": "iso_eff_geas_buff" },
-    "values": [
-      { "value": "RANGED_DAMAGE", "multiply": 0.15 },
-      { "value": "MELEE_DAMAGE", "multiply": 0.15 },
-      { "value": "STAMINA_REGEN_MOD", "add": 1 }
-    ]
+    "melee_damage_bonus": [ { "type": "bash", "multiply": 0.15 }, { "type": "cut", "multiply": 0.15 }, { "type": "stab", "multiply": 0.15 } ],
+    "values": [ { "value": "RANGED_DAMAGE", "multiply": 0.15 }, { "value": "STAMINA_REGEN_MOD", "add": 1 } ]
   },
   {
     "type": "enchantment",

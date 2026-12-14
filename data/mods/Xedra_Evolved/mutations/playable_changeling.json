@@ -1274,9 +1274,17 @@
             }
           ]
         },
-        "values": [
+        "melee_damage_bonus": [
           {
-            "value": "MELEE_DAMAGE",
+            "type": "bash",
+            "multiply": { "math": [ "0.1 + (u_sum_traits_of_category_char_has('FAIR_FOLK_COMMONER_POOKA') * 0.01)" ] }
+          },
+          {
+            "type": "cut",
+            "multiply": { "math": [ "0.1 + (u_sum_traits_of_category_char_has('FAIR_FOLK_COMMONER_POOKA') * 0.01)" ] }
+          },
+          {
+            "type": "stab",
             "multiply": { "math": [ "0.1 + (u_sum_traits_of_category_char_has('FAIR_FOLK_COMMONER_POOKA') * 0.01)" ] }
           }
         ]

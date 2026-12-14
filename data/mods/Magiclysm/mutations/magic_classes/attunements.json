@@ -438,7 +438,12 @@
       "MAGIC_EMPTY"
     ],
     "flags": [ "ATTUNEMENT" ],
-    "enchantments": [ { "values": [ { "value": "MELEE_DAMAGE", "multiply": 1 }, { "value": "SPEED", "multiply": 0.2 } ] } ]
+    "enchantments": [
+      {
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 1 }, { "type": "cut", "multiply": 1 }, { "type": "stab", "multiply": 1 } ],
+        "values": [ { "value": "SPEED", "multiply": 0.2 } ]
+      }
+    ]
   },
   {
     "id": "GAIAS_CHOSEN",
@@ -590,11 +595,8 @@
     "spells_learned": [ [ "gravitymage_graviton", 5 ], [ "gravity_mage_leap", 5 ], [ "gravity_mage_melee", 5 ] ],
     "enchantments": [
       {
-        "values": [
-          { "value": "CARRY_WEIGHT", "multiply": 1 },
-          { "value": "ATTACK_SPEED", "multiply": -0.1 },
-          { "value": "MELEE_DAMAGE", "multiply": 0.1 }
-        ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 0.1 }, { "type": "cut", "multiply": 0.1 }, { "type": "stab", "multiply": 0.1 } ],
+        "values": [ { "value": "CARRY_WEIGHT", "multiply": 1 }, { "value": "ATTACK_SPEED", "multiply": -0.1 } ]
       }
     ],
     "cancels": [

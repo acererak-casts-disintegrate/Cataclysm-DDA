@@ -36,7 +36,11 @@
     "id": "UNARMED_MELEE_BOOST",
     "condition": "ALWAYS",
     "//": "not used currently, just proof of concept",
-    "values": [ { "value": "MELEE_DAMAGE", "multiply": { "math": [ "u_skill('unarmed') * 5" ] } } ]
+    "melee_damage_bonus": [
+      { "type": "bash", "multiply": { "math": [ "u_skill('unarmed') * 5" ] } },
+      { "type": "cut", "multiply": { "math": [ "u_skill('unarmed') * 5" ] } },
+      { "type": "stab", "multiply": { "math": [ "u_skill('unarmed') * 5" ] } }
+    ]
   },
   {
     "type": "enchantment",

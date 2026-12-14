@@ -29,6 +29,7 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 0.4 }, { "type": "cut", "multiply": 0.4 }, { "type": "stab", "multiply": 0.4 } ],
         "values": [
           { "value": "MAX_HP", "multiply": 0.5 },
           { "value": "SPEED", "multiply": 0.2 },
@@ -36,7 +37,6 @@
           { "value": "DEXTERITY", "add": 2 },
           { "value": "STRENGTH", "add": 10 },
           { "value": "NIGHT_VIS", "add": 5 },
-          { "value": "MELEE_DAMAGE", "multiply": 0.4 },
           { "value": "CLIMATE_CONTROL_HEAT", "add": 25 },
           { "value": "CRAFTING_SPEED_MULTIPLIER", "multiply": -1000 }
         ],
@@ -50,7 +50,8 @@
       { "condition": { "u_has_move_mode": "run" }, "values": [ { "value": "MOVE_COST", "multiply": -0.25 } ] },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       }
     ],
     "flags": [ "MUTE", "NO_SPELLCASTING", "QUADRUPED_RUN", "TOUGH_FEET", "TEMPORARY_SHAPESHIFT", "SHAPESHIFT_SIZE_HUGE" ],
@@ -86,12 +87,12 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": 0.2 }, { "type": "cut", "multiply": 0.2 }, { "type": "stab", "multiply": 0.2 } ],
         "values": [
           { "value": "SPEED", "multiply": 0.2 },
           { "value": "RANGE", "multiply": -1 },
           { "value": "DEXTERITY", "add": 4 },
           { "value": "NIGHT_VIS", "add": 11 },
-          { "value": "MELEE_DAMAGE", "multiply": 0.2 },
           { "value": "CLIMATE_CONTROL_HEAT", "add": 25 },
           { "value": "FOOTSTEP_NOISE", "multiply": -0.6 },
           { "value": "MOVECOST_OBSTACLE_MOD", "multiply": -0.5 },
@@ -107,7 +108,8 @@
       { "condition": { "u_has_move_mode": "run" }, "values": [ { "value": "MOVE_COST", "multiply": -0.25 } ] },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       }
     ],
     "flags": [ "MUTE", "NO_SPELLCASTING", "QUADRUPED_RUN", "TOUGH_FEET", "TEMPORARY_SHAPESHIFT" ],
@@ -161,7 +163,8 @@
       { "condition": { "u_has_move_mode": "run" }, "values": [ { "value": "MOVE_COST", "multiply": -0.25 } ] },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       }
     ],
     "integrated_armor": [ "integrated_antlers", "integrated_feline_fur" ],
@@ -184,9 +187,9 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -0.95 }, { "type": "cut", "multiply": -0.95 }, { "type": "stab", "multiply": -0.95 } ],
         "values": [
           { "value": "MAX_HP", "multiply": -0.75 },
-          { "value": "MELEE_DAMAGE", "multiply": -0.95 },
           { "value": "METABOLISM", "multiply": -0.333 },
           { "value": "CRAFTING_SPEED_MULTIPLIER", "multiply": -1000 },
           { "value": "CLIMATE_CONTROL_HEAT", "add": 40 }
@@ -207,7 +210,8 @@
       },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       }
     ],
     "flags": [
@@ -267,10 +271,10 @@
     "enchantments": [
       {
         "condition": "ALWAYS",
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -0.95 }, { "type": "cut", "multiply": -0.95 }, { "type": "stab", "multiply": -0.95 } ],
         "values": [
           { "value": "MAX_HP", "multiply": -0.75 },
           { "value": "SPEED", "multiply": 0.1 },
-          { "value": "MELEE_DAMAGE", "multiply": -0.95 },
           { "value": "DEXTERITY", "add": 8 },
           { "value": "PERCEPTION", "add": 4 },
           { "value": "NIGHT_VIS", "add": 4 },
@@ -282,7 +286,8 @@
       },
       {
         "condition": "u_has_weapon",
-        "values": [ { "value": "MELEE_DAMAGE", "multiply": -1 }, { "value": "RANGE", "multiply": -1 } ]
+        "melee_damage_bonus": [ { "type": "bash", "multiply": -1 }, { "type": "cut", "multiply": -1 }, { "type": "stab", "multiply": -1 } ],
+        "values": [ { "value": "RANGE", "multiply": -1 } ]
       },
       { "condition": { "u_is_on_terrain": "t_open_air" }, "values": [ { "value": "MOVE_COST", "multiply": -0.6 } ] }
     ],

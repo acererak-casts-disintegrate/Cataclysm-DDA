@@ -177,7 +177,7 @@
     "tools": [ [ [ "water_boiling_heat", 8, "LIST" ] ], [ [ "screw_press", -1 ] ] ],
     "components": [
       [
-        [ "sweet_fruit_like", 2, "LIST" ],
+        [ "sweet_fruit_like_no_pulp", 2, "LIST" ],
         [ "coconut_flesh", 2 ],
         [ "corn_kernels", 3 ],
         [ "rehydrated_corn_kernels", 3 ],
