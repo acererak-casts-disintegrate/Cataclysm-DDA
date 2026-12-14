@@ -76,12 +76,6 @@
     <ClCompile Condition="$(_CDDA_BACKTRACE)">
       <PreprocessorDefinitions>BACKTRACE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
-    <ClCompile Condition="$(_CDDA_LUA)">
-      <PreprocessorDefinitions>CATA_LUA=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-    <ClCompile Condition="!$(_CDDA_LUA)">
-      <PreprocessorDefinitions>CATA_LUA=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
     <ClCompile Condition="$(_CDDA_USE_CCACHE)">
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
       <ForcedIncludeFiles />

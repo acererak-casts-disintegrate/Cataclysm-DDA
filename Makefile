@@ -1180,6 +1180,12 @@ $(ODIR)/third-party/%.o: $(SRC_DIR)/third-party/%.cpp
 
 ifneq ($(TARGETSYSTEM), WINDOWS)
   LUA_CFLAGS := -DLUA_USE_POSIX
+  ifeq ($(BSD), 1)
+    # Lua's lprefix.h defines _XOPEN_SOURCE 600 unless _XOPEN_SOURCE == 0.
+    # Under C++17 (__STDC_VERSION__ unset), that suppresses default BSD C99
+    # macros such as LLONG_MAX in NetBSD's <limits.h>.
+    LUA_CFLAGS += -U_XOPEN_SOURCE -D_XOPEN_SOURCE=0
+  endif
 endif
 
 $(ODIR)/third-party/lua/%.o: $(SRC_DIR)/third-party/lua/%.c

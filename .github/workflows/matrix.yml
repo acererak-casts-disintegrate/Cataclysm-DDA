@@ -38,11 +38,20 @@ on:
     - 'object_creator/**'
     - 'utilities/**'
     types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      cata_lua:
+        description: 'Build with embedded Lua (CATA_LUA=1 or 0)'
+        type: choice
+        options:
+          - '1'
+          - '0'
+        default: '1'
 
 # We only care about the latest revision of a PR, so cancel all previous instances.
 # Allow running master builds to complete to help with ccache refreshes.
 concurrency:
-  group: general-build-${{ github.event.pull_request.number || github.ref_name }}
+  group: general-build-${{ github.event.pull_request.number || github.ref_name }}-lua-${{ inputs.cata_lua || '1' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Overall strategy for what sorts of builds to include:
@@ -121,7 +130,7 @@ jobs:
         run: |
           echo "fail_fast=$([ "$GITHUB_REF_NAME" = "0.I-branch" -o "$GITHUB_REPOSITORY_OWNER" != "CleverRaven" ] && echo false || echo true)" >> $GITHUB_OUTPUT
           echo "skip_tests=$([ "$GITHUB_REF_NAME" = "0.I-branch" ] && echo true || echo false)" >> $GITHUB_OUTPUT
-          echo "max_parallel=$([ "$GITHUB_REF_NAME" = "0.I-branch" -o "$GITHUB_REPOSITORY_OWNER" != "CleverRaven" ] && echo 20 || echo 1)" >> $GITHUB_OUTPUT
+          echo "max_parallel=$([ "$GITHUB_REF_NAME" = "0.I-branch" -o "$GITHUB_REPOSITORY_OWNER" != "CleverRaven" ] && echo 40 || echo 1)" >> $GITHUB_OUTPUT
   varied_builds:
     needs: [ skip-duplicates-code, skip-duplicates-data, matrix-variables ]
     strategy:
@@ -158,6 +167,7 @@ jobs:
         TILES: ${{ matrix.tiles }}
         SOUND: ${{ matrix.sound }}
         LOCALIZE: ${{ matrix.localize }}
+        CATA_LUA: ${{ inputs.cata_lua || '1' }}
         MODS: ${{ matrix.mods }}
         SANITIZE: ${{ matrix.sanitize }}
         TEST_STAGE: ${{ matrix.test-stage }}
@@ -375,6 +385,7 @@ jobs:
       RUN_CORE_TESTS: ${{ matrix.run_core_tests }}
       MODS: ${{ matrix.mods }}
       TEST_STAGE: ${{ matrix.test-stage }}
+      CATA_LUA: ${{ inputs.cata_lua || '1' }}
       EXTRA_TEST_OPTS: --error-format=github-action
       RELEASE: 1
     steps:

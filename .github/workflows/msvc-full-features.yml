@@ -44,11 +44,19 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
   # By hand, e.g. to repeat a run when GitHub will not re-run it.
   workflow_dispatch:
+    inputs:
+      cata_lua:
+        description: 'Build with embedded Lua (CATA_LUA=1 or 0)'
+        type: choice
+        options:
+          - '1'
+          - '0'
+        default: '1'
 
 # We only care about the latest revision of a PR, so cancel previous instances.
 # Allow branch builds to complete so they refresh the ccache and vcpkg caches.
 concurrency:
-  group: msvc-build-${{ github.event.pull_request.number || github.ref_name }}
+  group: msvc-build-${{ github.event.pull_request.number || github.ref_name }}-lua-${{ inputs.cata_lua || '1' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -156,7 +164,7 @@ jobs:
 
     - name: Build
       run: |
-          msbuild -m -p:Configuration=Release -p:Platform=x64 "-target:Cataclysm-vcpkg-static;Cataclysm-test-vcpkg-static;JsonFormatter-vcpkg-static;zzip" msvc-full-features/Cataclysm-vcpkg-static.sln
+          msbuild -m -p:Configuration=Release -p:Platform=x64 -p:CATA_LUA=${{ inputs.cata_lua || '1' }} "-target:Cataclysm-vcpkg-static;Cataclysm-test-vcpkg-static;JsonFormatter-vcpkg-static;zzip" msvc-full-features/Cataclysm-vcpkg-static.sln
 
     - name: Get ccache cache age cutoff
       id: get-cache-age

@@ -5,9 +5,22 @@
 # all in-repo mods, in as few lines as possible.  Each line must contain only
 # mods which are mutually compatible.
 
+import argparse
 import glob
 import json
 import os
+import sys
+
+parser = argparse.ArgumentParser(
+    description='Print mutually-compatible mod sets for CI testing.')
+parser.add_argument(
+    '--skip-lua', action='store_true',
+    help='Exclude mods that declare lua_scripts (and transitive dependents).')
+parser.add_argument(
+    '--requires-lua', metavar='MODS',
+    help='Exit 0 if any comma-separated mod (or its transitive dependency) '
+         'declares lua_scripts, otherwise exit 1.')
+args = parser.parse_args()
 
 mods_this_time = []
 
@@ -58,9 +71,11 @@ all_mod_dependencies = {}
 all_mod_conflicts = {}
 total_conversions = set()
 obsolete_mods = set()
+lua_mods = set()
 
 for info in glob.glob('data/mods/*/modinfo.json'):
-    mod_info = json.load(open(info, encoding='utf-8'))
+    with open(info, encoding='utf-8') as f:
+        mod_info = json.load(f)
     for e in mod_info:
         if (e["type"] == "MOD_INFO"):
             ident = e["id"]
@@ -69,8 +84,31 @@ for info in glob.glob('data/mods/*/modinfo.json'):
                 continue
             all_mod_dependencies[ident] = e.get("dependencies", [])
             all_mod_conflicts[ident] = e.get("conflicts", [])
+            if e.get("lua_scripts"):
+                lua_mods.add(ident)
             if e["category"] == "total_conversion":
                 total_conversions.add(ident)
+
+# Propagate Lua requirement to any mod that transitively depends on a Lua mod.
+changed = True
+while changed:
+    changed = False
+    for ident, deps in all_mod_dependencies.items():
+        if ident not in lua_mods and any(dep in lua_mods for dep in deps):
+            lua_mods.add(ident)
+            changed = True
+
+if args.requires_lua is not None:
+    requested = [m.strip() for m in args.requires_lua.split(',') if m.strip()]
+    sys.exit(0 if any(m in lua_mods for m in requested) else 1)
+
+skipped_mods = set(obsolete_mods)
+if args.skip_lua:
+    skipped_mods |= lua_mods
+    for ident in lua_mods:
+        all_mod_dependencies.pop(ident, None)
+        all_mod_conflicts.pop(ident, None)
+        total_conversions.discard(ident)
 
 for r, d, f in os.walk('data/mods'):
     if 'mod_interactions' not in d:
@@ -79,12 +117,13 @@ for r, d, f in os.walk('data/mods'):
         continue
     ident = ""
     info_path = os.path.join(r, 'modinfo.json')
-    mod_info = json.load(open(info_path, encoding='utf-8'))
+    with open(info_path, encoding='utf-8') as fh:
+        mod_info = json.load(fh)
     for e in mod_info:
         if (e["type"] == "MOD_INFO" and
                 ("obsolete" not in e or not e["obsolete"])):
             ident = e["id"]
-    if ident == "":
+    if ident == "" or ident in skipped_mods:
         continue
     add_mods([ident])
     for mod in os.scandir(os.path.join(r, 'mod_interactions')):
@@ -92,7 +131,7 @@ for r, d, f in os.walk('data/mods'):
             continue
         interaction_mods = [m for m in os.path.basename(mod.path).split(',')
                             if m]
-        if not interaction_mods or any(m in obsolete_mods
+        if not interaction_mods or any(m in skipped_mods
                                        for m in interaction_mods):
             continue
         for m in interaction_mods:
