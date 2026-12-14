@@ -1,0 +1,158 @@
+name: macOS build and test
+# Builds the game (tiles, sound, localisation) and its test suite on macOS 15
+# (Apple Silicon, Apple Clang), then runs the core tests. Nothing is packaged;
+# release .dmg builds live in release.yml.
+
+on:
+  push:
+    branches:
+      - 0.I-custom
+    paths-ignore:
+      - '**.md'
+      - '.agents/**'
+      - '.claude/**'
+      - '.gitignore'
+      - '.github/workflows/**'
+      - '!.github/workflows/macos.yml'
+      - 'android/**'
+      - 'doc/**'
+      - 'doxygen_doc/**'
+      - 'gfx/**'
+      - 'lgtm/**'
+      - 'msvc-**'
+      - 'object_creator/**'
+      - 'tools/**'
+      - 'utilities/**'
+  pull_request:
+    branches:
+      - 0.I-custom
+    paths-ignore:
+      - '**.md'
+      - '.agents/**'
+      - '.claude/**'
+      - '.gitignore'
+      - '.github/workflows/**'
+      - '!.github/workflows/macos.yml'
+      - 'android/**'
+      - 'doc/**'
+      - 'doxygen_doc/**'
+      - 'gfx/**'
+      - 'lgtm/**'
+      - 'msvc-**'
+      - 'object_creator/**'
+      - 'tools/**'
+      - 'utilities/**'
+    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      cata_lua:
+        description: 'Build with embedded Lua (CATA_LUA=1 or 0)'
+        type: choice
+        options:
+          - '1'
+          - '0'
+        default: '1'
+
+# Cancel stale PR runs on push; let branch builds complete so they refresh ccache.
+concurrency:
+  group: macos-${{ github.event.pull_request.number || github.ref_name }}-lua-${{ inputs.cata_lua || '1' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ZSTD_CLEVEL: 17
+  CCACHE_LIMIT: 4.5G
+  CCACHE_FILECLONE: true
+  CCACHE_HARDLINK: true
+  CCACHE_NOCOMPRESS: true
+
+jobs:
+  build-test:
+    name: macOS 15 (Apple Clang)
+    runs-on: macos-15
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+
+    steps:
+      - name: Maximize build space
+        run: |
+          sudo rm -rf "$ANDROID_HOME"
+
+      - uses: actions/checkout@v4
+
+      - name: Install SDL2 frameworks
+        uses: BrettDong/setup-sdl2-frameworks@v2
+        with:
+          sdl2: 2.30.11
+          sdl2-ttf: 2.24.0
+          sdl2-image: 2.8.4
+          sdl2-mixer: 2.8.0
+
+      - name: Install build dependencies
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=yes HOMEBREW_NO_INSTALL_CLEANUP=yes brew install gettext ccache freetype pkg-config
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+
+      - name: Get ccache vars
+        id: get-vars
+        run: |
+          echo "datetime=$(date -u "+%Y%m%d%H%M")" >> "$GITHUB_OUTPUT"
+          echo "datetime-seconds=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: ccache cache files
+        uses: actions/cache@v4
+        with:
+          path: /Users/runner/Library/Caches/ccache
+          key: ccache-${{ github.ref_name }}-macos-15--${{ steps.get-vars.outputs.datetime }}
+          restore-keys: |
+            ccache-${{ github.ref_name }}-macos-15--
+            ccache-0.I-custom-macos-15--
+
+      - uses: ammaraskar/gcc-problem-matcher@master
+
+      - name: Enable GitHub Actions problem matchers
+        run: |
+          echo "::add-matcher::build-scripts/problem-matchers/catch2.json"
+          echo "::add-matcher::build-scripts/problem-matchers/debugmsg.json"
+
+      - name: Build game and tests
+        run: |
+          set -euxo pipefail
+          ccache --zero-stats
+          ccache -M "$CCACHE_LIMIT"
+          ccache --show-stats --verbose
+          make -j"$(sysctl -n hw.ncpu)" RELEASE=1 TILES=1 SOUND=1 LOCALIZE=1 BACKTRACE=0 PCH=0 FRAMEWORK=1 CCACHE=1 LINTJSON=0 CATA_LUA=${{ inputs.cata_lua || '1' }}
+
+      - name: Post-build ccache manipulation
+        if: ${{ !failure() }}
+        run: |
+          ccache --show-stats --verbose
+          NOW=$(date +%s)
+          DELTA=$(( NOW - ${{ steps.get-vars.outputs.datetime-seconds }} ))
+          ccache --evict-older-than "${DELTA}s"
+          ccache -M "$CCACHE_LIMIT"
+          ccache -c
+          ccache --show-stats --verbose
+
+      - name: Clear ccache on PRs
+        if: ${{ github.event_name == 'pull_request' && !failure() }}
+        run: |
+          ccache -C
+
+      - name: Run core tests
+        run: |
+          set -euo pipefail
+          unset LC_ALL
+          export LANG=C
+          export LC_CTYPE=en_US.UTF-8
+          opts=(--min-duration 20 --rng-seed time --order lex --error-format=github-action)
+          run_half() {
+            local tag=$1 user_dir=$2 filter=$3
+            set -o pipefail
+            ./tests/cata_test "${opts[@]}" --user-dir="$user_dir" "$filter" 2>&1 |
+              while IFS= read -r line; do printf '(%s)=> %s\n' "$tag" "$line"; done
+          }
+          run_half slow test_user_dir_1 '[slow] ~starting_items' & slow=$!
+          run_half other test_user_dir_2 '~[slow] ~[.],starting_items' & other=$!
+          rc=0
+          wait "$slow" || { echo "slow tests failed"; rc=1; }
+          wait "$other" || { echo "other tests failed"; rc=1; }
+          exit "$rc"

@@ -248,7 +248,7 @@ if (CATA_LUA)
 
         if (UNIX)
                 target_compile_definitions(lua PRIVATE LUA_USE_POSIX)
-                if (CMAKE_SYSTEM_NAME MATCHES "BSD")
+                if (CMAKE_SYSTEM_NAME MATCHES "BSD" OR APPLE)
                         target_compile_definitions(lua PRIVATE _XOPEN_SOURCE=0)
                 endif ()
         endif ()
