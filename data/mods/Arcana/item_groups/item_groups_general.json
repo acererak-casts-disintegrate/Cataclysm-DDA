@@ -94,6 +94,8 @@
     "type": "item_group",
     "items": [
       [ "thunder_sigil", 5 ],
+      [ "arcana_hand_of_glory_unlit", 3 ],
+      [ "arcana_hand_of_glory_sanguine", 3 ],
       [ "bloodscourge", 5 ],
       [ "lichhook", 5 ],
       [ "bloodaxe", 15 ],

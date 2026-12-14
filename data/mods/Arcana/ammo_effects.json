@@ -144,5 +144,11 @@
     "id": "ARCANA_WRAITHSLAYER_BEAM_GREATER",
     "type": "ammo_effect",
     "trail": { "field_type": "fd_wraithslayer_beam", "intensity_min": 3, "intensity_max": 3 }
+  },
+  {
+    "id": "ARCANA_GLORY_IMMOLATE",
+    "type": "ammo_effect",
+    "//": "The Hand of Glory's beam leaves its target ringed in flame.  No explosion: the damage is in the beam.",
+    "aoe": { "field_type": "fd_fire", "intensity_min": 2, "intensity_max": 3, "radius": 1, "check_passable": true }
   }
 ]

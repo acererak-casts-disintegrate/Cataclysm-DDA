@@ -2069,5 +2069,25 @@
     "activity_level": "LIGHT_EXERCISE",
     "tools": [ [ [ "blood_athame", -1 ] ] ],
     "components": [ [ [ "splinter", 24 ] ], [ [ "scrap", 20 ] ], [ [ "gold_small", 60 ] ], [ [ "essence_blood", 4 ] ] ]
+  },
+  {
+    "result": "arcana_hand_of_glory",
+    "type": "uncraft",
+    "skill_used": "magic",
+    "difficulty": 5,
+    "time": "30 m",
+    "activity_level": "LIGHT_EXERCISE",
+    "tools": [ [ [ "hexenhammer", -1 ] ] ],
+    "components": [ [ [ "mirror", 1 ] ], [ [ "silver_small", 40 ] ], [ [ "essence_dull", 10 ] ] ]
+  },
+  {
+    "result": "arcana_hand_of_glory_sanguine",
+    "type": "uncraft",
+    "skill_used": "magic",
+    "difficulty": 5,
+    "time": "30 m",
+    "activity_level": "LIGHT_EXERCISE",
+    "tools": [ [ [ "hexenhammer", -1 ] ] ],
+    "components": [ [ [ "mirror", 1 ] ], [ [ "silver_small", 40 ] ], [ [ "essence_dull", 20 ] ] ]
   }
 ]
