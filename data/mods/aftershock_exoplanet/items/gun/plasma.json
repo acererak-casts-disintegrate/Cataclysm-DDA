@@ -118,7 +118,7 @@
     "qualities": [ [ "WELD", 2 ] ],
     "flags": [ "ALLOWS_REMOTE_USE", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS", "BELT_CLIP" ],
     "delete": { "ammo_effects": [ "FLAME", "EXPLOSIVE_SMALL" ] },
-    "extend": { "ammo_effects": [ "DAZZLE_BEAM", "OVERHEATS" ] },
+    "extend": { "ammo_effects": [ "DAZZLE_BEAM" ] },
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",
