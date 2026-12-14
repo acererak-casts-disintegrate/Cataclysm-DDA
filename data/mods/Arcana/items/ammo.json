@@ -415,5 +415,19 @@
     "damage": { "damage_type": "heat", "amount": 80, "armor_penetration": 10 },
     "shot_damage": { "damage_type": "heat", "amount": 10, "armor_penetration": 10 },
     "extend": { "effects": [ "IGNITE", "ARCANA_DAZZLE_SHOT" ] }
+  },
+  {
+    "id": "arcana_glory_charge",
+    "type": "ITEM",
+    "subtypes": [ "AMMO" ],
+    "name": { "str_sp": "kindled finger" },
+    "description": "One burning fingertip of a Hand of Glory.  Seeing this outside a Hand of Glory is a bug.",
+    "material": [ "essencemat" ],
+    "symbol": "=",
+    "color": "white",
+    "count": 1,
+    "ammo_type": "arcana_glory_charge_type",
+    "effects": [ "NEVER_MISFIRES", "NON_FOULING" ],
+    "flags": [ "NO_DROP", "ZERO_WEIGHT", "TRADER_AVOID" ]
   }
 ]

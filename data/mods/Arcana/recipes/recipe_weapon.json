@@ -707,5 +707,44 @@
       [ [ "material_quicklime", 1 ], [ "lye", 1 ], [ "lye_powder", 30 ] ]
     ],
     "flags": [ "SECRET" ]
+  },
+  {
+    "result": "arcana_hand_of_glory_unlit",
+    "type": "recipe",
+    "category": "CC_ARCANA",
+    "subcategory": "CSC_ARCANA_WEAPON",
+    "skill_used": "magic",
+    "difficulty": 8,
+    "skills_required": [ [ "fabrication", 4 ], [ "firstaid", 3 ] ],
+    "time": "180 m",
+    "activity_level": "LIGHT_EXERCISE",
+    "book_learn": [ [ "book_sacrifice", 8 ] ],
+    "using": [ [ "arcana_essence_exclude_dull", 5 ] ],
+    "qualities": [ { "id": "CUT", "level": 2 } ],
+    "tools": [ [ [ "book_sacrifice", -1 ] ] ],
+    "components": [ [ [ "arcana_cured_hand", 1 ] ], [ [ "mirror", 1 ] ], [ [ "silver_small", 60 ] ], [ [ "any_tallow", 1, "LIST" ] ] ],
+    "flags": [ "SECRET" ]
+  },
+  {
+    "result": "arcana_hand_of_glory_sanguine",
+    "type": "recipe",
+    "category": "CC_ARCANA",
+    "subcategory": "CSC_ARCANA_WEAPON",
+    "skill_used": "magic",
+    "difficulty": 7,
+    "skills_required": [ [ "fabrication", 4 ], [ "firstaid", 3 ] ],
+    "time": "120 m",
+    "activity_level": "LIGHT_EXERCISE",
+    "book_learn": [ [ "book_bloodmagic", 7 ] ],
+    "qualities": [ { "id": "CUT", "level": 2 } ],
+    "tools": [ [ [ "book_bloodmagic", -1 ] ] ],
+    "components": [
+      [ [ "arcana_cured_hand", 1 ] ],
+      [ [ "mirror", 1 ] ],
+      [ [ "silver_small", 60 ] ],
+      [ [ "any_tallow", 1, "LIST" ] ],
+      [ [ "essence_blood", 15 ] ]
+    ],
+    "flags": [ "SECRET" ]
   }
 ]

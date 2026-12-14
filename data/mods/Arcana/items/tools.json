@@ -1946,5 +1946,53 @@
         ]
       }
     ]
+  },
+  {
+    "id": "arcana_hand_of_glory_unlit",
+    "type": "ITEM",
+    "subtypes": [ "TOOL" ],
+    "category": "weapons",
+    "name": { "str": "unkindled Hand of Glory", "str_pl": "unkindled Hands of Glory" },
+    "description": "A pickled human hand set in a silver cuff, a small mirror bound against the stump and a wick of tallow worked into each fingertip.  It stays inert until kindled with its trigger phrase.  Once kindled it holds five shots of coherent light, and it can never be rekindled.  Wield and activate it to kindle it.",
+    "weight": "450 g",
+    "volume": "500 ml",
+    "longest_side": "25 cm",
+    "price": "2500 USD",
+    "price_postapoc": "100 USD",
+    "melee_damage": { "bash": 4 },
+    "material": [ "hflesh", "silver" ],
+    "symbol": "(",
+    "looks_like": "arcana_hand_of_glory",
+    "color": "light_gray",
+    "use_action": {
+      "type": "transform",
+      "target": "arcana_hand_of_glory",
+      "target_ammo": "arcana_glory_charge",
+      "target_charges": 5,
+      "msg": "You fix your mind on the trigger phrase.  Five pinpricks of cold light kindle at the fingertips.",
+      "menu_text": "Kindle",
+      "moves": 100,
+      "need_wielding": true
+    },
+    "flags": [ "BELT_CLIP", "NO_SALVAGE", "TRADER_KEEP_EQUIPPED" ]
+  },
+  {
+    "id": "arcana_cured_hand",
+    "type": "ITEM",
+    "subtypes": [ "GENERIC" ],
+    "category": "spare_parts",
+    "name": { "str": "cured hand" },
+    "description": "A human hand, severed at the wrist, packed in salt and saltpeter and dried until the flesh has gone hard and brown.  The base of most Hands of Glory.",
+    "weight": "350 g",
+    "volume": "400 ml",
+    "longest_side": "20 cm",
+    "price": "50 USD",
+    "price_postapoc": "5 USD",
+    "melee_damage": { "bash": 2 },
+    "material": [ "hflesh" ],
+    "symbol": ",",
+    "looks_like": "human_flesh",
+    "color": "brown",
+    "flags": [ "NO_SALVAGE", "TRADER_AVOID" ]
   }
 ]
