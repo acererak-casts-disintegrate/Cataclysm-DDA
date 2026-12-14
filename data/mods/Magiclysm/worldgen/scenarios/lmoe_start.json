@@ -6,16 +6,16 @@
     "object": {
       "fill_ter": "t_carpet_metal_purple",
       "rows": [
-        "##|||||########||||||###",
-        "##|,,<|||||||##|β🜍🜍β|###",
-        "##|Y,<|w,BBd|##|/ØØ/|###",
-        "||||+||},BB,||||/ØØ/|###",
-        "|A,,,E|,,,,,:__+//X/|###",
-        "|f,,,,|+|||||||||||+||||",
-        "|f,,,e|,,,,b|_____|,☿,Ƀ|",
-        "|f,,,,|,,h,,|_____|,,,Ƀ|",
-        "|Dh,,P|,hLh,|_____|M,,Ƀ|",
-        "|☿,,,,|,hLh,|_____|,,,Ƀ|",
+        "###############||||||###",
+        "##|||||||||||##|β🜍🜍β|###",
+        "##|,,<|w,BBd|##|/ØØ/|###",
+        "##|Y,<|},BB,||||/ØØ/|###",
+        "||||+||,,,,,:__+//X/|###",
+        "|A,,,E|+|||||||||||+||||",
+        "|f,,,,|,,,,b|_____|,☿,Ƀ|",
+        "|f,,,e|,,h,,|_____|,,,Ƀ|",
+        "|Dh,,,|,hLh,|_____|M,,Ƀ|",
+        "|☿,,,P|,hLh,|_____|,,,Ƀ|",
         "|,,,,,+,,h,,|_____|ɃɃ,Ƀ|",
         "|,|||||~,,,☿|_____|||+||",
         "|,+,,B|K,,,u:_____||y_y|",
@@ -101,7 +101,8 @@
       "place_nested": [
         { "chunks": [ "lmoe3_storage_mage_11x11" ], "x": 13, "y": 6 },
         { "chunks": [ "lmoe3_tankroom_mage_scen_11x11" ], "x": 1, "y": 18 },
-        { "chunks": [ "lmoe3_crafting_11x11" ], "x": 13, "y": 18 }
+        { "chunks": [ "lmoe3_crafting_11x11" ], "x": 13, "y": 18 },
+        { "chunks": [ "magiclysm_lmoe_exit_e" ], "x": 3, "y": 0, "z": 1 }
       ],
       "place_monster": [
         { "monster": "mon_irongolem", "x": [ 2, 11 ], "y": [ 4, 16 ], "chance": 20, "repeat": [ 1, 3 ] },
@@ -177,6 +178,56 @@
       "place_monster": [
         { "monster": "mon_krabgek", "x": 10, "y": 0, "chance": 100 },
         { "monster": "mon_krabgek", "x": [ 4, 10 ], "y": [ 0, 4 ], "chance": 40, "repeat": [ 1, 2 ] }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "//": "Backport of upstream lmoe_exit_e (not in 0.I core) for the last-mage shelter entrance.",
+    "nested_mapgen_id": "magiclysm_lmoe_exit_e",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "))))))",
+        ")####)",
+        ")#> +_",
+        ")#> #)",
+        ")####)",
+        "))))))"
+      ],
+      "palettes": [ "bunker_ext" ],
+      "place_nested": [ { "chunks": [ "magiclysm_lmoe_exit_roof_e" ], "x": 0, "y": 0, "z": 1 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "magiclysm_lmoe_exit_roof_e",
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "((((((",
+        "(    (",
+        "(    v",
+        "(    (",
+        "(    (",
+        "(((((("
+      ],
+      "palettes": [ "bunker_ext" ],
+      "place_nested": [
+        {
+          "//": "6% chance of solar, 20% chance it's v2",
+          "chunks": [
+            [ "residential_1x2_solar", 12 ],
+            [ "residential_2x2_solar", 4 ],
+            [ "residential_1x3_solar", 8 ],
+            [ "residential_1x2_solar_v2", 3 ],
+            [ "residential_2x2_solar_v2", 1 ],
+            [ "residential_1x3_solar_v2", 2 ],
+            [ "null", 470 ]
+          ],
+          "x": 2,
+          "y": 2
+        }
       ]
     }
   }
