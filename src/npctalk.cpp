@@ -29,6 +29,7 @@
 #include "bodypart.h"
 #include "calendar.h"
 #include "cata_lazy.h"
+#include "cata_lua.h"
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "character.h"
@@ -6309,6 +6310,16 @@ std::unique_ptr<talker> get_talker( dialogue const &d, std::optional<str_or_var>
     return {};
 }
 
+talk_effect_fun_t::func f_run_lua( const JsonObject &jo, std::string_view member,
+                                   std::string_view )
+{
+    cata_lua::lua_call_spec spec;
+    spec.load( jo, member );
+    return [spec = std::move( spec )]( dialogue & d ) {
+        cata_lua::run_handler( spec.handler, d, spec.evaluate_args( d ) );
+    };
+}
+
 talk_effect_fun_t::func f_run_eocs( const JsonObject &jo, std::string_view member,
                                     std::string_view src )
 {
@@ -8123,6 +8134,7 @@ parsers = {
     { "remove_active_mission", jarg::member, &talk_effect_fun::f_remove_active_mission },
     { "offer_mission", jarg::array | jarg::string, &talk_effect_fun::f_offer_mission },
     { "run_eocs", jarg::member | jarg::array, &talk_effect_fun::f_run_eocs },
+    { "run_lua", jarg::member, &talk_effect_fun::f_run_lua },
     { "run_eoc_selector", jarg::member, &talk_effect_fun::f_run_eoc_selector },
     { "weighted_list_eocs", jarg::array, &talk_effect_fun::f_weighted_list_eocs },
     { "if", jarg::member, &talk_effect_fun::f_if },

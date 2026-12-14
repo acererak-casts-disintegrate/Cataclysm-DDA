@@ -193,6 +193,12 @@ ifndef LINTJSON
   LINTJSON = 1
 endif
 
+# Enable embedded Lua scripting support (0 or 1)
+CATA_LUA ?= 1
+ifneq ($(filter $(CATA_LUA),0 1),$(CATA_LUA))
+  $(error CATA_LUA must be 0 or 1)
+endif
+
 
 # We don't want to have both 'check' and 'tests' as targets, because that will
 # result in make trying to build the tests twice in parallel, wasting time
@@ -995,6 +1001,9 @@ else
 endif
 THIRD_PARTY_SOURCES := $(wildcard $(SRC_DIR)/third-party/flatbuffers/*.cpp)
 THIRD_PARTY_C_SOURCES := $(wildcard $(SRC_DIR)/third-party/zstd/common/*.c $(SRC_DIR)/third-party/zstd/compress/*.c $(SRC_DIR)/third-party/zstd/decompress/*.c)
+ifeq ($(CATA_LUA), 1)
+  THIRD_PARTY_C_SOURCES += $(wildcard $(SRC_DIR)/third-party/lua/*.c)
+endif
 HEADERS := $(wildcard $(SRC_DIR)/*.h)
 OBJECT_CREATOR_SOURCES := $(wildcard $object_creator/*.cpp)
 OBJECT_CREATOR_HEADERS := $(wildcard $object_creator/*.h)
@@ -1127,6 +1136,7 @@ $(PCH_P): $(PCH_H)
 	-$(CXX) $(CPPFLAGS) $(DEFINES) $(CXXFLAGS) -MMD -MP -Wno-error -c $(PCH_H) -o $(PCH_P)
 
 $(BUILD_PREFIX)$(TARGET_NAME).a: $(OBJS)
+	rm -f $(BUILD_PREFIX)$(TARGET_NAME).a
 	$(AR) rcs $(AR_FLAGS) $(BUILD_PREFIX)$(TARGET_NAME).a $(filter-out $(ODIR)/main.o $(ODIR)/messages.o,$(OBJS))
 
 .PHONY: version prefix
@@ -1168,8 +1178,20 @@ includes: $(OBJS:.o=.inc)
 $(ODIR)/third-party/%.o: $(SRC_DIR)/third-party/%.cpp
 	$(CXX) $(CPPFLAGS) $(DEFINES) $(CXXFLAGS) -w -MMD -MP -c $< -o $@
 
+ifneq ($(TARGETSYSTEM), WINDOWS)
+  LUA_CFLAGS := -DLUA_USE_POSIX
+endif
+
+$(ODIR)/third-party/lua/%.o: $(SRC_DIR)/third-party/lua/%.c
+	$(CXX) -x c $(CPPFLAGS) $(DEFINES) $(CFLAGS) $(LUA_CFLAGS) -w -MMD -MP -c $< -o $@
+
 $(ODIR)/third-party/%.o: $(SRC_DIR)/third-party/%.c
 	$(CXX) -x c $(CPPFLAGS) $(DEFINES) $(CFLAGS) -w -MMD -MP -c $< -o $@
+
+_CATA_LUA_MODE_SYNC := $(shell mkdir -p $(ODIR) && if [ ! -f "$(ODIR)/.cata_lua_mode" ] || [ "$$(cat "$(ODIR)/.cata_lua_mode")" != "$(CATA_LUA)" ]; then printf '%s\n' "$(CATA_LUA)" > "$(ODIR)/.cata_lua_mode"; fi)
+
+$(ODIR)/cata_lua.o: $(SRC_DIR)/cata_lua.cpp $(PCH_P) $(ODIR)/.cata_lua_mode
+	$(CXX) $(CPPFLAGS) $(DEFINES) -DCATA_LUA=$(CATA_LUA) $(CXXFLAGS) -MMD -MP $(PCHFLAGS) -c $< -o $@
 
 $(ODIR)/%.o: $(SRC_DIR)/%.cpp $(PCH_P)
 	$(CXX) $(CPPFLAGS) $(DEFINES) $(CXXFLAGS) -MMD -MP $(PCHFLAGS) -c $< -o $@

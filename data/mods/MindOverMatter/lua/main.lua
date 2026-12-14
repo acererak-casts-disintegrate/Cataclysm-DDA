@@ -1,0 +1,3 @@
+-- Mind Over Matter Lua entry point (Stage 1 hybrid EoC <-> Lua pilot).
+require("nether_attunement")
+require("feedback_shunt")

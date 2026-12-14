@@ -11,6 +11,7 @@
 
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_lua.h"
 #include "cata_scope_helpers.h"
 #include "cata_utility.h"
 #include "cata_variant.h"
@@ -351,6 +352,18 @@ void effect_on_conditions::process_reactivate()
 
 bool effect_on_condition::activate( dialogue &d, bool require_callstack_check ) const
 {
+    global_variables::impl_t unused_out;
+    return activate_with_context_out( d, unused_out, require_callstack_check );
+}
+
+bool effect_on_condition::activate_with_context_out( dialogue &d,
+        global_variables::impl_t &out_context,
+        bool require_callstack_check ) const
+{
+    cata_lua::depth_guard dg( id.c_str() );
+    if( !dg.ok() ) {
+        return false;
+    }
     bool retval = false;
     if( require_callstack_check ) {
         d.amend_callstack( "EOC: " + id.str() );
@@ -369,6 +382,7 @@ bool effect_on_condition::activate( dialogue &d, bool require_callstack_check ) 
     } else if( has_false_effect ) {
         false_effect.apply( d_eoc );
     }
+    out_context = d_eoc.get_context();
     // This works because if global is true then this is recurring and thus should only ever be passed containing the player
     // Thus we just need to run the npcs.
     if( global && run_for_npcs ) {
@@ -394,6 +408,10 @@ bool effect_on_condition::check_deactivate( const_dialogue const &d ) const
 
 bool effect_on_condition::test_condition( const_dialogue const &d ) const
 {
+    cata_lua::depth_guard dg( id.c_str() );
+    if( !dg.ok() ) {
+        return false;
+    }
     return !has_condition || condition( d );
 }
 

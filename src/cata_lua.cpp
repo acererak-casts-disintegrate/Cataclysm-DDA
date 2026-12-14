@@ -1,0 +1,2039 @@
+#include "cata_lua.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <exception>
+#include <filesystem>
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <utility>
+#include <variant>
+#include <vector>
+
+#include "calendar.h"
+#include "cata_path.h"
+#include "cata_scope_helpers.h"
+#include "cata_utility.h"
+#include "character.h"
+#include "condition.h"
+#include "debug.h"
+#include "dialogue.h"
+#include "dialogue_helpers.h"
+#include "effect.h"
+#include "effect_on_condition.h"
+#include "filesystem.h"
+#include "flexbuffer_json.h"
+#include "global_vars.h"
+#include "mod_manager.h"
+#include "rng.h"
+#include "talker.h"
+#include "units.h"
+
+#if defined(CATA_LUA) && CATA_LUA
+#include "lua/lua.hpp"
+#endif
+
+namespace cata_lua
+{
+
+namespace
+{
+
+thread_local int tl_eoc_lua_depth = 0;
+thread_local int tl_eoc_lua_max_depth = depth_guard::default_max_depth;
+
+lua_call_spec::arg_eval_fn parse_lua_arg_value( const JsonValue &jv, int depth = 0 )
+{
+    if( depth > 16 ) {
+        jv.throw_error( "Lua argument nesting limit exceeded" );
+    }
+    if( jv.test_bool() ) {
+        const double v = jv.get_bool() ? 1.0 : 0.0;
+        return [v]( const_dialogue const & ) {
+            return diag_value{ v };
+        };
+    }
+    if( jv.test_number() ) {
+        const double v = jv.get_float();
+        return [v]( const_dialogue const & ) {
+            return diag_value{ v };
+        };
+    }
+    if( jv.test_string() ) {
+        std::string s = jv.get_string();
+        return [s = std::move( s )]( const_dialogue const & ) {
+            return diag_value{ s };
+        };
+    }
+    if( jv.test_array() ) {
+        std::vector<lua_call_spec::arg_eval_fn> elems;
+        for( const JsonValue elem : jv.get_array() ) {
+            elems.emplace_back( parse_lua_arg_value( elem, depth + 1 ) );
+        }
+        return [elems = std::move( elems )]( const_dialogue const & d ) {
+            diag_array arr;
+            arr.reserve( elems.size() );
+            for( const lua_call_spec::arg_eval_fn &fn : elems ) {
+                arr.emplace_back( fn( d ) );
+            }
+            return diag_value{ std::move( arr ) };
+        };
+    }
+    if( jv.test_object() ) {
+        JsonObject obj = jv.get_object();
+        if( obj.has_array( "math" ) ) {
+            dbl_or_var expr = get_dbl_or_var( jv );
+            return [expr = std::move( expr )]( const_dialogue const & d ) {
+                return diag_value{ expr.evaluate( d ) };
+            };
+        }
+        var_info info = read_var_info( obj );
+        return [info = std::move( info )]( const_dialogue const & d ) {
+            const diag_value *val = maybe_read_var_value( info, d );
+            return val != nullptr ? *val : diag_value{};
+        };
+    }
+    jv.throw_error( "Unsupported JSON value type in Lua args" );
+}
+
+void parse_lua_arg_object( const JsonObject &args_obj,
+                           std::vector<std::pair<std::string, lua_call_spec::arg_eval_fn>> &out )
+{
+    for( const JsonMember jm : args_obj ) {
+        out.emplace_back( jm.name(), parse_lua_arg_value( jm ) );
+    }
+}
+
+} // namespace
+
+void lua_call_spec::load( const JsonObject &jo, std::string_view member )
+{
+    args.clear();
+    const std::string key( member );
+    if( jo.has_string( key ) ) {
+        handler = jo.get_string( key );
+        if( jo.has_object( "args" ) ) {
+            parse_lua_arg_object( jo.get_object( "args" ), args );
+        }
+    } else if( jo.has_object( key ) ) {
+        JsonObject sub = jo.get_object( key );
+        handler = sub.get_string( "handler" );
+        if( sub.has_object( "args" ) ) {
+            parse_lua_arg_object( sub.get_object( "args" ), args );
+        }
+    } else {
+        jo.throw_error_at( key, "Expected handler name string or object with 'handler'" );
+    }
+    if( handler.empty() ) {
+        jo.throw_error_at( key, "Lua handler name cannot be empty" );
+    }
+}
+
+arg_map lua_call_spec::evaluate_args( const_dialogue const &d ) const
+{
+    arg_map out;
+    out.reserve( args.size() );
+    for( const auto &kv : args ) {
+        out.emplace( kv.first, kv.second( d ) );
+    }
+    return out;
+}
+
+depth_guard::depth_guard( const char *context_label )
+{
+    if( tl_eoc_lua_depth >= tl_eoc_lua_max_depth ) {
+        debugmsg( "EoC/Lua maximum recursion depth (%d) exceeded in %s; aborting.",
+                  tl_eoc_lua_max_depth, context_label ? context_label : "unknown" );
+        entered_ = false;
+        return;
+    }
+    ++tl_eoc_lua_depth;
+    entered_ = true;
+}
+
+depth_guard::~depth_guard()
+{
+    if( entered_ ) {
+        --tl_eoc_lua_depth;
+    }
+}
+
+int depth_guard::current_depth()
+{
+    return tl_eoc_lua_depth;
+}
+
+int depth_guard::max_depth()
+{
+    return tl_eoc_lua_max_depth;
+}
+
+void depth_guard::set_max_depth( int limit )
+{
+    tl_eoc_lua_max_depth = std::max( 1, limit );
+}
+
+#if defined(CATA_LUA) && CATA_LUA
+
+namespace
+{
+
+constexpr std::size_t default_memory_limit = 32U * 1024U * 1024U;
+constexpr int default_instruction_limit = 500000;
+constexpr int max_table_depth = 16;
+
+const char *const reg_key_runtime = "cata_lua.runtime";
+const char *const reg_key_handlers = "cata_lua.handlers";
+const char *const reg_key_queries = "cata_lua.queries";
+const char *const reg_key_services = "cata_lua.services";
+const char *const reg_key_mod_envs = "cata_lua.mod_envs";
+const char *const reg_key_mod_loaded = "cata_lua.mod_loaded";
+const char *const reg_key_shared_globals = "cata_lua.shared_globals";
+
+const char *const mt_context = "cata.context";
+const char *const mt_talker = "cata.talker";
+
+struct lua_memory_tracker {
+    std::size_t used = 0;
+    std::size_t limit = default_memory_limit;
+};
+
+struct lua_ctx_ud {
+    std::uint64_t scope_id = 0;
+    dialogue *mut_d = nullptr;
+    const_dialogue const *const_d = nullptr;
+    bool is_query = true;
+};
+
+struct lua_talker_ud {
+    std::uint64_t scope_id = 0;
+    talker *mut_t = nullptr;
+    const_talker const *const_t = nullptr;
+    bool is_query = true;
+};
+
+struct lua_runtime {
+    lua_State *L = nullptr;
+    lua_memory_tracker mem;
+    int inst_limit = default_instruction_limit;
+    int inst_remaining = 0;
+    int hook_step = 1000;
+    int call_nesting = 0;
+    std::uint64_t next_scope_id = 1;
+    std::vector<std::uint64_t> active_scopes;
+    std::unordered_map<std::string, std::filesystem::path> mod_lua_roots;
+
+    ~lua_runtime() {
+        close();
+    }
+
+    void close() {
+        if( L != nullptr ) {
+            lua_close( L );
+            L = nullptr;
+        }
+        mem.used = 0;
+        inst_remaining = 0;
+        call_nesting = 0;
+        active_scopes.clear();
+        mod_lua_roots.clear();
+    }
+
+    bool is_scope_active( std::uint64_t id ) const {
+        return std::find( active_scopes.begin(), active_scopes.end(), id ) != active_scopes.end();
+    }
+};
+
+lua_runtime &get_runtime()
+{
+    static lua_runtime rt;
+    return rt;
+}
+
+void *tracked_lua_alloc( void *ud, void *ptr, std::size_t osize, std::size_t nsize )
+{
+    lua_memory_tracker *tracker = static_cast<lua_memory_tracker *>( ud );
+    const std::size_t old_size = ptr != nullptr ? osize : 0U;
+
+    if( nsize == 0U ) {
+        if( ptr != nullptr ) {
+            tracker->used = tracker->used >= old_size ? ( tracker->used - old_size ) : 0U;
+            std::free( ptr );
+        }
+        return nullptr;
+    }
+
+    if( nsize > old_size ) {
+        const std::size_t delta = nsize - old_size;
+        if( tracker->used > tracker->limit || delta > ( tracker->limit - tracker->used ) ) {
+            return nullptr;
+        }
+    }
+
+    void *new_ptr = std::realloc( ptr, nsize );
+    if( new_ptr == nullptr ) {
+        return nullptr;
+    }
+
+    if( nsize >= old_size ) {
+        tracker->used += ( nsize - old_size );
+    } else {
+        const std::size_t shrink = old_size - nsize;
+        tracker->used = tracker->used >= shrink ? ( tracker->used - shrink ) : 0U;
+    }
+    return new_ptr;
+}
+
+int lua_panic_handler( lua_State *L )
+{
+    const char *msg = lua_tostring( L, -1 );
+    cata_fatal( "Unprotected Lua error: %s", msg ? msg : "(no message)" );
+    return 0;
+}
+
+void lua_instruction_hook( lua_State *L, lua_Debug * /*ar*/ )
+{
+    lua_runtime *rt = nullptr;
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_runtime );
+    rt = static_cast<lua_runtime *>( lua_touserdata( L, -1 ) );
+    lua_pop( L, 1 );
+    if( rt == nullptr ) {
+        return;
+    }
+    rt->inst_remaining -= rt->hook_step;
+    if( rt->inst_remaining <= 0 ) {
+        luaL_error( L, "Lua instruction limit (%d) exceeded", rt->inst_limit );
+    }
+}
+
+struct lua_call_scope_guard {
+    lua_runtime &rt;
+    std::uint64_t scope_id = 0;
+    bool installed_hook = false;
+
+    explicit lua_call_scope_guard( lua_runtime &runtime_in ) : rt( runtime_in ) {
+        scope_id = rt.next_scope_id++;
+        rt.active_scopes.push_back( scope_id );
+        if( rt.call_nesting == 0 ) {
+            rt.inst_remaining = rt.inst_limit;
+            rt.hook_step = std::max( 1, std::min( 1000, rt.inst_limit ) );
+            lua_sethook( rt.L, lua_instruction_hook, LUA_MASKCOUNT, rt.hook_step );
+            installed_hook = true;
+        }
+        ++rt.call_nesting;
+    }
+
+    ~lua_call_scope_guard() {
+        --rt.call_nesting;
+        if( installed_hook && rt.L != nullptr ) {
+            lua_sethook( rt.L, nullptr, 0, 0 );
+        }
+        auto it = std::find( rt.active_scopes.begin(), rt.active_scopes.end(), scope_id );
+        if( it != rt.active_scopes.end() ) {
+            rt.active_scopes.erase( it );
+        }
+    }
+
+    lua_call_scope_guard( const lua_call_scope_guard & ) = delete;
+    lua_call_scope_guard &operator=( const lua_call_scope_guard & ) = delete;
+};
+
+// Trampoline guaranteeing all C++ stack objects are destroyed before lua_pushlstring/lua_error longjmps.
+template<typename Fn>
+int lua_cpp_trampoline( lua_State *L, Fn &&fn ) noexcept
+{
+    int nresults = 0;
+    bool has_error = false;
+    char err_buf[512];
+    std::size_t err_len = 0;
+    {
+        std::string err_msg;
+        try {
+            nresults = fn( L );
+        } catch( const std::exception &ex ) {
+            err_msg = ex.what();
+            has_error = true;
+        } catch( ... ) {
+            err_msg = "unknown C++ exception in Lua callback";
+            has_error = true;
+        }
+        if( has_error ) {
+            err_len = std::min( err_msg.size(), sizeof( err_buf ) - 1U );
+            std::memcpy( err_buf, err_msg.data(), err_len );
+            err_buf[err_len] = '\0';
+        }
+    }
+    if( has_error ) {
+        lua_pushlstring( L, err_buf, err_len );
+        return lua_error( L );
+    }
+    return nresults;
+}
+
+lua_runtime &runtime_from_state( lua_State *L )
+{
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_runtime );
+    lua_runtime *rt = static_cast<lua_runtime *>( lua_touserdata( L, -1 ) );
+    lua_pop( L, 1 );
+    if( rt == nullptr ) {
+        throw std::runtime_error( "Lua runtime pointer missing from registry" );
+    }
+    return *rt;
+}
+
+std::string check_string_arg( lua_State *L, int idx, const char *arg_name )
+{
+    if( lua_type( L, idx ) != LUA_TSTRING ) {
+        throw std::runtime_error( std::string( "expected string for " ) + arg_name );
+    }
+    std::size_t len = 0;
+    const char *s = lua_tolstring( L, idx, &len );
+    return std::string( s, len );
+}
+
+std::string optional_string_arg( lua_State *L, int idx, const char *arg_name )
+{
+    const int t = lua_type( L, idx );
+    if( t == LUA_TNONE || t == LUA_TNIL ) {
+        return {};
+    }
+    return check_string_arg( L, idx, arg_name );
+}
+
+double check_number_arg( lua_State *L, int idx, const char *arg_name )
+{
+    if( lua_type( L, idx ) != LUA_TNUMBER ) {
+        throw std::runtime_error( std::string( "expected number for " ) + arg_name );
+    }
+    return static_cast<double>( lua_tonumber( L, idx ) );
+}
+
+int check_int_arg( lua_State *L, int idx, const char *arg_name )
+{
+    if( !lua_isinteger( L, idx ) && lua_type( L, idx ) != LUA_TNUMBER ) {
+        throw std::runtime_error( std::string( "expected integer for " ) + arg_name );
+    }
+    return static_cast<int>( lua_tointeger( L, idx ) );
+}
+
+void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int depth )
+{
+    if( depth > max_table_depth ) {
+        throw std::runtime_error( "diag_value nesting limit exceeded" );
+    }
+    std::visit( overloaded{
+        [L]( std::monostate const & )
+        {
+            lua_pushnil( L );
+        },
+        [L]( double v )
+        {
+            lua_pushnumber( L, static_cast<lua_Number>( v ) );
+        },
+        [L]( std::string const & s )
+        {
+            lua_pushlstring( L, s.data(), s.size() );
+        },
+        [L, depth]( diag_array const & arr )
+        {
+            lua_createtable( L, static_cast<int>( arr.size() ), 0 );
+            int i = 1;
+            for( const diag_value &elem : arr ) {
+                push_diag_value_impl( L, elem.data, depth + 1 );
+                lua_rawseti( L, -2, i++ );
+            }
+        },
+        [L]( tripoint_abs_ms const & pt )
+        {
+            lua_createtable( L, 0, 3 );
+            lua_pushinteger( L, pt.x() );
+            lua_setfield( L, -2, "x" );
+            lua_pushinteger( L, pt.y() );
+            lua_setfield( L, -2, "y" );
+            lua_pushinteger( L, pt.z() );
+            lua_setfield( L, -2, "z" );
+        },
+        [L, depth]( diag_value::legacy_value const & lv )
+        {
+            if( lv.converted ) {
+                push_diag_value_impl( L, *lv.converted, depth + 1 );
+            } else {
+                lua_pushlstring( L, lv.val.data(), lv.val.size() );
+            }
+        }
+    }, data );
+}
+
+void push_diag_value( lua_State *L, const diag_value &val )
+{
+    push_diag_value_impl( L, val.data, 0 );
+}
+
+diag_value lua_to_diag_value( lua_State *L, int idx, int depth = 0 )
+{
+    if( depth > max_table_depth ) {
+        throw std::runtime_error( "Lua table nesting limit exceeded" );
+    }
+    const int abs_idx = lua_absindex( L, idx );
+    const int t = lua_type( L, abs_idx );
+    switch( t ) {
+        case LUA_TNONE:
+        case LUA_TNIL:
+            return diag_value{};
+        case LUA_TBOOLEAN:
+            return diag_value{ lua_toboolean( L, abs_idx ) ? 1.0 : 0.0 };
+        case LUA_TNUMBER:
+            return diag_value{ static_cast<double>( lua_tonumber( L, abs_idx ) ) };
+        case LUA_TSTRING: {
+            std::size_t len = 0;
+            const char *s = lua_tolstring( L, abs_idx, &len );
+            return diag_value{ std::string( s, len ) };
+        }
+        case LUA_TTABLE: {
+            const lua_Integer n = static_cast<lua_Integer>( lua_rawlen( L, abs_idx ) );
+            // Verify table has only 1..n integer keys (or is empty).
+            lua_Integer count = 0;
+            lua_pushnil( L );
+            while( lua_next( L, abs_idx ) != 0 ) {
+                lua_pop( L, 1 );
+                if( !lua_isinteger( L, -1 ) ) {
+                    lua_pop( L, 1 );
+                    throw std::runtime_error( "diag_value tables must be 1-indexed arrays" );
+                }
+                const lua_Integer k = lua_tointeger( L, -1 );
+                if( k < 1 || k > n ) {
+                    lua_pop( L, 1 );
+                    throw std::runtime_error( "diag_value array keys must be contiguous 1..N" );
+                }
+                ++count;
+            }
+            if( count != n ) {
+                throw std::runtime_error( "diag_value array cannot contain holes" );
+            }
+            diag_array arr;
+            arr.reserve( static_cast<std::size_t>( n ) );
+            for( lua_Integer i = 1; i <= n; ++i ) {
+                lua_rawgeti( L, abs_idx, i );
+                diag_value elem = lua_to_diag_value( L, -1, depth + 1 );
+                lua_pop( L, 1 );
+                arr.emplace_back( std::move( elem ) );
+            }
+            return diag_value{ std::move( arr ) };
+        }
+        default:
+            throw std::runtime_error( std::string( "unsupported Lua type for diag_value: " ) +
+                                      lua_typename( L, t ) );
+    }
+}
+
+void push_arg_map( lua_State *L, const arg_map &args )
+{
+    lua_createtable( L, 0, static_cast<int>( args.size() ) );
+    for( const auto &kv : args ) {
+        lua_pushlstring( L, kv.first.data(), kv.first.size() );
+        push_diag_value( L, kv.second );
+        lua_rawset( L, -3 );
+    }
+}
+
+void push_context_table( lua_State *L, const global_variables::impl_t &ctx )
+{
+    lua_createtable( L, 0, static_cast<int>( ctx.size() ) );
+    for( const auto &kv : ctx ) {
+        lua_pushlstring( L, kv.first.data(), kv.first.size() );
+        push_diag_value( L, kv.second );
+        lua_rawset( L, -3 );
+    }
+}
+
+global_variables::impl_t read_vars_table( lua_State *L, int idx )
+{
+    global_variables::impl_t out;
+    const int t = lua_type( L, idx );
+    if( t == LUA_TNONE || t == LUA_TNIL ) {
+        return out;
+    }
+    if( t != LUA_TTABLE ) {
+        throw std::runtime_error( "expected table for vars argument" );
+    }
+    const int abs_idx = lua_absindex( L, idx );
+    lua_pushnil( L );
+    while( lua_next( L, abs_idx ) != 0 ) {
+        if( lua_type( L, -2 ) != LUA_TSTRING ) {
+            lua_pop( L, 2 );
+            throw std::runtime_error( "vars table keys must be strings" );
+        }
+        std::size_t klen = 0;
+        const char *kstr = lua_tolstring( L, -2, &klen );
+        std::string key( kstr, klen );
+        diag_value val = lua_to_diag_value( L, -1 );
+        lua_pop( L, 1 );
+        if( !val.is_empty() ) {
+            out[std::move( key )] = std::move( val );
+        }
+    }
+    return out;
+}
+
+lua_ctx_ud *check_ctx( lua_State *L, int idx = 1 )
+{
+    lua_ctx_ud *ud = static_cast<lua_ctx_ud *>( luaL_testudata( L, idx, mt_context ) );
+    if( ud == nullptr ) {
+        throw std::runtime_error( "expected cata.context handle" );
+    }
+    lua_runtime &rt = runtime_from_state( L );
+    if( !rt.is_scope_active( ud->scope_id ) || ud->const_d == nullptr ) {
+        throw std::runtime_error( "attempted to use expired cata.context handle outside callback" );
+    }
+    return ud;
+}
+
+lua_ctx_ud *check_action_ctx( lua_State *L, int idx = 1 )
+{
+    lua_ctx_ud *ud = check_ctx( L, idx );
+    if( ud->is_query || ud->mut_d == nullptr ) {
+        throw std::runtime_error( "mutating or RNG operation is not allowed in a query context" );
+    }
+    return ud;
+}
+
+lua_talker_ud *check_talker( lua_State *L, int idx = 1 )
+{
+    lua_talker_ud *ud = static_cast<lua_talker_ud *>( luaL_testudata( L, idx, mt_talker ) );
+    if( ud == nullptr ) {
+        throw std::runtime_error( "expected cata.talker handle" );
+    }
+    lua_runtime &rt = runtime_from_state( L );
+    if( !rt.is_scope_active( ud->scope_id ) || ud->const_t == nullptr ) {
+        throw std::runtime_error( "attempted to use expired cata.talker handle outside callback" );
+    }
+    return ud;
+}
+
+lua_talker_ud *check_action_talker( lua_State *L, int idx = 1 )
+{
+    lua_talker_ud *ud = check_talker( L, idx );
+    if( ud->is_query || ud->mut_t == nullptr ) {
+        throw std::runtime_error( "mutating talker operation is not allowed in a query context" );
+    }
+    return ud;
+}
+
+void push_context_ud( lua_State *L, std::uint64_t scope_id, dialogue *mut_d,
+                      const_dialogue const *const_d, bool is_query )
+{
+    lua_ctx_ud *ud = static_cast<lua_ctx_ud *>( lua_newuserdatauv( L, sizeof( lua_ctx_ud ), 0 ) );
+    ud->scope_id = scope_id;
+    ud->mut_d = mut_d;
+    ud->const_d = const_d;
+    ud->is_query = is_query;
+    luaL_setmetatable( L, mt_context );
+}
+
+void push_talker_ud( lua_State *L, std::uint64_t scope_id, talker *mut_t,
+                     const_talker const *const_t, bool is_query )
+{
+    lua_talker_ud *ud =
+        static_cast<lua_talker_ud *>( lua_newuserdatauv( L, sizeof( lua_talker_ud ), 0 ) );
+    ud->scope_id = scope_id;
+    ud->mut_t = mut_t;
+    ud->const_t = const_t;
+    ud->is_query = is_query;
+    luaL_setmetatable( L, mt_talker );
+}
+
+// ---------- cata.talker methods ----------
+
+int talker_get_var( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        const diag_value *val = ud->const_t->maybe_get_value( key );
+        if( val == nullptr ) {
+            lua_pushnil( s );
+        } else {
+            push_diag_value( s, *val );
+        }
+        return 1;
+    } );
+}
+
+int talker_set_var( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_action_talker( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        if( lua_isnoneornil( s, 3 ) ) {
+            ud->mut_t->remove_value( key );
+        } else {
+            ud->mut_t->set_value( key, lua_to_diag_value( s, 3 ) );
+        }
+        return 0;
+    } );
+}
+
+int talker_has_trait( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "trait_id" );
+        const trait_id tid( id_str );
+        lua_pushboolean( s, tid.is_valid() && ud->const_t->has_trait( tid ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_has_flag( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "flag_id" );
+        lua_pushboolean( s, ud->const_t->has_flag( json_character_flag( id_str ) ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_has_effect( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "effect_id" );
+        const std::string bp_str = optional_string_arg( s, 3, "bodypart" );
+        const efftype_id eid( id_str );
+        const bodypart_id bp = bp_str.empty() ? bodypart_str_id::NULL_ID().id() : bodypart_id( bp_str );
+        lua_pushboolean( s, eid.is_valid() && ud->const_t->has_effect( eid, bp ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_effect_intensity( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "effect_id" );
+        const std::string bp_str = optional_string_arg( s, 3, "bodypart" );
+        const efftype_id eid( id_str );
+        const bodypart_id bp = bp_str.empty() ? bodypart_str_id::NULL_ID().id() : bodypart_id( bp_str );
+        if( !eid.is_valid() ) {
+            lua_pushinteger( s, -1 );
+            return 1;
+        }
+        const effect eff = ud->const_t->get_effect( eid, bp );
+        lua_pushinteger( s, eff.is_null() ? -1 : eff.get_intensity() );
+        return 1;
+    } );
+}
+
+int talker_vitamin( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "vitamin_id" );
+        const vitamin_id vid( id_str );
+        if( !vid.is_valid() ) {
+            throw std::runtime_error( "unknown vitamin id: " + id_str );
+        }
+        const Character *chr = ud->const_t->get_const_character();
+        lua_pushinteger( s, chr != nullptr ? chr->vitamin_get( vid ) : 0 );
+        return 1;
+    } );
+}
+
+int talker_has_bionic( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "bionic_id" );
+        const bionic_id bid( id_str );
+        lua_pushboolean( s, bid.is_valid() && ud->const_t->has_bionic( bid ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_skill( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "skill_id" );
+        const skill_id sid( id_str );
+        if( !sid.is_valid() ) {
+            throw std::runtime_error( "unknown skill id: " + id_str );
+        }
+        lua_pushinteger( s, ud->const_t->get_skill_level( sid ) );
+        return 1;
+    } );
+}
+
+int talker_spell_level( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "spell_id" );
+        const spell_id sid( id_str );
+        if( !sid.is_valid() ) {
+            throw std::runtime_error( "unknown spell id: " + id_str );
+        }
+        lua_pushinteger( s, ud->const_t->get_spell_level( sid ) );
+        return 1;
+    } );
+}
+
+int talker_power_j( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        lua_pushnumber( s, static_cast<lua_Number>( units::to_joule( ud->const_t->power_cur() ) ) );
+        return 1;
+    } );
+}
+
+// ---------- cata.context methods ----------
+
+int ctx_is_query( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        lua_pushboolean( s, ud->is_query ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_has_alpha( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        lua_pushboolean( s, ud->const_d->has_actor( false ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_has_beta( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        lua_pushboolean( s, ud->const_d->has_actor( true ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_get_actor_impl( lua_State *L, bool is_beta )
+{
+    return lua_cpp_trampoline( L, [is_beta]( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        if( !ud->const_d->has_actor( is_beta ) ) {
+            lua_pushnil( s );
+            return 1;
+        }
+        talker *mut_t = ( !ud->is_query && ud->mut_d != nullptr ) ? ud->mut_d->actor( is_beta ) : nullptr;
+        const_talker const *const_t = ud->const_d->const_actor( is_beta );
+        push_talker_ud( s, ud->scope_id, mut_t, const_t, ud->is_query );
+        return 1;
+    } );
+}
+
+int ctx_u( lua_State *L )
+{
+    return ctx_get_actor_impl( L, false );
+}
+
+int ctx_npc( lua_State *L )
+{
+    return ctx_get_actor_impl( L, true );
+}
+
+int ctx_get_context( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        const diag_value *val = ud->const_d->maybe_get_value( key );
+        if( val == nullptr ) {
+            lua_pushnil( s );
+        } else {
+            push_diag_value( s, *val );
+        }
+        return 1;
+    } );
+}
+
+int ctx_set_context( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_action_ctx( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        if( lua_isnoneornil( s, 3 ) ) {
+            ud->mut_d->remove_value( key );
+        } else {
+            ud->mut_d->set_value( key, lua_to_diag_value( s, 3 ) );
+        }
+        return 0;
+    } );
+}
+
+int ctx_get_global( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        const diag_value *val = get_globals().maybe_get_global_value( key );
+        if( val == nullptr ) {
+            lua_pushnil( s );
+        } else {
+            push_diag_value( s, *val );
+        }
+        return 1;
+    } );
+}
+
+int ctx_set_global( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_action_ctx( s, 1 );
+        const std::string key = check_string_arg( s, 2, "key" );
+        if( lua_isnoneornil( s, 3 ) ) {
+            get_globals().remove_global_value( key );
+        } else {
+            get_globals().set_global_value( key, lua_to_diag_value( s, 3 ) );
+        }
+        return 0;
+    } );
+}
+
+int ctx_test_eoc( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "eoc_id" );
+        const effect_on_condition_id eoc_id( id_str );
+        if( !eoc_id.is_valid() ) {
+            throw std::runtime_error( "invalid effect_on_condition id: " + id_str );
+        }
+        const global_variables::impl_t overrides = read_vars_table( s, 3 );
+        bool passed = false;
+        if( overrides.empty() ) {
+            passed = eoc_id->test_condition( *ud->const_d );
+        } else {
+            const_dialogue d_copy( *ud->const_d );
+            for( const auto &kv : overrides ) {
+                d_copy.set_value( kv.first, kv.second );
+            }
+            passed = eoc_id->test_condition( d_copy );
+        }
+        lua_pushboolean( s, passed ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_run_eoc( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_action_ctx( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "eoc_id" );
+        const effect_on_condition_id eoc_id( id_str );
+        if( !eoc_id.is_valid() ) {
+            throw std::runtime_error( "invalid effect_on_condition id: " + id_str );
+        }
+        const global_variables::impl_t overrides = read_vars_table( s, 3 );
+        dialogue d_call( *ud->mut_d );
+        for( const auto &kv : overrides ) {
+            d_call.set_value( kv.first, kv.second );
+        }
+        global_variables::impl_t out_ctx;
+        const bool activated = eoc_id->activate_with_context_out( d_call, out_ctx );
+        lua_pushboolean( s, activated ? 1 : 0 );
+        push_context_table( s, out_ctx );
+        return 2;
+    } );
+}
+
+int ctx_queue_eoc( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_action_ctx( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "eoc_id" );
+        const double seconds = check_number_arg( s, 3, "seconds" );
+        const effect_on_condition_id eoc_id( id_str );
+        if( !eoc_id.is_valid() ) {
+            throw std::runtime_error( "invalid effect_on_condition id: " + id_str );
+        }
+        if( !ud->mut_d->has_actor( false ) ) {
+            throw std::runtime_error( "queue_eoc requires an alpha character talker" );
+        }
+        Character *chr = ud->mut_d->actor( false )->get_character();
+        if( chr == nullptr ) {
+            throw std::runtime_error( "queue_eoc requires alpha talker to be a Character" );
+        }
+        global_variables::impl_t queued_ctx = ud->mut_d->get_context();
+        const global_variables::impl_t overrides = read_vars_table( s, 4 );
+        for( const auto &kv : overrides ) {
+            queued_ctx[kv.first] = kv.second;
+        }
+        const time_duration dur =
+            time_duration::from_seconds( static_cast<int>( std::max( 0.0, seconds ) ) );
+        effect_on_conditions::queue_effect_on_condition( dur, eoc_id, *chr, queued_ctx );
+        return 0;
+    } );
+}
+
+int ctx_rng_int( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_action_ctx( s, 1 );
+        const int lo = check_int_arg( s, 2, "lo" );
+        const int hi = check_int_arg( s, 3, "hi" );
+        lua_pushinteger( s, rng( lo, hi ) );
+        return 1;
+    } );
+}
+
+int ctx_rng_float( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_action_ctx( s, 1 );
+        const double lo = check_number_arg( s, 2, "lo" );
+        const double hi = check_number_arg( s, 3, "hi" );
+        lua_pushnumber( s, static_cast<lua_Number>( rng_float( lo, hi ) ) );
+        return 1;
+    } );
+}
+
+int ctx_x_in_y( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_action_ctx( s, 1 );
+        const double x = check_number_arg( s, 2, "x" );
+        const double y = check_number_arg( s, 3, "y" );
+        lua_pushboolean( s, x_in_y( x, y ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_one_in( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_action_ctx( s, 1 );
+        const int n = check_int_arg( s, 2, "n" );
+        lua_pushboolean( s, one_in( n ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+// ---------- Global cata.* registration & utility functions ----------
+
+int cata_register_handler( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string name = check_string_arg( s, 1, "name" );
+        if( name.empty() ) {
+            throw std::runtime_error( "handler name cannot be empty" );
+        }
+        if( lua_type( s, 2 ) != LUA_TFUNCTION ) {
+            throw std::runtime_error( "expected function for handler '" + name + "'" );
+        }
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_handlers );
+        lua_pushlstring( s, name.data(), name.size() );
+        lua_pushvalue( s, 2 );
+        lua_rawset( s, -3 );
+        lua_pop( s, 1 );
+        return 0;
+    } );
+}
+
+int cata_register_query( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string name = check_string_arg( s, 1, "name" );
+        if( name.empty() ) {
+            throw std::runtime_error( "query name cannot be empty" );
+        }
+        if( lua_type( s, 2 ) != LUA_TFUNCTION ) {
+            throw std::runtime_error( "expected function for query '" + name + "'" );
+        }
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_queries );
+        lua_pushlstring( s, name.data(), name.size() );
+        lua_pushvalue( s, 2 );
+        lua_rawset( s, -3 );
+        lua_pop( s, 1 );
+        return 0;
+    } );
+}
+
+int cata_register_service( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string name = check_string_arg( s, 1, "name" );
+        if( name.empty() ) {
+            throw std::runtime_error( "service name cannot be empty" );
+        }
+        if( lua_isnoneornil( s, 2 ) ) {
+            throw std::runtime_error( "service value cannot be nil for '" + name + "'" );
+        }
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_services );
+        lua_pushlstring( s, name.data(), name.size() );
+        lua_pushvalue( s, 2 );
+        lua_rawset( s, -3 );
+        lua_pop( s, 1 );
+        return 0;
+    } );
+}
+
+int cata_get_service( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string name = check_string_arg( s, 1, "name" );
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_services );
+        lua_pushlstring( s, name.data(), name.size() );
+        lua_rawget( s, -2 );
+        lua_remove( s, -2 );
+        return 1;
+    } );
+}
+
+int cata_log( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string msg = check_string_arg( s, 1, "message" );
+        DebugLog( D_INFO, DC_ALL ) << "[lua] " << msg;
+        return 0;
+    } );
+}
+
+int cata_print( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const int n = lua_gettop( s );
+        std::string line;
+        for( int i = 1; i <= n; ++i ) {
+            if( i > 1 ) {
+                line.push_back( '\t' );
+            }
+            const int t = lua_type( s, i );
+            switch( t ) {
+                case LUA_TNIL:
+                    line.append( "nil" );
+                    break;
+                case LUA_TBOOLEAN:
+                    line.append( lua_toboolean( s, i ) ? "true" : "false" );
+                    break;
+                case LUA_TNUMBER:
+                    line.append( std::to_string( static_cast<double>( lua_tonumber( s, i ) ) ) );
+                    break;
+                case LUA_TSTRING: {
+                    std::size_t len = 0;
+                    const char *part = lua_tolstring( s, i, &len );
+                    if( part != nullptr ) {
+                        line.append( part, len );
+                    }
+                    break;
+                }
+                default:
+                    line.append( lua_typename( s, t ) );
+                    break;
+            }
+        }
+        DebugLog( D_INFO, DC_ALL ) << "[lua] " << line;
+        return 0;
+    } );
+}
+
+int readonly_newindex( lua_State *L )
+{
+    return luaL_error( L, "attempted to modify read-only shared Lua table" );
+}
+
+bool is_safe_relative_module_name( std::string_view name )
+{
+    if( name.empty() || name.size() > 128 ) {
+        return false;
+    }
+    if( name.front() == '/' || name.front() == '.' || name.back() == '/' || name.back() == '.' ) {
+        return false;
+    }
+    if( name.find( ".." ) != std::string_view::npos ||
+        name.find( "//" ) != std::string_view::npos ) {
+        return false;
+    }
+    for( const char ch : name ) {
+        const unsigned char uch = static_cast<unsigned char>( ch );
+        if( !std::isalnum( uch ) && ch != '_' && ch != '-' && ch != '.' && ch != '/' ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool is_path_within_root( const std::filesystem::path &root, const std::filesystem::path &target )
+{
+    std::error_code ec;
+    const std::filesystem::path canon_root = std::filesystem::weakly_canonical( root, ec );
+    if( ec ) {
+        return false;
+    }
+    const std::filesystem::path canon_target = std::filesystem::weakly_canonical( target, ec );
+    if( ec ) {
+        return false;
+    }
+    auto root_it = canon_root.begin();
+    auto target_it = canon_target.begin();
+    for( ; root_it != canon_root.end(); ++root_it, ++target_it ) {
+        if( target_it == canon_target.end() || *root_it != *target_it ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int mod_local_require( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        // Upvalues: 1 = mod_ident (string), 2 = mod_env (table)
+        const std::string mod_ident = check_string_arg( s, lua_upvalueindex( 1 ), "mod_ident" );
+        const std::string req_name = check_string_arg( s, 1, "module" );
+        if( !is_safe_relative_module_name( req_name ) ) {
+            throw std::runtime_error( "invalid Lua module name '" + req_name + "'" );
+        }
+
+        // Check per-mod loaded cache.
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_mod_loaded );
+        lua_pushlstring( s, mod_ident.data(), mod_ident.size() );
+        lua_rawget( s, -2 );
+        if( !lua_istable( s, -1 ) ) {
+            lua_pop( s, 1 );
+            lua_newtable( s );
+            lua_pushlstring( s, mod_ident.data(), mod_ident.size() );
+            lua_pushvalue( s, -2 );
+            lua_rawset( s, -4 );
+        }
+        // Stack: ..., mod_loaded_root, this_mod_loaded
+        lua_pushlstring( s, req_name.data(), req_name.size() );
+        lua_rawget( s, -2 );
+        if( !lua_isnil( s, -1 ) ) {
+            if( lua_islightuserdata( s, -1 ) ) {
+                throw std::runtime_error( "circular require() for module '" + req_name +
+                                          "' in mod '" + mod_ident + "'" );
+            }
+            lua_remove( s, -2 );
+            lua_remove( s, -2 );
+            return 1;
+        }
+        lua_pop( s, 1 ); // pop nil
+
+        lua_runtime &rt = runtime_from_state( s );
+        auto root_it = rt.mod_lua_roots.find( mod_ident );
+        if( root_it == rt.mod_lua_roots.end() ) {
+            throw std::runtime_error( "mod '" + mod_ident + "' has no Lua root for require()" );
+        }
+        std::string rel_path = req_name;
+        std::replace( rel_path.begin(), rel_path.end(), '.', '/' );
+        rel_path += ".lua";
+
+        const std::filesystem::path target = root_it->second / std::filesystem::u8path( rel_path );
+        if( !is_path_within_root( root_it->second, target ) ) {
+            throw std::runtime_error( "Lua require() path escapes mod lua directory: " + req_name );
+        }
+        if( !file_exist( target ) ) {
+            throw std::runtime_error( "Lua module '" + req_name + "' not found in mod '" +
+                                      mod_ident + "'" );
+        }
+
+        const std::string source = read_entire_file( target );
+        const std::string chunk_name = "@" + mod_ident + "/lua/" + rel_path;
+
+        // Mark in-progress sentinel to catch circular require().
+        static int in_progress_sentinel = 0;
+        lua_pushlstring( s, req_name.data(), req_name.size() );
+        lua_pushlightuserdata( s, &in_progress_sentinel );
+        lua_rawset( s, -3 );
+
+        const int load_rc = luaL_loadbufferx( s, source.data(), source.size(),
+                                              chunk_name.c_str(), "t" );
+        if( load_rc != LUA_OK ) {
+            const char *msg = lua_tostring( s, -1 );
+            std::string err = msg ? msg : "failed to load Lua module";
+            lua_pop( s, 1 );
+            // Clear sentinel
+            lua_pushlstring( s, req_name.data(), req_name.size() );
+            lua_pushnil( s );
+            lua_rawset( s, -3 );
+            throw std::runtime_error( err );
+        }
+
+        // Bind chunk _ENV to the mod's isolated environment (upvalue 2).
+        lua_pushvalue( s, lua_upvalueindex( 2 ) );
+        lua_setupvalue( s, -2, 1 );
+
+        const int call_rc = lua_pcall( s, 0, 1, 0 );
+        if( call_rc != LUA_OK ) {
+            const char *msg = lua_tostring( s, -1 );
+            std::string err = msg ? msg : "runtime error in Lua module";
+            lua_pop( s, 1 );
+            lua_pushlstring( s, req_name.data(), req_name.size() );
+            lua_pushnil( s );
+            lua_rawset( s, -3 );
+            throw std::runtime_error( err );
+        }
+
+        if( lua_isnil( s, -1 ) ) {
+            lua_pop( s, 1 );
+            lua_pushboolean( s, 1 );
+        }
+        // Cache result: this_mod_loaded[req_name] = result
+        lua_pushlstring( s, req_name.data(), req_name.size() );
+        lua_pushvalue( s, -2 );
+        lua_rawset( s, -4 );
+
+        // Stack: ..., mod_loaded_root, this_mod_loaded, result
+        lua_remove( s, -2 );
+        lua_remove( s, -2 );
+        return 1;
+    } );
+}
+
+void push_readonly_proxy( lua_State *L, int target_idx )
+{
+    const int abs_target = lua_absindex( L, target_idx );
+    lua_newtable( L ); // proxy
+    lua_newtable( L ); // mt
+    lua_pushvalue( L, abs_target );
+    lua_setfield( L, -2, "__index" );
+    lua_pushcfunction( L, readonly_newindex );
+    lua_setfield( L, -2, "__newindex" );
+    lua_pushboolean( L, 0 );
+    lua_setfield( L, -2, "__metatable" );
+    lua_setmetatable( L, -2 );
+}
+
+void register_metatables( lua_State *L )
+{
+    static const luaL_Reg ctx_methods[] = {
+        { "is_query", ctx_is_query },
+        { "has_alpha", ctx_has_alpha },
+        { "has_beta", ctx_has_beta },
+        { "u", ctx_u },
+        { "npc", ctx_npc },
+        { "get_context", ctx_get_context },
+        { "set_context", ctx_set_context },
+        { "get_global", ctx_get_global },
+        { "set_global", ctx_set_global },
+        { "test_eoc", ctx_test_eoc },
+        { "run_eoc", ctx_run_eoc },
+        { "queue_eoc", ctx_queue_eoc },
+        { "rng_int", ctx_rng_int },
+        { "rng_float", ctx_rng_float },
+        { "x_in_y", ctx_x_in_y },
+        { "one_in", ctx_one_in },
+        { nullptr, nullptr }
+    };
+
+    luaL_newmetatable( L, mt_context );
+    lua_newtable( L );
+    luaL_setfuncs( L, ctx_methods, 0 );
+    lua_setfield( L, -2, "__index" );
+    lua_pushboolean( L, 0 );
+    lua_setfield( L, -2, "__metatable" );
+    lua_pop( L, 1 );
+
+    static const luaL_Reg talker_methods[] = {
+        { "get_var", talker_get_var },
+        { "set_var", talker_set_var },
+        { "has_trait", talker_has_trait },
+        { "has_flag", talker_has_flag },
+        { "has_effect", talker_has_effect },
+        { "effect_intensity", talker_effect_intensity },
+        { "vitamin", talker_vitamin },
+        { "has_bionic", talker_has_bionic },
+        { "skill", talker_skill },
+        { "spell_level", talker_spell_level },
+        { "power_j", talker_power_j },
+        { nullptr, nullptr }
+    };
+
+    luaL_newmetatable( L, mt_talker );
+    lua_newtable( L );
+    luaL_setfuncs( L, talker_methods, 0 );
+    lua_setfield( L, -2, "__index" );
+    lua_pushboolean( L, 0 );
+    lua_setfield( L, -2, "__metatable" );
+    lua_pop( L, 1 );
+}
+
+void ensure_initialized()
+{
+    lua_runtime &rt = get_runtime();
+    if( rt.L != nullptr ) {
+        return;
+    }
+
+    rt.mem.used = 0;
+    lua_State *L = lua_newstate( tracked_lua_alloc, &rt.mem );
+    if( L == nullptr ) {
+        cata_fatal( "Failed to allocate embedded Lua 5.4 state" );
+    }
+    rt.L = L;
+    lua_atpanic( L, lua_panic_handler );
+
+    // Store runtime pointer and internal tables in Lua registry.
+    lua_pushlightuserdata( L, &rt );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_runtime );
+
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_handlers );
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_queries );
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_services );
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_envs );
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_loaded );
+
+    // Open restricted stdlib: base, table, string, utf8, math.
+    // Explicitly omit io, os, debug, package, coroutine.
+    luaL_requiref( L, LUA_GNAME, luaopen_base, 1 );
+    lua_pop( L, 1 );
+    luaL_requiref( L, LUA_TABLIBNAME, luaopen_table, 1 );
+    lua_pop( L, 1 );
+    luaL_requiref( L, LUA_STRLIBNAME, luaopen_string, 1 );
+    lua_pop( L, 1 );
+    luaL_requiref( L, LUA_UTF8LIBNAME, luaopen_utf8, 1 );
+    lua_pop( L, 1 );
+    luaL_requiref( L, LUA_MATHLIBNAME, luaopen_math, 1 );
+    lua_pop( L, 1 );
+
+    // Strip unsafe or non-deterministic globals.
+    lua_pushglobaltable( L );
+    for( const char *blocked : {
+             "dofile", "loadfile", "load", "collectgarbage"
+         } ) {
+        lua_pushnil( L );
+        lua_setfield( L, -2, blocked );
+    }
+    lua_pushcfunction( L, cata_print );
+    lua_setfield( L, -2, "print" );
+
+    // Strip math.random / math.randomseed so gameplay randomness goes via ctx:rng_*.
+    lua_getfield( L, -1, "math" );
+    if( lua_istable( L, -1 ) ) {
+        lua_pushnil( L );
+        lua_setfield( L, -2, "random" );
+        lua_pushnil( L );
+        lua_setfield( L, -2, "randomseed" );
+    }
+    lua_pop( L, 1 ); // pop math
+
+    // Build read-only `cata` API table.
+    static const luaL_Reg cata_funcs[] = {
+        { "register_handler", cata_register_handler },
+        { "register_query", cata_register_query },
+        { "register_service", cata_register_service },
+        { "get_service", cata_get_service },
+        { "log", cata_log },
+        { nullptr, nullptr }
+    };
+    lua_newtable( L );
+    luaL_setfuncs( L, cata_funcs, 0 );
+    push_readonly_proxy( L, -1 );
+    lua_remove( L, -2 );
+    lua_setfield( L, -2, "cata" );
+
+    // Build read-only shared globals table backing every mod's _ENV.
+    lua_newtable( L ); // shared_raw
+    lua_pushnil( L );
+    while( lua_next( L, -3 ) != 0 ) {
+        // Copy everything except _G itself (each mod's _ENV has its own _G).
+        if( lua_type( L, -2 ) == LUA_TSTRING &&
+            std::string_view( lua_tostring( L, -2 ) ) == "_G" ) {
+            lua_pop( L, 1 );
+            continue;
+        }
+        lua_pushvalue( L, -2 );
+        lua_insert( L, -2 );
+        lua_rawset( L, -4 );
+    }
+    push_readonly_proxy( L, -1 );
+    lua_remove( L, -2 ); // pop shared_raw
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_shared_globals );
+    lua_pop( L, 1 ); // pop global table
+
+    register_metatables( L );
+}
+
+// Pushes the mod's isolated _ENV table onto the stack (creating it if needed).
+void push_mod_env( lua_State *L, const std::string &mod_ident )
+{
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_mod_envs );
+    lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+    lua_rawget( L, -2 );
+    if( lua_istable( L, -1 ) ) {
+        lua_remove( L, -2 );
+        return;
+    }
+    lua_pop( L, 1 ); // pop nil
+
+    lua_newtable( L ); // mod_env
+    // mod_env._G = mod_env
+    lua_pushvalue( L, -1 );
+    lua_setfield( L, -2, "_G" );
+
+    // mod_env.require = closure(mod_ident, mod_env)
+    lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+    lua_pushvalue( L, -2 );
+    lua_pushcclosure( L, mod_local_require, 2 );
+    lua_setfield( L, -2, "require" );
+
+    // Metatable: __index = shared_globals
+    lua_newtable( L );
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_shared_globals );
+    lua_setfield( L, -2, "__index" );
+    lua_setmetatable( L, -2 );
+
+    // Store in registry[reg_key_mod_envs][mod_ident]
+    lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+    lua_pushvalue( L, -2 );
+    lua_rawset( L, -4 );
+
+    lua_remove( L, -2 ); // pop mod_envs table
+}
+
+bool execute_chunk_in_mod( const std::string &mod_ident, const std::string &chunk_name,
+                           const std::string &code, std::string *error_out )
+{
+    ensure_initialized();
+    lua_runtime &rt = get_runtime();
+    lua_State *L = rt.L;
+
+    depth_guard dg( chunk_name.c_str() );
+    if( !dg.ok() ) {
+        if( error_out != nullptr ) {
+            *error_out = "EoC/Lua maximum recursion depth exceeded";
+        }
+        return false;
+    }
+
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    const int load_rc = luaL_loadbufferx( L, code.data(), code.size(), chunk_name.c_str(), "t" );
+    if( load_rc != LUA_OK ) {
+        const char *msg = lua_tostring( L, -1 );
+        const std::string err = msg ? msg : "failed to compile Lua chunk";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "Lua load error in %s: %s", chunk_name, err );
+        }
+        return false;
+    }
+
+    push_mod_env( L, mod_ident );
+    lua_setupvalue( L, -2, 1 );
+
+    lua_call_scope_guard scope( rt );
+    const int call_rc = lua_pcall( L, 0, 0, 0 );
+    if( call_rc != LUA_OK ) {
+        const char *msg = lua_tostring( L, -1 );
+        const std::string err = msg ? msg : "Lua runtime error";
+        if( call_rc == LUA_ERRMEM ) {
+            lua_settop( L, top );
+            lua_gc( L, LUA_GCCOLLECT, 0 );
+        }
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "Lua execution error in %s: %s", chunk_name, err );
+        }
+        return false;
+    }
+    return true;
+}
+
+bool is_safe_mod_script_relpath( std::string_view rel )
+{
+    if( rel.empty() || rel.front() == '/' || rel.front() == '\\' ) {
+        return false;
+    }
+    if( rel.find( ".." ) != std::string_view::npos ||
+        rel.find( ':' ) != std::string_view::npos ) {
+        return false;
+    }
+    return true;
+}
+
+} // namespace
+
+bool is_enabled()
+{
+    return true;
+}
+
+void reset()
+{
+    get_runtime().close();
+}
+
+bool load_script_file( const std::string &mod_ident, const cata_path &mod_root,
+                       const cata_path &script_path )
+{
+    ensure_initialized();
+    lua_runtime &rt = get_runtime();
+
+    const std::filesystem::path root_fs = mod_root.get_unrelative_path();
+    const std::filesystem::path script_fs = script_path.get_unrelative_path();
+    if( !is_path_within_root( root_fs, script_fs ) ) {
+        debugmsg( "Lua script '%s' escapes mod '%s' directory",
+                  script_path.generic_u8string(), mod_ident );
+        return false;
+    }
+    if( !file_exist( script_fs ) ) {
+        debugmsg( "Lua script '%s' declared by mod '%s' does not exist",
+                  script_path.generic_u8string(), mod_ident );
+        return false;
+    }
+
+    rt.mod_lua_roots[mod_ident] = root_fs / "lua";
+
+    const std::string source = read_entire_file( script_fs );
+    const std::string chunk_name = "@" + script_path.generic_u8string();
+    return execute_chunk_in_mod( mod_ident, chunk_name, source, nullptr );
+}
+
+bool load_mod_scripts( const std::vector<mod_id> &packs )
+{
+    reset();
+    bool all_ok = true;
+    for( const mod_id &mod : packs ) {
+        if( !mod.is_valid() || mod->lua_scripts.empty() ) {
+            continue;
+        }
+        for( const std::string &rel_script : mod->lua_scripts ) {
+            if( !is_safe_mod_script_relpath( rel_script ) ) {
+                debugmsg( "Mod '%s' declared invalid lua_scripts path '%s'",
+                          mod.str(), rel_script );
+                all_ok = false;
+                continue;
+            }
+            const cata_path full_path = mod->path / rel_script;
+            if( !load_script_file( mod.str(), mod->path, full_path ) ) {
+                all_ok = false;
+            }
+        }
+    }
+    return all_ok;
+}
+
+bool load_chunk_for_test( const std::string &mod_ident, const std::string &chunk_name,
+                          const std::string &code, std::string *error_out )
+{
+    return execute_chunk_in_mod( mod_ident, chunk_name, code, error_out );
+}
+
+bool has_handler( const std::string &name )
+{
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        return false;
+    }
+    lua_State *L = rt.L;
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_handlers );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    const bool found = lua_type( L, -1 ) == LUA_TFUNCTION;
+    lua_pop( L, 2 );
+    return found;
+}
+
+bool has_query( const std::string &name )
+{
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        return false;
+    }
+    lua_State *L = rt.L;
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_queries );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    const bool found = lua_type( L, -1 ) == LUA_TFUNCTION;
+    lua_pop( L, 2 );
+    return found;
+}
+
+std::size_t memory_limit_bytes()
+{
+    return get_runtime().mem.limit;
+}
+
+void set_memory_limit_bytes( std::size_t bytes )
+{
+    get_runtime().mem.limit = bytes;
+}
+
+std::size_t memory_used_bytes()
+{
+    return get_runtime().mem.used;
+}
+
+int instruction_limit()
+{
+    return get_runtime().inst_limit;
+}
+
+void set_instruction_limit( int limit )
+{
+    get_runtime().inst_limit = std::max( 1, limit );
+}
+
+bool run_handler( const std::string &name, dialogue &d, const arg_map &args,
+                  std::string *error_out )
+{
+    depth_guard dg( name.c_str() );
+    if( !dg.ok() ) {
+        if( error_out != nullptr ) {
+            *error_out = "EoC/Lua maximum recursion depth exceeded";
+        }
+        return false;
+    }
+
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        const std::string err = "Lua handler '" + name + "' called with no Lua scripts loaded";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return false;
+    }
+
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_handlers );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    lua_remove( L, -2 );
+    if( lua_type( L, -1 ) != LUA_TFUNCTION ) {
+        const std::string err = "Unknown Lua handler '" + name + "'";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return false;
+    }
+
+    lua_call_scope_guard scope( rt );
+    push_context_ud( L, scope.scope_id, &d, &d, false );
+    push_arg_map( L, args );
+
+    const int rc = lua_pcall( L, 2, 1, 0 );
+    if( rc != LUA_OK ) {
+        const char *msg = lua_tostring( L, -1 );
+        const std::string err = msg ? msg : "Lua handler runtime error";
+        if( rc == LUA_ERRMEM ) {
+            lua_settop( L, top );
+            lua_gc( L, LUA_GCCOLLECT, 0 );
+        }
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "Lua handler '%s' error: %s", name, err );
+        }
+        return false;
+    }
+
+    // If the handler returned a string-keyed table, write its entries into `d`'s context.
+    if( lua_istable( L, -1 ) ) {
+        try {
+            const global_variables::impl_t ret_vars = read_vars_table( L, -1 );
+            for( const auto &kv : ret_vars ) {
+                d.set_value( kv.first, kv.second );
+            }
+        } catch( const std::exception &ex ) {
+            if( error_out != nullptr ) {
+                *error_out = ex.what();
+            } else {
+                debugmsg( "Lua handler '%s' invalid return table: %s", name, ex.what() );
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
+bool eval_condition( const std::string &name, const_dialogue const &d, const arg_map &args,
+                     std::string *error_out )
+{
+    depth_guard dg( name.c_str() );
+    if( !dg.ok() ) {
+        if( error_out != nullptr ) {
+            *error_out = "EoC/Lua maximum recursion depth exceeded";
+        }
+        return false;
+    }
+
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        const std::string err = "Lua query '" + name + "' called with no Lua scripts loaded";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return false;
+    }
+
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_queries );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    lua_remove( L, -2 );
+    if( lua_type( L, -1 ) != LUA_TFUNCTION ) {
+        const std::string err = "Unknown Lua query '" + name + "'";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return false;
+    }
+
+    lua_call_scope_guard scope( rt );
+    push_context_ud( L, scope.scope_id, nullptr, &d, true );
+    push_arg_map( L, args );
+
+    const int rc = lua_pcall( L, 2, 1, 0 );
+    if( rc != LUA_OK ) {
+        const char *msg = lua_tostring( L, -1 );
+        const std::string err = msg ? msg : "Lua condition query error";
+        if( rc == LUA_ERRMEM ) {
+            lua_settop( L, top );
+            lua_gc( L, LUA_GCCOLLECT, 0 );
+        }
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "Lua condition '%s' error: %s", name, err );
+        }
+        return false;
+    }
+    return lua_toboolean( L, -1 ) != 0;
+}
+
+double eval_math( const std::string &name, const_dialogue const &d,
+                  const std::vector<diag_value> &params, std::string *error_out )
+{
+    depth_guard dg( name.c_str() );
+    if( !dg.ok() ) {
+        if( error_out != nullptr ) {
+            *error_out = "EoC/Lua maximum recursion depth exceeded";
+        }
+        return 0.0;
+    }
+
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        const std::string err = "Lua math query '" + name + "' called with no Lua scripts loaded";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return 0.0;
+    }
+
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_queries );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    lua_remove( L, -2 );
+    if( lua_type( L, -1 ) != LUA_TFUNCTION ) {
+        const std::string err = "Unknown Lua query '" + name + "'";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return 0.0;
+    }
+
+    lua_call_scope_guard scope( rt );
+    push_context_ud( L, scope.scope_id, nullptr, &d, true );
+    try {
+        for( const diag_value &p : params ) {
+            push_diag_value( L, p );
+        }
+    } catch( const std::exception &ex ) {
+        if( error_out != nullptr ) {
+            *error_out = ex.what();
+        } else {
+            debugmsg( "Lua math '%s' argument error: %s", name, ex.what() );
+        }
+        return 0.0;
+    }
+
+    const int rc = lua_pcall( L, static_cast<int>( params.size() ) + 1, 1, 0 );
+    if( rc != LUA_OK ) {
+        const char *msg = lua_tostring( L, -1 );
+        const std::string err = msg ? msg : "Lua math query error";
+        if( rc == LUA_ERRMEM ) {
+            lua_settop( L, top );
+            lua_gc( L, LUA_GCCOLLECT, 0 );
+        }
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "Lua math '%s' error: %s", name, err );
+        }
+        return 0.0;
+    }
+
+    if( lua_type( L, -1 ) != LUA_TNUMBER ) {
+        const std::string err = "Lua math query '" + name + "' must return a number (got " +
+                                lua_typename( L, lua_type( L, -1 ) ) + ")";
+        if( error_out != nullptr ) {
+            *error_out = err;
+        } else {
+            debugmsg( "%s", err );
+        }
+        return 0.0;
+    }
+    return static_cast<double>( lua_tonumber( L, -1 ) );
+}
+
+#else // !(defined(CATA_LUA) && CATA_LUA)
+
+bool is_enabled()
+{
+    return false;
+}
+
+void reset()
+{
+}
+
+bool load_script_file( const std::string &mod_ident, const cata_path & /*mod_root*/,
+                       const cata_path &script_path )
+{
+    debugmsg( "Mod '%s' requires Lua script '%s', but this build was compiled with CATA_LUA=0.",
+              mod_ident, script_path.generic_u8string() );
+    return false;
+}
+
+bool load_mod_scripts( const std::vector<mod_id> &packs )
+{
+    bool ok = true;
+    for( const mod_id &mod : packs ) {
+        if( !mod.is_valid() || mod->lua_scripts.empty() ) {
+            continue;
+        }
+        debugmsg( "Mod '%s' requires Lua support (lua_scripts), but this build was compiled with CATA_LUA=0.",
+                  mod.str() );
+        ok = false;
+    }
+    return ok;
+}
+
+bool load_chunk_for_test( const std::string & /*mod_ident*/, const std::string & /*chunk_name*/,
+                          const std::string & /*code*/, std::string *error_out )
+{
+    if( error_out != nullptr ) {
+        *error_out = "Lua support is disabled (CATA_LUA=0)";
+    }
+    return false;
+}
+
+bool has_handler( const std::string & /*name*/ )
+{
+    return false;
+}
+
+bool has_query( const std::string & /*name*/ )
+{
+    return false;
+}
+
+std::size_t memory_limit_bytes()
+{
+    return 0U;
+}
+
+void set_memory_limit_bytes( std::size_t /*bytes*/ )
+{
+}
+
+std::size_t memory_used_bytes()
+{
+    return 0U;
+}
+
+int instruction_limit()
+{
+    return 0;
+}
+
+void set_instruction_limit( int /*limit*/ )
+{
+}
+
+bool run_handler( const std::string &name, dialogue & /*d*/, const arg_map & /*args*/,
+                  std::string *error_out )
+{
+    const std::string err = "Lua handler '" + name + "' called, but CATA_LUA=0";
+    if( error_out != nullptr ) {
+        *error_out = err;
+    } else {
+        debugmsg( "%s", err );
+    }
+    return false;
+}
+
+bool eval_condition( const std::string &name, const_dialogue const & /*d*/,
+                     const arg_map & /*args*/, std::string *error_out )
+{
+    const std::string err = "Lua condition '" + name + "' evaluated, but CATA_LUA=0";
+    if( error_out != nullptr ) {
+        *error_out = err;
+    } else {
+        debugmsg( "%s", err );
+    }
+    return false;
+}
+
+double eval_math( const std::string &name, const_dialogue const & /*d*/,
+                  const std::vector<diag_value> & /*params*/, std::string *error_out )
+{
+    const std::string err = "Lua math query '" + name + "' evaluated, but CATA_LUA=0";
+    if( error_out != nullptr ) {
+        *error_out = err;
+    } else {
+        debugmsg( "%s", err );
+    }
+    return 0.0;
+}
+
+#endif // defined(CATA_LUA) && CATA_LUA
+
+} // namespace cata_lua

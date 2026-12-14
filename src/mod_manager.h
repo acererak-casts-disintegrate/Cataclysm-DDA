@@ -68,6 +68,9 @@ struct MOD_INFORMATION {
         /** Obsolete mods are loaded for legacy saves but cannot be used when starting new worlds */
         bool obsolete = false;
 
+        /** Optional Lua entry scripts relative to mod directory, declared in modinfo.json */
+        std::vector<std::string> lua_scripts;
+
         std::pair<int, translation> category = { -1, translation() };
 };
 

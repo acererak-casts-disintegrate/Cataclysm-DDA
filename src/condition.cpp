@@ -22,6 +22,7 @@
 #include "basecamp.h"
 #include "bodypart.h"
 #include "calendar.h"
+#include "cata_lua.h"
 #include "character.h"
 #include "character_id.h"
 #include "coordinates.h"
@@ -1956,7 +1957,16 @@ conditional_t::func f_test_eoc( const JsonObject &jo, std::string_view member )
             debugmsg( "Invalid eoc id: %s", eocToTest.evaluate( d ) );
             return false;
         }
-        return tested->condition( d );
+        return tested->test_condition( d );
+    };
+}
+
+conditional_t::func f_lua( const JsonObject &jo, std::string_view member )
+{
+    cata_lua::lua_call_spec spec;
+    spec.load( jo, member );
+    return [spec = std::move( spec )]( const_dialogue const & d ) -> bool {
+        return cata_lua::eval_condition( spec.handler, d, spec.evaluate_args( d ) );
     };
 }
 
@@ -2602,6 +2612,7 @@ parsers = {
     {"compare_string_match_all", jarg::member, &conditional_fun::f_compare_string_match_all },
     {"get_condition", jarg::member, &conditional_fun::f_get_condition },
     {"test_eoc", jarg::member, &conditional_fun::f_test_eoc },
+    {"lua", jarg::member, &conditional_fun::f_lua },
     {"u_has_part_flag", "npc_has_part_flag", jarg::string, &conditional_fun::f_has_part_flag },
 };
 

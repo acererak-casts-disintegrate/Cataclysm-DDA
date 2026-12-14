@@ -11,6 +11,8 @@
   <PropertyGroup>
     <_CDDA_BACKTRACE>false</_CDDA_BACKTRACE>
     <_CDDA_BACKTRACE Condition="'$(BACKTRACE)'!=''">true</_CDDA_BACKTRACE>
+    <_CDDA_LUA>true</_CDDA_LUA>
+    <_CDDA_LUA Condition="'$(CATA_LUA)'=='0'">false</_CDDA_LUA>
     <_CDDA_RELEASE_BUILD>false</_CDDA_RELEASE_BUILD>
     <_CDDA_RELEASE_BUILD Condition="'$(CDDA_RELEASE_BUILD)'!=''">true</_CDDA_RELEASE_BUILD>
     <_CDDA_LLVM_BIN_PATH>$(VCInstallDir)Tools\Llvm\bin\</_CDDA_LLVM_BIN_PATH>
@@ -73,6 +75,12 @@
     </ClCompile>
     <ClCompile Condition="$(_CDDA_BACKTRACE)">
       <PreprocessorDefinitions>BACKTRACE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Condition="$(_CDDA_LUA)">
+      <PreprocessorDefinitions>CATA_LUA=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ClCompile Condition="!$(_CDDA_LUA)">
+      <PreprocessorDefinitions>CATA_LUA=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <ClCompile Condition="$(_CDDA_USE_CCACHE)">
       <DebugInformationFormat>OldStyle</DebugInformationFormat>

@@ -185,6 +185,10 @@
       <Project>{f49f14c6-b046-41c7-b707-03366f4b1578}</Project>
       <LinkLibraryDependencies>false</LinkLibraryDependencies>
     </ProjectReference>
+    <ProjectReference Include="lua.vcxproj" Condition="$(_CDDA_LUA)">
+      <Project>{b8c3d2e1-7f4a-4b9e-9a1d-5c6e8f0a1b2c}</Project>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -13,6 +13,7 @@
 
 #include "bodypart.h"
 #include "calendar.h"
+#include "cata_lua.h"
 #include "cata_utility.h"
 #include "character.h"
 #include "character_id.h"
@@ -1672,6 +1673,21 @@ double climate_control_str_chill_eval( const_dialogue const &d, char scope,
     return d.const_actor( is_beta( scope ) )->climate_control_str_chill();
 }
 
+double lua_math_eval( const_dialogue const &d, char /* scope */,
+                      std::vector<diag_value> const &params,
+                      diag_kwargs const & /* kwargs */ )
+{
+    if( params.empty() ) {
+        throw math::runtime_error( "lua() requires a query name as its first argument" );
+    }
+    const std::string &query_name = params[0].str( d );
+    std::vector<diag_value> extra_params;
+    if( params.size() > 1 ) {
+        extra_params.assign( params.begin() + 1, params.end() );
+    }
+    return cata_lua::eval_math( query_name, d, extra_params );
+}
+
 // { "name", { "scopes", num_args, eval function, assign function, { allowed kwargs, ... } } }
 // kwargs are not included in num_args
 std::map<std::string_view, dialogue_func> const dialogue_funcs{
@@ -1714,6 +1730,7 @@ std::map<std::string_view, dialogue_func> const dialogue_funcs{
     { "hp_max", { "un", 1, hp_max_eval } },
     { "item_count", { "un", 1, item_count_eval } },
     { "item_rad", { "un", 1, item_rad_eval, {}, { "aggregate" } } },
+    { "lua", { "g", -1, lua_math_eval } },
     { "melee_damage", { "un", 1, melee_damage_eval } },
     { "mod_load_order", { "g", 1, mod_order_eval } },
     { "monsters_nearby", { "ung", -1, monsters_nearby_eval, {}, { "radius", "attitude", "location" } } },

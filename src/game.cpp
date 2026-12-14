@@ -55,6 +55,7 @@
 #include "butchery.h"
 #include "cached_options.h"
 #include "cata_imgui.h"
+#include "cata_lua.h"
 #include "cata_path.h"
 #include "cata_scope_helpers.h"
 #include "cata_utility.h"
@@ -3430,6 +3431,8 @@ void game::load_world_modfiles()
     load_mod_data_from_dir( PATH_INFO::world_base_save_path() / "mods", "custom" );
     load_mod_interaction_data_from_dir( PATH_INFO::world_base_save_path() / "mods" /
                                         "mod_interactions", "custom" );
+
+    cata_lua::load_mod_scripts( mods );
 
     DynamicDataLoader::get_instance().finalize_loaded_data();
 }

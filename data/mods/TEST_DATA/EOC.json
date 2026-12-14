@@ -886,5 +886,32 @@
         ]
       }
     ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_LUA_TEST_OUT_CTX",
+    "effect": [ { "math": [ "_doubled = _input * 2" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_LUA_TEST_DEPTH_PING",
+    "effect": [ { "run_lua": "test.ping_pong" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_LUA_TEST_DEPTH_COND",
+    "condition": { "lua": "test.ping_pong_cond" },
+    "effect": [  ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_LUA_TEST_ROUNDTRIP",
+    "effect": [
+      {
+        "run_lua": "test.roundtrip_action",
+        "args": { "tag": "pilot", "nums": [ 2, 3, 5 ], "dyn": { "context_val": "incoming" } }
+      },
+      { "math": [ "u_after_lua_sum = _returned_sum + _direct_out" ] }
+    ]
   }
 ]
