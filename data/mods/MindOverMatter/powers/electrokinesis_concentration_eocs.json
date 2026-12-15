@@ -457,7 +457,7 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT_AMMEND_ITEM_COUNT",
-    "//": "Reduce item count if the total chargeable power / uncharged item count is less than 1.",
+    "//": "Reduce item count so that the total chargeable power / uncharged item count is at least 1.  Closed form of the old one-item-per-recursion loop, which could exceed the EoC/Lua depth limit.",
     "condition": {
       "and": [
         { "math": [ "u_electrokin_personal_battery_power_count", ">=", "1" ] },
@@ -467,10 +467,7 @@
         }
       ]
     },
-    "effect": [
-      { "math": [ "u_electrokin_personal_battery_item_count--" ] },
-      { "run_eocs": "EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT_AMMEND_ITEM_COUNT" }
-    ]
+    "effect": [ { "math": [ "u_electrokin_personal_battery_item_count = floor(u_electrokin_personal_battery_power_count)" ] } ]
   },
   {
     "type": "effect_on_condition",

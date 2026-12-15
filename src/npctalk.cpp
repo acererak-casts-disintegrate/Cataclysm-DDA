@@ -6314,7 +6314,7 @@ talk_effect_fun_t::func f_run_lua( const JsonObject &jo, std::string_view member
                                    std::string_view )
 {
     cata_lua::lua_call_spec spec;
-    spec.load( jo, member );
+    spec.load( jo, member, cata_lua::ref_kind::handler );
     return [spec = std::move( spec )]( dialogue & d ) {
         cata_lua::run_handler( spec.handler, d, spec.evaluate_args( d ) );
     };

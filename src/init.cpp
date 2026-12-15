@@ -853,6 +853,7 @@ void DynamicDataLoader::check_consistency()
             { _( "Weather types" ), &weather_types::check_consistency },
             { _( "Weapon categories" ), &weapon_category::verify_weapon_categories },
             { _( "Effect on conditions" ), &effect_on_conditions::check_consistency },
+            { _( "Lua references" ), &cata_lua::check_json_references },
             { _( "Field types" ), &field_types::check_consistency },
             { _( "Field type migrations" ), &field_type_migrations::check },
             { _( "Ammo effects" ), &ammo_effects::check_consistency },

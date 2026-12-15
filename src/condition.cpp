@@ -1964,7 +1964,7 @@ conditional_t::func f_test_eoc( const JsonObject &jo, std::string_view member )
 conditional_t::func f_lua( const JsonObject &jo, std::string_view member )
 {
     cata_lua::lua_call_spec spec;
-    spec.load( jo, member );
+    spec.load( jo, member, cata_lua::ref_kind::query );
     return [spec = std::move( spec )]( const_dialogue const & d ) -> bool {
         return cata_lua::eval_condition( spec.handler, d, spec.evaluate_args( d ) );
     };

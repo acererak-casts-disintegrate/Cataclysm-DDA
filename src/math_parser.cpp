@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "cata_assert.h"
+#include "cata_lua.h"
 #include "cata_utility.h"
 #include "condition.h"
 #include "coordinates.h"
@@ -827,6 +828,11 @@ void math_exp::math_exp_impl::new_func()
             [&params, &kwargs, this]( scoped_diag_proto const & v )
             {
                 _validate_unused_kwargs( v.df, kwargs );
+                if( v.token == "lua" && !params.empty() &&
+                    std::holds_alternative<std::string>( params[0].data ) ) {
+                    cata_lua::note_json_reference( std::get<std::string>( params[0].data ),
+                                                   cata_lua::ref_kind::query );
+                }
                 output.emplace( std::in_place_type_t<func_diag>(), v.df->fe, v.df->fa, v.scope,
                                 params, kwargs );
             },

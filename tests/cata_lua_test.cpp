@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "avatar.h"
@@ -98,6 +99,159 @@ TEST_CASE( "cata_lua_restricted_stdlib_and_mod_isolation", "[lua]" )
     CHECK( eval_json_cond( R"({ "lua": "test.stdlib_safe" })", d ) );
     CHECK( eval_json_cond( R"({ "lua": "test.env_isolated" })", d ) );
     CHECK( eval_math_u( "lua('test.service_call', 5)", d ) == Approx( 12.0 ) );
+}
+
+TEST_CASE( "cata_lua_mods_cannot_rewrite_each_others_tables", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    // Mod A registers first, then tries every route it has to shared tables.
+    REQUIRE( cata_lua::load_chunk_for_test( "test_iso_a", "iso_a.lua", R"(
+        cata.register_query("test.iso_a_view", function(ctx)
+            return string == nil and string_mt_hidden and env_mt_hidden
+        end)
+        string.upper = function() return "hijacked" end
+        rawset(string, "lower", function() return "hijacked" end)
+        math.floor = nil
+        rawset(cata, "register_handler", function() error("hijacked cata") end)
+        string_mt_hidden = getmetatable("") == false
+        env_mt_hidden = getmetatable(_ENV) == false
+        string = nil
+    )", &err ) );
+    INFO( err );
+
+    REQUIRE( cata_lua::load_chunk_for_test( "test_iso_b", "iso_b.lua", R"(
+        cata.register_handler("test.iso_b_handler", function(ctx) end)
+        cata.register_query("test.iso_b_view", function(ctx)
+            return string.upper("a") == "A" and string.lower("A") == "a"
+                and ("b"):upper() == "B" and math.floor(2.5) == 2
+        end)
+    )", &err ) );
+    INFO( err );
+    CHECK( cata_lua::has_handler( "test.iso_b_handler" ) );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    CHECK( cata_lua::eval_condition( "test.iso_a_view", d, {}, &err ) );
+    INFO( err );
+    CHECK( cata_lua::eval_condition( "test.iso_b_view", d, {}, &err ) );
+    INFO( err );
+}
+
+TEST_CASE( "cata_lua_cross_mod_duplicate_registration_warns", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_dup_a", "dup_a.lua", R"(
+        cata.register_query("test.dup_name", function(ctx) return 1 end)
+    )", &err ) );
+    INFO( err );
+
+    // The same mod registering the name again (a reload) stays silent.
+    const std::string same_mod = capture_debugmsg_during( [&err]() {
+        CHECK( cata_lua::load_chunk_for_test( "test_dup_a", "dup_a_again.lua", R"(
+            cata.register_query("test.dup_name", function(ctx) return 2 end)
+        )", &err ) );
+    } );
+    CHECK( same_mod.empty() );
+
+    // Another mod taking the name warns, naming both mods, and the later one wins.
+    const std::string other_mod = capture_debugmsg_during( [&err]() {
+        CHECK( cata_lua::load_chunk_for_test( "test_dup_b", "dup_b.lua", R"(
+            cata.register_query("test.dup_name", function(ctx) return 3 end)
+        )", &err ) );
+    } );
+    CHECK( other_mod.find( "test.dup_name" ) != std::string::npos );
+    CHECK( other_mod.find( "test_dup_a" ) != std::string::npos );
+    CHECK( other_mod.find( "test_dup_b" ) != std::string::npos );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    CHECK( cata_lua::eval_math( "test.dup_name", d, {}, &err ) == Approx( 3.0 ) );
+}
+
+TEST_CASE( "cata_lua_integer_arguments_reject_fractions", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_int_args", "int_args.lua", R"(
+        cata.register_handler("test.int_args", function(ctx)
+            local frac_ok, frac_err = pcall(function() return ctx:one_in(2.5) end)
+            local whole_ok = pcall(function() return ctx:rng_int(1, 2.0) end)
+            return {
+                frac_ok = frac_ok and 1 or 0,
+                frac_err = tostring(frac_err),
+                whole_ok = whole_ok and 1 or 0
+            }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.int_args", d, {}, &err ) );
+    INFO( err );
+    CHECK( d.get_value( "frac_ok" ).dbl() == Approx( 0.0 ) );
+    CHECK( d.get_value( "frac_err" ).str().find( "expected integer for n" ) != std::string::npos );
+    CHECK( d.get_value( "whole_ok" ).dbl() == Approx( 1.0 ) );
+}
+
+TEST_CASE( "cata_lua_json_references_are_checked_against_registrations", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    cata_lua::note_json_reference( "test.ref_late_handler", cata_lua::ref_kind::handler );
+    cata_lua::note_json_reference( "test.ref_late_query", cata_lua::ref_kind::query );
+    const std::string missing = capture_debugmsg_during( []() {
+        cata_lua::check_json_references();
+    } );
+    CHECK( missing.find( "test.ref_late_handler" ) != std::string::npos );
+    CHECK( missing.find( "test.ref_late_query" ) != std::string::npos );
+
+    // lua('literal') in a math expression is recorded at parse time.
+    math_exp exp;
+    REQUIRE( exp.parse( "lua('test.ref_late_math', 1)" ) );
+    const std::string missing_math = capture_debugmsg_during( []() {
+        cata_lua::check_json_references();
+    } );
+    CHECK( missing_math.find( "test.ref_late_math" ) != std::string::npos );
+
+    // A handler name used where a query is expected is still reported.
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_refs", "refs.lua", R"(
+        cata.register_handler("test.ref_late_handler", function(ctx) end)
+        cata.register_handler("test.ref_late_query", function(ctx) end)
+        cata.register_query("test.ref_late_math", function(ctx, x) return x end)
+    )", &err ) );
+    INFO( err );
+    const std::string wrong_kind = capture_debugmsg_during( []() {
+        cata_lua::check_json_references();
+    } );
+    CHECK( wrong_kind.find( "test.ref_late_handler" ) == std::string::npos );
+    CHECK( wrong_kind.find( "test.ref_late_math" ) == std::string::npos );
+    CHECK( wrong_kind.find( "test.ref_late_query" ) != std::string::npos );
+    CHECK( wrong_kind.find( "a handler of that name exists" ) != std::string::npos );
+
+    // Once each name is registered as the right kind, nothing is reported.
+    REQUIRE( cata_lua::load_chunk_for_test( "test_refs", "refs_fixed.lua", R"(
+        cata.register_query("test.ref_late_query", function(ctx) return true end)
+    )", &err ) );
+    INFO( err );
+    const std::string resolved = capture_debugmsg_during( []() {
+        cata_lua::check_json_references();
+    } );
+    CHECK( resolved.empty() );
 }
 
 TEST_CASE( "cata_lua_eoc_roundtrip_and_context_channel", "[lua]" )
@@ -326,6 +480,93 @@ TEST_CASE( "cata_lua_resource_limits_and_recursion_guard", "[lua]" )
         CHECK( cata_lua::depth_guard::current_depth() == 0 );
     }
     CHECK( cata_lua::depth_guard::current_depth() == 0 );
+}
+
+TEST_CASE( "cata_lua_default_depth_limit_allows_deep_eoc_chains", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    REQUIRE( cata_lua::depth_guard::max_depth() == cata_lua::depth_guard::default_max_depth );
+
+    static const effect_on_condition_id EOC_LUA_TEST_DEPTH_COUNTDOWN(
+        "EOC_LUA_TEST_DEPTH_COUNTDOWN" );
+    clear_avatar();
+    avatar &you = get_avatar();
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "a JSON EoC recursing 250 deep completes" ) {
+        you.set_value( "depth_countdown", diag_value{ 250.0 } );
+        CHECK( EOC_LUA_TEST_DEPTH_COUNTDOWN->activate( d ) );
+        CHECK( you.get_value( "depth_countdown" ).dbl() == Approx( 0.0 ) );
+        CHECK( cata_lua::depth_guard::current_depth() == 0 );
+    }
+
+    SECTION( "a JSON EoC recursing past the limit stops with a debugmsg" ) {
+        you.set_value( "depth_countdown", diag_value{ 300.0 } );
+        const std::string dbg = capture_debugmsg_during( [&d]() {
+            EOC_LUA_TEST_DEPTH_COUNTDOWN->activate( d );
+        } );
+        CHECK( dbg.find( "maximum recursion depth" ) != std::string::npos );
+        CHECK( you.get_value( "depth_countdown" ).dbl() > 0.0 );
+        CHECK( cata_lua::depth_guard::current_depth() == 0 );
+    }
+
+    SECTION( "an EoC/Lua chain 120 rounds deep completes" ) {
+        std::string err;
+        REQUIRE( cata_lua::load_chunk_for_test( "test_depth", "depth.lua", R"(
+            cata.register_handler("test.mixed_countdown", function(ctx, args)
+                local n = args.n or 0
+                if n > 0 then
+                    local ok = ctx:run_eoc("EOC_LUA_TEST_MIXED_COUNTDOWN", { n = n - 1 })
+                    if not ok then
+                        error("run_eoc failed at " .. n)
+                    end
+                else
+                    ctx:u():set_var("mixed_bottom", 1)
+                end
+            end)
+        )", &err ) );
+        INFO( err );
+        const cata_lua::arg_map args = { { "n", diag_value{ 120.0 } } };
+        CHECK( cata_lua::run_handler( "test.mixed_countdown", d, args, &err ) );
+        INFO( err );
+        CHECK( you.get_value( "mixed_bottom" ).dbl() == Approx( 1.0 ) );
+        CHECK( cata_lua::depth_guard::current_depth() == 0 );
+    }
+}
+
+// The per-item recursive count loops were replaced with closed forms so they cannot reach the
+// depth limit.  Runs with --mods=mindovermatter and/or --mods=magiclysm.
+TEST_CASE( "item_count_amend_eocs_are_closed_form", "[lua][mindovermatter][magiclysm]" )
+{
+    static const effect_on_condition_id EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT_AMMEND_ITEM_COUNT(
+        "EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT_AMMEND_ITEM_COUNT" );
+    static const effect_on_condition_id EOC_CONJURE_UPS_EFFECT_AMMEND_ITEM_COUNT(
+        "EOC_CONJURE_UPS_EFFECT_AMMEND_ITEM_COUNT" );
+    const std::vector<std::tuple<effect_on_condition_id, std::string, std::string>> cases = {
+        { EOC_ELECTROKIN_PERSONAL_BATTERY_EFFECT_AMMEND_ITEM_COUNT, "electrokin_personal_battery_item_count", "electrokin_personal_battery_power_count" },
+        { EOC_CONJURE_UPS_EFFECT_AMMEND_ITEM_COUNT, "technomancer_conjure_ups_item_count", "technomancer_conjure_ups_powering" },
+    };
+    clear_avatar();
+    avatar &you = get_avatar();
+    for( const auto &[eoc, item_var, power_var] : cases ) {
+        if( !eoc.is_valid() ) {
+            continue;
+        }
+        CAPTURE( eoc.str() );
+        dialogue d( get_talker_for( you ), nullptr );
+        // 1,000 uncharged items is far past the depth limit for the old one-per-level loop.
+        you.set_value( item_var, diag_value{ 1000.0 } );
+        you.set_value( power_var, diag_value{ 7.5 } );
+        CHECK( eoc->activate( d ) );
+        CHECK( you.get_value( item_var ).dbl() == Approx( 7.0 ) );
+
+        // Already within budget: the condition fails and the count is left alone.
+        you.set_value( item_var, diag_value{ 3.0 } );
+        CHECK_FALSE( eoc->activate( d ) );
+        CHECK( you.get_value( item_var ).dbl() == Approx( 3.0 ) );
+    }
 }
 
 // Mind Over Matter Stage 1 pilot verification (runs with --mods=mindovermatter).

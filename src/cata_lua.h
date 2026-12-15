@@ -31,7 +31,7 @@ bool is_enabled();
 class depth_guard
 {
     public:
-        static constexpr int default_max_depth = 64;
+        static constexpr int default_max_depth = 256;
 
         explicit depth_guard( const char *context_label );
         ~depth_guard();
@@ -52,6 +52,7 @@ class depth_guard
 };
 
 // VM lifecycle tied to DynamicDataLoader / game::load_packs.
+// reset() also forgets the Lua names recorded from JSON; load_mod_scripts() keeps them.
 void reset();
 bool load_mod_scripts( const std::vector<mod_id> &packs );
 bool load_script_file( const std::string &mod_ident, const cata_path &mod_root,
@@ -62,6 +63,20 @@ bool load_chunk_for_test( const std::string &mod_ident, const std::string &chunk
                           const std::string &code, std::string *error_out = nullptr );
 bool has_handler( const std::string &name );
 bool has_query( const std::string &name );
+
+// Kind of Lua callable that JSON refers to by name.
+enum class ref_kind : int {
+    handler, // `run_lua` effect
+    query    // `lua` condition, `lua()` math function
+};
+
+// Records a Lua name referenced from JSON (`run_lua`, `lua`, `lua('literal')`) so that
+// check_json_references() can confirm a loaded mod script registered it.
+void note_json_reference( const std::string &name, ref_kind kind );
+
+// Raises a debugmsg for every recorded JSON reference that no loaded script registered.
+// Called from DynamicDataLoader::check_consistency(), after load_mod_scripts().
+void check_json_references();
 
 // Runtime resource limits (defaults: 32 MiB memory, 500,000 instructions/call).
 std::size_t memory_limit_bytes();
@@ -80,7 +95,10 @@ struct lua_call_spec {
     std::string handler;
     std::vector<std::pair<std::string, arg_eval_fn>> args;
 
-    void load( const JsonObject &jo, std::string_view member );
+    // `kind` decides which registry check_json_references() looks in.  A `"late_bound": true`
+    // key (beside a string handler, or inside the object form) skips that check, for names
+    // registered after data load, e.g. by tests.
+    void load( const JsonObject &jo, std::string_view member, ref_kind kind );
     arg_map evaluate_args( const_dialogue const &d ) const;
 };
 

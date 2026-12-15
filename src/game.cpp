@@ -573,6 +573,18 @@ bool game::check_mod_data( const std::vector<mod_id> &opts )
 
             // Load mod itself
             load_data_from_dir( mod.path, mod.ident.str() );
+
+            // Lua scripts register the names that JSON references, so load them before
+            // finalize_loaded_data() runs its consistency checks.
+            std::vector<mod_id> lua_packs;
+            for( const mod_id &dep : dep_vector ) {
+                if( std::find( lua_packs.begin(), lua_packs.end(), dep ) == lua_packs.end() ) {
+                    lua_packs.push_back( dep );
+                }
+            }
+            lua_packs.push_back( mod.ident );
+            cata_lua::load_mod_scripts( lua_packs );
+
             DynamicDataLoader::get_instance().finalize_loaded_data();
         } catch( const std::exception &err ) {
             std::cerr << "Error loading data: " << err.what() << std::endl;

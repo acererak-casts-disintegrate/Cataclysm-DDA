@@ -1,6 +1,7 @@
 #include "cata_lua.h"
 
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cstdint>
 #include <cstdlib>
@@ -8,6 +9,7 @@
 #include <filesystem>
 #include <limits>
 #include <memory>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -112,28 +114,45 @@ void parse_lua_arg_object( const JsonObject &args_obj,
     }
 }
 
+std::set<std::pair<std::string, ref_kind>> &json_references()
+{
+    static std::set<std::pair<std::string, ref_kind>> refs;
+    return refs;
+}
+
 } // namespace
 
-void lua_call_spec::load( const JsonObject &jo, std::string_view member )
+void note_json_reference( const std::string &name, ref_kind kind )
+{
+    json_references().emplace( name, kind );
+}
+
+void lua_call_spec::load( const JsonObject &jo, std::string_view member, ref_kind kind )
 {
     args.clear();
     const std::string key( member );
+    bool late_bound = false;
     if( jo.has_string( key ) ) {
         handler = jo.get_string( key );
         if( jo.has_object( "args" ) ) {
             parse_lua_arg_object( jo.get_object( "args" ), args );
         }
+        late_bound = jo.get_bool( "late_bound", false );
     } else if( jo.has_object( key ) ) {
         JsonObject sub = jo.get_object( key );
         handler = sub.get_string( "handler" );
         if( sub.has_object( "args" ) ) {
             parse_lua_arg_object( sub.get_object( "args" ), args );
         }
+        late_bound = sub.get_bool( "late_bound", false );
     } else {
         jo.throw_error_at( key, "Expected handler name string or object with 'handler'" );
     }
     if( handler.empty() ) {
         jo.throw_error_at( key, "Lua handler name cannot be empty" );
+    }
+    if( !late_bound ) {
+        note_json_reference( handler, kind );
     }
 }
 
@@ -197,6 +216,15 @@ const char *const reg_key_services = "cata_lua.services";
 const char *const reg_key_mod_envs = "cata_lua.mod_envs";
 const char *const reg_key_mod_loaded = "cata_lua.mod_loaded";
 const char *const reg_key_shared_globals = "cata_lua.shared_globals";
+// name -> registering mod ident, one table per registry, for duplicate detection.
+const char *const reg_key_handler_owners = "cata_lua.handler_owners";
+const char *const reg_key_query_owners = "cata_lua.query_owners";
+const char *const reg_key_service_owners = "cata_lua.service_owners";
+
+// Standard library tables that every mod receives its own shallow copy of.
+constexpr std::array<const char *, 4> per_mod_library_tables = {
+    LUA_STRLIBNAME, LUA_TABLIBNAME, LUA_MATHLIBNAME, LUA_UTF8LIBNAME
+};
 
 const char *const mt_context = "cata.context";
 const char *const mt_talker = "cata.talker";
@@ -402,10 +430,19 @@ double check_number_arg( lua_State *L, int idx, const char *arg_name )
 
 int check_int_arg( lua_State *L, int idx, const char *arg_name )
 {
-    if( !lua_isinteger( L, idx ) && lua_type( L, idx ) != LUA_TNUMBER ) {
+    if( lua_type( L, idx ) != LUA_TNUMBER ) {
         throw std::runtime_error( std::string( "expected integer for " ) + arg_name );
     }
-    return static_cast<int>( lua_tointeger( L, idx ) );
+    // lua_tointegerx() accepts integers and floats with an exact integer value (2.0), and
+    // fails for 2.5 or values outside lua_Integer, where lua_tointeger() returns 0.
+    int is_integral = 0;
+    const lua_Integer val = lua_tointegerx( L, idx, &is_integral );
+    if( is_integral == 0 || val < std::numeric_limits<int>::min() ||
+        val > std::numeric_limits<int>::max() ) {
+        throw std::runtime_error( std::string( "expected integer for " ) + arg_name + ", got " +
+                                  std::to_string( static_cast<double>( lua_tonumber( L, idx ) ) ) );
+    }
+    return static_cast<int>( val );
 }
 
 void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int depth )
@@ -1013,6 +1050,39 @@ int ctx_one_in( lua_State *L )
 
 // ---------- Global cata.* registration & utility functions ----------
 
+// Stores the value at stack index 2 as registry[reg_key][name].  The calling mod's ident is
+// upvalue 1 of every per-mod `cata` function.  A mod may re-register its own names (a reload,
+// or a test re-running a chunk); a name already owned by another mod raises a debugmsg and is
+// then replaced, so the later mod in load order wins.
+void register_named_value( lua_State *s, const char *reg_key, const char *owner_key,
+                           const char *what, const std::string &name )
+{
+    const std::string mod_ident = check_string_arg( s, lua_upvalueindex( 1 ), "mod_ident" );
+    lua_getfield( s, LUA_REGISTRYINDEX, owner_key );
+    lua_pushlstring( s, name.data(), name.size() );
+    lua_rawget( s, -2 );
+    if( lua_type( s, -1 ) == LUA_TSTRING ) {
+        std::size_t len = 0;
+        const char *prev = lua_tolstring( s, -1, &len );
+        const std::string prev_owner( prev, len );
+        if( prev_owner != mod_ident ) {
+            debugmsg( "Lua %s '%s' registered by mod '%s' replaces the one registered by mod '%s'",
+                      what, name, mod_ident, prev_owner );
+        }
+    }
+    lua_pop( s, 1 );
+    lua_pushlstring( s, name.data(), name.size() );
+    lua_pushlstring( s, mod_ident.data(), mod_ident.size() );
+    lua_rawset( s, -3 );
+    lua_pop( s, 1 );
+
+    lua_getfield( s, LUA_REGISTRYINDEX, reg_key );
+    lua_pushlstring( s, name.data(), name.size() );
+    lua_pushvalue( s, 2 );
+    lua_rawset( s, -3 );
+    lua_pop( s, 1 );
+}
+
 int cata_register_handler( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -1023,11 +1093,7 @@ int cata_register_handler( lua_State *L )
         if( lua_type( s, 2 ) != LUA_TFUNCTION ) {
             throw std::runtime_error( "expected function for handler '" + name + "'" );
         }
-        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_handlers );
-        lua_pushlstring( s, name.data(), name.size() );
-        lua_pushvalue( s, 2 );
-        lua_rawset( s, -3 );
-        lua_pop( s, 1 );
+        register_named_value( s, reg_key_handlers, reg_key_handler_owners, "handler", name );
         return 0;
     } );
 }
@@ -1042,11 +1108,7 @@ int cata_register_query( lua_State *L )
         if( lua_type( s, 2 ) != LUA_TFUNCTION ) {
             throw std::runtime_error( "expected function for query '" + name + "'" );
         }
-        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_queries );
-        lua_pushlstring( s, name.data(), name.size() );
-        lua_pushvalue( s, 2 );
-        lua_rawset( s, -3 );
-        lua_pop( s, 1 );
+        register_named_value( s, reg_key_queries, reg_key_query_owners, "query", name );
         return 0;
     } );
 }
@@ -1061,11 +1123,7 @@ int cata_register_service( lua_State *L )
         if( lua_isnoneornil( s, 2 ) ) {
             throw std::runtime_error( "service value cannot be nil for '" + name + "'" );
         }
-        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_services );
-        lua_pushlstring( s, name.data(), name.size() );
-        lua_pushvalue( s, 2 );
-        lua_rawset( s, -3 );
-        lua_pop( s, 1 );
+        register_named_value( s, reg_key_services, reg_key_service_owners, "service", name );
         return 0;
     } );
 }
@@ -1379,6 +1437,12 @@ void ensure_initialized()
     lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_envs );
     lua_newtable( L );
     lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_loaded );
+    for( const char *owner_key : {
+             reg_key_handler_owners, reg_key_query_owners, reg_key_service_owners
+         } ) {
+        lua_newtable( L );
+        lua_setfield( L, LUA_REGISTRYINDEX, owner_key );
+    }
 
     // Open restricted stdlib: base, table, string, utf8, math.
     // Explicitly omit io, os, debug, package, coroutine.
@@ -1414,30 +1478,34 @@ void ensure_initialized()
     }
     lua_pop( L, 1 ); // pop math
 
-    // Build read-only `cata` API table.
-    static const luaL_Reg cata_funcs[] = {
-        { "register_handler", cata_register_handler },
-        { "register_query", cata_register_query },
-        { "register_service", cata_register_service },
-        { "get_service", cata_get_service },
-        { "log", cata_log },
-        { nullptr, nullptr }
-    };
-    lua_newtable( L );
-    luaL_setfuncs( L, cata_funcs, 0 );
-    push_readonly_proxy( L, -1 );
-    lua_remove( L, -2 );
-    lua_setfield( L, -2, "cata" );
+    // Strings share one metatable whose __index is the real `string` table.  Hide it so a
+    // mod cannot reach that table through getmetatable("") and change it for every mod.
+    lua_pushliteral( L, "" );
+    if( lua_getmetatable( L, -1 ) != 0 ) {
+        lua_pushboolean( L, 0 );
+        lua_setfield( L, -2, "__metatable" );
+        lua_pop( L, 1 ); // pop string metatable
+    }
+    lua_pop( L, 1 ); // pop ""
 
+    // `cata` is built per mod in push_mod_env(), so registration knows the calling mod.
     // Build read-only shared globals table backing every mod's _ENV.
     lua_newtable( L ); // shared_raw
     lua_pushnil( L );
     while( lua_next( L, -3 ) != 0 ) {
-        // Copy everything except _G itself (each mod's _ENV has its own _G).
-        if( lua_type( L, -2 ) == LUA_TSTRING &&
-            std::string_view( lua_tostring( L, -2 ) ) == "_G" ) {
-            lua_pop( L, 1 );
-            continue;
+        // Copy everything except _G itself (each mod's _ENV has its own _G) and the library
+        // tables, which each mod receives copies of.  Leaving the originals out means a mod
+        // that sets `string = nil` cannot fall through to the real, shared `string` table.
+        if( lua_type( L, -2 ) == LUA_TSTRING ) {
+            const std::string_view key = lua_tostring( L, -2 );
+            const bool per_mod = std::any_of( per_mod_library_tables.begin(),
+            per_mod_library_tables.end(), [key]( const char *lib ) {
+                return key == lib;
+            } );
+            if( key == "_G" || per_mod ) {
+                lua_pop( L, 1 );
+                continue;
+            }
         }
         lua_pushvalue( L, -2 );
         lua_insert( L, -2 );
@@ -1474,10 +1542,51 @@ void push_mod_env( lua_State *L, const std::string &mod_ident )
     lua_pushcclosure( L, mod_local_require, 2 );
     lua_setfield( L, -2, "require" );
 
-    // Metatable: __index = shared_globals
+    // Own shallow copies of the library tables: a mod that writes to `string` or `math`
+    // (directly or with rawset) changes only its own copy.
+    lua_pushglobaltable( L );
+    for( const char *lib : per_mod_library_tables ) {
+        lua_getfield( L, -1, lib );
+        if( !lua_istable( L, -1 ) ) {
+            lua_pop( L, 1 );
+            continue;
+        }
+        lua_newtable( L );
+        lua_pushnil( L );
+        while( lua_next( L, -3 ) != 0 ) {
+            lua_pushvalue( L, -2 );
+            lua_insert( L, -2 );
+            lua_rawset( L, -4 );
+        }
+        lua_setfield( L, -4, lib ); // mod_env[lib] = copy
+        lua_pop( L, 1 ); // pop original library table
+    }
+    lua_pop( L, 1 ); // pop global table
+
+    // Per-mod read-only `cata` table.  Each function carries the mod ident as upvalue 1, and
+    // a rawset on the proxy only reaches this mod's own proxy.
+    static const luaL_Reg cata_funcs[] = {
+        { "register_handler", cata_register_handler },
+        { "register_query", cata_register_query },
+        { "register_service", cata_register_service },
+        { "get_service", cata_get_service },
+        { "log", cata_log },
+        { nullptr, nullptr }
+    };
+    lua_newtable( L );
+    lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+    luaL_setfuncs( L, cata_funcs, 1 );
+    push_readonly_proxy( L, -1 );
+    lua_remove( L, -2 );
+    lua_setfield( L, -2, "cata" );
+
+    // Metatable: __index = shared_globals.  __metatable hides it, so the shared globals
+    // proxy cannot be fetched with getmetatable(_ENV) and written with rawset.
     lua_newtable( L );
     lua_getfield( L, LUA_REGISTRYINDEX, reg_key_shared_globals );
     lua_setfield( L, -2, "__index" );
+    lua_pushboolean( L, 0 );
+    lua_setfield( L, -2, "__metatable" );
     lua_setmetatable( L, -2 );
 
     // Store in registry[reg_key_mod_envs][mod_ident]
@@ -1563,6 +1672,7 @@ bool is_enabled()
 
 void reset()
 {
+    json_references().clear();
     get_runtime().close();
 }
 
@@ -1594,7 +1704,9 @@ bool load_script_file( const std::string &mod_ident, const cata_path &mod_root,
 
 bool load_mod_scripts( const std::vector<mod_id> &packs )
 {
-    reset();
+    // Close the VM only: the JSON references recorded during data load must survive
+    // until check_json_references() runs.
+    get_runtime().close();
     bool all_ok = true;
     for( const mod_id &mod : packs ) {
         if( !mod.is_valid() || mod->lua_scripts.empty() ) {
@@ -1650,6 +1762,29 @@ bool has_query( const std::string &name )
     const bool found = lua_type( L, -1 ) == LUA_TFUNCTION;
     lua_pop( L, 2 );
     return found;
+}
+
+void check_json_references()
+{
+    for( const std::pair<std::string, ref_kind> &ref : json_references() ) {
+        const std::string &name = ref.first;
+        if( ref.second == ref_kind::handler ) {
+            if( has_handler( name ) ) {
+                continue;
+            }
+            debugmsg( "run_lua names Lua handler '%s', but no loaded mod script registers it%s.  "
+                      "Add \"late_bound\": true if it is registered after data load.", name,
+                      has_query( name ) ? " (a query of that name exists)" : "" );
+        } else {
+            if( has_query( name ) ) {
+                continue;
+            }
+            debugmsg( "A lua condition or lua() call names Lua query '%s', but no loaded mod script "
+                      "registers it%s.  Add \"late_bound\": true to a lua condition whose query is "
+                      "registered after data load.",
+                      name, has_handler( name ) ? " (a handler of that name exists)" : "" );
+        }
+    }
 }
 
 std::size_t memory_limit_bytes()
@@ -1917,6 +2052,12 @@ bool is_enabled()
 
 void reset()
 {
+    json_references().clear();
+}
+
+void check_json_references()
+{
+    // Mods with lua_scripts already raise an error in load_mod_scripts() when CATA_LUA=0.
 }
 
 bool load_script_file( const std::string &mod_ident, const cata_path & /*mod_root*/,
