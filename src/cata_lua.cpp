@@ -220,6 +220,8 @@ const char *const reg_key_shared_globals = "cata_lua.shared_globals";
 const char *const reg_key_handler_owners = "cata_lua.handler_owners";
 const char *const reg_key_query_owners = "cata_lua.query_owners";
 const char *const reg_key_service_owners = "cata_lua.service_owners";
+// Array of { mod = ident, fn = callback } queued by cata.on_loaded() during script load.
+const char *const reg_key_on_loaded = "cata_lua.on_loaded";
 
 // Standard library tables that every mod receives its own shallow copy of.
 constexpr std::array<const char *, 4> per_mod_library_tables = {
@@ -255,6 +257,8 @@ struct lua_runtime {
     int inst_remaining = 0;
     int hook_step = 1000;
     int call_nesting = 0;
+    // True while mod scripts load; cata.on_loaded() is only accepted then.
+    bool loading_scripts = false;
     std::uint64_t next_scope_id = 1;
     std::vector<std::uint64_t> active_scopes;
     std::unordered_map<std::string, std::filesystem::path> mod_lua_roots;
@@ -273,6 +277,7 @@ struct lua_runtime {
         call_nesting = 0;
         active_scopes.clear();
         mod_lua_roots.clear();
+        loading_scripts = false;
     }
 
     bool is_scope_active( std::uint64_t id ) const {
@@ -388,6 +393,33 @@ int lua_cpp_trampoline( lua_State *L, Fn &&fn )
         lua_pushstring( L, msg != nullptr ? msg : "C++ exception in Lua callback" );
     }
     return lua_error( L );
+}
+
+// Message handler for lua_pcall(): appends a stack traceback to the error message, as the
+// standalone `lua` interpreter does.  Memory errors bypass message handlers.
+int lua_traceback_handler( lua_State *L )
+{
+    const char *msg = lua_tostring( L, 1 );
+    if( msg == nullptr ) {
+        if( luaL_callmeta( L, 1, "__tostring" ) != 0 && lua_type( L, -1 ) == LUA_TSTRING ) {
+            return 1;
+        }
+        msg = lua_pushfstring( L, "(error object is a %s value)", luaL_typename( L, 1 ) );
+    }
+    luaL_traceback( L, L, msg, 1 );
+    return 1;
+}
+
+// lua_pcall() with lua_traceback_handler.  The function and its nargs arguments must be on
+// top of the stack; on return the stack matches a plain lua_pcall().
+int pcall_with_traceback( lua_State *L, int nargs, int nresults )
+{
+    const int handler_idx = lua_gettop( L ) - nargs;
+    lua_pushcfunction( L, lua_traceback_handler );
+    lua_insert( L, handler_idx );
+    const int rc = lua_pcall( L, nargs, nresults, handler_idx );
+    lua_remove( L, handler_idx );
+    return rc;
 }
 
 lua_runtime &runtime_from_state( lua_State *L )
@@ -1140,6 +1172,30 @@ int cata_get_service( lua_State *L )
     } );
 }
 
+// cata.on_loaded(fn): queue fn to run once every mod's lua_scripts have loaded, in the
+// order registered.  A script can use it to fetch services from mods that load after it.
+int cata_on_loaded( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string mod_ident = check_string_arg( s, lua_upvalueindex( 1 ), "mod_ident" );
+        if( lua_type( s, 1 ) != LUA_TFUNCTION ) {
+            throw std::runtime_error( "expected function for cata.on_loaded()" );
+        }
+        if( !runtime_from_state( s ).loading_scripts ) {
+            throw std::runtime_error( "cata.on_loaded() can only be called while mod scripts load" );
+        }
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_on_loaded );
+        lua_createtable( s, 0, 2 );
+        lua_pushlstring( s, mod_ident.data(), mod_ident.size() );
+        lua_setfield( s, -2, "mod" );
+        lua_pushvalue( s, 1 );
+        lua_setfield( s, -2, "fn" );
+        lua_rawseti( s, -2, static_cast<lua_Integer>( lua_rawlen( s, -2 ) ) + 1 );
+        lua_pop( s, 1 );
+        return 0;
+    } );
+}
+
 int cata_log( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -1313,7 +1369,7 @@ int mod_local_require( lua_State *L )
         lua_pushvalue( s, lua_upvalueindex( 2 ) );
         lua_setupvalue( s, -2, 1 );
 
-        const int call_rc = lua_pcall( s, 0, 1, 0 );
+        const int call_rc = pcall_with_traceback( s, 0, 1 );
         if( call_rc != LUA_OK ) {
             const char *msg = lua_tostring( s, -1 );
             std::string err = msg ? msg : "runtime error in Lua module";
@@ -1438,7 +1494,8 @@ void ensure_initialized()
     lua_newtable( L );
     lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_loaded );
     for( const char *owner_key : {
-             reg_key_handler_owners, reg_key_query_owners, reg_key_service_owners
+             reg_key_handler_owners, reg_key_query_owners, reg_key_service_owners,
+             reg_key_on_loaded
          } ) {
         lua_newtable( L );
         lua_setfield( L, LUA_REGISTRYINDEX, owner_key );
@@ -1570,6 +1627,7 @@ void push_mod_env( lua_State *L, const std::string &mod_ident )
         { "register_query", cata_register_query },
         { "register_service", cata_register_service },
         { "get_service", cata_get_service },
+        { "on_loaded", cata_on_loaded },
         { "log", cata_log },
         { nullptr, nullptr }
     };
@@ -1633,7 +1691,7 @@ bool execute_chunk_in_mod( const std::string &mod_ident, const std::string &chun
     lua_setupvalue( L, -2, 1 );
 
     lua_call_scope_guard scope( rt );
-    const int call_rc = lua_pcall( L, 0, 0, 0 );
+    const int call_rc = pcall_with_traceback( L, 0, 0 );
     if( call_rc != LUA_OK ) {
         const char *msg = lua_tostring( L, -1 );
         const std::string err = msg ? msg : "Lua runtime error";
@@ -1661,6 +1719,60 @@ bool is_safe_mod_script_relpath( std::string_view rel )
         return false;
     }
     return true;
+}
+
+// Runs and clears the callbacks queued by cata.on_loaded().  The first error goes to
+// error_out when given; otherwise each error raises a debugmsg.
+bool finish_script_load( std::string *error_out )
+{
+    lua_runtime &rt = get_runtime();
+    rt.loading_scripts = false;
+    if( rt.L == nullptr ) {
+        return true;
+    }
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    // Swap in an empty queue first, so the callbacks run exactly once.
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_on_loaded );
+    const int queue_idx = lua_gettop( L );
+    lua_newtable( L );
+    lua_setfield( L, LUA_REGISTRYINDEX, reg_key_on_loaded );
+
+    bool all_ok = true;
+    const lua_Integer count = static_cast<lua_Integer>( lua_rawlen( L, queue_idx ) );
+    for( lua_Integer i = 1; i <= count; ++i ) {
+        lua_rawgeti( L, queue_idx, i );
+        lua_getfield( L, -1, "mod" );
+        const std::string mod_ident = lua_tostring( L, -1 );
+        lua_pop( L, 1 );
+        lua_getfield( L, -1, "fn" );
+        lua_remove( L, -2 ); // pop entry
+
+        lua_call_scope_guard scope( rt );
+        const int rc = pcall_with_traceback( L, 0, 0 );
+        if( rc != LUA_OK ) {
+            const char *msg = lua_tostring( L, -1 );
+            const std::string err = "Lua on_loaded callback from mod '" + mod_ident + "' failed: " +
+                                    ( msg ? msg : "Lua runtime error" );
+            lua_pop( L, 1 );
+            if( rc == LUA_ERRMEM ) {
+                lua_gc( L, LUA_GCCOLLECT, 0 );
+            }
+            if( error_out != nullptr ) {
+                if( all_ok ) {
+                    *error_out = err;
+                }
+            } else {
+                debugmsg( "%s", err );
+            }
+            all_ok = false;
+        }
+    }
+    return all_ok;
 }
 
 } // namespace
@@ -1707,6 +1819,7 @@ bool load_mod_scripts( const std::vector<mod_id> &packs )
     // Close the VM only: the JSON references recorded during data load must survive
     // until check_json_references() runs.
     get_runtime().close();
+    get_runtime().loading_scripts = true;
     bool all_ok = true;
     for( const mod_id &mod : packs ) {
         if( !mod.is_valid() || mod->lua_scripts.empty() ) {
@@ -1725,13 +1838,27 @@ bool load_mod_scripts( const std::vector<mod_id> &packs )
             }
         }
     }
-    return all_ok;
+    return finish_script_load( nullptr ) && all_ok;
 }
 
 bool load_chunk_for_test( const std::string &mod_ident, const std::string &chunk_name,
                           const std::string &code, std::string *error_out )
 {
     return execute_chunk_in_mod( mod_ident, chunk_name, code, error_out );
+}
+
+bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::string>> &mod_chunks,
+                               std::string *error_out )
+{
+    ensure_initialized();
+    get_runtime().loading_scripts = true;
+    for( const std::pair<std::string, std::string> &mc : mod_chunks ) {
+        if( !execute_chunk_in_mod( mc.first, mc.first + ".lua", mc.second, error_out ) ) {
+            get_runtime().loading_scripts = false;
+            return false;
+        }
+    }
+    return finish_script_load( error_out );
 }
 
 bool has_handler( const std::string &name )
@@ -1858,7 +1985,7 @@ bool run_handler( const std::string &name, dialogue &d, const arg_map &args,
     push_context_ud( L, scope.scope_id, &d, &d, false );
     push_arg_map( L, args );
 
-    const int rc = lua_pcall( L, 2, 1, 0 );
+    const int rc = pcall_with_traceback( L, 2, 1 );
     if( rc != LUA_OK ) {
         const char *msg = lua_tostring( L, -1 );
         const std::string err = msg ? msg : "Lua handler runtime error";
@@ -1939,7 +2066,7 @@ bool eval_condition( const std::string &name, const_dialogue const &d, const arg
     push_context_ud( L, scope.scope_id, nullptr, &d, true );
     push_arg_map( L, args );
 
-    const int rc = lua_pcall( L, 2, 1, 0 );
+    const int rc = pcall_with_traceback( L, 2, 1 );
     if( rc != LUA_OK ) {
         const char *msg = lua_tostring( L, -1 );
         const std::string err = msg ? msg : "Lua condition query error";
@@ -2014,7 +2141,7 @@ double eval_math( const std::string &name, const_dialogue const &d,
         return 0.0;
     }
 
-    const int rc = lua_pcall( L, static_cast<int>( params.size() ) + 1, 1, 0 );
+    const int rc = pcall_with_traceback( L, static_cast<int>( params.size() ) + 1, 1 );
     if( rc != LUA_OK ) {
         const char *msg = lua_tostring( L, -1 );
         const std::string err = msg ? msg : "Lua math query error";
@@ -2084,6 +2211,15 @@ bool load_mod_scripts( const std::vector<mod_id> &packs )
 
 bool load_chunk_for_test( const std::string & /*mod_ident*/, const std::string & /*chunk_name*/,
                           const std::string & /*code*/, std::string *error_out )
+{
+    if( error_out != nullptr ) {
+        *error_out = "Lua support is disabled (CATA_LUA=0)";
+    }
+    return false;
+}
+
+bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::string>> &
+                               /*mod_chunks*/, std::string *error_out )
 {
     if( error_out != nullptr ) {
         *error_out = "Lua support is disabled (CATA_LUA=0)";

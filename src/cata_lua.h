@@ -61,6 +61,10 @@ bool load_script_file( const std::string &mod_ident, const cata_path &mod_root,
 // Test and diagnostic helpers.
 bool load_chunk_for_test( const std::string &mod_ident, const std::string &chunk_name,
                           const std::string &code, std::string *error_out = nullptr );
+// Runs each { mod ident, code } chunk as one script load, as load_mod_scripts() does, then
+// the cata.on_loaded() callbacks they queued.  Keeps the existing VM and registrations.
+bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::string>> &mod_chunks,
+                               std::string *error_out = nullptr );
 bool has_handler( const std::string &name );
 bool has_query( const std::string &name );
 
