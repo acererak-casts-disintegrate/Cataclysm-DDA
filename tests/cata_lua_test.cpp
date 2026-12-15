@@ -141,6 +141,89 @@ TEST_CASE( "cata_lua_mods_cannot_rewrite_each_others_tables", "[lua]" )
     INFO( err );
 }
 
+TEST_CASE( "cata_lua_on_loaded_runs_after_every_mod_script", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    // The consumer loads before the provider, so its top-level get_service() sees nil, but
+    // its on_loaded callback runs after both scripts and finds the service.
+    REQUIRE( cata_lua::load_mod_chunks_for_test( {
+        {
+            "test_onload_consumer", R"(
+                local early = cata.get_service("test.onload_svc")
+                cata.on_loaded(function()
+                    local svc = cata.get_service("test.onload_svc")
+                    cata.register_query("test.onload_result", function(ctx)
+                        if early == nil and svc ~= nil then
+                            return svc.value
+                        end
+                        return -1
+                    end)
+                end)
+            )"
+        },
+        {
+            "test_onload_provider", R"(
+                cata.register_service("test.onload_svc", { value = 42 })
+            )"
+        }
+    }, &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    CHECK( cata_lua::eval_math( "test.onload_result", d, {}, &err ) == Approx( 42.0 ) );
+
+    // Outside a script load the call is refused rather than silently never run.
+    err.clear();
+    CHECK_FALSE( cata_lua::load_chunk_for_test( "test_onload_late", "late.lua", R"(
+        cata.on_loaded(function() end)
+    )", &err ) );
+    CHECK( err.find( "while mod scripts load" ) != std::string::npos );
+
+    // A failing callback names its mod and carries a traceback.
+    err.clear();
+    CHECK_FALSE( cata_lua::load_mod_chunks_for_test( {
+        { "test_onload_bad", R"( cata.on_loaded(function() error("boom") end) )" }
+    }, &err ) );
+    CHECK( err.find( "test_onload_bad" ) != std::string::npos );
+    CHECK( err.find( "boom" ) != std::string::npos );
+    CHECK( err.find( "stack traceback:" ) != std::string::npos );
+}
+
+TEST_CASE( "cata_lua_errors_carry_a_traceback", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_traceback", "traceback.lua", R"(
+        local function inner_frame()
+            error("deep failure")
+        end
+        local function outer_frame()
+            inner_frame()
+        end
+        cata.register_handler("test.traceback", function(ctx)
+            outer_frame()
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    err.clear();
+    CHECK_FALSE( cata_lua::run_handler( "test.traceback", d, {}, &err ) );
+    CHECK( err.find( "deep failure" ) != std::string::npos );
+    CHECK( err.find( "stack traceback:" ) != std::string::npos );
+    CHECK( err.find( "inner_frame" ) != std::string::npos );
+    CHECK( err.find( "outer_frame" ) != std::string::npos );
+}
+
 TEST_CASE( "cata_lua_cross_mod_duplicate_registration_warns", "[lua]" )
 {
     if( !cata_lua::is_enabled() ) {
