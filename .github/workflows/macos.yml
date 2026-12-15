@@ -76,7 +76,7 @@ jobs:
         run: |
           sudo rm -rf "$ANDROID_HOME"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install SDL2 frameworks
         uses: BrettDong/setup-sdl2-frameworks@v2
@@ -98,7 +98,7 @@ jobs:
           echo "datetime-seconds=$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - name: ccache cache files
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: /Users/runner/Library/Caches/ccache
           key: ccache-${{ github.ref_name }}-macos-15--${{ steps.get-vars.outputs.datetime }}
