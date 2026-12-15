@@ -67,6 +67,8 @@ struct effect_on_condition {
         event_type required_event;
         duration_or_var recurrence;
         bool activate( dialogue &d, bool require_callstack_check = true ) const;
+        bool activate_with_context_out( dialogue &d, global_variables::impl_t &out_context,
+                                        bool require_callstack_check = true ) const;
         bool check_deactivate( const_dialogue const &d ) const;
         bool test_condition( const_dialogue const &d ) const;
         void apply_true_effects( dialogue &d ) const;

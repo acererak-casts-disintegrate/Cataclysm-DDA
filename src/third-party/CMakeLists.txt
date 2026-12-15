@@ -227,3 +227,40 @@ target_link_libraries(
         INTERFACE
         zstd
         )
+
+# Lua 5.4.9
+if (CATA_LUA)
+        file(GLOB LUA_HEADERS lua/*.h lua/*.hpp)
+        file(GLOB LUA_SOURCES lua/*.c)
+        set_source_files_properties(${LUA_SOURCES} PROPERTIES LANGUAGE CXX)
+
+        add_library(
+                lua
+                STATIC
+                ${LUA_HEADERS}
+                ${LUA_SOURCES})
+
+        target_include_directories(
+                lua
+                SYSTEM
+                PUBLIC
+                ${CMAKE_CURRENT_SOURCE_DIR})
+
+        if (UNIX)
+                target_compile_definitions(lua PRIVATE LUA_USE_POSIX)
+                if (CMAKE_SYSTEM_NAME MATCHES "BSD" OR APPLE)
+                        target_compile_definitions(lua PRIVATE _XOPEN_SOURCE=0)
+                endif ()
+        endif ()
+
+        if (MSVC)
+                target_compile_options(lua PRIVATE /w)
+        else ()
+                target_compile_options(lua PRIVATE -w)
+        endif ()
+
+        target_compile_definitions(third-party INTERFACE CATA_LUA=1)
+        target_link_libraries(third-party INTERFACE lua)
+else ()
+        target_compile_definitions(third-party INTERFACE CATA_LUA=0)
+endif ()

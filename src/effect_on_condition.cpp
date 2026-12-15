@@ -11,6 +11,7 @@
 
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_lua.h"
 #include "cata_scope_helpers.h"
 #include "cata_utility.h"
 #include "cata_variant.h"
@@ -349,39 +350,60 @@ void effect_on_conditions::process_reactivate()
                           g->queued_global_effect_on_conditions, d );
 }
 
-bool effect_on_condition::activate( dialogue &d, bool require_callstack_check ) const
+static bool activate_eoc_impl( const effect_on_condition &eoc, dialogue &d,
+                               global_variables::impl_t *out_context,
+                               bool require_callstack_check )
 {
+    cata_lua::depth_guard dg( eoc.id.c_str() );
+    if( !dg.ok() ) {
+        return false;
+    }
     bool retval = false;
     if( require_callstack_check ) {
-        d.amend_callstack( "EOC: " + id.str() );
+        d.amend_callstack( "EOC: " + eoc.id.str() );
         if( d.get_callstack().size() > 5000 ) {
             if( query_yn( string_format( _( "Possible infinite loop in EOC %s.  Stop execution?" ),
-                                         id.str() ) ) ) {
+                                         eoc.id.str() ) ) ) {
                 return false;
             }
         }
     }
     // each version needs a copy of the dialogue to pass down
     dialogue d_eoc( d );
-    if( !has_condition || condition( d_eoc ) ) {
-        true_effect.apply( d_eoc );
+    if( !eoc.has_condition || eoc.condition( d_eoc ) ) {
+        eoc.true_effect.apply( d_eoc );
         retval = true;
-    } else if( has_false_effect ) {
-        false_effect.apply( d_eoc );
+    } else if( eoc.has_false_effect ) {
+        eoc.false_effect.apply( d_eoc );
+    }
+    if( out_context != nullptr ) {
+        *out_context = d_eoc.get_context();
     }
     // This works because if global is true then this is recurring and thus should only ever be passed containing the player
     // Thus we just need to run the npcs.
-    if( global && run_for_npcs ) {
+    if( eoc.global && eoc.run_for_npcs ) {
         for( npc &guy : g->all_npcs() ) {
             dialogue d_npc( get_talker_for( guy ), nullptr, d.get_conditionals(), d.get_context() );
-            if( !has_condition || condition( d_npc ) ) {
-                true_effect.apply( d_npc );
-            } else if( has_false_effect ) {
-                false_effect.apply( d_npc );
+            if( !eoc.has_condition || eoc.condition( d_npc ) ) {
+                eoc.true_effect.apply( d_npc );
+            } else if( eoc.has_false_effect ) {
+                eoc.false_effect.apply( d_npc );
             }
         }
     }
     return retval;
+}
+
+bool effect_on_condition::activate( dialogue &d, bool require_callstack_check ) const
+{
+    return activate_eoc_impl( *this, d, nullptr, require_callstack_check );
+}
+
+bool effect_on_condition::activate_with_context_out( dialogue &d,
+        global_variables::impl_t &out_context,
+        bool require_callstack_check ) const
+{
+    return activate_eoc_impl( *this, d, &out_context, require_callstack_check );
 }
 
 bool effect_on_condition::check_deactivate( const_dialogue const &d ) const
@@ -394,6 +416,10 @@ bool effect_on_condition::check_deactivate( const_dialogue const &d ) const
 
 bool effect_on_condition::test_condition( const_dialogue const &d ) const
 {
+    cata_lua::depth_guard dg( id.c_str() );
+    if( !dg.ok() ) {
+        return false;
+    }
     return !has_condition || condition( d );
 }
 

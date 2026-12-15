@@ -62,8 +62,14 @@ else
     if [ -n "$MODS" ]
     then
         for MODSET in ${MODS//|/ }; do
+            mod_list="${MODSET#--mods=}"
+            if [ "${CATA_LUA:-1}" = "0" ] && ./build-scripts/get_all_mods.py --requires-lua "${mod_list}"
+            then
+                echo "Skipping modset '${mod_list}' because CATA_LUA=0 and it requires Lua"
+                continue
+            fi
             rm -rf modded_1 modded_2 modded_3
-            parallel -j "$num_test_jobs" ${parallel_opts} "run_test './tests/cata_test' 'Mods-('{}')=> ' --mods=$(printf %q "${MODSET#--mods=}") --user-dir=modded_{#} {}" ::: "[slow] ~starting_items" "~[slow] ~[.],starting_items"
+            parallel -j "$num_test_jobs" ${parallel_opts} "run_test './tests/cata_test' 'Mods-('{}')=> ' --mods=$(printf %q "${mod_list}") --user-dir=modded_{#} {}" ::: "[slow] ~starting_items" "~[slow] ~[.],starting_items"
         done
     fi
 
@@ -73,7 +79,12 @@ else
         # just to verify that all the mod data can be successfully loaded.
         # Because some mods might be mutually incompatible we might need to run a few times.
 
-        ./build-scripts/get_all_mods.py | \
+        all_mods_args=()
+        if [ "${CATA_LUA:-1}" = "0" ]
+        then
+            all_mods_args+=(--skip-lua)
+        fi
+        ./build-scripts/get_all_mods.py "${all_mods_args[@]}" | \
             while read mods
             do
                 run_test ./tests/cata_test '(all_mods)=> ' '[force_load_game]' --user-dir=all_modded --mods="${mods}"

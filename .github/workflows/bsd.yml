@@ -28,10 +28,18 @@ on:
       - 'tools/**'
       - 'utilities/**'
   workflow_dispatch:
+    inputs:
+      cata_lua:
+        description: 'Build with embedded Lua (CATA_LUA=1 or 0)'
+        type: choice
+        options:
+          - '1'
+          - '0'
+        default: '1'
 
 # Only the newest commit matters; a newer push cancels a run still in progress.
 concurrency:
-  group: bsd-${{ github.ref_name }}
+  group: bsd-${{ github.ref_name }}-lua-${{ inputs.cata_lua || '1' }}
   cancel-in-progress: true
 
 jobs:
@@ -65,4 +73,4 @@ jobs:
       os: ${{ matrix.os }}
       version: ${{ matrix.version }}
       install: ${{ matrix.install }}
-      make_flags: ${{ matrix.make_flags }}
+      make_flags: ${{ matrix.make_flags }} CATA_LUA=${{ inputs.cata_lua || '1' }}

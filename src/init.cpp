@@ -24,6 +24,7 @@
 #include "bodypart.h"
 #include "butchery_requirements.h"
 #include "cata_assert.h"
+#include "cata_lua.h"
 #include "cata_scope_helpers.h"
 #include "cata_utility.h"
 #include "character_modifier.h"
@@ -639,6 +640,7 @@ void DynamicDataLoader::unload_data()
     enchantment::reset();
     event_statistic::reset();
     effect_on_conditions::reset();
+    cata_lua::reset();
     event_transformation::reset();
     faction_template::reset();
     faults::reset();
@@ -851,6 +853,7 @@ void DynamicDataLoader::check_consistency()
             { _( "Weather types" ), &weather_types::check_consistency },
             { _( "Weapon categories" ), &weapon_category::verify_weapon_categories },
             { _( "Effect on conditions" ), &effect_on_conditions::check_consistency },
+            { _( "Lua references" ), &cata_lua::check_json_references },
             { _( "Field types" ), &field_types::check_consistency },
             { _( "Field type migrations" ), &field_type_migrations::check },
             { _( "Ammo effects" ), &ammo_effects::check_consistency },

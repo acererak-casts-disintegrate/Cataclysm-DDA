@@ -3,6 +3,7 @@
 #include "avatar.h"
 #include "bionics.h"
 #include "cata_catch.h"
+#include "cata_lua.h"
 #include "character.h"
 #include "dialogue.h"
 #include "effect_on_condition.h"
@@ -27,8 +28,6 @@ static const bionic_id bio_psi_pattern_cache( "bio_psi_pattern_cache" );
 
 static const effect_on_condition_id
 EOC_PSI_CAPACITOR_ACTIVATE( "EOC_PSI_CAPACITOR_ACTIVATE" );
-static const effect_on_condition_id
-EOC_DRAIN_EFFECT_CHECK_NOSEBLEED( "EOC_DRAIN_EFFECT_CHECK_NOSEBLEED" );
 static const effect_on_condition_id
 EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT( "EOC_PSI_ELECTRONOETIC_COUPLER_DIVERT" );
 static const effect_on_condition_id
@@ -268,12 +267,13 @@ TEST_CASE( "mom_feedback_shunt_absorbs_backlash", "[mindovermatter][psionics][bi
         you.vitamin_set( vitamin_psionic_drain, 30 );
         // Difficulty 40 makes the consequence roll certain.
         you.set_value( "latest_channeled_power_difficulty", 40 );
-        EOC_DRAIN_EFFECT_CHECK_NOSEBLEED->activate( d );
+        const cata_lua::arg_map nosebleed_args = { { "id", diag_value{ std::string( "nosebleed" ) } } };
+        REQUIRE( cata_lua::run_handler( "mom.nether_attunement.check_consequence", d, nosebleed_args ) );
         CHECK( units::to_kilojoule( you.get_power_level() ) == 90 );
         CHECK_FALSE( you.has_effect( effect_bleed ) );
         you.set_power_level( 5_kJ );
         CHECK_FALSE( EOC_PSI_SHUNT_CAN_INTERCEPT_MINOR->test_condition( d ) );
-        EOC_DRAIN_EFFECT_CHECK_NOSEBLEED->activate( d );
+        REQUIRE( cata_lua::run_handler( "mom.nether_attunement.check_consequence", d, nosebleed_args ) );
         CHECK( units::to_kilojoule( you.get_power_level() ) == 5 );
         CHECK( you.has_effect( effect_bleed ) );
     }
