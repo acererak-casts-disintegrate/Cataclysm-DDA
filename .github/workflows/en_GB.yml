@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install gettext and polib
@@ -48,7 +48,7 @@ jobs:
           echo "::warning file=lang/po/en_GB.po::lang/po/en_GB.po is out of date with the game's text, so new or changed strings show in American English. Run lang/update_en_GB.sh and commit lang/po/en_GB.po, or take it from this run's en_GB.po artifact."
           lang/en_GB/make_en_GB_po.py
       - name: Keep the regenerated catalogue
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: en_GB.po
           path: lang/po/en_GB.po

@@ -267,10 +267,10 @@ jobs:
 
     - name: Set up JDK 8 (android)
       if: runner.os == 'Linux' && matrix.android != 'none'
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v5
       with:
         java-version: '11'
-        distribution: 'adopt'
+        distribution: 'temurin'
     - name: Build CDDA
       if: ${{ env.SKIP == 'false' }}
       run: bash ./build-scripts/gha_compile_only.sh
@@ -300,7 +300,7 @@ jobs:
         rm -rf test-bundle
     - name: upload test bundle
       if: ${{ env.SKIP == 'false' && env.SKIP_TESTS == 'false' && matrix.fanout_tests }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: cata-test-bundle-${{ matrix.ccache_key }}
         path: cata-test-bundle.tar
@@ -316,18 +316,18 @@ jobs:
         echo ${{ github.event.number }} > pull_request_id
         echo "false" > ${{ env.ARCHIVE_SUCCESS }}
       if: ${{ env.ARCHIVE_SUCCESS && failure() }}
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: ${{ always() && env.ARCHIVE_SUCCESS }}
       with:
         name: pull_request_id
         path: pull_request_id
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: ${{ always() && env.ARCHIVE_SUCCESS }}
       with:
         name: ${{ env.ARCHIVE_SUCCESS }}
         path: ${{ env.ARCHIVE_SUCCESS }}
     - name: upload artifacts if failed
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       if: failure()
       with:
         name: cata_test
@@ -401,7 +401,7 @@ jobs:
         echo "::add-matcher::build-scripts/problem-matchers/catch2.json"
         echo "::add-matcher::build-scripts/problem-matchers/debugmsg.json"
     - name: download test bundle
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v7
       with:
         name: cata-test-bundle-linux-llvm-13
     - name: extract test bundle
