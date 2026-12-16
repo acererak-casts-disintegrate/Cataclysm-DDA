@@ -205,7 +205,7 @@ jobs:
         sudo rm -rf $ANDROID_HOME
     - name: checkout repository
       if: ${{ env.SKIP == 'false' }}
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: install dependencies (ubuntu)
       if: ${{ env.SKIP == 'false' && runner.os == 'Linux' }}
       run: |
@@ -255,7 +255,7 @@ jobs:
       shell: bash
     - name: ccache cache files
       if: ${{ env.SKIP == 'false' && ( runner.os == 'Linux' || runner.os == 'macOS' ) && matrix.ccache_key != '' }}
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: ${{ steps.get-vars.outputs.ccache-path }}
         # double-dash after compiler is not a typo, it is to disambiguate between g++-<date> and g++-11-<date> for restore key prefix matching
@@ -267,10 +267,10 @@ jobs:
 
     - name: Set up JDK 8 (android)
       if: runner.os == 'Linux' && matrix.android != 'none'
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v5
       with:
         java-version: '11'
-        distribution: 'adopt'
+        distribution: 'temurin'
     - name: Build CDDA
       if: ${{ env.SKIP == 'false' }}
       run: bash ./build-scripts/gha_compile_only.sh
@@ -300,7 +300,7 @@ jobs:
         rm -rf test-bundle
     - name: upload test bundle
       if: ${{ env.SKIP == 'false' && env.SKIP_TESTS == 'false' && matrix.fanout_tests }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: cata-test-bundle-${{ matrix.ccache_key }}
         path: cata-test-bundle.tar
@@ -316,18 +316,18 @@ jobs:
         echo ${{ github.event.number }} > pull_request_id
         echo "false" > ${{ env.ARCHIVE_SUCCESS }}
       if: ${{ env.ARCHIVE_SUCCESS && failure() }}
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: ${{ always() && env.ARCHIVE_SUCCESS }}
       with:
         name: pull_request_id
         path: pull_request_id
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: ${{ always() && env.ARCHIVE_SUCCESS }}
       with:
         name: ${{ env.ARCHIVE_SUCCESS }}
         path: ${{ env.ARCHIVE_SUCCESS }}
     - name: upload artifacts if failed
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       if: failure()
       with:
         name: cata_test
@@ -390,7 +390,7 @@ jobs:
       RELEASE: 1
     steps:
     - name: checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
     - name: install test dependencies
       run: |
         sudo apt-get update
@@ -401,7 +401,7 @@ jobs:
         echo "::add-matcher::build-scripts/problem-matchers/catch2.json"
         echo "::add-matcher::build-scripts/problem-matchers/debugmsg.json"
     - name: download test bundle
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v7
       with:
         name: cata-test-bundle-linux-llvm-13
     - name: extract test bundle
