@@ -22521,6 +22521,9 @@ msgstr "A vibrant red chunk of petrified flesh, purified and set in an ornamenta
 msgid "A wooden staff topped with a golden cage, enveloping a mass of petrified flesh from which sharp horns have grown.  The counter-argument to the Dragonblood Sacrament.  It draws energy from whatever you strike with it, fueling a protective effect that synergizes with the rituals of the silver athame.  Activating it channels a powerful life-draining beam of energy that blights the land around you."
 msgstr "A wooden staff topped with a golden cage, enveloping a mass of petrified flesh from which sharp horns have grown.  The counter-argument to the Dragonblood Sacrament.  It draws energy from whatever you strike with it, fuelling a protective effect that synergises with the rituals of the silver athame.  Activating it channels a powerful life-draining beam of energy that blights the land around you."
 
+msgid "A human hand, severed at the wrist, packed in salt and saltpeter and dried until the flesh has gone hard and brown.  The base of most Hands of Glory."
+msgstr "A human hand, severed at the wrist, packed in salt and saltpetre and dried until the flesh has gone hard and brown.  The base of most Hands of Glory."
+
 msgid "Rebuilding Civilization: Arcana"
 msgid_plural "Rebuilding Civilization: Arcana"
 msgstr[0] "Rebuilding Civilisation: Arcana"
