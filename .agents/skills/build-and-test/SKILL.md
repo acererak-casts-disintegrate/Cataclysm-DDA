@@ -49,6 +49,8 @@ Always start with the narrowest tag or test name relevant to your edit.
 
 Always pass `-w NoTests` to a filtered run. Without it, the bundled Catch2 2.13 exits 0 when the filter matches no test (`tests/catch/catch.hpp`, `Session::runInternal`), so a mistyped tag or name looks like a pass. Give each run a fresh `--user-dir`: without one, `cata_test` reuses `./test_user_dir/`, and leftover achievements or saves from earlier runs can fail later tests (for example `achievements_tracker`).
 
+Run tests under a UTF-8 locale. A container whose `LANG` is unset (the C locale) aborts `W_NO_PADDING_widget_flag` and later widget tests in `utf8_to_wstr`; set `LANG=C.UTF-8` (or another UTF-8 locale from `locale -a`) first.
+
 ### Full CI-mirroring matrix (from `.github/workflows/matrix.yml` and `build-scripts/gha_test_only.sh`)
 
 Each test group uses two Catch2 filter passes:
