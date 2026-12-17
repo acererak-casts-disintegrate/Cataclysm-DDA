@@ -67,6 +67,8 @@ Some code distributed with the project is not part of the project and is release
 
 This fork exists only because of the work of those volunteers. Any changes made here are this fork's own and are not theirs.
 
+Parts of this fork are also adapted from [Cataclysm: Bright Nights](https://github.com/cataclysmbn/Cataclysm-BN), a separate fork of Cataclysm: Dark Days Ahead that is likewise licensed under CC BY-SA 3.0. Thanks go to its contributors; [CHANGES.md](CHANGES.md) credits each ported change to its source.
+
 ## Frequently Asked Questions
 
 #### Is there a tutorial?
