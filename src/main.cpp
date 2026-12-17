@@ -50,6 +50,7 @@
 #include "main_menu.h"
 #include "mapsharing.h"
 #include "memory_fast.h"
+#include "no_blinking.h"
 #include "options.h"
 #include "ordered_static_globals.h"
 #include "output.h"
@@ -428,6 +429,16 @@ cli_opts parse_commandline( int argc, const char **argv )
                 0,
                 [&result]( int, const char ** ) -> int {
                     result.disable_ascii_art = true;
+                    return 0;
+                }
+            },
+            {
+                "--no-blinking", {},
+                "Disable blinking text and blinking overmap overlays.",
+                section_accessibility,
+                0,
+                []( int, const char ** ) -> int {
+                    no_blinking = true;
                     return 0;
                 }
             }

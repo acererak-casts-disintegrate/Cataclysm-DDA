@@ -58,6 +58,7 @@
 #include "messages.h"
 #include "mission.h"
 #include "mongroup.h"
+#include "no_blinking.h"
 #include "npc.h"
 #include "omdata.h"
 #include "options.h"
@@ -2025,6 +2026,16 @@ static tripoint_abs_omt display()
     ictxt.register_action( "QUIT" );
     std::string action;
     data.show_explored = true;
+    // --no-blinking shows overlays steadily without changing the saved setting.
+    restore_on_out_of_scope<bool> restore_blinking( uistate.overmap_blinking );
+    restore_on_out_of_scope<bool> restore_overlays( uistate.overmap_show_overlays );
+    if( no_blinking ) {
+        uistate.overmap_blinking = false;
+        uistate.overmap_show_overlays = true;
+    } else {
+        restore_blinking.cancel();
+        restore_overlays.cancel();
+    }
     int fast_scroll_offset = get_option<int>( "FAST_SCROLL_OFFSET" );
     std::optional<tripoint_rel_omt> mouse_pos;
     std::chrono::time_point<std::chrono::steady_clock> last_blink = std::chrono::steady_clock::now();
@@ -2049,7 +2060,9 @@ static tripoint_abs_omt display()
         }
         action = ictxt.handle_input( scroll_timeout );
 #else
-        action = ictxt.handle_input( get_option<int>( "BLINK_SPEED" ) );
+        // With nothing to animate, wait for a key instead of redrawing on every blink tick.
+        const bool animating = !no_blinking || !display_path.empty();
+        action = ictxt.handle_input( animating ? get_option<int>( "BLINK_SPEED" ) : -1 );
 #endif
         if( !display_path.empty() ) {
             std::chrono::time_point<std::chrono::steady_clock> now = std::chrono::steady_clock::now();
@@ -2176,6 +2189,9 @@ static tripoint_abs_omt display()
                     }
                 }
             }
+        } else if( action == "TOGGLE_BLINKING" && no_blinking ) {
+            uistate.overmap_blinking = false;
+            uistate.overmap_show_overlays = true;
         } else if( action == "TOGGLE_BLINKING" ) {
             uistate.overmap_blinking = !uistate.overmap_blinking;
             // if we turn off overmap blinking, show overlays and explored status

@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <iterator>
 #include <memory>
@@ -21,10 +22,12 @@
 #include "coordinates.h"
 #include "cuboid_rectangle.h"
 #include "cursesdef.h"
+#include "debug.h"
 #include "game.h"
 #include "help.h"
 #include "imgui/imgui.h"
 #include "input.h"
+#include "json.h"
 #include "map.h"
 #include "options.h"
 #include "output.h"
@@ -35,6 +38,96 @@
 #include "string_input_popup.h"
 #include "translations.h"
 #include "ui_manager.h"
+
+namespace
+{
+
+/**
+ * Path from the CATA_AVAILABLE_KEYS_JSON environment variable, or empty when unset.
+ * Read once per process.
+ */
+const std::string &available_keys_json_path()
+{
+    static const std::string path = []() -> std::string {
+        // NOLINTNEXTLINE(concurrency-mt-unsafe)
+        const char *value = std::getenv( "CATA_AVAILABLE_KEYS_JSON" );
+        return value == nullptr ? std::string() : std::string( value );
+    }();
+    return path;
+}
+
+void write_key_names( JsonOut &jsout, const std::vector<input_event> &events, input_event_t type )
+{
+    jsout.start_array();
+    for( const input_event &event : events ) {
+        if( event.type == type ) {
+            jsout.write( event.short_description() );
+        }
+    }
+    jsout.end_array();
+}
+
+} // namespace
+
+/**
+ * Developer and automation aid, adapted from Cataclysm: Bright Nights PR #8222 (scarf005).
+ * When CATA_AVAILABLE_KEYS_JSON names a file, each input wait replaces that file with the
+ * active input context: its category, the timeout in milliseconds (-1 waits for a key),
+ * whether it takes any key, and the actions it accepts with their key bindings.
+ * `sequence` rises by one for every wait, so a script that sends a key can tell
+ * when the game is ready for the next one. Nothing happens when the variable is unset.
+ */
+static void dump_available_actions( const input_context &ctxt,
+                                    const std::vector<std::string> &registered_actions,
+                                    const std::string &category, int timeout )
+{
+    const std::string &path = available_keys_json_path();
+    if( path.empty() ) {
+        return;
+    }
+    static int sequence = 0;
+    ++sequence;
+    try {
+        write_to_file( path, [&]( std::ostream & stream ) {
+            JsonOut jsout( stream, true );
+            jsout.start_object();
+            jsout.member( "sequence", sequence );
+            jsout.member( "category", category );
+            jsout.member( "timeout_ms", timeout );
+            jsout.member( "any_input", std::find( registered_actions.begin(), registered_actions.end(),
+                                                  "ANY_INPUT" ) != registered_actions.end() );
+            jsout.member( "actions" );
+            jsout.start_array();
+            for( const std::string &action_id : registered_actions ) {
+                if( action_id == "ANY_INPUT" ) {
+                    continue;
+                }
+                const std::vector<input_event> &events =
+                    inp_mngr.get_input_for_action( action_id, category );
+                jsout.start_object();
+                jsout.member( "id", action_id );
+                jsout.member( "name", ctxt.get_action_name( action_id ) );
+                jsout.member( "keys" );
+                write_key_names( jsout, events, input_event_t::keyboard_char );
+                jsout.member( "keycodes" );
+                write_key_names( jsout, events, input_event_t::keyboard_code );
+                jsout.member( "mouse" );
+                write_key_names( jsout, events, input_event_t::mouse );
+                jsout.end_object();
+            }
+            jsout.end_array();
+            jsout.end_object();
+        } );
+    } catch( const std::exception &err ) {
+        // Never interrupt play for a debugging aid; log once and carry on.
+        static bool reported = false;
+        if( !reported ) {
+            reported = true;
+            DebugLog( D_WARNING, D_MAIN ) << "CATA_AVAILABLE_KEYS_JSON: cannot write " << path << ": "
+                                          << err.what();
+        }
+    }
+}
 
 enum class kb_menu_status {
     remove, reset, add, add_global, execute, show, filter
@@ -433,6 +526,8 @@ const std::string &input_context::handle_input()
 
 const std::string &input_context::handle_input( const int timeout )
 {
+    dump_available_actions( *this, registered_actions, category,
+                            timeout >= 0 ? timeout : inp_mngr.get_timeout() );
     const int old_timeout = inp_mngr.get_timeout();
     if( timeout >= 0 ) {
         inp_mngr.set_timeout( timeout );
