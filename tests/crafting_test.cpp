@@ -1219,6 +1219,7 @@ TEST_CASE( "resuming_a_craft_requires_tool_qualities", "[crafting][resume]" )
     REQUIRE_FALSE( player_character.has_item_with( []( const item & it ) {
         return it.typeId() == itype_pockknife;
     } ) );
+    player_character.invalidate_crafting_inventory();
     CHECK_FALSE( player_character.can_continue_craft( craft ) );
 }
 
