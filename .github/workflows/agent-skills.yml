@@ -1,0 +1,26 @@
+name: Agent skills sync
+
+on:
+  push:
+    branches:
+      - 0.I-custom
+    paths:
+      - '.agents/**'
+      - '.claude/skills/**'
+      - '.github/workflows/agent-skills.yml'
+  pull_request:
+    paths:
+      - '.agents/**'
+      - '.claude/skills/**'
+      - '.github/workflows/agent-skills.yml'
+
+jobs:
+  check-stubs:
+    name: Skill stubs match .agents/skills
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Test the stub generator
+      run: python3 .agents/test_sync_skills.py
+    - name: Check generated skill stubs
+      run: python3 .agents/sync_skills.py --check
