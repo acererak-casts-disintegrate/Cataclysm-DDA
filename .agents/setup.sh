@@ -16,6 +16,7 @@ $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-rec
     astyle \
     gettext \
     parallel \
+    tmux \
     clangd
 
 if [ "$(id -u)" -eq 0 ]; then
