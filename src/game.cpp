@@ -268,6 +268,7 @@ static const efftype_id effect_onfire( "onfire" );
 static const efftype_id effect_pet( "pet" );
 static const efftype_id effect_psi_stunned( "psi_stunned" );
 static const efftype_id effect_ridden( "ridden" );
+static const efftype_id effect_mech_recon_vision( "mech_recon_vision" );
 static const efftype_id effect_riding( "riding" );
 static const efftype_id effect_stunned( "stunned" );
 static const efftype_id effect_tetanus( "tetanus" );
@@ -11177,7 +11178,7 @@ point_rel_sm game::place_player( const tripoint_bub_ms &dest_loc, bool quick )
                      here.has_flag_ter( ter_furn_flag::TFLAG_ROUGH,
                                         dest_loc ) ? here.tername( dest_loc ) : here.furnname(
                          dest_loc ) );
-            u.deal_damage( nullptr, bodypart_id( "foot_l" ), damage_instance( damage_cut, 1 ) );
+            u.deal_damage( nullptr, bodypart_id( "foot_r" ), damage_instance( damage_cut, 1 ) );
         }
     }
     ///\EFFECT_DEX increases chance of avoiding cuts on sharp terrain
@@ -11485,8 +11486,18 @@ void game::place_player_overmap( const tripoint_abs_omt &om_dest, bool move_play
 
     // if player is teleporting around, they don't bring their horse with them
     if( u.is_mounted() ) {
+        monster *mount = u.mounted_creature.get();
+        // Leave a mech's weapon with the mech: it is NO_UNWIELD, so the pilot could never drop it.
+        item_location wielded = u.get_wielded_item();
+        if( mount->has_flag( mon_flag_RIDEABLE_MECH ) && !mount->type->mech_weapon.is_empty() &&
+            wielded && wielded->typeId() == mount->type->mech_weapon ) {
+            u.remove_item( *wielded );
+        }
         u.remove_effect( effect_riding );
-        u.mounted_creature->remove_effect( effect_ridden );
+        u.remove_effect( effect_mech_recon_vision );
+        mount->remove_effect( effect_ridden );
+        mount->mounted_player_id = character_id();
+        mount->mounted_player = nullptr;
         u.mounted_creature = nullptr;
     }
     // offload the active npcs.

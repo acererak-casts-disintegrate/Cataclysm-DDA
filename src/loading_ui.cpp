@@ -6,6 +6,8 @@
 #include "output.h"
 #include "ui_manager.h"
 
+#include <chrono>
+
 #if defined(TILES)
 #define IMGUI_DEFINE_MATH_OPERATORS
 #include "imgui/imgui.h"
@@ -154,9 +156,18 @@ void loading_ui::show( const std::string &context, const std::string &step )
     if( test_mode ) {
         return;
     }
+    // Presenting a frame is slow, and slower still when it waits for VSync, while most loading
+    // steps take far less than a frame.  So always draw a new context, but otherwise redraw at
+    // most every 100 ms.  Ported from Cataclysm-BN f559ba3 by scarf005.
+    static std::chrono::steady_clock::time_point last_redraw;
+    const bool new_context = gLUI == nullptr || gLUI->context != context;
     update_state( context, step );
-    ui_manager::redraw();
-    refresh_display();
+    const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+    if( new_context || now - last_redraw >= std::chrono::milliseconds( 100 ) ) {
+        last_redraw = now;
+        ui_manager::redraw();
+        refresh_display();
+    }
     inp_mngr.pump_events();
 }
 

@@ -605,8 +605,9 @@ static bool vehicle_activity( Character &you, const tripoint_bub_ms &src_loc, in
     const vehicle_part &vp = veh->part( vpindex );
     const vpart_info &vpi = vp.info();
     if( type == 'r' ) {
-        const int frac = ( vp.damage() - vp.degradation() ) / ( vp.max_damage() - vp.degradation() );
-        time_to_take = vpi.repair_time( you ) * frac;
+        // Match veh_interact: each repairable damage level costs repair_time.  Only repairable
+        // (unbroken) parts get here.  The old integer ratio truncated to 0 for all of them.
+        time_to_take = vpi.repair_time( you ) * vp.get_base().repairable_levels();
     } else if( type == 'o' ) {
         time_to_take = vpi.removal_time( you );
     }
@@ -2422,9 +2423,8 @@ void activity_on_turn_move_loot( player_activity &act, Character &you )
                                 if( it->first->is_ammo_belt() ) {
                                     if( it->first->type->magazine->linkage ) {
                                         item link( *it->first->type->magazine->linkage, calendar::turn, contained->count() );
-                                        if( vpr_src ) {
-                                            vpr_src->vehicle().add_item( here, vpr_src->part(), link );
-                                        } else {
+                                        if( !vpr_src || !vpr_src->vehicle().add_item( here, vpr_src->part(), link ) ) {
+                                            // No vehicle cargo, or it is full: drop the links on the ground.
                                             here.add_item_or_charges( src_loc, link );
                                         }
                                     }

@@ -595,8 +595,8 @@ std::unique_ptr<vehicle> map::detach_vehicle( vehicle *veh )
         z = veh->sm_pos.z() = abs_sub.z();
     }
 
-    // Unboard all passengers before detaching
-    for( const vpart_reference &part : veh->get_avail_parts( VPFLAG_BOARDABLE ) ) {
+    // Unboard all passengers before detaching, including those in broken seats
+    for( const vpart_reference &part : veh->get_any_parts( VPFLAG_BOARDABLE ) ) {
         Character *passenger = part.get_passenger();
         if( passenger ) {
             unboard_vehicle( part, passenger );

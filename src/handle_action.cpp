@@ -1015,6 +1015,8 @@ static void smash_structure_at( avatar &you, map &here, const tripoint_bub_ms &s
                 if( glass_portion && rng( 0, vol + 3 ) < vol ) {
                     add_msg( m_bad, _( "Your %s shatters!" ), weapon->tname() );
                     weapon->spill_contents( you.pos_bub() );
+                    // Destroy it before the cuts, which can make the player drop it whole.
+                    you.remove_weapon();
                     sounds::sound( you.pos_bub(), 24, sounds::sound_t::combat, "CRACK!", true, "smash",
                                    "glass" );
                     you.deal_damage( nullptr, bodypart_id( "hand_r" ), damage_instance( damage_cut,
@@ -1025,7 +1027,6 @@ static void smash_structure_at( avatar &you, map &here, const tripoint_bub_ms &s
                         you.deal_damage( nullptr, bodypart_id( "hand_l" ), damage_instance( damage_cut,
                                          rng( 0, static_cast<int>( vol * .5 ) ) ) );
                     }
-                    you.remove_weapon();
                     you.check_dead_state( &here );
                 }
             }

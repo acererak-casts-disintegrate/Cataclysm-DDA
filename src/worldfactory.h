@@ -24,6 +24,13 @@ class JsonObject;
 constexpr std::string_view zzip_overmap_directory = "overmaps";
 constexpr std::string_view zzip_suffix = ".zzip";
 
+/**
+ * True for a character save file name: "<name>.sav", or "<name>.sav.zzip" in a compressed world.
+ * False for the temporary files a crash can leave behind, such as "<name>.sav.<pid>.temp" or
+ * "<name>.sav.zzip.tmp", which would otherwise list the character twice.
+ */
+bool is_character_save_filename( std::string_view filename );
+
 namespace catacurses
 {
 class window;

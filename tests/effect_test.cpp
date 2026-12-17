@@ -35,6 +35,7 @@ static const efftype_id effect_intensified( "intensified" );
 static const efftype_id effect_max_effected( "max_effected" );
 static const efftype_id effect_test_fatalism( "test_fatalism" );
 static const efftype_id effect_test_int_remove( "test_int_remove" );
+static const efftype_id effect_test_negative_hurt( "test_negative_hurt" );
 static const efftype_id effect_test_vitamineff( "test_vitamineff" );
 
 static const itype_id itype_test_vitfood( "test_vitfood" );
@@ -809,4 +810,30 @@ TEST_CASE( "Death_Effects", "[effect][death]" )
     // Just make sure that not everone lives and not everyone dies
     test_deadliness( deadly_effect, 50, 25 );
     test_deadliness( fatal_effect, 100, 0 );
+}
+
+// A negative HURT value heals.  It used to go through apply_damage, which does not cap healing,
+// so effects such as Isolation Protocol's iso_heal pushed HP past the maximum.
+// Ported from Cataclysm-BN 1adc627 by scarf005.
+TEST_CASE( "negative_hurt_effect_heals_up_to_max_hp", "[effect][hurt]" )
+{
+    clear_avatar();
+    Character &dummy = get_player_character();
+    const bodypart_id torso = body_part_torso.id();
+    const int max_hp = dummy.get_part_hp_max( torso );
+
+    SECTION( "heals a hurt body part" ) {
+        dummy.set_part_hp_cur( torso, max_hp - 15 );
+        dummy.add_effect( effect_test_negative_hurt, 1_minutes );
+        CHECK( dummy.get_part_hp_cur( torso ) == max_hp - 5 );
+    }
+    SECTION( "stops at max HP" ) {
+        dummy.set_part_hp_cur( torso, max_hp - 3 );
+        dummy.add_effect( effect_test_negative_hurt, 1_minutes );
+        CHECK( dummy.get_part_hp_cur( torso ) == max_hp );
+    }
+    SECTION( "does not overheal a healthy body part" ) {
+        dummy.add_effect( effect_test_negative_hurt, 1_minutes );
+        CHECK( dummy.get_part_hp_cur( torso ) == max_hp );
+    }
 }
