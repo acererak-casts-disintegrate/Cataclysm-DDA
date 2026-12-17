@@ -25,6 +25,7 @@
 #include "map_scale_constants.h"
 #include "map_selector.h"
 #include "monster.h"
+#include "player_helpers.h"
 #include "pocket_type.h"
 #include "point.h"
 #include "ret_val.h"
@@ -105,6 +106,24 @@ TEST_CASE( "destroy_grabbed_furniture" )
             }
         }
     }
+}
+
+TEST_CASE( "clear_avatar_releases_grab" )
+{
+    clear_map();
+    clear_avatar();
+    avatar &player_character = get_avatar();
+    map &here = get_map();
+    const tripoint_bub_ms test_origin( 60, 60, 0 );
+    player_character.setpos( here, test_origin );
+    here.furn_set( test_origin + tripoint::east, furn_id( "f_chair" ) );
+    player_character.grab( object_type::FURNITURE, tripoint_rel_ms::east );
+    REQUIRE( player_character.get_grab_type() == object_type::FURNITURE );
+
+    clear_avatar();
+
+    CHECK( player_character.get_grab_type() == object_type::NONE );
+    CHECK( player_character.grab_point == tripoint_rel_ms::zero );
 }
 
 TEST_CASE( "map_bounds_checking" )

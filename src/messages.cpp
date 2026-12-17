@@ -24,6 +24,7 @@
 #include "input_context.h"
 #include "json.h"
 #include "map.h"
+#include "message_logfmt.h"
 #include "options.h"
 #include "output.h"
 #include "panels.h"
@@ -895,14 +896,9 @@ void Messages::dialog::copy_filtered_messages() const
                 type_name = type_and_name.second;
             }
         }
-        std::string message = remove_color_tags( msg.get_with_count() );
-        replace_substring( message, "\\", "\\\\", true );
-        replace_substring( message, "\"", "\\\"", true );
-        replace_substring( message, "\n", "\\n", true );
-        text += string_format( "turn=%d ago=\"%s\" type=%s message=\"%s\"\n",
-                               to_turns<int>( msg.turn() - calendar::turn_zero ),
-                               to_string_clipped( calendar::turn - msg.turn() ),
-                               type_name, message );
+        text += message_logfmt_line( to_turns<int>( msg.turn() - calendar::turn_zero ),
+                                     to_string_clipped( calendar::turn - msg.turn() ), type_name,
+                                     msg.get_with_count() );
     }
     const std::string path = PATH_INFO::config_dir() + "message_log.txt";
     const bool written = write_to_file( path, [&text]( std::ostream & fout ) {

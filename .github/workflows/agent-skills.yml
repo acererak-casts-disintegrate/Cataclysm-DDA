@@ -7,11 +7,13 @@ on:
     paths:
       - '.agents/**'
       - '.claude/skills/**'
+      - 'tools/playtest/**'
       - '.github/workflows/agent-skills.yml'
   pull_request:
     paths:
       - '.agents/**'
       - '.claude/skills/**'
+      - 'tools/playtest/**'
       - '.github/workflows/agent-skills.yml'
 
 jobs:
@@ -24,3 +26,11 @@ jobs:
       run: python3 .agents/test_sync_skills.py
     - name: Check generated skill stubs
       run: python3 .agents/sync_skills.py --check
+
+  playtest-driver:
+    name: Playtest driver unit tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Test tools/playtest/cdda_tmux.py
+      run: python3 tools/playtest/test_cdda_tmux.py

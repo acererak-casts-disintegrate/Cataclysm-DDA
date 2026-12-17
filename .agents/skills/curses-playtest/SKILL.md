@@ -17,7 +17,9 @@ The `tests` target does not build `./cataclysm`; name both targets to get both.
 ## 2. What the game provides
 
 - **`CATA_AVAILABLE_KEYS_JSON=<file>`**: at every input prompt the game rewrites the file (atomically) with:
-  - `sequence`: rises by one at every prompt, so a new value means the game has processed the last key and is waiting again;
+  - `sequence`: rises by one at every prompt, including timed redraws, so on its own it does not show that a key was handled;
+  - `input_sequence`: rises when a prompt accepts an input, and is written when the next prompt starts, after the input's action has run. `last_action` and `last_category` name that input. This is the counter to wait on;
+  - `ignored_inputs`: rises, and the file is rewritten at once, when a key has no action in the prompt;
   - `category`: the input context, such as `MAIN_MENU`, `DEFAULTMODE` (the main map), `UILIST`, `OVERMAP`, `MESSAGE_LOG`;
   - `timeout_ms`: `-1` when the prompt waits for a key. A positive value means the screen redraws on a timer (look around, construction, the map editor), so `sequence` rises without any key;
   - `any_input`: the prompt accepts any key (a text field, a "press any key" pop-up);
@@ -27,20 +29,21 @@ The `tests` target does not build `./cataclysm`; name both targets to get both.
 
 ## 3. The driver script
 
-`tools/playtest/cdda_tmux.py` wraps tmux. Each command prints the screen on stdout and a status line on stderr (`[prompt N category=… timeout_ms=…]`). Exit status 2 is a timeout and 3 means the game exited.
+`tools/playtest/cdda_tmux.py` wraps tmux, on a tmux server of its own (`tmux -L cdda-playtest`), so it never sees or stops other tmux sessions. Each command prints the screen on stdout and a status line on stderr (`[prompt N category=… timeout_ms=… last_action=…]`). Exit status: 0 the key was handled, 1 usage error, 2 timed out (nothing accepted the key yet; the game may still be busy), 3 the game exited, 4 the prompt ignored the key.
 
 ```bash
 tools/playtest/cdda_tmux.py start --seed playtest   # fresh user dir, waits for the main menu
 tools/playtest/cdda_tmux.py actions                  # what this prompt accepts, and the keys
-tools/playtest/cdda_tmux.py send n                   # one key, then wait for the next prompt
-tools/playtest/cdda_tmux.py send Down Down Enter     # several keys, one prompt each
+tools/playtest/cdda_tmux.py send n                   # one key, then wait until the game handles it
+tools/playtest/cdda_tmux.py send Down Down Enter     # several keys, each handled before the next
+tools/playtest/cdda_tmux.py act messages             # press the key bound to an action id
 tools/playtest/cdda_tmux.py type "Test World"        # literal text into a text field
 tools/playtest/cdda_tmux.py screen                   # print the screen again
 tools/playtest/cdda_tmux.py stop
 ```
-Key names are tmux's: a single character, `Enter`, `Escape`, `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Tab`, `BSpace`, `F1`, `C-c`. Pass `--session NAME` before the command to run several games. Arguments after `--` on `start` go to the game. Files live in `$TMPDIR/cdda-playtest/<session>/` (`keys.json`, `user/`) and stay after `stop`.
+Key names are tmux's: a single character, `Enter`, `Escape`, `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Tab`, `BSpace`, `F1`, `C-c`. Pass `--session NAME` before the command to run several games; names are 1-32 letters, digits, `-` or `_`. Arguments after `--` on `start` go to the game. Each `start` makes a new run directory, `$TMPDIR/cdda-playtest/<session>/run-*/` (`keys.json`, `user/`); the script never deletes runs, so clear old ones yourself. `--userdir DIR` plays in another user dir, and refuses one that already has files unless `--reuse-userdir` is given, so a real save is not touched by accident.
 
-Choose keys from `actions`, not from memory: bindings differ between contexts and the player may have remapped them.
+Choose keys from `actions`, not from memory: bindings differ between contexts and the player may have remapped them. `act ACTION_ID` presses the action's first unmodified key; for an action bound only to a modified key, use `send` with tmux's name for it (`C-x`, `M-x`).
 
 ## 4. Starting a game
 
@@ -53,7 +56,7 @@ tools/playtest/cdda_tmux.py send d --timeout 120
 For a set scenario, profession or mods, go through New Game's other entries or the World tab, reading `actions` and the screen at each step. To quit, press `S` on the map and answer `Y`: the save-and-quit prompt is case-sensitive, although `actions` also lists `y`. Then `q` and `Y` on the main menu, or just `stop`.
 
 Things the main map does that a script must allow for:
-- It redraws every 125 ms (`timeout_ms` 125), so `sequence` keeps rising while it waits. `send` allows for this: after a key sent to a timed prompt, it waits until a prompt that blocks, a prompt in another context, or the second new prompt. Pop-ups (`POPUP_WAIT`, `YESNO`) also redraw on a 50 ms timer.
+- It redraws every 125 ms (`timeout_ms` 125), so `sequence` keeps rising while it waits; pop-ups (`POPUP_WAIT`, `YESNO`) redraw every 50 ms. `send` waits on `input_sequence` instead, which only an accepted input raises.
 - Weather animations change the map between captures; for a stable screen pick a clear-weather start or turn animations off in the options.
 - Keys go to whichever prompt is open. After `Escape`, check the status line's category before the next key: one `Escape` too many lands on the map, where most letters start an action.
 
