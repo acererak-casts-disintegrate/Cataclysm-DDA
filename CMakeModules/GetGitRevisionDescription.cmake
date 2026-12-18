@@ -1,7 +1,8 @@
 # - Returns a version string from Git
 #
-# These functions force a re-configure on each git commit so that you can
-# trust the values of the variables in your build system.
+# These functions ask the git binary for the revision rather than reading
+# files under .git, so they work with any ref storage format (files or
+# reftable, the Git 3.0 default), packed refs and linked worktrees.
 #
 #  get_git_head_revision(<refspecvar> <hashvar> [<additional arguments to git describe> ...])
 #
@@ -35,49 +36,35 @@ if(__get_git_revision_description)
 endif()
 set(__get_git_revision_description YES)
 
-# We must run the following at "include" time, not at function call time,
-# to find the path to this module rather than the path to a calling list file
-get_filename_component(_gitdescmoddir ${CMAKE_CURRENT_LIST_FILE} PATH)
-
 function(get_git_head_revision _refspecvar _hashvar)
-    set(GIT_PARENT_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-    set(GIT_DIR "${GIT_PARENT_DIR}/.git")
-    while(NOT EXISTS "${GIT_DIR}")	# .git dir not found, search parent directories
-        set(GIT_PREVIOUS_PARENT "${GIT_PARENT_DIR}")
-        get_filename_component(GIT_PARENT_DIR ${GIT_PARENT_DIR} PATH)
-        if(GIT_PARENT_DIR STREQUAL GIT_PREVIOUS_PARENT)
-            # We have reached the root directory, we are not in git
-            set(${_refspecvar} "GITDIR-NOTFOUND" PARENT_SCOPE)
-            set(${_hashvar} "GITDIR-NOTFOUND" PARENT_SCOPE)
-            return()
-        endif()
-        set(GIT_DIR "${GIT_PARENT_DIR}/.git")
-    endwhile()
-    # check if this is a submodule
-    if(NOT IS_DIRECTORY ${GIT_DIR})
-        file(READ ${GIT_DIR} submodule)
-        string(REGEX REPLACE "gitdir: (.*)\n$" "\\1" GIT_DIR_RELATIVE ${submodule})
-        get_filename_component(SUBMODULE_DIR ${GIT_DIR} PATH)
-        get_filename_component(GIT_DIR ${SUBMODULE_DIR}/${GIT_DIR_RELATIVE} ABSOLUTE)
+    if(NOT GIT_EXECUTABLE)
+        find_package(Git QUIET)
     endif()
-    set(GIT_DATA "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/git-data")
-    if(NOT EXISTS "${GIT_DATA}")
-        file(MAKE_DIRECTORY "${GIT_DATA}")
-    endif()
-
-    if(NOT EXISTS "${GIT_DIR}/HEAD")
+    if(NOT GIT_EXECUTABLE)
+        set(${_refspecvar} "GIT-NOTFOUND" PARENT_SCOPE)
+        set(${_hashvar} "GIT-NOTFOUND" PARENT_SCOPE)
         return()
     endif()
-    set(HEAD_FILE "${GIT_DATA}/HEAD")
-    configure_file("${GIT_DIR}/HEAD" "${HEAD_FILE}" COPYONLY)
-
-    configure_file("${_gitdescmoddir}/GetGitRevisionDescription.cmake.in"
-        "${GIT_DATA}/grabRef.cmake"
-        @ONLY)
-    include("${GIT_DATA}/grabRef.cmake")
-
-    set(${_refspecvar} "${HEAD_REF}" PARENT_SCOPE)
-    set(${_hashvar} "${HEAD_HASH}" PARENT_SCOPE)
+    execute_process(COMMAND "${GIT_EXECUTABLE}" rev-parse --verify --quiet HEAD
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE res
+        OUTPUT_VARIABLE hash
+        ERROR_QUIET
+        OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT res EQUAL 0)
+        # Not inside a git work tree, or HEAD has no commit yet.
+        set(${_refspecvar} "GITDIR-NOTFOUND" PARENT_SCOPE)
+        set(${_hashvar} "GITDIR-NOTFOUND" PARENT_SCOPE)
+        return()
+    endif()
+    # Empty on a detached HEAD, as the file-reading version returned.
+    execute_process(COMMAND "${GIT_EXECUTABLE}" symbolic-ref --quiet HEAD
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        OUTPUT_VARIABLE refspec
+        ERROR_QUIET
+        OUTPUT_STRIP_TRAILING_WHITESPACE)
+    set(${_refspecvar} "${refspec}" PARENT_SCOPE)
+    set(${_hashvar} "${hash}" PARENT_SCOPE)
 endfunction()
 
 function(git_describe _var)
