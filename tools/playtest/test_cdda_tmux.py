@@ -5,6 +5,7 @@ Run with: python3 tools/playtest/test_cdda_tmux.py
 """
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -71,7 +72,7 @@ class StartTest(StateRootTest):
         binary = Path(self.tmp.name) / "cataclysm"
         binary.write_text("", encoding="utf-8")
         values = dict(session="cdda", binary=str(binary), userdir=None, reuse_userdir=False,
-                      seed=None, size="80x24", timeout=1.0, quiet=True, game_args=[])
+                      lang="en", seed=None, size="80x24", timeout=1.0, quiet=True, game_args=[])
         values.update(overrides)
         return argparse.Namespace(**values)
 
@@ -110,6 +111,22 @@ class StartTest(StateRootTest):
         self.assertTrue((userdir / "options.json").exists())
         calls = self.run_start(self.start_args(userdir=str(userdir), reuse_userdir=True))
         self.assertTrue(any(call[0] == "new-session" for call in calls))
+
+    def test_fresh_userdir_gets_a_language(self) -> None:
+        self.run_start(self.start_args())
+        options = cdda_tmux.run_dir("cdda") / "user" / "config" / "options.json"
+        self.assertEqual(json.loads(options.read_text(encoding="utf-8")),
+                         [{"name": "USE_LANG", "value": "en"}])
+
+    def test_existing_options_and_empty_lang_are_left_alone(self) -> None:
+        userdir = Path(self.tmp.name) / "saves"
+        (userdir / "config").mkdir(parents=True)
+        options = userdir / "config" / "options.json"
+        options.write_text("[]", encoding="utf-8")
+        self.run_start(self.start_args(userdir=str(userdir), reuse_userdir=True))
+        self.assertEqual(options.read_text(encoding="utf-8"), "[]")
+        self.run_start(self.start_args(lang=""))
+        self.assertFalse((cdda_tmux.run_dir("cdda") / "user" / "config").exists())
 
     def test_game_gets_keys_file_and_no_blinking(self) -> None:
         calls = self.run_start(self.start_args(seed="abc"))
