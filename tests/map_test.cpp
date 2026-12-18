@@ -9,6 +9,7 @@
 
 #include "active_item_cache.h"
 #include "avatar.h"
+#include "bodypart.h"
 #include "calendar.h"
 #include "cata_catch.h"
 #include "cata_scope_helpers.h"
@@ -34,6 +35,8 @@
 #include "units.h"
 #include "value_ptr.h"
 #include "weather.h"
+
+static const furn_str_id furn_f_rubble( "f_rubble" );
 
 static const itype_id itype_almond_milk( "almond_milk" );
 static const itype_id itype_bag_plastic( "bag_plastic" );
@@ -372,4 +375,35 @@ TEST_CASE( "clear_map_clears_radiation", "[map]" )
     REQUIRE( here.get_radiation( p0 ) == 25 );
     build_test_map( ter_id( "t_grass" ) );
     CHECK( here.get_radiation( p0 ) == 0 );
+}
+
+// Each step onto ROUGH furniture gives each bare foot a 1 in 5 chance of 1 cut damage, which
+// lands on the leg of the same side.  The right foot's damage used to hit the left leg.
+// 100 steps leave a leg unhurt with chance 0.8^100 (about 2e-10).
+// Ported from Cataclysm-BN 456f309 by scarf005.
+TEST_CASE( "walking_on_rubble_hurts_both_legs", "[map]" )
+{
+    clear_map();
+    clear_avatar();
+    map &here = get_map();
+    avatar &you = get_avatar();
+    const tripoint_bub_ms first( 60, 60, 0 );
+    const tripoint_bub_ms second = first + tripoint::east;
+    here.furn_set( first, furn_f_rubble );
+    here.furn_set( second, furn_f_rubble );
+    const bodypart_id leg_l( "leg_l" );
+    const bodypart_id leg_r( "leg_r" );
+    const int full_hp = you.get_part_hp_max( leg_r );
+    REQUIRE( you.get_part_hp_cur( leg_l ) == full_hp );
+    REQUIRE( you.get_part_hp_cur( leg_r ) == full_hp );
+
+    for( int i = 0; i < 100; i++ ) {
+        g->place_player( i % 2 == 0 ? second : first );
+    }
+
+    CHECK( you.get_part_hp_cur( leg_l ) < full_hp );
+    CHECK( you.get_part_hp_cur( leg_r ) < full_hp );
+
+    clear_avatar();
+    clear_map();
 }

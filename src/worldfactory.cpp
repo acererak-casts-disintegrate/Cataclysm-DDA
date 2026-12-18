@@ -117,6 +117,19 @@ void WORLD::add_save( const save_t &name )
     }
 }
 
+bool is_character_save_filename( std::string_view filename )
+{
+    static const std::string compressed_extension = SAVE_EXTENSION + std::string( zzip_suffix );
+    for( const std::string &extension : {
+             SAVE_EXTENSION, compressed_extension
+         } ) {
+        if( filename.size() > extension.size() && string_ends_with( filename, extension ) ) {
+            return true;
+        }
+    }
+    return false;
+}
+
 worldfactory::worldfactory()
     : active_world( nullptr )
     , mman_ui( *mman )
@@ -374,12 +387,17 @@ void worldfactory::init()
     };
 
     const auto add_existing_world = [&]( const std::string & world_dir ) {
-        // get the save files
+        // get the save files, skipping temporary files left over from an interrupted save
         auto world_sav_files = get_files_from_path( SAVE_EXTENSION, world_dir, false );
+        const size_t start_of_file = world_dir.size() + 1;
+        world_sav_files.erase( std::remove_if( world_sav_files.begin(), world_sav_files.end(),
+        [start_of_file]( const std::string & path ) {
+            return path.size() <= start_of_file ||
+                   !is_character_save_filename( std::string_view( path ).substr( start_of_file ) );
+        } ), world_sav_files.end() );
         // split the save file names between the directory and the extension
         for( auto &world_sav_file : world_sav_files ) {
-            const size_t start_of_file = world_dir.size() + 1;
-            size_t save_index = world_sav_file.find( SAVE_EXTENSION, start_of_file );
+            size_t save_index = world_sav_file.rfind( SAVE_EXTENSION );
             world_sav_file = world_sav_file.substr( start_of_file,
                                                     save_index - start_of_file );
         }
@@ -402,9 +420,9 @@ void worldfactory::init()
             save = true;
         }
 
-        // add sav files
+        // add sav files; add_save skips a character that has both a plain and a compressed save
         for( auto &world_sav_file : world_sav_files ) {
-            all_worlds[worldname]->world_saves.push_back( save_t::from_base_path( world_sav_file ) );
+            all_worlds[worldname]->add_save( save_t::from_base_path( world_sav_file ) );
         }
         mman->load_mods_list( all_worlds[worldname].get() );
 

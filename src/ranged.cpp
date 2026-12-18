@@ -2470,9 +2470,8 @@ static void cycle_action( item &weap, const itype_id &ammo, map *here, const tri
         } else {
             if( brass_catcher && brass_catcher->can_contain( casing ).success() ) {
                 brass_catcher->put_in( casing, pocket_type::CONTAINER );
-            } else if( ovp_cargo ) {
-                ovp_cargo->vehicle().add_item( *here, ovp_cargo->part(), casing );
-            } else {
+            } else if( !ovp_cargo || !ovp_cargo->vehicle().add_item( *here, ovp_cargo->part(), casing ) ) {
+                // No cargo space, or it is full: eject the casing onto the ground.
                 here->add_item_or_charges( eject, casing );
             }
 
@@ -2490,9 +2489,8 @@ static void cycle_action( item &weap, const itype_id &ammo, map *here, const tri
         item linkage( *mag->type->magazine->linkage, calendar::turn, 1 );
         if( !( brass_catcher &&
                brass_catcher->put_in( linkage, pocket_type::CONTAINER ).success() ) ) {
-            if( ovp_cargo ) {
-                ovp_cargo->items().insert( *here, linkage );
-            } else {
+            if( !ovp_cargo || !ovp_cargo->vehicle().add_item( *here, ovp_cargo->part(), linkage ) ) {
+                // No cargo space, or it is full: eject the linkage onto the ground.
                 here->add_item_or_charges( eject, linkage );
             }
         }

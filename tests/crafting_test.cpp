@@ -1190,6 +1190,39 @@ TEST_CASE( "total_crafting_time_with_or_without_interruption", "[crafting][time]
     }
 }
 
+// Tool qualities were only checked when a craft started, so a paused craft could be resumed
+// after the tool that gave a required quality was gone.
+// Ported from Cataclysm-BN 4836a7c by scarf005.
+TEST_CASE( "resuming_a_craft_requires_tool_qualities", "[crafting][resume]" )
+{
+    recipe_id test_recipe( "razor_shaving" );
+    std::vector<item> tools;
+    tools.emplace_back( itype_pockknife );
+    tools.emplace_back( itype_razor_blade, calendar::turn_zero, 1 );
+    tools.emplace_back( itype_plastic_chunk, calendar::turn_zero, 1 );
+    prep_craft( test_recipe, tools, true );
+    REQUIRE( actually_test_craft( test_recipe, 2 ) == 3 );
+
+    avatar &player_character = get_avatar();
+    std::vector<item *> crafts = player_character.items_with( []( const item & itm ) {
+        return itm.is_craft();
+    } );
+    REQUIRE( crafts.size() == 1 );
+    item &craft = *crafts.front();
+
+    CHECK( player_character.can_continue_craft( craft ) );
+
+    // Lose the only CUT tool
+    player_character.remove_items_with( []( const item & it ) {
+        return it.typeId() == itype_pockknife;
+    } );
+    REQUIRE_FALSE( player_character.has_item_with( []( const item & it ) {
+        return it.typeId() == itype_pockknife;
+    } ) );
+    player_character.invalidate_crafting_inventory();
+    CHECK_FALSE( player_character.can_continue_craft( craft ) );
+}
+
 static std::map<quality_id, itype_id> quality_to_tool = {{
         { qual_CUT, itype_pockknife }, { qual_SEW, itype_sewing_kit }, { qual_LEATHER_AWL, itype_awl_bone }, { qual_ANVIL, itype_fake_anvil }, { qual_HAMMER, itype_hammer }, { qual_SAW_M, itype_hacksaw }, { qual_CHISEL, itype_chisel }, { qual_FABRIC_CUT, itype_kevlar_shears }
     }

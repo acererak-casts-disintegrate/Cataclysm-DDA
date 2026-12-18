@@ -1849,6 +1849,23 @@ bool Character::can_continue_craft( item &craft, const requirement_data &continu
         return false;
     }
 
+    // Tool qualities are only checked when a craft starts, and the tool selections cached in the
+    // craft do not cover them, so check them on every continue.  Do it before any components are
+    // consumed below.  Ported from Cataclysm-BN 4836a7c by scarf005.
+    const requirement_data quality_reqs( std::vector<std::vector<tool_comp>>(),
+                                         rec.simple_requirements().get_qualities(),
+                                         std::vector<std::vector<item_comp>>() );
+    if( !quality_reqs.is_empty() &&
+        !quality_reqs.can_make_with_inventory( crafting_inventory(), return_true<item> ) ) {
+        if( is_avatar() ) {
+            popup( _( "You don't have the necessary tools to continue crafting!" ) + std::string( "\n" ) +
+                   quality_reqs.list_missing(), PF_NONE );
+        } else {
+            add_msg_if_npc( _( "<npcname> don't have the necessary tools to continue crafting!" ) );
+        }
+        return false;
+    }
+
     // Avoid building an inventory from the map if we don't have to, as it is expensive
     if( !continue_reqs.is_empty() ) {
 

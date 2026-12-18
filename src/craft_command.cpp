@@ -300,7 +300,10 @@ bool craft_command::continue_prompt_liquids( const std::function<bool( const ite
                 crafter->i_add_or_drop( iit );
             }
             for( auto &vit : veh_items ) {
-                vit.first.vehicle().add_item( m, vit.first.part(), vit.second );
+                if( !vit.first.vehicle().add_item( m, vit.first.part(), vit.second ) ) {
+                    // The cargo filled up meanwhile: put the item on the ground under it.
+                    m.add_item_or_charges( vit.first.pos_bub( m ), vit.second );
+                }
             }
         };
 

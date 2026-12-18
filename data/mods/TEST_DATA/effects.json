@@ -128,5 +128,14 @@
     "blocks_effects": [ "staggered_character", "bouldering" ],
     "rating": "good",
     "max_duration": 99999999
+  },
+  {
+    "type": "effect_type",
+    "id": "test_negative_hurt",
+    "name": [ "Test Negative Hurt" ],
+    "desc": [ "Heals 10 HP when applied, like Isolation Protocol's Rapid Healing." ],
+    "rating": "good",
+    "max_duration": "1 m",
+    "base_mods": { "hurt_amount": [ -10 ] }
   }
 ]

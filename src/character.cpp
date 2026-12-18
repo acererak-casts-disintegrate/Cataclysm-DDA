@@ -1846,7 +1846,10 @@ void Character::forced_dismount()
         auto *mon = mounted_creature.get();
         if( mon->has_flag( mon_flag_RIDEABLE_MECH ) && !mon->type->mech_weapon.is_empty() ) {
             mech = true;
-            remove_item( weapon );
+            // Only take back the mech's own weapon.
+            if( weapon.typeId() == mon->type->mech_weapon ) {
+                remove_item( weapon );
+            }
         }
         mon->mounted_player_id = character_id();
         mon->remove_effect( effect_ridden );
@@ -11128,20 +11131,26 @@ void Character::process_one_effect( effect &it, bool is_new )
             }
         }
         if( is_new || it.activated( calendar::turn, "HURT", val, reduced, mod ) ) {
-            if( bp == bodypart_str_id::NULL_ID() ) {
-                if( val > 5 ) {
-                    add_msg_if_player( m_bad, _( "Your %s HURTS!" ), body_part_name( body_part_torso ) );
-                } else if( val > 0 ) {
-                    add_msg_if_player( m_bad, _( "Your %s hurts!" ), body_part_name( body_part_torso ) );
+            const bodypart_id hurt_bp = bp == bodypart_str_id::NULL_ID() ? body_part_torso.id() : bp;
+            if( val > 5 ) {
+                add_msg_if_player( m_bad, _( "Your %s HURTS!" ), body_part_name( hurt_bp ) );
+            } else if( val > 0 ) {
+                add_msg_if_player( m_bad, _( "Your %s hurts!" ), body_part_name( hurt_bp ) );
+            }
+            if( val > 0 ) {
+                apply_damage( nullptr, hurt_bp, val, true );
+            } else if( val < 0 && !is_dead_state() ) {
+                // A negative HURT value heals.  apply_damage does not cap healing, so a healing
+                // effect (e.g. Isolation Protocol's iso_heal) pushed HP past the maximum.
+                // Keep apply_damage's pain relief and broken-limb healing; cap at max HP.
+                const bodypart_id main_bp = hurt_bp->main_part.id();
+                if( !hurt_bp->has_flag( json_flag_BIONIC_LIMB ) ) {
+                    mod_pain( val / 2 );
                 }
-                apply_damage( nullptr, body_part_torso, val, true );
-            } else {
-                if( val > 5 ) {
-                    add_msg_if_player( m_bad, _( "Your %s HURTS!" ), body_part_name( bp ) );
-                } else if( val > 0 )  {
-                    add_msg_if_player( m_bad, _( "Your %s hurts!" ), body_part_name( bp ) );
+                const int healed = std::min( -val, get_part_hp_max( main_bp ) - get_part_hp_cur( main_bp ) );
+                if( healed > 0 ) {
+                    mod_part_hp_cur( main_bp, healed );
                 }
-                apply_damage( nullptr, bp, val, true );
             }
         }
     }

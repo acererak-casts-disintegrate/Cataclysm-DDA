@@ -8185,10 +8185,9 @@ void unload_loot_activity_actor::do_turn( player_activity &act, Character &you )
                             if( it->first->is_ammo_belt() ) {
                                 if( it->first->type->magazine->linkage ) {
                                     item link( *it->first->type->magazine->linkage, calendar::turn, contained->count() );
-                                    if( this_veh != nullptr ) {
-                                        vehicle_part &vp_this = this_veh->part( this_part );
-                                        this_veh->add_item( here, vp_this, link );
-                                    } else {
+                                    if( this_veh == nullptr ||
+                                        !this_veh->add_item( here, this_veh->part( this_part ), link ) ) {
+                                        // No vehicle cargo, or it is full: drop the links on the ground.
                                         here.add_item_or_charges( src_loc, link );
                                     }
                                 }

@@ -71,6 +71,14 @@ TEST_CASE( "detaching_vehicle_unboards_passengers", "[vehicle]" )
                                          0 );
     here.board_vehicle( test_origin, &player_character );
     REQUIRE( player_character.in_vehicle );
+    // A passenger on a broken seat must be unboarded too (Cataclysm-BN c1225fe by scarf005).
+    if( GENERATE( false, true ) ) {
+        const std::optional<vpart_reference> seat = here.veh_at( test_origin ).part_with_feature(
+                    VPFLAG_BOARDABLE, false );
+        REQUIRE( seat );
+        veh_ptr->set_hp( seat->part(), 0, true );
+        REQUIRE( seat->part().is_broken() );
+    }
     here.detach_vehicle( veh_ptr );
     REQUIRE( !player_character.in_vehicle );
 }
