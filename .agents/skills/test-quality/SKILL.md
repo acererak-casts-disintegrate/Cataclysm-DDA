@@ -23,7 +23,7 @@ Adapted for DDA's test helpers from Cataclysm: Bright Nights' `test-quality` ski
 
 - Restore any global you change with `restore_on_out_of_scope` (`src/cata_scope_helpers.h`). Use `override_option` and `scoped_weather_override` (`tests/options_helpers.h`) for options and weather.
 - Call `clear_map()` and place the player explicitly with `setpos` when map contents or position matter. Call `clear_avatar()` (`tests/player_helpers.h`) before tests that depend on the avatar's state.
-- `clear_avatar()` does not release grabs. A test that calls `avatar::grab` must release it with `grab( object_type::NONE )` on every path, including a failing `REQUIRE`.
+- `clear_avatar()` releases grabs, so a grab left by a failing `REQUIRE` does not reach the next test that calls it. A test that does not call `clear_avatar()` and calls `avatar::grab` must still release it with `grab( object_type::NONE )`.
 - Do not leave creatures, NPCs, items, vehicles, worlds, temp files, calendar changes or option changes behind for later tests.
 - Prefer adding a `TEST_DATA` fixture to changing base-game data inside a test body.
 

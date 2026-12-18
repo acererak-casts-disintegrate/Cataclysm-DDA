@@ -720,6 +720,17 @@
   },
   {
     "type": "keybinding",
+    "id": "COPY_MESSAGES",
+    "category": "MESSAGE_LOG",
+    "name": "Copy filtered messages",
+    "bindings": [
+      { "input_method": "keyboard_any", "key": "c" },
+      { "input_method": "keyboard_char", "key": "C" },
+      { "input_method": "keyboard_code", "key": "c", "mod": [ "shift" ] }
+    ]
+  },
+  {
+    "type": "keybinding",
     "id": "SCROLL_RECIPE_INFO_UP",
     "category": "CRAFTING",
     "name": "Scroll recipe info up",

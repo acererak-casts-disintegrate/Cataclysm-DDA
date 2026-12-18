@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <iterator>
 #include <memory>
@@ -21,10 +22,12 @@
 #include "coordinates.h"
 #include "cuboid_rectangle.h"
 #include "cursesdef.h"
+#include "debug.h"
 #include "game.h"
 #include "help.h"
 #include "imgui/imgui.h"
 #include "input.h"
+#include "json.h"
 #include "map.h"
 #include "options.h"
 #include "output.h"
@@ -35,6 +38,121 @@
 #include "string_input_popup.h"
 #include "translations.h"
 #include "ui_manager.h"
+
+namespace
+{
+
+/**
+ * Path from the CATA_AVAILABLE_KEYS_JSON environment variable, or empty when unset.
+ * Read once per process.
+ */
+const std::string &available_keys_json_path()
+{
+    static const std::string path = []() -> std::string {
+        // NOLINTNEXTLINE(concurrency-mt-unsafe)
+        const char *value = std::getenv( "CATA_AVAILABLE_KEYS_JSON" );
+        return value == nullptr ? std::string() : std::string( value );
+    }();
+    return path;
+}
+
+void write_key_names( JsonOut &jsout, const std::vector<input_event> &events, input_event_t type )
+{
+    jsout.start_array();
+    for( const input_event &event : events ) {
+        if( event.type == type ) {
+            jsout.write( event.short_description() );
+        }
+    }
+    jsout.end_array();
+}
+
+} // namespace
+
+/**
+ * Counters reported by the CATA_AVAILABLE_KEYS_JSON dump.
+ * prompt: input waits started. input: waits that ended with an input the context accepted
+ * (not a timeout). ignored: inputs the context had no action for and skipped.
+ */
+struct available_keys_counters {
+    int prompt = 0;
+    int input = 0;
+    int ignored = 0;
+    std::string last_category;
+    std::string last_action;
+};
+
+static available_keys_counters &available_keys_state()
+{
+    static available_keys_counters counters;
+    return counters;
+}
+
+/**
+ * Developer and automation aid, adapted from Cataclysm: Bright Nights PR #8222 (scarf005).
+ * When CATA_AVAILABLE_KEYS_JSON names a file, each input wait replaces that file with the
+ * active input context: its category, the timeout in milliseconds (-1 waits for a key),
+ * whether it takes any key, and the actions it accepts with their key bindings.
+ * `sequence` rises at every wait, including the main map's timed redraws. `input_sequence`
+ * rises only when a wait ends with an accepted input, and `last_action` names it, so a script
+ * that sends a key can tell when the game has handled it. `ignored_inputs` rises, and the file
+ * is rewritten, when a key has no action in the context. Nothing happens when the variable is
+ * unset.
+ */
+static void dump_available_actions( const input_context &ctxt,
+                                    const std::vector<std::string> &registered_actions,
+                                    const std::string &category, int timeout )
+{
+    const std::string &path = available_keys_json_path();
+    if( path.empty() ) {
+        return;
+    }
+    const available_keys_counters &counters = available_keys_state();
+    try {
+        write_to_file( path, [&]( std::ostream & stream ) {
+            JsonOut jsout( stream, true );
+            jsout.start_object();
+            jsout.member( "sequence", counters.prompt );
+            jsout.member( "input_sequence", counters.input );
+            jsout.member( "ignored_inputs", counters.ignored );
+            jsout.member( "last_category", counters.last_category );
+            jsout.member( "last_action", counters.last_action );
+            jsout.member( "category", category );
+            jsout.member( "timeout_ms", timeout );
+            jsout.member( "any_input", std::find( registered_actions.begin(), registered_actions.end(),
+                                                  "ANY_INPUT" ) != registered_actions.end() );
+            jsout.member( "actions" );
+            jsout.start_array();
+            for( const std::string &action_id : registered_actions ) {
+                if( action_id == "ANY_INPUT" ) {
+                    continue;
+                }
+                const std::vector<input_event> &events =
+                    inp_mngr.get_input_for_action( action_id, category );
+                jsout.start_object();
+                jsout.member( "id", action_id );
+                jsout.member( "name", ctxt.get_action_name( action_id ) );
+                jsout.member( "keys" );
+                write_key_names( jsout, events, input_event_t::keyboard_char );
+                jsout.member( "keycodes" );
+                write_key_names( jsout, events, input_event_t::keyboard_code );
+                jsout.member( "mouse" );
+                write_key_names( jsout, events, input_event_t::mouse );
+                jsout.end_object();
+            }
+            jsout.end_array();
+            jsout.end_object();
+        } );
+    } catch( const std::exception &err ) {
+        // Never interrupt play for a debugging aid; log once and carry on.
+        static bool reported = false;
+        if( !reported ) {
+            reported = true;
+            DebugLog( D_WARNING, D_MAIN ) << "CATA_AVAILABLE_KEYS_JSON: cannot write " << path << ": "
+                                          << err.what();
+        }
+    }
+}
 
 enum class kb_menu_status {
     remove, reset, add, add_global, execute, show, filter
@@ -433,6 +551,12 @@ const std::string &input_context::handle_input()
 
 const std::string &input_context::handle_input( const int timeout )
 {
+    const bool dump_keys = !available_keys_json_path().empty();
+    const int dump_timeout = timeout >= 0 ? timeout : inp_mngr.get_timeout();
+    if( dump_keys ) {
+        ++available_keys_state().prompt;
+        dump_available_actions( *this, registered_actions, category, dump_timeout );
+    }
     const int old_timeout = inp_mngr.get_timeout();
     if( timeout >= 0 ) {
         inp_mngr.set_timeout( timeout );
@@ -486,6 +610,16 @@ const std::string &input_context::handle_input( const int timeout )
 
         // If it's an invalid key, just keep looping until the user
         // enters something proper.
+        if( dump_keys ) {
+            ++available_keys_state().ignored;
+            dump_available_actions( *this, registered_actions, category, dump_timeout );
+        }
+    }
+    if( dump_keys && result != &TIMEOUT ) {
+        available_keys_counters &counters = available_keys_state();
+        ++counters.input;
+        counters.last_category = category;
+        counters.last_action = *result;
     }
     inp_mngr.set_timeout( old_timeout );
     return *result;

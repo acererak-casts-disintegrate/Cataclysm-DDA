@@ -19,6 +19,7 @@
 #include "imgui/imgui.h"
 #include "input_context.h"
 #include "json.h"
+#include "no_blinking.h"
 #include "output.h"
 #include "path_info.h"
 #include "point.h"
@@ -28,6 +29,8 @@
 #include "uilist.h"
 #include "ui_manager.h"
 #include "cata_imgui.h"
+
+bool no_blinking = false;
 
 nc_color::operator ImVec4()
 {

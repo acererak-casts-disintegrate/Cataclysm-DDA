@@ -51,6 +51,7 @@ Task-specific instructions are Agent Skills in `.agents/skills/<name>/SKILL.md`,
 | --- | --- | --- |
 | `build-and-test` | `.agents/skills/build-and-test/SKILL.md` | Compiling, running Catch2 tests, CI-mirroring suites, pre-commit validators |
 | `cdda-json` | `.agents/skills/cdda-json/SKILL.md` | Editing anything under `data/json/` or `data/mods/` |
+| `curses-playtest` | `.agents/skills/curses-playtest/SKILL.md` | Checking a change in the running game: driving a curses build in tmux |
 | `en-gb-localization` | `.agents/skills/en-gb-localization/SKILL.md` | Player-facing English text changed; British spelling rules |
 | `test-quality` | `.agents/skills/test-quality/SKILL.md` | Writing, reviewing or de-flaking tests |
 

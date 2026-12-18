@@ -6,6 +6,7 @@
 #include <deque>
 #include <iterator>
 #include <memory>
+#include <set>
 #include <string>
 #include <type_traits>
 #include <unordered_set>
@@ -23,9 +24,11 @@
 #include "input_context.h"
 #include "json.h"
 #include "map.h"
+#include "message_logfmt.h"
 #include "options.h"
 #include "output.h"
 #include "panels.h"
+#include "path_info.h"
 #include "point.h"
 #include "rng.h"
 #include "string_formatter.h"
@@ -35,6 +38,10 @@
 #include "type_id.h"
 #include "ui_manager.h"
 #include "viewer.h"
+
+#if defined(TILES)
+#include "sdl_wrappers.h"
+#endif
 
 #if defined(__ANDROID__)
 #include <SDL_keyboard.h>
@@ -532,6 +539,7 @@ class dialog
         void show();
         void input();
         void do_filter( const std::string &filter_str );
+        void copy_filtered_messages() const;
         static std::vector<std::string> filter_help_text( int width );
 
         const nc_color border_color;
@@ -620,6 +628,7 @@ void Messages::dialog::init( ui_adaptor &ui )
         ctxt.register_action( "PAGE_DOWN" );
         ctxt.register_action( "FILTER" );
         ctxt.register_action( "RESET_FILTER" );
+        ctxt.register_action( "COPY_MESSAGES" );
         ctxt.register_action( "QUIT" );
         ctxt.register_action( "HELP_KEYBINDINGS" );
         ctxt.register_action( "SCROLL_UP" );
@@ -764,8 +773,9 @@ void Messages::dialog::show()
     } else {
         if( filter_str.empty() ) {
             mvwprintz( w, point( border_width, w_height - 1 ), border_color,
-                       _( "< Press %s to filter, %s to reset >" ),
-                       ctxt.get_desc( "FILTER" ), ctxt.get_desc( "RESET_FILTER" ) );
+                       _( "< Press %s to filter, %s to reset, %s to copy >" ),
+                       ctxt.get_desc( "FILTER" ), ctxt.get_desc( "RESET_FILTER" ),
+                       ctxt.get_desc( "COPY_MESSAGES" ) );
         } else {
             mvwprintz( w, point( border_width, w_height - 1 ), border_color, "< %s >", filter_str );
             mvwprintz( w, point( border_width + 2, w_height - 1 ), filter_color, "%s", filter_str );
@@ -857,10 +867,64 @@ void Messages::dialog::input()
             filter_str.clear();
             filter.text( filter_str );
             do_filter( filter_str );
+        } else if( action == "COPY_MESSAGES" ) {
+            copy_filtered_messages();
         } else if( action == "QUIT" ) {
             canceled = true;
         }
     }
+}
+
+/**
+ * Writes the messages that pass the current filter, oldest first, to message_log.txt in the
+ * config directory, and in tiles builds also to the clipboard. Each line is logfmt, readable by
+ * people and parseable by scripts. Adapted from Cataclysm: Bright Nights PR #7662 (scarf005).
+ */
+void Messages::dialog::copy_filtered_messages() const
+{
+    // history() counts back from the newest message, so a larger index is older.
+    std::set<size_t, std::greater<>> msg_inds;
+    for( const size_t folded_ind : folded_filtered ) {
+        msg_inds.insert( folded_all[folded_ind].first );
+    }
+    std::string text;
+    for( const size_t msg_ind : msg_inds ) {
+        const game_message &msg = player_messages.history( msg_ind );
+        std::string type_name = "unknown";
+        for( const auto &type_and_name : msg_type_and_names() ) {
+            if( type_and_name.first == msg.type ) {
+                type_name = type_and_name.second;
+            }
+        }
+        text += message_logfmt_line( to_turns<int>( msg.turn() - calendar::turn_zero ),
+                                     to_string_clipped( calendar::turn - msg.turn() ), type_name,
+                                     msg.get_with_count() );
+    }
+    const std::string path = PATH_INFO::config_dir() + "message_log.txt";
+    const bool written = write_to_file( path, [&text]( std::ostream & fout ) {
+        fout << text;
+    }, nullptr );
+    bool copied = false;
+#if defined(TILES)
+    copied = SDL_SetClipboardText( text.c_str() ) == 0;
+#endif
+    const int count = static_cast<int>( msg_inds.size() );
+    std::string result;
+    if( written && copied ) {
+        result = string_format( n_gettext( "Wrote %1$d message to %2$s and copied it to the clipboard.",
+                                           "Wrote %1$d messages to %2$s and copied them to the clipboard.", count ),
+                                count, path );
+    } else if( written ) {
+        result = string_format( n_gettext( "Wrote %1$d message to %2$s.", "Wrote %1$d messages to %2$s.",
+                                           count ), count, path );
+    } else if( copied ) {
+        result = string_format( n_gettext( "Could not write %1$s.  Copied %2$d message to the clipboard.",
+                                           "Could not write %1$s.  Copied %2$d messages to the clipboard.", count ),
+                                path, count );
+    } else {
+        result = string_format( _( "Could not write %s." ), path );
+    }
+    popup( result );
 }
 
 void Messages::dialog::run()
