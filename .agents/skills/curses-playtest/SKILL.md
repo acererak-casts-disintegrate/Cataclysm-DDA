@@ -14,6 +14,8 @@ make -j"$(nproc)" cataclysm RELEASE=1 TILES=0 SOUND=0 LOCALIZE=0 CCACHE=1
 ```
 The `tests` target does not build `./cataclysm`; name both targets to get both.
 
+After switching branches or pulling, delete `data/cache/` (git-ignored) before playing. It caches parsed JSON by file time, and a data file that git changed makes the game stop at start with a "Stale game data detected" error screen, which the driver reports as a timeout.
+
 ## 2. What the game provides
 
 - **`CATA_AVAILABLE_KEYS_JSON=<file>`**: at every input prompt the game rewrites the file (atomically) with:
@@ -67,6 +69,11 @@ Things the main map does that a script must allow for:
 - Saves are in `<userdir>/save/<world>/`. World data compression (`WORLD_COMPRESSION2`) is on by default; turn it off in the options before creating the world to read save files as plain JSON.
 - `--seed` seeds the random number generator but does not make a run repeatable: two Play Now starts with the same seed gave different characters. Compare outcomes, not exact screens, across runs.
 
-## 6. Clean up
+## 6. Tests for the harness
+
+- `python3 tools/playtest/test_cdda_tmux.py`: unit tests for the driver, with tmux faked. Run them after any driver change.
+- `python3 tools/playtest/test_cdda_tmux_integration.py`: plays a short game with the real binary, driver and tmux, and checks the dump protocol, an accepted action, an ignored key and the message log copy. Run it after changing the driver or the dump writer in `src/input_context.cpp`. It skips, saying why, without tmux or `./cataclysm`; CI's Basic Build job sets `CDDA_PLAYTEST_REQUIRED=1` so it cannot skip there.
+
+## 7. Clean up
 
 Run `stop` when finished; a game left running holds a CPU core.

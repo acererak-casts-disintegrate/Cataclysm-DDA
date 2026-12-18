@@ -208,7 +208,7 @@ jobs:
       if: ${{ env.SKIP == 'false' && runner.os == 'Linux' }}
       run: |
           sudo apt-get update
-          sudo apt-get install libncursesw5-dev ccache gettext parallel ${{ matrix.extra_package }}
+          sudo apt-get install libncursesw5-dev ccache gettext parallel tmux ${{ matrix.extra_package }}
           sudo locale-gen en_US.UTF-8 de_DE.UTF-8
     - name: install SDL2 dependencies (ubuntu)
       if: ${{ env.SKIP == 'false' && runner.os == 'Linux' && matrix.tiles == 1 }}
@@ -303,6 +303,23 @@ jobs:
         name: cata-test-bundle-${{ matrix.ccache_key }}
         path: cata-test-bundle.tar
         retention-days: 1
+    - name: playtest the curses build in tmux
+      # Plays a short game through tools/playtest/cdda_tmux.py to check that the game's
+      # CATA_AVAILABLE_KEYS_JSON dump and the driver still agree. Runs after the test bundle
+      # upload, so a failure here does not hold up the mod test jobs.
+      if: ${{ env.SKIP == 'false' && runner.os == 'Linux' && matrix.tiles == 0 }}
+      timeout-minutes: 10
+      env:
+        CDDA_PLAYTEST_REQUIRED: 1
+        CDDA_PLAYTEST_ARTIFACTS: ${{ github.workspace }}/playtest-artifacts
+      run: python3 tools/playtest/test_cdda_tmux_integration.py
+    - name: upload playtest diagnostics
+      if: ${{ failure() && hashFiles('playtest-artifacts/**') != '' }}
+      uses: actions/upload-artifact@v6
+      with:
+        name: playtest-diagnostics
+        path: playtest-artifacts
+        retention-days: 9
     - name: run tests
       if: ${{ env.SKIP == 'false' && env.SKIP_TESTS == 'false' && !matrix.fanout_tests }}
       run: bash ./build-scripts/gha_test_only.sh
