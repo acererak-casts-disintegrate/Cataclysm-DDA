@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Build script intended for use in Travis CI and Github workflow
+# Build script intended for use in GitHub Actions workflows
 
 echo "Using bash version $BASH_VERSION"
 set -exo pipefail
@@ -214,7 +214,7 @@ then
     cd android
     # Specify dumb terminal to suppress gradle's constant output of time spent building, which
     # fills the log with nonsense.
-    TERM=dumb ./gradlew assembleExperimentalRelease -Pj=$num_jobs -Plocalize=false -Pabi_arm_32=false -Pabi_arm_64=true -Pdeps=/home/travis/build/CleverRaven/Cataclysm-DDA/android/app/deps.zip
+    TERM=dumb ./gradlew assembleExperimentalRelease -Pj=$num_jobs -Plocalize=false -Pabi_arm_32=false -Pabi_arm_64=true -Pdeps="$PWD/app/deps.zip"
 else
     make -j "$num_jobs" RELEASE=1 CCACHE=1 CROSS="$CROSS_COMPILATION" LINTJSON=0 LIBBACKTRACE="$LIBBACKTRACE"
 

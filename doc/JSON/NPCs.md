@@ -267,7 +267,7 @@ Case use example:
 }
 ```
 
-For further information on snippets, see [New Contributor Guide: Dialogue](https://github.com/CleverRaven/Cataclysm-DDA/wiki/New-Contributor-Guide-Dialogue)
+For further information on snippets, see [Snippets](JSON_INFO.md#snippets) in JSON_INFO.md.
 
 ### Custom Entries
 

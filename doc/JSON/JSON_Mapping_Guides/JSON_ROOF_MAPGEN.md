@@ -163,4 +163,4 @@ Find the appropriate category for your building and add either the overmap_speci
 ```
 When testing you can increase the spawn rate if you want to survey your work using natural spawns.
 
-Finally, always [lint](http://dev.narc.ro/cataclysm/format.html) your additions before submitting.
+Finally, always lint your additions with `tools/format/json_formatter.cgi` (see [JSON_STYLE.md](../JSON_STYLE.md)) before submitting.

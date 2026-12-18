@@ -17,7 +17,6 @@ on:
     - 'doxygen_doc/**'
     - 'gfx/**'
     - 'lang/**'
-    - 'lgtm/**'
     - 'tools/**'
     - '!tools/format/**'
     - 'utilities/**'
@@ -37,7 +36,6 @@ on:
     - 'doxygen_doc/**'
     - 'gfx/**'
     - 'lang/**'
-    - 'lgtm/**'
     - 'tools/**'
     - '!tools/format/**'
     - 'utilities/**'
@@ -207,7 +205,6 @@ jobs:
         }
 
     - name: Compile .mo files for localization
-      if: ${{ github.ref_name != '0.I-branch' }}
       shell: msys2 {0}
       run: |
           make -C lang -j2
@@ -215,13 +212,11 @@ jobs:
           msgfmt -f -o ./data/mods/TEST_DATA/lang/mo/ru/LC_MESSAGES/TEST_DATA.mo ./data/mods/TEST_DATA/lang/po/ru.po
 
     - name: Enable GitHub Actions problem matchers
-      if: ${{ github.ref_name != '0.I-branch' }}
       run: |
           Write-Output "::add-matcher::build-scripts/problem-matchers/catch2.json"
           Write-Output "::add-matcher::build-scripts/problem-matchers/debugmsg.json"
 
     - name: Run tests
-      if: ${{ github.ref_name != '0.I-branch' }}
       run: |
           .\Cataclysm-test-vcpkg-static-Release-x64.exe --min-duration 20 --rng-seed time --order lex --wait-for-keypress exit
 

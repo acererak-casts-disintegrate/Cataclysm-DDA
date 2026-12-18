@@ -11,7 +11,7 @@ All difficult encounters should be avoidable/escapable through some means to avo
 
 - Made all gas stations have 0 - 5000 units of fuel instead of vanilla 40000 - 50000 units. Also made almost all locations in mapgen have the same 0 - 5000 units of fuel, including avgas. Also made almost all cars have zero fuel. There are places and cars where you could still find fuel, they are just very rare.
 
-- Also see #70325
+- Also see the official project's issue [CleverRaven/Cataclysm-DDA#70325](https://github.com/CleverRaven/Cataclysm-DDA/issues/70325).
 
 ## Ideal future changes
 
@@ -25,10 +25,8 @@ All difficult encounters should be avoidable/escapable through some means to avo
 
 - Friendly factions should be removed or heavily altered to reflect the less hospitable world.
 
-- I'd like to see CBMs reremoved from their old locations and moved to a hostile cyborg/robot faction that are encountered frequently in a similar but riskier vain to bandits to push for a more chaotic risk/reward feeling than just "wow this toxic dump with 0 enemies has a CBM I can use" as well as giving the mod more character. This could take the form of the exodii being more numerous and hostile or something entirely new.
+- I'd like to see CBMs reremoved from their old locations and moved to a hostile cyborg/robot faction that are encountered frequently in a similar but riskier vain to bandits to push for a more chaotic risk/reward feeling than just "wow this toxic dump with 0 enemies has a CBM I can use" as well as giving the mod more character. This should be something new: this fork keeps the Exodii a rare, baseless scavenger faction.
 
 - Necropolis should be reworked into a mutable so it looks less stupid and is more interesting to explore, there could also do with being more reason to go there. Could potentially also add wandering irradiated zeds around it.
-
-- Portal storms could be more frequent and/or pose more of a threat. Changing the portal dungeon to be more random and treacherous while maintaining the idea of a ramping reward but now including other loot could be neat to encourage not just sitting it out.
 
 - The mutant NPCs aren't fitting to the ethos imo, could do with being expanded upon or scrapped.

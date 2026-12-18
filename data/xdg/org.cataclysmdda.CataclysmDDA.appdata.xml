@@ -52,19 +52,16 @@
     <content_attribute id="language-discrimination">intense</content_attribute>
   </content_rating>
   <url type="homepage">
-    https://www.cataclysmdda.org
+    https://github.com/acererak-casts-disintegrate/Cataclysm-DDA
   </url>
   <url type="bugtracker">
-    https://github.com/CleverRaven/Cataclysm-DDA/issues
-  </url>
-  <url type="translate">
-    https://www.transifex.com/cataclysm-dda-translators/cataclysm-dda/
+    https://github.com/acererak-casts-disintegrate/Cataclysm-DDA
   </url>
   <url type="vcs-browser">
-    https://github.com/CleverRaven/Cataclysm-DDA/
+    https://github.com/acererak-casts-disintegrate/Cataclysm-DDA
   </url>
   <url type="contribute">
-    https://cataclysmdda.org/contributions/
+    https://github.com/acererak-casts-disintegrate/Cataclysm-DDA/blob/0.I-custom/doc/CONTRIBUTING.md
   </url>
   <launchable type="desktop-id">org.cataclysmdda.CataclysmDDA.desktop</launchable>
   <provides>
@@ -73,13 +70,13 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/c0eed669da247c8e9be9a5176aaf3cbd922e48a7/data/screenshots/menu.png</image>
+      <image>https://raw.githubusercontent.com/acererak-casts-disintegrate/Cataclysm-DDA/0.I-custom/data/screenshots/menu.png</image>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/c0eed669da247c8e9be9a5176aaf3cbd922e48a7/data/screenshots/game.png</image>
+      <image>https://raw.githubusercontent.com/acererak-casts-disintegrate/Cataclysm-DDA/0.I-custom/data/screenshots/game.png</image>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/c0eed669da247c8e9be9a5176aaf3cbd922e48a7/data/screenshots/credits.png</image>
+      <image>https://raw.githubusercontent.com/acererak-casts-disintegrate/Cataclysm-DDA/0.I-custom/data/screenshots/credits.png</image>
     </screenshot>
   </screenshots>
 

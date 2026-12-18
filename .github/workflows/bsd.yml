@@ -22,7 +22,6 @@ on:
       - 'doc/**'
       - 'doxygen_doc/**'
       - 'gfx/**'
-      - 'lgtm/**'
       - 'msvc-**'
       - 'object_creator/**'
       - 'tools/**'

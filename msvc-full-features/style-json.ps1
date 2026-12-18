@@ -35,7 +35,7 @@ if ( IsFileLocked( $formatter ) ) {
 
 # Probe for files changed in common "upstream" branches, only style those
 $gitChanged = @( git diff --name-only '*.json' )
-foreach ( $probe in @( 'master/data/json', 'master/data/mods', 'origin/master/data/json', 'origin/master/data/mods', 'upstream/master/data/json', 'upstream/master/data/mods', 'fork/master/data/json', 'fork/master/data/mods' ) ) {
+foreach ( $probe in @( '0.I-custom/data/json', '0.I-custom/data/mods', 'origin/0.I-custom/data/json', 'origin/0.I-custom/data/mods', 'upstream/0.I-custom/data/json', 'upstream/0.I-custom/data/mods', 'fork/0.I-custom/data/json', 'fork/0.I-custom/data/mods' ) ) {
 	$mergebase = Invoke-Expression "git merge-base $probe HEAD" 2>&1
 	if ( -not( $? ) ) {
 		continue # skip missing branches

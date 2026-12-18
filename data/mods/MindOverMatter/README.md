@@ -49,7 +49,7 @@ By default, you can maintain concentration on a number of powers equal to your (
 
 GAINING PSIONICS
 
-The easiest way to gain psionics is to pick a profession that starts with them or choose one of the "newly-awakened [X]" hobbies. There are also some strange crystals you might find in places with a strong connection with the Nether, or which are carried by feral psions, or in ruined secret scientific facilities. Or you could walk out into a portal storm unprotected.
+The easiest way to gain psionics is to pick a profession that starts with them or choose one of the "newly-awakened [X]" hobbies. There are also some strange crystals you might find in places with a strong connection with the Nether, or which are carried by feral psions, or in ruined secret scientific facilities.
 
 Listen to the voices.
 
@@ -71,7 +71,7 @@ To be eligible to learn new powers, you must be in a generally good mental and p
 
 Further Information
 
-For a listing of powers, including their requirements to learn, check the [Power Spoilers document](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/mods/MindOverMatter/PowerDescriptionSpoilers.md).  
-For details of nether attunement, including a list of consequences, check the [Nether Attunement Spoilers document](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/data/mods/MindOverMatter/NetherAttunementSpoilers.md).  
+For a listing of powers, including their requirements to learn, check the [Power Spoilers document](PowerDescriptionSpoilers.md).  
+For details of nether attunement, including a list of consequences, check the [Nether Attunement Spoilers document](NetherAttunementSpoilers.md).  
 
 

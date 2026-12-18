@@ -20,5 +20,5 @@ Don't be overzealous with joke variants, one joke variant alone is not likely to
 
 ## Guns and drugs
 
-The way guns and drugs use variants is a bit different from other variants, as they use variants to have different names depending on options. This is to provide alternate titles for people who may be more or less familiar with common names of these items. For the way guns use please see the extensive guidelines at [GUN_NAMING_AND_INCLUSION.md](../GUN_NAMING_AND_INCLUSION.md), and for drugs follow this [example](https://github.com/CleverRaven/Cataclysm-DDA/blob/cdda-experimental-2025-02-02-1030/data/json/items/comestibles/med.json#L1579-L1601) with Prozac/antidepressants. 
+The way guns and drugs use variants is a bit different from other variants, as they use variants to have different names depending on options. This is to provide alternate titles for people who may be more or less familiar with common names of these items. For the way guns use please see the extensive guidelines at [GUN_NAMING_AND_INCLUSION.md](../GUN_NAMING_AND_INCLUSION.md), and for drugs follow the `prozac` entry (Prozac/antidepressants) in [med.json](../../data/json/items/comestibles/med.json). 
 

@@ -58,7 +58,7 @@ int creator::main_window::execute( QApplication &app )
     QObject::connect( aboutAction, &QAction::triggered, &creator_main_window, [&creator_main_window]() {
         QMessageBox::about( &creator_main_window, "About", "This is the Cataclysm: DDA object creator.\n"
                             "It is used to create new spells, itemgroups, etc.\n"
-                            "Find more info and contribute to https://github.com/CleverRaven/Cataclysm-DDA.\n");
+                            "Find more info and contribute to https://github.com/acererak-casts-disintegrate/Cataclysm-DDA.\n");
     } );
 
     //Add an option to the help menu to show the about qt dialog
