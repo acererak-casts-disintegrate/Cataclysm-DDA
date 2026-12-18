@@ -55,6 +55,7 @@ effect_on_condition_EOC_ai_judge_forage_wrong( "EOC_ai_judge_forage_wrong" );
 
 static const efftype_id effect_ai_chat_tolerance( "ai_chat_tolerance" );
 static const efftype_id effect_flu( "flu" );
+static const efftype_id effect_nausea( "nausea" );
 static const efftype_id effect_social_dissatisfied( "social_dissatisfied" );
 
 static const flag_id json_flag_AI_JUDGED_HALLUCINOGENIC( "AI_JUDGED_HALLUCINOGENIC" );
@@ -755,6 +756,9 @@ TEST_CASE( "ai_symptom_answers_stay_the_same_for_the_same_model", "[ai_model]" )
     clear_avatar();
     avatar &you = get_avatar();
     you.add_effect( effect_flu, 1_days );
+    // Adding the flu processes it once, and its vomiting chance can leave you nauseous,
+    // which the model would count as a second symptom.
+    you.remove_effect( effect_nausea );
     you.set_value( "ai_consult_accuracy", 60.0 );
     dialogue d( get_talker_for( you ), nullptr );
     const auto findings = [&you]() {
