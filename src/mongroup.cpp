@@ -459,7 +459,7 @@ void MonsterGroupManager::LoadMonsterGroup( const JsonObject &jo )
     //TODO: Remove after 0.I
     if( !jo.has_string( "id" ) && jo.has_string( "name" ) ) {
         g.id = mongroup_id( jo.get_string( "name" ) );
-        debugmsg( R"((safely ignorable) monstergroup %s's "name" member should be renamed "id" before 0.I stable, you can use /tools/json-tools/monstergroup_name_to_id.py to automate this change)",
+        debugmsg( R"((safely ignorable) monstergroup %s's "name" member should be renamed "id" before 0.I stable, you can use tools/json_tools/monstergroup_name_to_id.py to automate this change)",
                   g.id.c_str() );
     } else {
         g.id = mongroup_id( jo.get_string( "id" ) );

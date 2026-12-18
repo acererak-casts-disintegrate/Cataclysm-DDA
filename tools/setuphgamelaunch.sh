@@ -16,7 +16,7 @@ then
 echo "Cataclysm-DDA already exists"
 else
 echo "Cloning Cataclysm-DDA"
-git clone https://github.com/CleverRaven/Cataclysm-DDA
+git clone https://github.com/acererak-casts-disintegrate/Cataclysm-DDA
 fi
 cd Cataclysm-DDA
 fi

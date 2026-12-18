@@ -4,7 +4,7 @@ if(NOT GETTEXT_MSGFMT_EXECUTABLE)
     message(FATAL_ERROR
             "Gettext not found. Install gettext package or disable \
              localization with \"-DLOCALIZE=OFF\". \
-             See doc/COMPILING/COMPILING-CMAKE.md for details and more info.")
+             See doc/c++/COMPILING-CMAKE.md for details and more info.")
 endif()
 
 foreach (LANG ${LANGUAGES})

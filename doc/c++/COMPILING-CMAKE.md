@@ -1,9 +1,9 @@
 # Compiling CMAKE
 # Disclaimer
 
-**WARNING**: CMake build is **NOT** official and should be used for *dev purposes ONLY*.
+**WARNING**: The CMake build is **not** used for this fork's release packages and should be used for *dev purposes ONLY*.
 
-For the official way to build CataclysmDDA, see:
+For the supported ways to build this fork, see:
   * [COMPILING.md](COMPILING.md)
 
 

@@ -111,7 +111,7 @@ def main():
     parser.add_argument("--changed-files-list", help=("Path to a file"
                         "containing list of changed files, one per line."))
     parser.add_argument(
-        "--merge-target", default="master",
+        "--merge-target", default="0.I-custom",
         help=("Name of the branch we are intending to merge into."
               "Will be used to determine the list of files changed. "
               "Ignored if --changed-files-list specified explicilty."))

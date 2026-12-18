@@ -2,38 +2,10 @@
 
 set -e
 
-function just_json
-{
-    for filename in $(./build-scripts/files_changed || echo UNKNOWN)
-    do
-        if [[ ! "$filename" =~ \.(json|md)$ ]]
-        then
-            echo "$filename is not json or markdown, triggering full build."
-            return 1
-        fi
-    done
-    echo "Only json / markdown files changed, skipping full build."
-    return 0
-}
-
 # Enable GitHub actions problem matchers
 # (See https://github.com/actions/toolkit/blob/master/docs/problem-matchers.md)
 echo "::add-matcher::build-scripts/problem-matchers/catch2.json"
 echo "::add-matcher::build-scripts/problem-matchers/debugmsg.json"
-
-if which travis_retry &>/dev/null
-then
-    travis_retry=travis_retry
-else
-    travis_retry=
-fi
-
-if [[ "$TRAVIS_EVENT_TYPE" == "pull_request" ]]; then
-    if just_json; then
-        export JUST_JSON=true
-        export CODE_COVERAGE=""
-    fi
-fi
 
 set -x
 if [[ "$LIBBACKTRACE" == "1" ]]; then
@@ -48,8 +20,8 @@ if [[ "$LIBBACKTRACE" == "1" ]]; then
 fi
 
 if [ -n "${CODE_COVERAGE}" ]; then
-  $travis_retry pip install --user wheel --upgrade
-  $travis_retry pip install --user pyyaml cpp-coveralls
+  pip install --user wheel --upgrade
+  pip install --user pyyaml cpp-coveralls
   export CXXFLAGS="$CXXFLAGS --coverage"
   export LDFLAGS="$LDFLAGS --coverage"
 fi
@@ -57,7 +29,7 @@ fi
 # Influenced by https://github.com/zer0main/battleship/blob/master/build/windows/requirements.sh
 if [ -n "${MXE_TARGET}" ]; then
   sudo apt update
-  $travis_retry sudo apt-get --yes install wine64
+  sudo apt-get --yes install wine64
 
   set +e
   retry=0
@@ -109,10 +81,6 @@ if [ -n "${MXE_TARGET}" ]; then
   fi
   set -e
   sudo tar -xzf libbacktrace-x86_64-w64-mingw32.tar.gz --exclude=LICENSE -C ${MXE_DIR}/usr/${MXE_TARGET}
-fi
-
-if [[ "$TRAVIS_OS_NAME" == "osx" ]]; then
-  HOMEBREW_NO_AUTO_UPDATE=yes HOMEBREW_NO_INSTALL_CLEANUP=yes brew install sdl2 sdl2_image sdl2_ttf sdl2_mixer gettext ncurses ccache parallel
 fi
 
 if [[ "$NATIVE" == "android" ]]; then

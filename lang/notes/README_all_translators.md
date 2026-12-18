@@ -39,7 +39,7 @@ The header at the top of the ".po" file is the only part that differs from the c
 
 If you are working on an already established translation you will not have to modify it.
 
-For a new translation, it should be mostly set up for you, either by the editor you are using or by the `msginit` program which is the recommended way of initializing a translation (see TRANSLATING.md).
+For a new translation, it should be mostly set up for you, either by the editor you are using or by the `msginit` program which is the recommended way of initializing a translation (see doc/TRANSLATING.md).
 
 If you are starting from another translation file however, you might need to change a few things. Just fill it in as best you are able.
 
@@ -53,7 +53,7 @@ The header will look something like:
     msgid ""
     msgstr ""
     "Project-Id-Version: 0.7-git\n"
-    "Report-Msgid-Bugs-To: http://github.com/CleverRaven/Cataclysm-DDA\n"
+    "Report-Msgid-Bugs-To: https://github.com/acererak-casts-disintegrate/Cataclysm-DDA\n"
     "POT-Creation-Date: 2013-08-01 13:44+0800\n"
     "PO-Revision-Date: 2013-08-01 14:02+0800\n"
     "Last-Translator: YOUR NAME <your@email.address>\n"

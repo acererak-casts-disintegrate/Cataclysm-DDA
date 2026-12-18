@@ -66,13 +66,13 @@ def get_changed_files() -> list[Path]:
     # into `./files_changed` file at the root of the project.
     files_index = Path(CHANGED_FILES_INDEX)
     if not files_index.exists():
-        # For pushes to master (i.e. merges) this file is *not* created.
+        # For pushes to 0.I-custom (i.e. merges) this file is *not* created.
         # We need to handle this.
         # Pretend that the core iwyu definitions changed to
         # trigger global re-check
         logging.debug(
             "no changed files index present. This is "
-            "likely a push to master. Will analyze the entire codebase.")
+            "likely a push to 0.I-custom. Will analyze the entire codebase.")
         return [Path(MARKER_FORCE_GLOBAL_RUN)]
     paths = []
     with open(files_index) as files_index:
