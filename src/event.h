@@ -299,14 +299,16 @@ struct event_spec<event_type::character_eats_item> : event_spec_character_item {
 
 template<>
 struct event_spec<event_type::character_casts_spell> {
-    static constexpr std::array<std::pair<const char *, cata_variant_type>, 7> fields = { {
+    // "target" is the absolute map square the spell was cast at.
+    static constexpr std::array<std::pair<const char *, cata_variant_type>, 8> fields = { {
             { "character", cata_variant_type::character_id },
             { "spell", cata_variant_type::spell_id },
             { "school", cata_variant_type::trait_id },
             { "difficulty", cata_variant_type::int_},
             { "cost", cata_variant_type::int_},
             { "cast_time", cata_variant_type::int_},
-            { "damage", cata_variant_type::int_}
+            { "damage", cata_variant_type::int_},
+            { "target", cata_variant_type::tripoint }
         }
     };
 };

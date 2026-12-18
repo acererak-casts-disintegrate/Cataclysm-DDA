@@ -4,12 +4,14 @@
 
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
+#include "event_subscriber.h"
 #include "math_parser_diag_value.h"
 #include "type_id.h"
 
@@ -17,6 +19,7 @@ class JsonObject;
 class cata_path;
 struct const_dialogue;
 struct dialogue;
+enum class event_type : int;
 
 namespace cata_lua
 {
@@ -67,6 +70,22 @@ bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::str
                                std::string *error_out = nullptr );
 bool has_handler( const std::string &name );
 bool has_query( const std::string &name );
+
+// Event-bus subscriber that runs cata.on_event() handlers.  game subscribes it after
+// eoc_events, so a handler sees an event after every EVENT EoC has run on it.  Events with
+// no handler are skipped without entering Lua.
+class event_forwarder : public event_subscriber
+{
+    public:
+        void notify( const cata::event &e ) override;
+        void notify( const cata::event &e, std::unique_ptr<talker> alpha,
+                     std::unique_ptr<talker> beta ) override;
+};
+
+// True while some loaded script has an enabled cata.on_event() handler for this type.
+bool has_event_handler( event_type type );
+// Drops every cata.on_event() handler that mod_ident registered, for test cleanup.
+void remove_event_handlers_for_test( const std::string &mod_ident );
 
 // Kind of Lua callable that JSON refers to by name.
 enum class ref_kind : int {

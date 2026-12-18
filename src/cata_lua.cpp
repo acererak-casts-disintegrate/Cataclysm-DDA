@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -29,9 +30,12 @@
 #include "dialogue_helpers.h"
 #include "effect.h"
 #include "effect_on_condition.h"
+#include "enum_conversions.h"
+#include "event.h"
 #include "filesystem.h"
 #include "flexbuffer_json.h"
 #include "global_vars.h"
+#include "messages.h"
 #include "mod_manager.h"
 #include "rng.h"
 #include "talker.h"
@@ -222,6 +226,9 @@ const char *const reg_key_query_owners = "cata_lua.query_owners";
 const char *const reg_key_service_owners = "cata_lua.service_owners";
 // Array of { mod = ident, fn = callback } queued by cata.on_loaded() during script load.
 const char *const reg_key_on_loaded = "cata_lua.on_loaded";
+// event name -> array of { mod = ident, fn = handler } registered by cata.on_event(); a
+// handler that raises an error gets `disabled = true`.
+const char *const reg_key_event_handlers = "cata_lua.event_handlers";
 
 // Standard library tables that every mod receives its own shallow copy of.
 constexpr std::array<const char *, 4> per_mod_library_tables = {
@@ -262,6 +269,9 @@ struct lua_runtime {
     std::uint64_t next_scope_id = 1;
     std::vector<std::uint64_t> active_scopes;
     std::unordered_map<std::string, std::filesystem::path> mod_lua_roots;
+    // Indexed by event_type: true while that type has an enabled cata.on_event() handler.
+    // Lets the event forwarder skip every other event without touching Lua.
+    std::vector<bool> event_has_handlers;
 
     ~lua_runtime() {
         close();
@@ -277,6 +287,7 @@ struct lua_runtime {
         call_nesting = 0;
         active_scopes.clear();
         mod_lua_roots.clear();
+        event_has_handlers.clear();
         loading_scripts = false;
     }
 
@@ -1080,6 +1091,39 @@ int ctx_one_in( lua_State *L )
     } );
 }
 
+game_message_type message_type_from_name( const std::string &name )
+{
+    static const std::unordered_map<std::string, game_message_type> types = {
+        { "neutral", m_neutral }, { "good", m_good }, { "bad", m_bad }, { "mixed", m_mixed },
+        { "warning", m_warning }, { "info", m_info }
+    };
+    const auto it = types.find( name );
+    if( it == types.end() ) {
+        throw std::runtime_error( "unknown message type '" + name +
+                                  "' (expected neutral, good, bad, mixed, warning or info)" );
+    }
+    return it->second;
+}
+
+// ctx:add_msg(text [, type]): a message in the log, shown only when alpha is the avatar.
+int ctx_add_msg( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_action_ctx( s, 1 );
+        const std::string text = check_string_arg( s, 2, "text" );
+        const std::string type_name = optional_string_arg( s, 3, "type" );
+        const game_message_type type = message_type_from_name( type_name.empty() ? "neutral" :
+                                       type_name );
+        if( ud->mut_d->has_actor( false ) ) {
+            Character *chr = ud->mut_d->actor( false )->get_character();
+            if( chr != nullptr ) {
+                chr->add_msg_if_player( game_message_params( type ), text );
+            }
+        }
+        return 0;
+    } );
+}
+
 // ---------- Global cata.* registration & utility functions ----------
 
 // Stores the value at stack index 2 as registry[reg_key][name].  The calling mod's ident is
@@ -1193,6 +1237,74 @@ int cata_on_loaded( lua_State *L )
         lua_rawseti( s, -2, static_cast<lua_Integer>( lua_rawlen( s, -2 ) ) + 1 );
         lua_pop( s, 1 );
         return 0;
+    } );
+}
+
+// Prefixes msg with the calling script's "file:line:", as luaL_error() does.
+std::string with_script_position( lua_State *L, const std::string &msg )
+{
+    luaL_where( L, 1 );
+    std::string where = lua_tostring( L, -1 );
+    lua_pop( L, 1 );
+    return where + msg;
+}
+
+// cata.on_event(name, fn): run fn(ctx, ev) for every event-bus event of that type, after the
+// EVENT EoCs for it.  Only accepted while mod scripts load.
+int cata_on_event( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string mod_ident = check_string_arg( s, lua_upvalueindex( 1 ), "mod_ident" );
+        const std::string name = check_string_arg( s, 1, "event name" );
+        if( lua_type( s, 2 ) != LUA_TFUNCTION ) {
+            throw std::runtime_error( with_script_position( s,
+                                      "expected function for cata.on_event('" + name + "')" ) );
+        }
+        lua_runtime &rt = runtime_from_state( s );
+        if( !rt.loading_scripts ) {
+            throw std::runtime_error( with_script_position( s,
+                                      "cata.on_event() can only be called while mod scripts load" ) );
+        }
+        const std::optional<event_type> type = io::string_to_enum_optional<event_type>( name );
+        if( !type || *type == event_type::num_event_types ) {
+            throw std::runtime_error( with_script_position( s, "mod '" + mod_ident +
+                                      "' registered a handler for unknown event type '" + name + "'" ) );
+        }
+
+        lua_getfield( s, LUA_REGISTRYINDEX, reg_key_event_handlers );
+        lua_pushlstring( s, name.data(), name.size() );
+        lua_rawget( s, -2 );
+        if( !lua_istable( s, -1 ) ) {
+            lua_pop( s, 1 );
+            lua_newtable( s );
+            lua_pushlstring( s, name.data(), name.size() );
+            lua_pushvalue( s, -2 );
+            lua_rawset( s, -4 );
+        }
+        lua_createtable( s, 0, 2 );
+        lua_pushlstring( s, mod_ident.data(), mod_ident.size() );
+        lua_setfield( s, -2, "mod" );
+        lua_pushvalue( s, 2 );
+        lua_setfield( s, -2, "fn" );
+        lua_rawseti( s, -2, static_cast<lua_Integer>( lua_rawlen( s, -2 ) ) + 1 );
+        lua_pop( s, 2 );
+
+        const std::size_t idx = static_cast<std::size_t>( *type );
+        if( rt.event_has_handlers.size() <= idx ) {
+            rt.event_has_handlers.resize( static_cast<std::size_t>( event_type::num_event_types ), false );
+        }
+        rt.event_has_handlers[idx] = true;
+        return 0;
+    } );
+}
+
+// cata.turn(): turns elapsed since the start of the calendar, as an integer.
+int cata_turn( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_pushinteger( s, static_cast<lua_Integer>( to_turns<std::int64_t>( calendar::turn -
+                         calendar::turn_zero ) ) );
+        return 1;
     } );
 }
 
@@ -1429,6 +1541,7 @@ void register_metatables( lua_State *L )
         { "rng_float", ctx_rng_float },
         { "x_in_y", ctx_x_in_y },
         { "one_in", ctx_one_in },
+        { "add_msg", ctx_add_msg },
         { nullptr, nullptr }
     };
 
@@ -1495,7 +1608,7 @@ void ensure_initialized()
     lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_loaded );
     for( const char *owner_key : {
              reg_key_handler_owners, reg_key_query_owners, reg_key_service_owners,
-             reg_key_on_loaded
+             reg_key_on_loaded, reg_key_event_handlers
          } ) {
         lua_newtable( L );
         lua_setfield( L, LUA_REGISTRYINDEX, owner_key );
@@ -1628,6 +1741,8 @@ void push_mod_env( lua_State *L, const std::string &mod_ident )
         { "register_service", cata_register_service },
         { "get_service", cata_get_service },
         { "on_loaded", cata_on_loaded },
+        { "on_event", cata_on_event },
+        { "turn", cata_turn },
         { "log", cata_log },
         { nullptr, nullptr }
     };
@@ -1775,7 +1890,193 @@ bool finish_script_load( std::string *error_out )
     return all_ok;
 }
 
+// Pushes an event field: integers and character ids as integers, a tripoint as a table
+// { x, y, z }, anything else as its string form.
+void push_event_field( lua_State *L, const cata_variant &v )
+{
+    const cata_variant_type type = v.type();
+    if( type == cata_variant_type::int_ ) {
+        lua_pushinteger( L, v.get<cata_variant_type::int_>() );
+    } else if( type == cata_variant_type::bool_ ) {
+        lua_pushboolean( L, v.get<cata_variant_type::bool_>() ? 1 : 0 );
+    } else if( type == cata_variant_type::character_id ) {
+        lua_pushinteger( L, v.get<cata_variant_type::character_id>().get_value() );
+    } else if( type == cata_variant_type::tripoint ) {
+        const tripoint p = v.get<cata_variant_type::tripoint>();
+        lua_createtable( L, 0, 3 );
+        lua_pushinteger( L, p.x );
+        lua_setfield( L, -2, "x" );
+        lua_pushinteger( L, p.y );
+        lua_setfield( L, -2, "y" );
+        lua_pushinteger( L, p.z );
+        lua_setfield( L, -2, "z" );
+    } else {
+        const std::string str = v.get_string();
+        lua_pushlstring( L, str.data(), str.size() );
+    }
+}
+
+// Runs every enabled cata.on_event() handler for e, in registration order.  A handler that
+// raises an error is reported once and disabled.
+void dispatch_event( lua_runtime &rt, const cata::event &e, std::unique_ptr<talker> alpha,
+                     std::unique_ptr<talker> beta )
+{
+    const std::string name = io::enum_to_string( e.type() );
+    depth_guard dg( name.c_str() );
+    if( !dg.ok() ) {
+        return;
+    }
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_event_handlers );
+    lua_pushlstring( L, name.data(), name.size() );
+    lua_rawget( L, -2 );
+    if( !lua_istable( L, -1 ) ) {
+        return;
+    }
+    const int list_idx = lua_gettop( L );
+
+    // The same read-only ev table goes to every handler.
+    lua_createtable( L, 0, static_cast<int>( e.data().size() ) );
+    for( const auto &field : e.data() ) {
+        push_event_field( L, field.second );
+        lua_setfield( L, -2, field.first.c_str() );
+    }
+    push_readonly_proxy( L, -1 );
+    const int ev_idx = lua_gettop( L );
+
+    global_variables::impl_t context;
+    for( const auto &field : e.data() ) {
+        context[field.first] = diag_value{ field.second };
+    }
+    dialogue d( std::move( alpha ), std::move( beta ), {}, context );
+
+    bool any_enabled = false;
+    const lua_Integer count = static_cast<lua_Integer>( lua_rawlen( L, list_idx ) );
+    for( lua_Integer i = 1; i <= count; ++i ) {
+        lua_rawgeti( L, list_idx, i );
+        const int entry_idx = lua_gettop( L );
+        lua_getfield( L, entry_idx, "disabled" );
+        const bool disabled = lua_toboolean( L, -1 ) != 0;
+        lua_pop( L, 1 );
+        if( disabled ) {
+            lua_pop( L, 1 );
+            continue;
+        }
+        lua_getfield( L, entry_idx, "fn" );
+        lua_call_scope_guard scope( rt );
+        push_context_ud( L, scope.scope_id, &d, &d, false );
+        lua_pushvalue( L, ev_idx );
+        const int rc = pcall_with_traceback( L, 2, 0 );
+        if( rc == LUA_OK ) {
+            any_enabled = true;
+        } else {
+            const char *msg = lua_tostring( L, -1 );
+            const std::string err = msg ? msg : "Lua runtime error";
+            lua_pop( L, 1 );
+            if( rc == LUA_ERRMEM ) {
+                lua_gc( L, LUA_GCCOLLECT, 0 );
+            }
+            lua_getfield( L, entry_idx, "mod" );
+            const std::string mod_ident = lua_tostring( L, -1 ) ? lua_tostring( L, -1 ) : "";
+            lua_pop( L, 1 );
+            lua_pushboolean( L, 1 );
+            lua_setfield( L, entry_idx, "disabled" );
+            debugmsg( "Lua handler for event '%s' from mod '%s' failed and is now disabled: %s",
+                      name, mod_ident, err );
+        }
+        lua_settop( L, entry_idx - 1 );
+    }
+    if( !any_enabled ) {
+        // Every handler for this type has been disabled: skip the type from now on.
+        rt.event_has_handlers[static_cast<std::size_t>( e.type() )] = false;
+    }
+}
+
 } // namespace
+
+void event_forwarder::notify( const cata::event &e )
+{
+    notify( e, nullptr, nullptr );
+}
+
+void event_forwarder::notify( const cata::event &e, std::unique_ptr<talker> alpha,
+                              std::unique_ptr<talker> beta )
+{
+    if( !has_event_handler( e.type() ) ) {
+        return;
+    }
+    if( !alpha ) {
+        alpha = pick_event_alpha( e );
+        if( !alpha ) {
+            return;
+        }
+    }
+    dispatch_event( get_runtime(), e, std::move( alpha ), std::move( beta ) );
+}
+
+bool has_event_handler( event_type type )
+{
+    const lua_runtime &rt = get_runtime();
+    const std::size_t idx = static_cast<std::size_t>( type );
+    return rt.L != nullptr && idx < rt.event_has_handlers.size() && rt.event_has_handlers[idx];
+}
+
+void remove_event_handlers_for_test( const std::string &mod_ident )
+{
+    lua_runtime &rt = get_runtime();
+    if( rt.L == nullptr ) {
+        return;
+    }
+    lua_State *L = rt.L;
+    const int top = lua_gettop( L );
+    on_out_of_scope restore_stack( [L, top]() {
+        lua_settop( L, top );
+    } );
+    rt.event_has_handlers.assign( static_cast<std::size_t>( event_type::num_event_types ), false );
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_event_handlers );
+    const int handlers_idx = lua_gettop( L );
+    lua_pushnil( L );
+    while( lua_next( L, handlers_idx ) != 0 ) {
+        // key at -2 (event name), list at -1
+        const int list_idx = lua_gettop( L );
+        lua_newtable( L );
+        const int kept_idx = lua_gettop( L );
+        bool any_enabled = false;
+        const lua_Integer count = static_cast<lua_Integer>( lua_rawlen( L, list_idx ) );
+        for( lua_Integer i = 1; i <= count; ++i ) {
+            lua_rawgeti( L, list_idx, i );
+            lua_getfield( L, -1, "mod" );
+            const bool same_mod = lua_tostring( L, -1 ) != nullptr && mod_ident == lua_tostring( L, -1 );
+            lua_pop( L, 1 );
+            lua_getfield( L, -1, "disabled" );
+            const bool disabled = lua_toboolean( L, -1 ) != 0;
+            lua_pop( L, 1 );
+            if( same_mod ) {
+                lua_pop( L, 1 );
+                continue;
+            }
+            any_enabled = any_enabled || !disabled;
+            lua_rawseti( L, kept_idx, static_cast<lua_Integer>( lua_rawlen( L, kept_idx ) ) + 1 );
+        }
+        // Replacing the value of an existing key is allowed during lua_next().
+        lua_pushvalue( L, list_idx - 1 );
+        lua_pushvalue( L, kept_idx );
+        lua_rawset( L, handlers_idx );
+        if( any_enabled ) {
+            const std::optional<event_type> type =
+                io::string_to_enum_optional<event_type>( lua_tostring( L, list_idx - 1 ) );
+            if( type ) {
+                rt.event_has_handlers[static_cast<std::size_t>( *type )] = true;
+            }
+        }
+        lua_settop( L, list_idx - 1 ); // keep the key for lua_next()
+    }
+}
 
 bool is_enabled()
 {
@@ -2171,6 +2472,24 @@ double eval_math( const std::string &name, const_dialogue const &d,
 }
 
 #else // !(defined(CATA_LUA) && CATA_LUA)
+
+void event_forwarder::notify( const cata::event & )
+{
+}
+
+void event_forwarder::notify( const cata::event &, std::unique_ptr<talker>,
+                              std::unique_ptr<talker> )
+{
+}
+
+bool has_event_handler( event_type )
+{
+    return false;
+}
+
+void remove_event_handlers_for_test( const std::string & )
+{
+}
 
 bool is_enabled()
 {

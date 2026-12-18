@@ -573,6 +573,36 @@ void eoc_events::notify( const cata::event &e )
     notify( e, nullptr, nullptr );
 }
 
+std::unique_ptr<talker> pick_event_alpha( const cata::event &e )
+{
+    // TODO: refactor event_spec to take consistent inputs
+    npc *alpha_talker = nullptr;
+    // set when the event names only characters that were never given an id
+    // (stack-constructed test dummies); such events must not run on the avatar
+    bool unregistered_only = false;
+    const std::vector<std::string> potential_alphas = { "avatar_id", "character", "attacker", "killer", "npc" };
+    for( const std::string &potential_key : potential_alphas ) {
+        cata_variant cv = e.get_variant_or_void( potential_key );
+        if( cv != cata_variant() ) {
+            character_id potential_id = cv.get<cata_variant_type::character_id>();
+            if( potential_id.is_valid() ) {
+                alpha_talker = g->find_npc( potential_id );
+                unregistered_only = false;
+                // if we find a successful entry exit early
+                break;
+            }
+            unregistered_only = true;
+        }
+    }
+    if( alpha_talker ) {
+        return get_talker_for( alpha_talker );
+    } else if( unregistered_only ) {
+        return nullptr;
+    }
+    // otherwise fall back to having it affect the player
+    return get_talker_for( get_avatar() );
+}
+
 void eoc_events::notify( const cata::event &e, std::unique_ptr<talker> alpha,
                          std::unique_ptr<talker> beta )
 {
@@ -595,46 +625,22 @@ void eoc_events::notify( const cata::event &e, std::unique_ptr<talker> alpha,
         has_cached = true;
     }
 
-    for( const effect_on_condition &eoc : event_EOCs[e.type()] ) {
+    const std::vector<effect_on_condition> &eocs = event_EOCs[e.type()];
+    if( eocs.empty() ) {
+        return;
+    }
+    if( !alpha ) {
+        alpha = pick_event_alpha( e );
         if( !alpha ) {
-            // try to assign a character for the EOC
-            // TODO: refactor event_spec to take consistent inputs
-            npc *alpha_talker = nullptr;
-            // set when the event names only characters that were never given an id
-            // (stack-constructed test dummies); such events must not run on the avatar
-            bool unregistered_only = false;
-            const std::vector<std::string> potential_alphas = { "avatar_id", "character", "attacker", "killer", "npc" };
-            for( const std::string &potential_key : potential_alphas ) {
-                cata_variant cv = e.get_variant_or_void( potential_key );
-                if( cv != cata_variant() ) {
-                    character_id potential_id = cv.get<cata_variant_type::character_id>();
-                    if( potential_id.is_valid() ) {
-                        alpha_talker = g->find_npc( potential_id );
-                        unregistered_only = false;
-                        // if we find a successful entry exit early
-                        break;
-                    }
-                    unregistered_only = true;
-                }
-            }
-            if( alpha_talker ) {
-                alpha = get_talker_for( alpha_talker );
-            } else if( unregistered_only ) {
-                return;
-            } else {
-                alpha = get_talker_for( get_avatar() );
-            }
+            return;
         }
-        dialogue d;
-        global_variables::impl_t context;
-        for( const auto &val : e.data() ) {
-            context[val.first] = diag_value{ val.second };
-        }
-
-        // if we have an NPC to trigger this event for, do so,
-        // otherwise fallback to having it effect the player
-        d = dialogue( alpha->clone(), beta ? beta->clone() : nullptr, {}, context );
-
+    }
+    global_variables::impl_t context;
+    for( const auto &val : e.data() ) {
+        context[val.first] = diag_value{ val.second };
+    }
+    for( const effect_on_condition &eoc : eocs ) {
+        dialogue d( alpha->clone(), beta ? beta->clone() : nullptr, {}, context );
         eoc.activate( d );
     }
 }

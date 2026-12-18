@@ -1,27 +1,41 @@
 #include <cstddef>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "avatar.h"
 #include "bionics.h"
+#include "calendar.h"
 #include "cata_catch.h"
 #include "cata_lua.h"
 #include "cata_scope_helpers.h"
 #include "character.h"
+#include "character_id.h"
 #include "condition.h"
+#include "coordinates.h"
 #include "debug.h"
 #include "dialogue.h"
 #include "effect_on_condition.h"
+#include "event.h"
+#include "event_bus.h"
 #include "flexbuffer_json.h"
 #include "global_vars.h"
 #include "json_loader.h"
+#include "magic.h"
+#include "map.h"
+#include "map_helpers.h"
 #include "math_parser.h"
 #include "math_parser_diag_value.h"
+#include "messages.h"
 #include "player_helpers.h"
+#include "point.h"
+#include "string_formatter.h"
 #include "talker.h"
 #include "type_id.h"
 #include "units.h"
+
+static const spell_id spell_test_eoc_spell( "test_eoc_spell" );
 
 namespace
 {
@@ -788,4 +802,194 @@ TEST_CASE( "mom_nether_attunement_lua_pilot_parity_and_extensibility",
         CHECK_FALSE( you.has_effect( effect_psionic_overload ) );
         CHECK_FALSE( you.has_effect( effect_bleed ) );
     }
+}
+
+TEST_CASE( "cata_lua_on_event_runs_after_event_eocs_with_every_field", "[lua][eoc]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        CHECK_FALSE( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        cata_lua::remove_event_handlers_for_test( "test_lua_events" );
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_mod_chunks_for_test( {
+        {
+            "test_lua_events", R"(
+                cata.on_event("character_casts_spell", function(ctx, ev)
+                    ctx:set_global("lua_ev_calls", (ctx:get_global("lua_ev_calls") or 0) + 1)
+                    ctx:set_global("lua_ev_spell", ev.spell)
+                    ctx:set_global("lua_ev_school", ev.school)
+                    ctx:set_global("lua_ev_difficulty", ev.difficulty)
+                    ctx:set_global("lua_ev_ints", (math.type(ev.difficulty) == "integer"
+                        and math.type(ev.character) == "integer") and 1 or 0)
+                    ctx:set_global("lua_ev_character", ev.character)
+                    ctx:set_global("lua_ev_target", ev.target.x .. "," .. ev.target.y .. "," .. ev.target.z)
+                    -- EOC_spell_event_test copies the spell id into key1 before Lua runs.
+                    ctx:set_global("lua_ev_saw_eoc", ctx:get_global("key1") == ev.spell and 1 or 0)
+                    ctx:set_global("lua_ev_eoc_difficulty", ctx:get_global("key3"))
+                    ctx:set_global("lua_ev_context_spell", ctx:get_context("spell"))
+                    ctx:set_global("lua_ev_has_alpha", ctx:has_alpha() and 1 or 0)
+                    ctx:set_global("lua_ev_readonly", pcall(function() ev.spell = "x" end) and 0 or 1)
+                end)
+            )"
+        }
+    }, &err ) );
+    INFO( err );
+    CHECK( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_eats_item ) );
+
+    clear_avatar();
+    clear_map();
+    global_variables &globvars = get_globals();
+    globvars.clear_global_values();
+
+    avatar &you = get_avatar();
+    spell temp_spell( spell_test_eoc_spell );
+    temp_spell.set_level( you, 5 );
+    const tripoint_bub_ms target = you.pos_bub();
+    temp_spell.cast_spell_effect( you, target );
+
+    const tripoint_abs_ms abs_target = get_map().get_abs( target );
+    CHECK( globvars.get_global_value( "lua_ev_calls" ) == 1 );
+    CHECK( globvars.get_global_value( "lua_ev_spell" ) == "test_eoc_spell" );
+    CHECK( globvars.get_global_value( "lua_ev_school" ) == "test_trait" );
+    CHECK( globvars.get_global_value( "lua_ev_difficulty" ).dbl() ==
+           globvars.get_global_value( "lua_ev_eoc_difficulty" ).dbl() );
+    CHECK( globvars.get_global_value( "lua_ev_ints" ) == 1 );
+    CHECK( globvars.get_global_value( "lua_ev_character" ) == you.getID().get_value() );
+    CHECK( globvars.get_global_value( "lua_ev_target" ) ==
+           string_format( "%d,%d,%d", abs_target.x(), abs_target.y(), abs_target.z() ) );
+    CHECK( globvars.get_global_value( "lua_ev_saw_eoc" ) == 1 );
+    CHECK( globvars.get_global_value( "lua_ev_context_spell" ) == "test_eoc_spell" );
+    CHECK( globvars.get_global_value( "lua_ev_has_alpha" ) == 1 );
+    CHECK( globvars.get_global_value( "lua_ev_readonly" ) == 1 );
+
+    // An event that names only an unregistered character (a casterless cast) is skipped, as
+    // EVENT EoCs skip it.
+    globvars.clear_global_values();
+    get_event_bus().send<event_type::character_casts_spell>( character_id( -1 ),
+            spell_test_eoc_spell, trait_id( "test_trait" ), 0, 0, 0, 0, tripoint::zero );
+    CHECK_FALSE( globvars.maybe_get_global_value( "lua_ev_calls" ) );
+    CHECK_FALSE( globvars.maybe_get_global_value( "key1" ) );
+
+    cata_lua::remove_event_handlers_for_test( "test_lua_events" );
+    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+    temp_spell.cast_spell_effect( you, target );
+    CHECK_FALSE( globvars.maybe_get_global_value( "lua_ev_calls" ) );
+}
+
+TEST_CASE( "cata_lua_on_event_registration_errors", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        cata_lua::remove_event_handlers_for_test( "test_lua_event_errors" );
+    } );
+
+    // An unknown event name fails the script load, naming the mod, the event and the line.
+    std::string err;
+    CHECK_FALSE( cata_lua::load_mod_chunks_for_test( {
+        {
+            "test_lua_event_errors", R"(
+                local unused = 0
+                cata.on_event("not_an_event_type", function(ctx, ev) end)
+            )"
+        }
+    }, &err ) );
+    CHECK( err.find( "not_an_event_type" ) != std::string::npos );
+    CHECK( err.find( "test_lua_event_errors" ) != std::string::npos );
+    CHECK( err.find( ":3:" ) != std::string::npos );
+
+    // Registration after scripts have loaded is refused.
+    err.clear();
+    CHECK_FALSE( cata_lua::load_chunk_for_test( "test_lua_event_errors", "late.lua", R"(
+        cata.on_event("character_casts_spell", function(ctx, ev) end)
+    )", &err ) );
+    CHECK( err.find( "only be called while mod scripts load" ) != std::string::npos );
+    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+}
+
+TEST_CASE( "cata_lua_failing_event_handler_is_disabled_after_one_report", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        cata_lua::remove_event_handlers_for_test( "test_lua_event_fail" );
+        cata_lua::remove_event_handlers_for_test( "test_lua_event_ok" );
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_mod_chunks_for_test( {
+        {
+            "test_lua_event_fail", R"(
+                cata.on_event("character_casts_spell", function(ctx, ev)
+                    error("broken handler")
+                end)
+            )"
+        },
+        {
+            "test_lua_event_ok", R"(
+                cata.on_event("character_casts_spell", function(ctx, ev)
+                    ctx:set_global("lua_ok_calls", (ctx:get_global("lua_ok_calls") or 0) + 1)
+                end)
+            )"
+        }
+    }, &err ) );
+    INFO( err );
+
+    clear_avatar();
+    global_variables &globvars = get_globals();
+    globvars.clear_global_values();
+    avatar &you = get_avatar();
+    spell temp_spell( spell_test_eoc_spell );
+
+    const std::string first = capture_debugmsg_during( [&]() {
+        temp_spell.cast_spell_effect( you, you.pos_bub() );
+    } );
+    CHECK( first.find( "broken handler" ) != std::string::npos );
+    CHECK( first.find( "test_lua_event_fail" ) != std::string::npos );
+    CHECK( first.find( "disabled" ) != std::string::npos );
+
+    // The broken handler stays silent from now on; the other mod's handler keeps running.
+    const std::string second = capture_debugmsg_during( [&]() {
+        temp_spell.cast_spell_effect( you, you.pos_bub() );
+    } );
+    CHECK( second.empty() );
+    CHECK( globvars.get_global_value( "lua_ok_calls" ) == 2 );
+    CHECK( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+}
+
+TEST_CASE( "cata_lua_turn_and_add_msg", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_turn_msg", "turn_msg.lua", R"(
+        cata.register_handler("test.turn_and_msg", function(ctx, args)
+            ctx:add_msg("Lua says hello.", "good")
+            local ok = pcall(function() ctx:add_msg("x", "loud") end)
+            return { turn = cata.turn(), turn_is_int = math.type(cata.turn()) == "integer" and 1 or 0,
+                     bad_type_refused = ok and 0 or 1 }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    Messages::clear_messages();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.turn_and_msg", d, {}, &err ) );
+    CHECK( d.get_value( "turn" ).dbl() ==
+           Approx( static_cast<double>( to_turns<int>( calendar::turn - calendar::turn_zero ) ) ) );
+    CHECK( d.get_value( "turn_is_int" ) == 1 );
+    CHECK( d.get_value( "bad_type_refused" ) == 1 );
+    const std::vector<std::pair<std::string, std::string>> msgs = Messages::recent_messages( 1 );
+    REQUIRE( msgs.size() == 1 );
+    CHECK( msgs[0].second == "Lua says hello." );
 }

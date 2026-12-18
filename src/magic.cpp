@@ -2211,7 +2211,7 @@ void spell::cast_spell_effect( const tripoint_bub_ms &target ) const
 
     get_event_bus().send<event_type::character_casts_spell>( character_id( -1 ),
             this->id(), this->spell_class(),
-            0, 0, 0, this->damage( fake_avatar ) );
+            0, 0, 0, this->damage( fake_avatar ), here.get_abs( target ).raw() );
 
     type->effect( *this, fake_avatar, target );
 }
@@ -2224,7 +2224,7 @@ void spell::cast_spell_effect( Creature &source, const tripoint_bub_ms &target )
         // send casting to the event bus
         get_event_bus().send<event_type::character_casts_spell>( c_id, this->id(), this->spell_class(),
                 this->get_difficulty( source ), this->energy_cost( *caster ), this->casting_time( *caster ),
-                this->damage( source ) );
+                this->damage( source ), get_map().get_abs( target ).raw() );
     }
 
     type->effect( *this, source, target );
