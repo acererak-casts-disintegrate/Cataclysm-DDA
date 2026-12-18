@@ -6,6 +6,7 @@
 #include "cata_lua.h"
 #include "character.h"
 #include "dialogue.h"
+#include "effect.h"
 #include "effect_on_condition.h"
 #include "item.h"
 #include "magic.h"
@@ -63,6 +64,9 @@ static const damage_type_id damage_stab( "stab" );
 
 static const efftype_id effect_bleed( "bleed" );
 static const efftype_id effect_clair_premonition( "effect_clair_premonition" );
+static const efftype_id effect_kelvinist_anti_cold( "effect_kelvinist_anti_cold" );
+static const efftype_id
+effect_nether_attunement_pyrokinetic_fog( "effect_nether_attunement_pyrokinetic_fog" );
 static const efftype_id effect_noetic_resilience( "effect_noetic_resilience" );
 static const efftype_id effect_psi_capacitor_armed( "effect_psi_capacitor_armed" );
 static const efftype_id effect_psi_capacitor_cooldown( "effect_psi_capacitor_cooldown" );
@@ -84,6 +88,7 @@ static const proficiency_id prof_concentration_basic( "prof_concentration_basic"
 
 static const skill_id skill_metaphysics( "metaphysics" );
 
+static const spell_id spell_kelvinist_anti_cold( "kelvinist_anti_cold" );
 static const spell_id spell_telekinetic_pull( "telekinetic_pull" );
 static const spell_id spell_teleport_warper_combat( "teleport_warper_combat" );
 
@@ -413,5 +418,24 @@ TEST_CASE( "mom_warp_combat_raises_melee_damage", "[mindovermatter][psionics][me
          } ) {
         CAPTURE( dt.str() );
         CHECK( you.enchantment_cache->modify_melee_damage( dt, 10.0 ) > 10.0 );
+    }
+}
+
+// MoM defined its Pyrokinetic Fog emitter under Magiclysm's Cloak of Warmth id,
+// so loading MoM after Magiclysm replaced Cloak of Warmth with a nameless fog
+// emitter.  The fog effect must keep its own id and leave Magiclysm's alone.
+TEST_CASE( "mom_pyrokinetic_fog_effect_keeps_its_own_id", "[mindovermatter][psionics]" )
+{
+    if( !mom_loaded() ) {
+        return; // Mind Over Matter is not loaded
+    }
+    REQUIRE( effect_nether_attunement_pyrokinetic_fog.is_valid() );
+    CHECK( effect_nether_attunement_pyrokinetic_fog->get_remove_message() ==
+           "The roiling fog surrounding you dissipates." );
+    if( spell_kelvinist_anti_cold.is_valid() ) {
+        REQUIRE( effect_kelvinist_anti_cold.is_valid() );
+        CHECK( effect_kelvinist_anti_cold->get_remove_message() == "A cool breeze hits your skin." );
+    } else {
+        CHECK_FALSE( effect_kelvinist_anti_cold.is_valid() );
     }
 }
