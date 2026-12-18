@@ -7,7 +7,7 @@ that lists the actions it accepts and counts prompts, accepted inputs and ignore
 Each key sent through this script waits until the game has accepted it (or ignored it),
 then prints the screen.
 
-    cdda_tmux.py start [--seed TEXT] [--binary PATH] [--userdir DIR] [-- GAME_ARGS...]
+    cdda_tmux.py start [--seed TEXT] [--binary PATH] [--userdir DIR] [--lang ID] [-- GAME_ARGS...]
     cdda_tmux.py send KEY... [--timeout S] [--quiet]
     cdda_tmux.py act ACTION_ID... [--timeout S] [--quiet]
     cdda_tmux.py type TEXT [--timeout S] [--quiet]
@@ -232,6 +232,18 @@ def tmux_key_for(action: dict) -> Optional[str]:
     return None
 
 
+def seed_language(userdir: Path, lang: str) -> None:
+    """Give a user directory without options a language, so a LOCALIZE build skips its
+    language menu. The game shows that menu when no language is set and the locale names
+    none it knows, as with LANG=C.UTF-8."""
+    options = userdir / "config" / "options.json"
+    if not lang or options.exists():
+        return
+    options.parent.mkdir(parents=True, exist_ok=True)
+    options.write_text(json.dumps([{"name": "USE_LANG", "value": lang}]) + "\n",
+                       encoding="utf-8")
+
+
 def cmd_start(args: argparse.Namespace) -> int:
     if shutil.which("tmux") is None:
         raise UsageError("tmux is not installed")
@@ -252,6 +264,7 @@ def cmd_start(args: argparse.Namespace) -> int:
     else:
         userdir = run / "user"
     userdir.mkdir(parents=True, exist_ok=True)
+    seed_language(userdir, args.lang)
     (directory / "current").write_text(f"{run}\n", encoding="utf-8")
     game_args = [str(binary), "--userdir", f"{userdir}/", "--no-blinking"]
     if args.seed is not None:
@@ -326,6 +339,9 @@ def build_parser() -> argparse.ArgumentParser:
     start.add_argument("--userdir", help="user directory (default: a fresh one in the run dir)")
     start.add_argument("--reuse-userdir", action="store_true",
                        help="allow a --userdir that already has files in it")
+    start.add_argument("--lang", default="en",
+                       help="language for a user directory without options.json (default en, "
+                            "American English); empty to leave it unset")
     start.add_argument("--seed", help="RNG seed text, passed to --seed")
     start.add_argument("--size", default="120x40", help="terminal size, WIDTHxHEIGHT")
     start.add_argument("--timeout", type=float, default=120.0)
