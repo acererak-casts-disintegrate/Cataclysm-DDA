@@ -3,14 +3,17 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <limits>
+#include <map>
 #include <memory>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -35,6 +38,7 @@
 #include "filesystem.h"
 #include "flexbuffer_json.h"
 #include "global_vars.h"
+#include "json.h"
 #include "messages.h"
 #include "mod_manager.h"
 #include "rng.h"
@@ -170,6 +174,113 @@ arg_map lua_call_spec::evaluate_args( const_dialogue const &d ) const
     return out;
 }
 
+namespace
+{
+
+// Saved-state JSON text per mod ident, as last loaded from or written to a save.  Kept for
+// mods that are not loaded (and in CATA_LUA=0 builds) so their state is written back as is,
+// and used as the fallback when a loaded mod's store cannot be saved.
+std::map<std::string, std::string> &saved_state_texts()
+{
+    static std::map<std::string, std::string> texts;
+    return texts;
+}
+
+// Mods whose saved state failed to load: their text is kept, and written back unchanged
+// until the mod stores something new.
+std::set<std::string> &unreadable_states()
+{
+    static std::set<std::string> mods;
+    return mods;
+}
+
+void clear_saved_state()
+{
+    saved_state_texts().clear();
+    unreadable_states().clear();
+}
+
+constexpr int max_saved_state_depth = 16;
+
+// Opens a JsonOut on os that writes floating-point numbers with full precision.
+void set_full_precision( std::ostringstream &os )
+{
+    os.unsetf( std::ios_base::floatfield );
+    os.precision( std::numeric_limits<double>::max_digits10 );
+}
+
+// True for a number that a save stores as a Lua integer: one with no fractional part.
+bool json_number_is_integral( const JsonValue &jv )
+{
+    const double d = jv.get_float();
+    return std::isfinite( d ) && std::floor( d ) == d &&
+           std::fabs( d ) < 9.2e18;
+}
+
+void copy_json_value( const JsonValue &jv, JsonOut &out, int depth )
+{
+    if( depth > max_saved_state_depth ) {
+        jv.throw_error( "Lua saved state nests too deeply" );
+    }
+    if( jv.test_object() ) {
+        JsonObject obj = jv.get_object();
+        obj.allow_omitted_members();
+        out.start_object();
+        for( const JsonMember jm : obj ) {
+            out.member( jm.name() );
+            copy_json_value( jm, out, depth + 1 );
+        }
+        out.end_object();
+    } else if( jv.test_array() ) {
+        out.start_array();
+        for( const JsonValue elem : jv.get_array() ) {
+            copy_json_value( elem, out, depth + 1 );
+        }
+        out.end_array();
+    } else if( jv.test_string() ) {
+        out.write( jv.get_string() );
+    } else if( jv.test_bool() ) {
+        out.write( jv.get_bool() );
+    } else if( jv.test_number() ) {
+        if( json_number_is_integral( jv ) ) {
+            out.write( jv.get_int64() );
+        } else {
+            out.write( jv.get_float() );
+        }
+    } else {
+        jv.throw_error( "Lua saved state holds an unsupported JSON value" );
+    }
+}
+
+std::string json_value_text( const JsonValue &jv )
+{
+    std::ostringstream os;
+    JsonOut out( os );
+    set_full_precision( os );
+    copy_json_value( jv, out, 0 );
+    return os.str();
+}
+
+// Writes `"lua_state": { mod: <state>, ... }` from saved_state_texts(), or nothing when
+// there is no state.
+void write_saved_state_member( JsonOut &jsout )
+{
+    if( saved_state_texts().empty() ) {
+        return;
+    }
+    jsout.member( "lua_state" );
+    jsout.start_object();
+    for( const std::pair<const std::string, std::string> &entry : saved_state_texts() ) {
+        jsout.member( entry.first );
+        // The text is JSON this file wrote itself; insert it as is.
+        *jsout.get_stream() << entry.second;
+        jsout.set_need_separator();
+    }
+    jsout.end_object();
+}
+
+} // namespace
+
 depth_guard::depth_guard( const char *context_label )
 {
     if( tl_eoc_lua_depth >= tl_eoc_lua_max_depth ) {
@@ -224,6 +335,8 @@ const char *const reg_key_shared_globals = "cata_lua.shared_globals";
 const char *const reg_key_handler_owners = "cata_lua.handler_owners";
 const char *const reg_key_query_owners = "cata_lua.query_owners";
 const char *const reg_key_service_owners = "cata_lua.service_owners";
+// mod ident -> that mod's cata.store table.
+const char *const reg_key_stores = "cata_lua.stores";
 // Array of { mod = ident, fn = callback } queued by cata.on_loaded() during script load.
 const char *const reg_key_on_loaded = "cata_lua.on_loaded";
 // event name -> array of { mod = ident, fn = handler } registered by cata.on_event(); a
@@ -1608,7 +1721,7 @@ void ensure_initialized()
     lua_setfield( L, LUA_REGISTRYINDEX, reg_key_mod_loaded );
     for( const char *owner_key : {
              reg_key_handler_owners, reg_key_query_owners, reg_key_service_owners,
-             reg_key_on_loaded, reg_key_event_handlers
+             reg_key_on_loaded, reg_key_event_handlers, reg_key_stores
          } ) {
         lua_newtable( L );
         lua_setfield( L, LUA_REGISTRYINDEX, owner_key );
@@ -1749,6 +1862,15 @@ void push_mod_env( lua_State *L, const std::string &mod_ident )
     lua_newtable( L );
     lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
     luaL_setfuncs( L, cata_funcs, 1 );
+    // cata.store: this mod's saved state.  The field itself is read-only, the table is not,
+    // and a save load refills the same table, so scripts may keep a reference to it.
+    lua_newtable( L );
+    lua_getfield( L, LUA_REGISTRYINDEX, reg_key_stores );
+    lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+    lua_pushvalue( L, -3 );
+    lua_rawset( L, -3 );
+    lua_pop( L, 1 ); // pop stores registry
+    lua_setfield( L, -2, "store" );
     push_readonly_proxy( L, -1 );
     lua_remove( L, -2 );
     lua_setfield( L, -2, "cata" );
@@ -1997,7 +2119,310 @@ void dispatch_event( lua_runtime &rt, const cata::event &e, std::unique_ptr<talk
     }
 }
 
+bool is_valid_utf8( std::string_view text )
+{
+    std::size_t i = 0;
+    while( i < text.size() ) {
+        const unsigned char c = static_cast<unsigned char>( text[i] );
+        int extra = 0;
+        if( c < 0x80 ) {
+            extra = 0;
+        } else if( ( c & 0xE0 ) == 0xC0 && c >= 0xC2 ) {
+            extra = 1;
+        } else if( ( c & 0xF0 ) == 0xE0 ) {
+            extra = 2;
+        } else if( ( c & 0xF8 ) == 0xF0 && c <= 0xF4 ) {
+            extra = 3;
+        } else {
+            return false;
+        }
+        if( text.size() - i <= static_cast<std::size_t>( extra ) ) {
+            return false;
+        }
+        for( int k = 1; k <= extra; ++k ) {
+            if( ( static_cast<unsigned char>( text[i + k] ) & 0xC0 ) != 0x80 ) {
+                return false;
+            }
+        }
+        i += extra + 1;
+    }
+    return true;
+}
+
+// Writes the Lua value at idx as JSON.  Throws std::runtime_error naming `path` for a value
+// that cannot be saved.
+void write_lua_value_json( lua_State *L, int idx, JsonOut &out, const std::string &path,
+                           int depth, std::set<const void *> &visiting )
+{
+    idx = lua_absindex( L, idx );
+    switch( lua_type( L, idx ) ) {
+        case LUA_TBOOLEAN:
+            out.write( lua_toboolean( L, idx ) != 0 );
+            return;
+        case LUA_TNUMBER:
+            if( lua_isinteger( L, idx ) ) {
+                out.write( static_cast<std::int64_t>( lua_tointeger( L, idx ) ) );
+            } else {
+                const double d = static_cast<double>( lua_tonumber( L, idx ) );
+                if( !std::isfinite( d ) ) {
+                    throw std::runtime_error( path + " is not a finite number" );
+                }
+                out.write( d );
+            }
+            return;
+        case LUA_TSTRING: {
+            std::size_t len = 0;
+            const char *str = lua_tolstring( L, idx, &len );
+            const std::string_view text( str, len );
+            if( !is_valid_utf8( text ) ) {
+                throw std::runtime_error( path + " is not valid UTF-8 text" );
+            }
+            out.write( text );
+            return;
+        }
+        case LUA_TTABLE:
+            break;
+        default:
+            throw std::runtime_error( path + " is a " + luaL_typename( L, idx ) +
+                                      ", which cannot be saved" );
+    }
+
+    if( depth >= max_saved_state_depth ) {
+        throw std::runtime_error( path + " nests tables more than " +
+                                  std::to_string( max_saved_state_depth ) + " deep" );
+    }
+    const void *table_ptr = lua_topointer( L, idx );
+    if( !visiting.insert( table_ptr ).second ) {
+        throw std::runtime_error( path + " contains itself" );
+    }
+
+    // Sort out the keys: all strings make an object, exactly 1..n make an array.
+    std::vector<std::string> string_keys;
+    lua_Integer max_index = 0;
+    std::size_t integer_keys = 0;
+    bool other_keys = false;
+    lua_pushnil( L );
+    while( lua_next( L, idx ) != 0 ) {
+        lua_pop( L, 1 ); // value
+        if( lua_type( L, -1 ) == LUA_TSTRING ) {
+            std::size_t len = 0;
+            const char *key = lua_tolstring( L, -1, &len );
+            string_keys.emplace_back( key, len );
+        } else if( lua_isinteger( L, -1 ) && lua_tointeger( L, -1 ) >= 1 ) {
+            ++integer_keys;
+            max_index = std::max( max_index, lua_tointeger( L, -1 ) );
+        } else {
+            other_keys = true;
+        }
+    }
+    if( other_keys || ( !string_keys.empty() && integer_keys > 0 ) ) {
+        throw std::runtime_error( path + " mixes key types; a saved table needs either "
+                                  "string keys or the keys 1 to n" );
+    }
+    if( integer_keys > 0 ) {
+        if( static_cast<std::size_t>( max_index ) != integer_keys ) {
+            throw std::runtime_error( path + " is a list with gaps" );
+        }
+        out.start_array();
+        for( lua_Integer i = 1; i <= max_index; ++i ) {
+            lua_rawgeti( L, idx, i );
+            write_lua_value_json( L, -1, out, path + "[" + std::to_string( i ) + "]", depth + 1,
+                                  visiting );
+            lua_pop( L, 1 );
+        }
+        out.end_array();
+    } else {
+        std::sort( string_keys.begin(), string_keys.end() );
+        out.start_object();
+        for( const std::string &key : string_keys ) {
+            if( !is_valid_utf8( key ) ) {
+                throw std::runtime_error( path + " has a key that is not valid UTF-8 text" );
+            }
+            lua_pushlstring( L, key.data(), key.size() );
+            lua_rawget( L, idx );
+            out.member( key );
+            write_lua_value_json( L, -1, out, path + "." + key, depth + 1, visiting );
+            lua_pop( L, 1 );
+        }
+        out.end_object();
+    }
+    visiting.erase( table_ptr );
+}
+
+// Pushes a saved JSON value as a Lua value.  A number with no fractional part becomes an
+// integer.
+void push_json_as_lua( lua_State *L, const JsonValue &jv, int depth )
+{
+    if( depth > max_saved_state_depth ) {
+        jv.throw_error( "Lua saved state nests too deeply" );
+    }
+    luaL_checkstack( L, 4, "loading Lua saved state" );
+    if( jv.test_object() ) {
+        JsonObject obj = jv.get_object();
+        obj.allow_omitted_members();
+        lua_newtable( L );
+        for( const JsonMember jm : obj ) {
+            const std::string name = jm.name();
+            lua_pushlstring( L, name.data(), name.size() );
+            push_json_as_lua( L, jm, depth + 1 );
+            lua_rawset( L, -3 );
+        }
+    } else if( jv.test_array() ) {
+        lua_newtable( L );
+        lua_Integer i = 0;
+        for( const JsonValue elem : jv.get_array() ) {
+            push_json_as_lua( L, elem, depth + 1 );
+            lua_rawseti( L, -2, ++i );
+        }
+    } else if( jv.test_string() ) {
+        const std::string str = jv.get_string();
+        lua_pushlstring( L, str.data(), str.size() );
+    } else if( jv.test_bool() ) {
+        lua_pushboolean( L, jv.get_bool() ? 1 : 0 );
+    } else if( jv.test_number() ) {
+        if( json_number_is_integral( jv ) ) {
+            lua_pushinteger( L, static_cast<lua_Integer>( jv.get_int64() ) );
+        } else {
+            lua_pushnumber( L, static_cast<lua_Number>( jv.get_float() ) );
+        }
+    } else {
+        jv.throw_error( "Lua saved state holds an unsupported JSON value" );
+    }
+}
+
+// Empties the table at idx in place.
+void clear_table( lua_State *L, int idx )
+{
+    idx = lua_absindex( L, idx );
+    for( ;; ) {
+        lua_pushnil( L );
+        if( lua_next( L, idx ) == 0 ) {
+            return;
+        }
+        lua_pop( L, 1 ); // value
+        lua_pushnil( L );
+        lua_rawset( L, idx );
+    }
+}
+
 } // namespace
+
+void serialize_state( JsonOut &jsout )
+{
+    lua_runtime &rt = get_runtime();
+    if( rt.L != nullptr ) {
+        lua_State *L = rt.L;
+        const int top = lua_gettop( L );
+        on_out_of_scope restore_stack( [L, top]() {
+            lua_settop( L, top );
+        } );
+        lua_getfield( L, LUA_REGISTRYINDEX, reg_key_stores );
+        const int stores_idx = lua_gettop( L );
+        lua_pushnil( L );
+        while( lua_next( L, stores_idx ) != 0 ) {
+            const std::string mod_ident = lua_tostring( L, -2 );
+            const bool empty = [L]() {
+                lua_pushnil( L );
+                if( lua_next( L, -2 ) == 0 ) {
+                    return true;
+                }
+                lua_pop( L, 2 );
+                return false;
+            }
+            ();
+            if( empty ) {
+                // An unreadable state stays until the mod stores something new.
+                if( unreadable_states().count( mod_ident ) == 0 ) {
+                    saved_state_texts().erase( mod_ident );
+                }
+            } else {
+                std::ostringstream os;
+                JsonOut out( os );
+                set_full_precision( os );
+                std::set<const void *> visiting;
+                try {
+                    write_lua_value_json( L, -1, out, "cata.store", 0, visiting );
+                    saved_state_texts()[mod_ident] = os.str();
+                    unreadable_states().erase( mod_ident );
+                } catch( const std::exception &ex ) {
+                    lua_settop( L, stores_idx + 2 );
+                    debugmsg( "Lua state of mod '%s' was not saved: %s.  %s", mod_ident, ex.what(),
+                              saved_state_texts().count( mod_ident ) != 0 ?
+                              "Its last saved state is written instead." : "Nothing is written for it." );
+                }
+            }
+            lua_settop( L, stores_idx + 1 ); // keep the key for lua_next()
+        }
+    }
+    write_saved_state_member( jsout );
+}
+
+void unserialize_state( const JsonObject &data )
+{
+    clear_saved_state();
+    lua_runtime &rt = get_runtime();
+    lua_State *L = rt.L;
+    const int top = L != nullptr ? lua_gettop( L ) : 0;
+    on_out_of_scope restore_stack( [L, top]() {
+        if( L != nullptr ) {
+            lua_settop( L, top );
+        }
+    } );
+    int stores_idx = 0;
+    if( L != nullptr ) {
+        // Every store starts empty, so a save without state for a mod leaves it empty.
+        lua_getfield( L, LUA_REGISTRYINDEX, reg_key_stores );
+        stores_idx = lua_gettop( L );
+        lua_pushnil( L );
+        while( lua_next( L, stores_idx ) != 0 ) {
+            clear_table( L, -1 );
+            lua_pop( L, 1 );
+        }
+    }
+    if( !data.has_member( "lua_state" ) ) {
+        return;
+    }
+    JsonObject state = data.get_object( "lua_state" );
+    state.allow_omitted_members();
+    for( const JsonMember jm : state ) {
+        const std::string mod_ident = jm.name();
+        try {
+            saved_state_texts()[mod_ident] = json_value_text( jm );
+        } catch( const JsonError &err ) {
+            debugmsg( "Lua state of mod '%s' could not be read: %s", mod_ident, err.what() );
+            continue;
+        }
+        if( L == nullptr ) {
+            continue;
+        }
+        lua_pushlstring( L, mod_ident.data(), mod_ident.size() );
+        lua_rawget( L, stores_idx );
+        if( !lua_istable( L, -1 ) ) {
+            // Not loaded: its text is kept and written back.
+            lua_pop( L, 1 );
+            continue;
+        }
+        const int store_idx = lua_gettop( L );
+        try {
+            push_json_as_lua( L, jm, 0 );
+            if( !lua_istable( L, -1 ) ) {
+                jm.throw_error( "Lua saved state must be an object or a list" );
+            }
+            lua_pushnil( L );
+            while( lua_next( L, -2 ) != 0 ) {
+                lua_pushvalue( L, -2 );
+                lua_insert( L, -2 );
+                lua_rawset( L, store_idx );
+            }
+        } catch( const JsonError &err ) {
+            clear_table( L, store_idx );
+            unreadable_states().insert( mod_ident );
+            debugmsg( "Lua state of mod '%s' could not be loaded and is kept unchanged: %s",
+                      mod_ident, err.what() );
+        }
+        lua_settop( L, store_idx - 1 );
+    }
+}
 
 void event_forwarder::notify( const cata::event &e )
 {
@@ -2086,6 +2511,7 @@ bool is_enabled()
 void reset()
 {
     json_references().clear();
+    clear_saved_state();
     get_runtime().close();
 }
 
@@ -2118,7 +2544,8 @@ bool load_script_file( const std::string &mod_ident, const cata_path &mod_root,
 bool load_mod_scripts( const std::vector<mod_id> &packs )
 {
     // Close the VM only: the JSON references recorded during data load must survive
-    // until check_json_references() runs.
+    // until check_json_references() runs.  State from an earlier game does not carry over.
+    clear_saved_state();
     get_runtime().close();
     get_runtime().loading_scripts = true;
     bool all_ok = true;
@@ -2499,6 +2926,29 @@ bool is_enabled()
 void reset()
 {
     json_references().clear();
+    clear_saved_state();
+}
+
+void serialize_state( JsonOut &jsout )
+{
+    write_saved_state_member( jsout );
+}
+
+void unserialize_state( const JsonObject &data )
+{
+    clear_saved_state();
+    if( !data.has_member( "lua_state" ) ) {
+        return;
+    }
+    JsonObject state = data.get_object( "lua_state" );
+    state.allow_omitted_members();
+    for( const JsonMember jm : state ) {
+        try {
+            saved_state_texts()[jm.name()] = json_value_text( jm );
+        } catch( const JsonError &err ) {
+            debugmsg( "Lua state of mod '%s' could not be read: %s", jm.name(), err.what() );
+        }
+    }
 }
 
 void check_json_references()
@@ -2516,6 +2966,7 @@ bool load_script_file( const std::string &mod_ident, const cata_path & /*mod_roo
 
 bool load_mod_scripts( const std::vector<mod_id> &packs )
 {
+    clear_saved_state();
     bool ok = true;
     for( const mod_id &mod : packs ) {
         if( !mod.is_valid() || mod->lua_scripts.empty() ) {

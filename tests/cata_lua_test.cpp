@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -20,7 +21,9 @@
 #include "event.h"
 #include "event_bus.h"
 #include "flexbuffer_json.h"
+#include "game.h"
 #include "global_vars.h"
+#include "json.h"
 #include "json_loader.h"
 #include "magic.h"
 #include "map.h"
@@ -62,6 +65,25 @@ void run_json_effect( const std::string &json_str, dialogue &d )
     talk_effect_t eff;
     eff.load_effect( jo, "effect", "test_data" );
     eff.apply( d );
+}
+
+// The object serialize_state() writes its "lua_state" member into.
+std::string saved_state_json()
+{
+    std::ostringstream os;
+    JsonOut jo( os );
+    jo.start_object();
+    cata_lua::serialize_state( jo );
+    jo.end_object();
+    return os.str();
+}
+
+void load_saved_state_json( const std::string &json )
+{
+    JsonValue jv = json_loader::from_string( json );
+    JsonObject jo = jv.get_object();
+    jo.allow_omitted_members();
+    cata_lua::unserialize_state( jo );
 }
 
 } // namespace
@@ -992,4 +1014,214 @@ TEST_CASE( "cata_lua_turn_and_add_msg", "[lua]" )
     const std::vector<std::pair<std::string, std::string>> msgs = Messages::recent_messages( 1 );
     REQUIRE( msgs.size() == 1 );
     CHECK( msgs[0].second == "Lua says hello." );
+}
+
+TEST_CASE( "cata_lua_store_round_trips_through_the_save", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        load_saved_state_json( "{}" );
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_store", "store.lua", R"(
+        local kept = cata.store
+        cata.register_handler("test.store_fill", function(ctx)
+            local s = cata.store
+            s.count = 3
+            s.ratio = 0.25
+            s.big = 9007199254740993
+            s.neg = -42
+            s.flag = true
+            s.off = false
+            s.name = 'He said "hi" \\ \u{FC}'
+            s.list = { 1, 2.5, "three", { nested = true } }
+            s.map = { a = { b = { c = "deep" } } }
+            s.empty = {}
+        end)
+        cata.register_query("test.store_check", function(ctx)
+            local s = cata.store
+            return s.count == 3 and math.type(s.count) == "integer"
+                and s.ratio == 0.25 and math.type(s.ratio) == "float"
+                and s.big == 9007199254740993 and math.type(s.big) == "integer"
+                and s.neg == -42 and s.flag == true and s.off == false
+                and s.name == 'He said "hi" \\ \u{FC}'
+                and #s.list == 4 and s.list[1] == 1 and s.list[2] == 2.5
+                and s.list[3] == "three" and s.list[4].nested == true
+                and s.map.a.b.c == "deep" and type(s.empty) == "table" and next(s.empty) == nil
+        end)
+        cata.register_query("test.store_is_empty", function(ctx)
+            return next(cata.store) == nil
+        end)
+        cata.register_query("test.store_same_table", function(ctx)
+            return kept == cata.store
+        end)
+        cata.register_query("test.store_field_is_read_only", function(ctx)
+            return not pcall(function() cata.store = {} end)
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    CHECK( cata_lua::eval_condition( "test.store_field_is_read_only", d, {}, &err ) );
+    REQUIRE( cata_lua::run_handler( "test.store_fill", d, {}, &err ) );
+    const std::string saved = saved_state_json();
+    CHECK( saved.find( "\"test_lua_store\"" ) != std::string::npos );
+
+    // The real save writes the same state, and the pretty-printed file stays valid JSON.
+    {
+        std::ostringstream save;
+        g->serialize_json( save );
+        JsonValue save_value = json_loader::from_string( save.str() );
+        JsonObject save_obj = save_value.get_object();
+        save_obj.allow_omitted_members();
+        JsonObject lua_state = save_obj.get_object( "lua_state" );
+        lua_state.allow_omitted_members();
+        JsonObject store = lua_state.get_object( "test_lua_store" );
+        store.allow_omitted_members();
+        CHECK( store.get_int( "count" ) == 3 );
+        CHECK( store.get_object( "map" ).get_object( "a" ).get_object( "b" ).get_string( "c" ) == "deep" );
+    }
+
+    // A save without "lua_state" (any save from before this change) leaves every store empty.
+    load_saved_state_json( "{}" );
+    CHECK( cata_lua::eval_condition( "test.store_is_empty", d, {}, &err ) );
+    CHECK( saved_state_json() == "{}" );
+
+    // Loading refills the same table the script holds, with every value and type intact.
+    load_saved_state_json( saved );
+    CHECK( cata_lua::eval_condition( "test.store_check", d, {}, &err ) );
+    INFO( err );
+    CHECK( cata_lua::eval_condition( "test.store_same_table", d, {}, &err ) );
+    CHECK( saved_state_json() == saved );
+
+    // State for a mod that is not loaded is written back unchanged.
+    load_saved_state_json(
+        R"({ "lua_state": { "test_not_loaded": { "x": [ 1, 2.5, "y" ], "z": { "w": false } } } })" );
+    CHECK( cata_lua::eval_condition( "test.store_is_empty", d, {}, &err ) );
+    JsonValue written = json_loader::from_string( saved_state_json() );
+    JsonObject written_obj = written.get_object();
+    JsonObject other = written_obj.get_object( "lua_state" ).get_object( "test_not_loaded" );
+    other.allow_omitted_members();
+    JsonArray x = other.get_array( "x" );
+    REQUIRE( x.size() == 3 );
+    CHECK( x.get_int( 0 ) == 1 );
+    CHECK( x.get_float( 1 ) == Approx( 2.5 ) );
+    CHECK( x.get_string( 2 ) == "y" );
+    CHECK_FALSE( other.get_object( "z" ).get_bool( "w" ) );
+}
+
+TEST_CASE( "cata_lua_store_refuses_values_it_cannot_save", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        load_saved_state_json( "{}" );
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_store_bad", "store_bad.lua", R"(
+        cata.register_handler("test.store_good", function(ctx)
+            cata.store.bad = nil
+            cata.store.good = 7
+        end)
+        cata.register_handler("test.store_bad", function(ctx, args)
+            local kind = args.kind
+            if kind == "function" then
+                cata.store.bad = { inner = function() end }
+            elseif kind == "cycle" then
+                local t = {}
+                t.self = t
+                cata.store.bad = t
+            elseif kind == "mixed" then
+                cata.store.bad = { 1, x = 2 }
+            elseif kind == "gap" then
+                cata.store.bad = { [1] = 1, [3] = 3 }
+            elseif kind == "nan" then
+                cata.store.bad = 0 / 0
+            elseif kind == "deep" then
+                local t = {}
+                local cur = t
+                for i = 1, 20 do
+                    cur.next = {}
+                    cur = cur.next
+                end
+                cata.store.bad = t
+            end
+        end)
+        cata.register_query("test.store_good_is", function(ctx, args)
+            return cata.store.good == args.value and cata.store.bad == nil
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.store_good", d, {}, &err ) );
+    const std::string good = saved_state_json();
+
+    const std::vector<std::pair<std::string, std::string>> cases = {
+        { "function", "cata.store.bad.inner is a function" },
+        { "cycle", "cata.store.bad.self contains itself" },
+        { "mixed", "cata.store.bad mixes key types" },
+        { "gap", "cata.store.bad is a list with gaps" },
+        { "nan", "cata.store.bad is not a finite number" },
+        { "deep", "nests tables more than 16 deep" },
+    };
+    for( const std::pair<std::string, std::string> &c : cases ) {
+        CAPTURE( c.first );
+        REQUIRE( cata_lua::run_handler( "test.store_bad", d, {
+            { "kind", diag_value{ c.first } }
+        }, &err ) );
+        std::string written;
+        const std::string msg = capture_debugmsg_during( [&written]() {
+            written = saved_state_json();
+        } );
+        CHECK( msg.find( "test_lua_store_bad" ) != std::string::npos );
+        CHECK( msg.find( c.second ) != std::string::npos );
+        CHECK( msg.find( "last saved state is written instead" ) != std::string::npos );
+        // The last good state is written in its place, and loads back.
+        CHECK( written == good );
+    }
+    load_saved_state_json( good );
+    const cata_lua::arg_map expect_seven = { { "value", diag_value{ 7.0 } } };
+    CHECK( cata_lua::eval_condition( "test.store_good_is", d, expect_seven, &err ) );
+}
+
+TEST_CASE( "cata_lua_unreadable_store_is_kept_unchanged", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        load_saved_state_json( "{}" );
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_store_odd", "store_odd.lua", R"(
+        cata.register_handler("test.store_odd_write", function(ctx)
+            cata.store.fresh = 1
+        end)
+    )", &err ) );
+    INFO( err );
+
+    // A store saved as something other than an object or a list cannot be loaded.  It is
+    // reported, and its text is written back until the mod stores something new.
+    const std::string msg = capture_debugmsg_during( []() {
+        load_saved_state_json( R"({ "lua_state": { "test_lua_store_odd": "just text" } })" );
+    } );
+    CHECK( msg.find( "test_lua_store_odd" ) != std::string::npos );
+    CHECK( msg.find( "kept unchanged" ) != std::string::npos );
+    CHECK( saved_state_json().find( "\"just text\"" ) != std::string::npos );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.store_odd_write", d, {}, &err ) );
+    const std::string written = saved_state_json();
+    CHECK( written.find( "just text" ) == std::string::npos );
+    CHECK( written.find( "\"fresh\":1" ) != std::string::npos );
 }

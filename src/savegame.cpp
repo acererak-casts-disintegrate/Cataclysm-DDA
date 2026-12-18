@@ -15,6 +15,7 @@
 #include "avatar.h"
 #include "basecamp.h"
 #include "cata_io.h"
+#include "cata_lua.h"
 #include "cata_path.h"
 #include "city.h"
 #include "coordinates.h"
@@ -148,6 +149,7 @@ void game::serialize_json( std::ostream &fout )
     }
     json.end_array();
     global_variables_instance.serialize( json );
+    cata_lua::serialize_state( json );
     Messages::serialize( json );
     json.member( "unique_npcs", unique_npcs );
     json.end_object();
@@ -301,6 +303,7 @@ void game::unserialize_impl( const JsonObject &data )
         queued_global_effect_on_conditions.push( temp );
     }
     global_variables_instance.unserialize( data );
+    cata_lua::unserialize_state( data );
     data.read( "unique_npcs", unique_npcs );
     inp_mngr.pump_events();
     data.read( "stats_tracker", *stats_tracker_ptr );

@@ -16,6 +16,7 @@
 #include "type_id.h"
 
 class JsonObject;
+class JsonOut;
 class cata_path;
 struct const_dialogue;
 struct dialogue;
@@ -86,6 +87,15 @@ class event_forwarder : public event_subscriber
 bool has_event_handler( event_type type );
 // Drops every cata.on_event() handler that mod_ident registered, for test cleanup.
 void remove_event_handlers_for_test( const std::string &mod_ident );
+
+// Saved state.  Each mod's `cata.store` table is written as `"lua_state": { mod: state }` in
+// the player save, beside the EoC global variables.  A store holds booleans, strings,
+// numbers and tables with either string keys or the keys 1 to n; anything else is refused
+// with a debugmsg, and that mod's last saved state is written instead.  State of a mod that
+// is not loaded is written back unchanged.
+void serialize_state( JsonOut &jsout );
+// Empties every store, then refills each from the save's "lua_state" member, if any.
+void unserialize_state( const JsonObject &data );
 
 // Kind of Lua callable that JSON refers to by name.
 enum class ref_kind : int {
