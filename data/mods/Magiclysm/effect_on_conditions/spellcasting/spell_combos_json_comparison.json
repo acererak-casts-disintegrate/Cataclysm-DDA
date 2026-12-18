@@ -1,0 +1,37 @@
+[
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_JSON_THERMAL_FRACTURE",
+    "//": "The Thermal Fracture combo written in JSON alone, kept beside lua/spell_combos.lua for comparison.  It stays off unless the global magiclysm_combo_json_comparison is 1, so it never fires alongside the Lua version.  Unlike the Lua version it remembers only the caster's latest Kelvinist cast, and keeps its cooldown and discovery in character variables.",
+    "eoc_type": "EVENT",
+    "required_event": "character_casts_spell",
+    "condition": { "and": [ { "math": [ "magiclysm_combo_json_comparison == 1" ] }, { "math": [ "_difficulty >= 1" ] } ] },
+    "effect": [
+      {
+        "if": {
+          "and": [
+            { "compare_string": [ "EARTHSHAPER", { "context_val": "school" } ] },
+            { "math": [ "u_magiclysm_combo_json_kelvinist_pending == 1" ] },
+            { "math": [ "time('now') - u_magiclysm_combo_json_kelvinist_turn <= 10" ] },
+            { "math": [ "time('now') >= u_magiclysm_combo_json_thermal_fracture_ready" ] }
+          ]
+        },
+        "then": [
+          { "math": [ "u_magiclysm_combo_json_kelvinist_pending = 0" ] },
+          { "math": [ "u_magiclysm_combo_json_thermal_fracture_ready = time('now') + time('10 m')" ] },
+          { "math": [ "_combo_level = max( 0, u_spell_level(_spell) )" ] },
+          { "math": [ "_combo_discovered = u_magiclysm_combo_json_thermal_fracture_known == 0" ] },
+          { "math": [ "u_magiclysm_combo_json_thermal_fracture_known = 1" ] },
+          { "run_eocs": "EOC_MAGICLYSM_COMBO_THERMAL_FRACTURE" }
+        ]
+      },
+      {
+        "if": { "compare_string": [ "KELVINIST", { "context_val": "school" } ] },
+        "then": [
+          { "math": [ "u_magiclysm_combo_json_kelvinist_turn = time('now')" ] },
+          { "math": [ "u_magiclysm_combo_json_kelvinist_pending = 1" ] }
+        ]
+      }
+    ]
+  }
+]

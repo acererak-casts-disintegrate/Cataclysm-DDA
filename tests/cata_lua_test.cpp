@@ -835,6 +835,9 @@ TEST_CASE( "cata_lua_on_event_runs_after_event_eocs_with_every_field", "[lua][eo
     on_out_of_scope cleanup( []() {
         cata_lua::remove_event_handlers_for_test( "test_lua_events" );
     } );
+    // A loaded mod (Magiclysm's spell combinations) may already handle the event.
+    const bool casts_handled_by_mods =
+        cata_lua::has_event_handler( event_type::character_casts_spell );
 
     std::string err;
     REQUIRE( cata_lua::load_mod_chunks_for_test( {
@@ -898,7 +901,7 @@ TEST_CASE( "cata_lua_on_event_runs_after_event_eocs_with_every_field", "[lua][eo
     CHECK_FALSE( globvars.maybe_get_global_value( "key1" ) );
 
     cata_lua::remove_event_handlers_for_test( "test_lua_events" );
-    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+    CHECK( cata_lua::has_event_handler( event_type::character_casts_spell ) == casts_handled_by_mods );
     temp_spell.cast_spell_effect( you, target );
     CHECK_FALSE( globvars.maybe_get_global_value( "lua_ev_calls" ) );
 }
@@ -911,6 +914,8 @@ TEST_CASE( "cata_lua_on_event_registration_errors", "[lua]" )
     on_out_of_scope cleanup( []() {
         cata_lua::remove_event_handlers_for_test( "test_lua_event_errors" );
     } );
+    const bool casts_handled_by_mods =
+        cata_lua::has_event_handler( event_type::character_casts_spell );
 
     // An unknown event name fails the script load, naming the mod, the event and the line.
     std::string err;
@@ -932,7 +937,7 @@ TEST_CASE( "cata_lua_on_event_registration_errors", "[lua]" )
         cata.on_event("character_casts_spell", function(ctx, ev) end)
     )", &err ) );
     CHECK( err.find( "only be called while mod scripts load" ) != std::string::npos );
-    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_casts_spell ) );
+    CHECK( cata_lua::has_event_handler( event_type::character_casts_spell ) == casts_handled_by_mods );
 }
 
 TEST_CASE( "cata_lua_failing_event_handler_is_disabled_after_one_report", "[lua]" )

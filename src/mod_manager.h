@@ -71,6 +71,9 @@ struct MOD_INFORMATION {
         /** Optional Lua entry scripts relative to mod directory, declared in modinfo.json */
         std::vector<std::string> lua_scripts;
 
+        /** If true, a CATA_LUA=0 build loads this mod without its lua_scripts instead of failing */
+        bool lua_optional = false;
+
         std::pair<int, translation> category = { -1, translation() };
 };
 

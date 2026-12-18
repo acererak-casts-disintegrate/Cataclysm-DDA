@@ -1,0 +1,232 @@
+[
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_THERMAL_FRACTURE",
+    "//": "Kelvinist, then Earthshaper.  Run by lua/spell_combos.lua with context: combo_level, the level of the second spell; combo_discovered, 1 on the caster's first trigger; and the character_casts_spell fields of the second cast, including target.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Thermal Fracture!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_thermal_fracture",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "Frost-split stone bursts outward in a spray of shards!",
+          "npc_message": "Frost-split stone bursts outward from <npcname> in a spray of shards!"
+        }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_OVERCLOCK",
+    "//": "Stormshaper, then Technomancer.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Overclock!", "type": "good" } ]
+      },
+      { "u_add_effect": "synaptic_stim", "duration": "10 seconds" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_GRAVE_BLOOM",
+    "//": "Animist, then Druid.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Grave Bloom!", "type": "good" } ]
+      },
+      {
+        "u_spawn_monster": "mon_tanglevine",
+        "real_count": 1,
+        "min_radius": 1,
+        "max_radius": 1,
+        "friendly": true,
+        "summoner_is_alpha": true,
+        "lifespan": "15 seconds",
+        "spawn_message": "A tanglevine bursts from the grave-touched ground!"
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_QUICKENED_FLESH",
+    "//": "Magus, then Biomancer.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Quickened Flesh!", "type": "good" } ]
+      },
+      { "u_add_effect": "bio_weave", "duration": "1 minutes" },
+      { "u_message": "Your flesh knits itself taut against harm.", "type": "good" }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_THERMAL_SHOCK",
+    "//": "Kelvinist cold spell, then heat spell, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Thermal Shock!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_thermal_shock",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "The frozen target cracks under the sudden heat!",
+          "npc_message": "The target of <npcname>'s spells cracks under the sudden heat!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_CHARGED_MIST",
+    "//": "Wall of Fog, then Jolt or Lightning Bolt, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Charged Mist!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_charged_mist",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "Lightning arcs through the wet fog!",
+          "npc_message": "<npcname>'s lightning arcs through the wet fog!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_CRUSHING_BLOW",
+    "//": "Seismic Stomp, then Rockbolt or Piercing Bolt, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Crushing Blow!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_crushing_blow",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "Your stone strikes a target still reeling from the tremor!",
+          "npc_message": "<npcname>'s stone strikes a target still reeling from the tremor!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_IMPALING_THICKET",
+    "//": "Vegetative Grasp, then Root Strike, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Impaling Thicket!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_impaling_thicket",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "The grasping plants harden into spikes!",
+          "npc_message": "The plants <npcname> called harden into spikes!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_MARKED_STRIKE",
+    "//": "Faerie Fire, then Magic Missile, Mana Bolt or Focused Bolt, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Marked Strike!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_marked_strike",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "Raw mana follows the faerie light to its mark!",
+          "npc_message": "<npcname>'s mana follows the faerie light to its mark!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_EXSANGUINATE",
+    "//": "Bleed, then Rupture, landing within 1 tile.  The caster's torso heals a quarter of the damage, at most 5 HP.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Exsanguinate!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_exsanguinate",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "The opened wounds empty themselves towards you!",
+          "npc_message": "The opened wounds empty themselves towards <npcname>!"
+        },
+        "loc": { "context_val": "target" }
+      },
+      {
+        "math": [
+          "u_hp('torso') = min( u_hp('torso') + min( 5, floor( ( 10 + round( 0.8 * _combo_level ) ) / 4 ) ), u_hp_max('torso') )"
+        ]
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_IONISED_BEAM",
+    "//": "Taze, then Laze, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Ionised Beam!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_ionised_beam",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "Your laser rides the ionised path!",
+          "npc_message": "<npcname>'s laser rides the ionised path!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_MAGICLYSM_COMBO_DISSOLVE",
+    "//": "Paralytic Dart, then Acidic Spray, landing within 1 tile.",
+    "effect": [
+      {
+        "if": { "math": [ "_combo_discovered == 1" ] },
+        "then": [ { "u_message": "You discover a spell combination: Dissolve!", "type": "good" } ]
+      },
+      {
+        "u_cast_spell": {
+          "id": "magiclysm_combo_dissolve",
+          "min_level": { "math": [ "_combo_level" ] },
+          "message": "The acid burns deeper into the paralysed flesh!",
+          "npc_message": "<npcname>'s acid burns deeper into the paralysed flesh!"
+        },
+        "loc": { "context_val": "target" }
+      }
+    ]
+  }
+]
