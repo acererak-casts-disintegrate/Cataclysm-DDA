@@ -786,6 +786,93 @@ TEST_CASE( "mom_nether_attunement_lua_pilot_parity_and_extensibility",
         CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'rift')", d ) == Approx( 280.0 ) );
     }
 
+    SECTION( "pyrokinetic fog and hallucinations follow their original JSON formulas" ) {
+        static const efftype_id effect_hallu( "hallu" );
+        static const efftype_id effect_nether_attunement_pyrokinetic_fog(
+            "effect_nether_attunement_pyrokinetic_fog" );
+        static const effect_on_condition_id EOC_NETHER_CONSEQUENCE_HALLUCINATIONS(
+            "EOC_NETHER_CONSEQUENCE_HALLUCINATIONS" );
+        static const effect_on_condition_id EOC_NETHER_CONSEQUENCE_PYROKINETIC_FOG(
+            "EOC_NETHER_CONSEQUENCE_PYROKINETIC_FOG" );
+        // The chance expressions of the retired EOC_NETHER_EFFECT_CHECK_PYROKINETIC_FOG and
+        // EOC_NETHER_EFFECT_CHECK_HALLUCINATIONS, which were never in the weighted list.
+        const std::string fog_json =
+            "( clamp( (u_vitamin('vitamin_psionic_drain') - 120), 0, 70) + "
+            "clamp( ( (u_vitamin('vitamin_psionic_drain') - 190) * 2.5 ), 0, 375) + "
+            "(nether_attune_difficulty_scaler(u_latest_channeled_power_difficulty)) + 10) + "
+            "nether_attune_torrential_channeling_influence()";
+        const std::string hallu_json =
+            "( clamp( ( u_vitamin('vitamin_psionic_drain')  - 160), 0, 50) + "
+            "clamp( ( (u_vitamin('vitamin_psionic_drain') - 210) * 3.5 ), 0, 160) + "
+            "(nether_attune_difficulty_scaler(u_latest_channeled_power_difficulty)) + 10) + "
+            "nether_attune_torrential_channeling_influence()";
+        you.set_value( "latest_channeled_power_difficulty", 5 );
+
+        // Fog needs a Pyrokinetic power and drain >= 85; Hallucinations needs drain >= 125.
+        you.vitamin_set( vitamin_psionic_drain, 84 );
+        d.set_value( "school", std::string( "PYROKINETIC" ) );
+        CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'pyrokinetic_fog')", d ) ==
+               Approx( -1.0 ) );
+        you.vitamin_set( vitamin_psionic_drain, 124 );
+        CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'hallucinations')", d ) ==
+               Approx( -1.0 ) );
+        d.set_value( "school", std::string( "TELEKINETIC" ) );
+        CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'pyrokinetic_fog')", d ) ==
+               Approx( -1.0 ) );
+
+        // drain 200, difficulty 5: fog 70 + 25 + 25 + 10 = 130.
+        you.vitamin_set( vitamin_psionic_drain, 200 );
+        d.set_value( "school", std::string( "PYROKINETIC" ) );
+        CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'pyrokinetic_fog')", d ) ==
+               Approx( 130.0 ) );
+        // drain 230, difficulty 5: hallucinations 50 + 70 + 25 + 10 = 155.
+        you.vitamin_set( vitamin_psionic_drain, 230 );
+        CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'hallucinations')", d ) ==
+               Approx( 155.0 ) );
+
+        for( const bool torrential : {
+                 false, true
+             } ) {
+            if( torrential ) {
+                you.set_mutation( trait_PSI_TORRENTIAL_CHANNELING_active );
+            }
+            for( const int drain : {
+                     125, 150, 190, 210, 230, 250
+                 } ) {
+                CAPTURE( torrential, drain );
+                you.vitamin_set( vitamin_psionic_drain, drain );
+                CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'pyrokinetic_fog')", d ) ==
+                       Approx( eval_math_u( fog_json, d ) ) );
+                CHECK( eval_math_u( "lua('mom.nether_attunement.chance', 'hallucinations')", d ) ==
+                       Approx( eval_math_u( hallu_json, d ) ) );
+            }
+        }
+
+        // Fog lasts 4 minutes, hallucinations 90 seconds, per point of rng( drain / 2, drain * 2 ).
+        you.vitamin_set( vitamin_psionic_drain, 100 );
+        // Adding hallu processes it once, and at full symptoms that stores -2 perception,
+        // -1 intelligence, -2 dexterity and -1 strength in the character's hardcoded-effect
+        // bonuses.  clear_avatar() leaves those alone and Character::reset() reapplies
+        // them, cutting sight range and crafting speed in later tests until effects are
+        // processed again.  The fog effect also emits fd_fog around the avatar.
+        on_out_of_scope clear_backlashes( [&you]() {
+            you.remove_effect( effect_nether_attunement_pyrokinetic_fog );
+            you.remove_effect( effect_hallu );
+            you.process_effects();
+            clear_fields( 0 );
+        } );
+        EOC_NETHER_CONSEQUENCE_PYROKINETIC_FOG->activate( d );
+        REQUIRE( you.has_effect( effect_nether_attunement_pyrokinetic_fog ) );
+        const time_duration fog = you.get_effect_dur( effect_nether_attunement_pyrokinetic_fog );
+        CHECK( fog >= 4_minutes * 50 );
+        CHECK( fog <= 4_minutes * 200 );
+        EOC_NETHER_CONSEQUENCE_HALLUCINATIONS->activate( d );
+        REQUIRE( you.has_effect( effect_hallu ) );
+        const time_duration hallu = you.get_effect_dur( effect_hallu );
+        CHECK( hallu >= 90_seconds * 50 );
+        CHECK( hallu <= 6_hours );
+    }
+
     SECTION( "weighted roll runs in O(N) without recursion and interceptors compose across mods" ) {
         you.vitamin_set( vitamin_psionic_drain, 30 );
         you.set_value( "latest_channeled_power_difficulty", 40 );

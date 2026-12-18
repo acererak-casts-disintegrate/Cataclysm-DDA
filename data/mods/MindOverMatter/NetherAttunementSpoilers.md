@@ -63,9 +63,11 @@ Once a consequence is selected, it has a chance to actually be applied. There is
 | [Metabolic Inversion](#metabolic-inversion) | 5 |
 | [Power Drain](#power-drain) | 5 |
 | [Weakness](#weakness) | 5 |
+| [Pyrokinetic Fog](#pyrokinetic-fog) | 4 |
 | [KCal Consumption](#kcal-consumption) | 6 |
 | [Attenuation](#attenuation)+ | 8 |
 | [Short of Breath](#short-of-breath) | 5 |
+| [Hallucinations](#hallucinations) | 3 |
 | [Force Wave](#force-wave) | 5 |
 | [Teleport Misjump](#teleport-misjump) | 4 |
 | [EMP Blast](#emp-blast) | 3 |
@@ -81,8 +83,8 @@ Once a consequence is selected, it has a chance to actually be applied. There is
 
 ### Noetic Feedback Shunt
 An active Noetic Feedback Shunt CBM checks each consequence after it has been selected and its chance roll has succeeded, and absorbs it in exchange for bionic power instead of letting it apply:
-- Minor consequences (Cold Wind, Vomit, Nosebleed, Stamina Loss, Sleepiness, Weakness, KCal Consumption, Short of Breath, Extra Attunement) cost 10 kJ each and never trigger the Shunt's recovery period.
-- Moderate consequences (Headache, Nether Conduit, Feedback, Observed, Incorporeality, Teleport Lock, Metabolic Inversion, Power Drain, Attenuation, Force Wave) cost 25 kJ and start a 60-second recovery period.
+- Minor consequences (Cold Wind, Vomit, Nosebleed, Stamina Loss, Sleepiness, Weakness, Pyrokinetic Fog, KCal Consumption, Short of Breath, Extra Attunement) cost 10 kJ each and never trigger the Shunt's recovery period.
+- Moderate consequences (Headache, Nether Conduit, Feedback, Observed, Incorporeality, Teleport Lock, Metabolic Inversion, Power Drain, Attenuation, Hallucinations, Force Wave) cost 25 kJ and start a 60-second recovery period.
 - Severe consequences (Teleport Misjump, EMP Blast, Lightning Blast, Crack in Reality, Nullified, Hounds of Tindalos, Mutation, Reality Tear) cost 75 kJ, start a 3-minute recovery period, deal 5–15 electrical damage to the torso and overload your powers for 30 seconds.
 - During the recovery period only minor consequences are absorbed. Without enough bionic power, the consequence applies as normal. Power Surge and Health Change are never absorbed.
 
@@ -191,6 +193,12 @@ Chance: 2% to 31%
 Description: You have lowered strength and dexterity along with increased stamina usage in melee for a short period based on your attunement vitamin  
 <sub>[Back to List](#attunement-consequences)</sub>
 
+### Pyrokinetic Fog
+Minimum Attunement: 4  
+Chance: 1% to 23%  
+Description: Only applicable if you used a Pyrokinetic power. A thick fog rolls out around you for a random length of time based on your attunement vitamin  
+<sub>[Back to List](#attunement-consequences)</sub>
+
 ### KCal Consumption
 Minimum Attunement: 5  
 Chance: 4% to 38%  
@@ -207,6 +215,12 @@ Description: Your powers all take four times as long to activate for a short per
 Minimum Attunement: 5  
 Chance: 3% to 25.5%  
 Description: You have trouble breathing, lowering your breathing and lifting scores and cough occasionally for a short period based on your attunement vitamin  
+<sub>[Back to List](#attunement-consequences)</sub>
+
+### Hallucinations
+Minimum Attunement: 6  
+Chance: 1% to 20%  
+Description: You begin hallucinating for a random length of time based on your attunement vitamin, up to six hours  
 <sub>[Back to List](#attunement-consequences)</sub>
 
 ### Force Wave

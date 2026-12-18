@@ -1,5 +1,5 @@
 -- Mind Over Matter: Nether Attunement consequence dispatcher and power scaling.
--- Replaces the 29 recursive EOC_*_CHECK_* wrappers and the 2x14-case power-scaling
+-- Replaces the 31 recursive EOC_*_CHECK_* wrappers and the 2x14-case power-scaling
 -- switch table while keeping every leaf gameplay effect in JSON EoCs.
 
 local function clamp(val, lo, hi)
@@ -73,7 +73,7 @@ local function compute_power_scaling(ctx)
     return torrential and chosen.torrential or chosen.normal
 end
 
--- All 29 weighted Nether Attunement consequences.
+-- All 31 weighted Nether Attunement consequences.
 -- Each entry specifies its exact eligibility, weight, severity (for interceptors),
 -- piecewise-linear chance formula out of 1000, and leaf JSON EoC.
 local CONSEQUENCES = {
@@ -295,6 +295,19 @@ local CONSEQUENCES = {
         effect_eoc = "EOC_NETHER_CONSEQUENCE_WEAKNESS",
     },
     {
+        id = "pyrokinetic_fog",
+        weight = 4,
+        severity = "minor",
+        min_drain = 85,
+        school = "PYROKINETIC",
+        base = 10,
+        bands = {
+            { sub = 120, mul = 1,   cap = 70 },
+            { sub = 190, mul = 2.5, cap = 375 },
+        },
+        effect_eoc = "EOC_NETHER_CONSEQUENCE_PYROKINETIC_FOG",
+    },
+    {
         id = "extra_kcal",
         weight = 6,
         severity = "minor",
@@ -330,6 +343,18 @@ local CONSEQUENCES = {
             { sub = 220, mul = 4,   cap = 300 },
         },
         effect_eoc = "EOC_NETHER_CONSEQUENCE_BREATHING",
+    },
+    {
+        id = "hallucinations",
+        weight = 3,
+        severity = "moderate",
+        min_drain = 125,
+        base = 10,
+        bands = {
+            { sub = 160, mul = 1,   cap = 50 },
+            { sub = 210, mul = 3.5, cap = 160 },
+        },
+        effect_eoc = "EOC_NETHER_CONSEQUENCE_HALLUCINATIONS",
     },
     {
         id = "force_wave",
