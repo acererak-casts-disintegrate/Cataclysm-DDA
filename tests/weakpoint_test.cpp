@@ -93,9 +93,11 @@ static void reset_proficiencies( Character &dummy, const proficiency_id &prof )
 TEST_CASE( "weakpoint_basic", "[monster][weakpoint]" )
 {
     constexpr float epsilon = 0.225f;
+    // 10,000 hits per sample: with 1,000, the share of hits on a 25% weakpoint has a standard
+    // deviation of 1.4 points, so a rare seed (1797598039) fell outside the tolerance.
     // Debug Monster has two weakpoints at 25% each, one leaves 0 armor the other 25 bullet armor, down from 100 bullet armor
     weakpoint_report wr1 = damage_monster( pseudo_debug_mon, damage_instance( damage_bullet, 100.0f,
-                                           0.0f ), 1000 );
+                                           0.0f ), 10000 );
     CHECK( wr1.PercHits( "the knee" ) == Approx( 0.25f ).epsilon( epsilon ) );
     CHECK( wr1.AveDam( "the knee" ) == Approx( 75.0f ).epsilon( epsilon ) ); // 25 armor
     CHECK( wr1.PercHits( "the bugs" ) == Approx( 0.25f ).epsilon( epsilon ) );
@@ -105,7 +107,7 @@ TEST_CASE( "weakpoint_basic", "[monster][weakpoint]" )
 
     // With 25 ap, adjust no weakpoint and the knee damage
     weakpoint_report wr2 = damage_monster( pseudo_debug_mon, damage_instance( damage_bullet, 100.0f,
-                                           25.0f ), 1000 );
+                                           25.0f ), 10000 );
     CHECK( wr2.PercHits( "the knee" ) == Approx( 0.25f ).epsilon( epsilon ) );
     CHECK( wr2.AveDam( "the knee" ) == Approx( 100.0f ).epsilon( epsilon ) ); // 25 armor with 25 ap
     CHECK( wr2.PercHits( "the bugs" ) == Approx( 0.25f ).epsilon( epsilon ) );
@@ -115,7 +117,7 @@ TEST_CASE( "weakpoint_basic", "[monster][weakpoint]" )
 
     // No cut armordebug_mon
     weakpoint_report wr3 = damage_monster( pseudo_debug_mon, damage_instance( damage_cut, 100.0f,
-                                           0.0f ), 1000 );
+                                           0.0f ), 10000 );
     CHECK( wr3.PercHits( "the knee" ) == Approx( 0.25f ).epsilon( epsilon ) );
     CHECK( wr3.AveDam( "the knee" ) == Approx( 100.0f ).epsilon( epsilon ) );
     CHECK( wr3.PercHits( "the bugs" ) == Approx( 0.25f ).epsilon( epsilon ) );
