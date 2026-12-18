@@ -7,7 +7,9 @@
     "maintainers": [ "KorGgenT" ],
     "description": "Cataclysm but with magic spells!",
     "category": "content",
-    "dependencies": [ "dda" ]
+    "dependencies": [ "dda" ],
+    "lua_scripts": [ "lua/spell_combos.lua" ],
+    "lua_optional": true
   },
   {
     "type": "skill",

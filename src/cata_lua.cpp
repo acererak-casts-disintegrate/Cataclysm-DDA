@@ -2972,6 +2972,11 @@ bool load_mod_scripts( const std::vector<mod_id> &packs )
         if( !mod.is_valid() || mod->lua_scripts.empty() ) {
             continue;
         }
+        if( mod->lua_optional ) {
+            DebugLog( D_INFO, D_MAIN ) << "Mod '" << mod.str() <<
+                                       "' loads without its Lua scripts: this build was compiled with CATA_LUA=0.";
+            continue;
+        }
         debugmsg( "Mod '%s' requires Lua support (lua_scripts), but this build was compiled with CATA_LUA=0.",
                   mod.str() );
         ok = false;

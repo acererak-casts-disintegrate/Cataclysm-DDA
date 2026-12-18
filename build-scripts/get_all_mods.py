@@ -15,11 +15,11 @@ parser = argparse.ArgumentParser(
     description='Print mutually-compatible mod sets for CI testing.')
 parser.add_argument(
     '--skip-lua', action='store_true',
-    help='Exclude mods that declare lua_scripts (and transitive dependents).')
+    help='Exclude mods that need lua_scripts (and transitive dependents).')
 parser.add_argument(
     '--requires-lua', metavar='MODS',
     help='Exit 0 if any comma-separated mod (or its transitive dependency) '
-         'declares lua_scripts, otherwise exit 1.')
+         'needs lua_scripts, otherwise exit 1.')
 args = parser.parse_args()
 
 mods_this_time = []
@@ -84,7 +84,8 @@ for info in glob.glob('data/mods/*/modinfo.json'):
                 continue
             all_mod_dependencies[ident] = e.get("dependencies", [])
             all_mod_conflicts[ident] = e.get("conflicts", [])
-            if e.get("lua_scripts"):
+            # lua_optional mods load without their scripts when CATA_LUA=0.
+            if e.get("lua_scripts") and not e.get("lua_optional"):
                 lua_mods.add(ident)
             if e["category"] == "total_conversion":
                 total_conversions.add(ident)
