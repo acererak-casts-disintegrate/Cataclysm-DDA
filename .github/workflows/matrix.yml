@@ -91,6 +91,12 @@ concurrency:
 # gcc-12 is not actually newest. gcc-14 exists, but it's failing the asan tests on newer (24.04) ubuntu runners for whatever reason.
 # See https://github.com/CleverRaven/Cataclysm-DDA/pull/79517#issuecomment-2635790180 for a tiny bit more context
 
+env:
+  # Git 3.0 makes SHA-256 the default for new repositories. actions/checkout runs a
+  # bare `git init` before fetching this SHA-1 repository, which would then fail with
+  # "mismatched algorithms". Keep fresh repositories on SHA-1 until the tools catch up.
+  GIT_DEFAULT_HASH: sha1
+
 jobs:
   skip-duplicates-code:
     continue-on-error: true

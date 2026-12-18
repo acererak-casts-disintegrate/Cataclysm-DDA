@@ -14,6 +14,12 @@ on:
       - '.claude/skills/**'
       - '.github/workflows/agent-skills.yml'
 
+env:
+  # Git 3.0 makes SHA-256 the default for new repositories. actions/checkout runs a
+  # bare `git init` before fetching this SHA-1 repository, which would then fail with
+  # "mismatched algorithms". Keep fresh repositories on SHA-1 until the tools catch up.
+  GIT_DEFAULT_HASH: sha1
+
 jobs:
   check-stubs:
     name: Skill stubs match .agents/skills
