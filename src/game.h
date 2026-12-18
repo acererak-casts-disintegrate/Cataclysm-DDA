@@ -67,6 +67,10 @@ enum safe_mode_type {
 class JsonObject;
 class JsonValue;
 class achievements_tracker;
+namespace cata_lua
+{
+class event_forwarder;
+} // namespace cata_lua
 class avatar;
 class cata_path;
 class creature_tracker;
@@ -1129,6 +1133,7 @@ class game
         pimpl<memorial_logger> memorial_logger_ptr; // NOLINT(cata-serialize)
         pimpl<spell_events> spell_events_ptr; // NOLINT(cata-serialize)
         pimpl<eoc_events> eoc_events_ptr; // NOLINT(cata-serialize)
+        pimpl<cata_lua::event_forwarder> lua_events_ptr; // NOLINT(cata-serialize)
 
         map &m; // NOLINT(cata-serialize)
         // 'current_map' will be identical to 'm' as you can save only at the top of the main loop.

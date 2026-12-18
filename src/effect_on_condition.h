@@ -46,6 +46,14 @@ class eoc_events : public event_subscriber
         bool has_cached = false;
 };
 
+// Picks the alpha talker for an event-bus event that was sent without one, from the first
+// valid character id among the fields avatar_id, character, attacker, killer and npc: that
+// NPC, or the avatar when the id is the avatar's or names no NPC.  Returns nullptr when the
+// event names only characters that were never given an id (test dummies, casterless spell
+// casts); EVENT EoCs and Lua event handlers skip such events.  Falls back to the avatar for
+// events that name no character.
+std::unique_ptr<talker> pick_event_alpha( const cata::event &e );
+
 struct effect_on_condition {
     public:
         friend class generic_factory<effect_on_condition>;
