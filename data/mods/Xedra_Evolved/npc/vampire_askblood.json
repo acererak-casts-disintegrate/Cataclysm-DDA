@@ -216,7 +216,13 @@
         "if": "has_beta",
         "then": { "if": { "npc_has_trait": "FAE_CREATURE" }, "then": { "math": [ "u_vampire_just_drank_fae_blood = 1" ] } }
       },
-      { "run_eocs": [ "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN", "EOC_DHAMPIR_GAIN_CALORIES_FROM_NON_BAGGED_BLOOD" ] }
+      {
+        "if": { "and": [ "has_beta", { "npc_has_trait": "FAE_CREATURE" } ] },
+        "then": { "set_string_var": "fae", "target_var": { "u_val": "xe_feed_kind" } },
+        "else": { "set_string_var": "human", "target_var": { "u_val": "xe_feed_kind" } }
+      },
+      { "run_eocs": [ "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN", "EOC_DHAMPIR_GAIN_CALORIES_FROM_NON_BAGGED_BLOOD" ] },
+      { "run_eocs": "EOC_XE_FEEDING_LEDGER_RECORD_LIVE" }
     ]
   },
   {

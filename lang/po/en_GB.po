@@ -30588,6 +30588,9 @@ msgstr "You seem to have stopped ageing.  That would have been an amazing gift b
 msgid "Magicks of Autumn, affecting decay, the harvest, fear, preservation, concealment, home and the hearth, and colors."
 msgstr "Magicks of Autumn, affecting decay, the harvest, fear, preservation, concealment, home and the hearth, and colours."
 
+msgid "You savor the variety of your recent meals."
+msgstr "You savour the variety of your recent meals."
+
 msgid "You get a taste of blood but stop drinking when you realize it cannot sustain you."
 msgstr "You get a taste of blood but stop drinking when you realise it cannot sustain you."
 

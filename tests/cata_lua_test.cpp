@@ -922,9 +922,12 @@ TEST_CASE( "cata_lua_on_event_runs_after_event_eocs_with_every_field", "[lua][eo
     on_out_of_scope cleanup( []() {
         cata_lua::remove_event_handlers_for_test( "test_lua_events" );
     } );
-    // A loaded mod (Magiclysm's spell combinations) may already handle the event.
+    // A loaded mod (Magiclysm's spell combinations, Xedra Evolved's feeding ledger) may already
+    // handle these events.
     const bool casts_handled_by_mods =
         cata_lua::has_event_handler( event_type::character_casts_spell );
+    const bool eats_handled_by_mods =
+        cata_lua::has_event_handler( event_type::character_eats_item );
 
     std::string err;
     REQUIRE( cata_lua::load_mod_chunks_for_test( {
@@ -951,7 +954,8 @@ TEST_CASE( "cata_lua_on_event_runs_after_event_eocs_with_every_field", "[lua][eo
     }, &err ) );
     INFO( err );
     CHECK( cata_lua::has_event_handler( event_type::character_casts_spell ) );
-    CHECK_FALSE( cata_lua::has_event_handler( event_type::character_eats_item ) );
+    // Registering one event leaves the others as they were.
+    CHECK( cata_lua::has_event_handler( event_type::character_eats_item ) == eats_handled_by_mods );
 
     clear_avatar();
     clear_map();

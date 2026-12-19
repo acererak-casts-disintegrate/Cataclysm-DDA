@@ -2,11 +2,22 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN",
+    "//": "u_xe_feed_bagged is 1 while EOC_VAMPIRE_BLOOD_DRINKING_DIRECTLY runs this for bagged blood.  Bagged blood gives 75% of the blood of a live feed.  Its morale halves with each bagged feed in a row (50%, 25%, then none) until a live feed resets the streak.",
     "effect": [
+      {
+        "if": { "math": [ "u_xe_feed_bagged == 1" ] },
+        "then": [ { "math": [ "u_xe_bagged_feed_streak", "++" ] } ],
+        "else": [ { "math": [ "u_xe_bagged_feed_streak = 0" ] } ]
+      },
+      {
+        "math": [
+          "u_xe_feed_morale_scale = u_xe_bagged_feed_streak == 0 ? 1 : ( u_xe_bagged_feed_streak == 1 ? 0.5 : ( u_xe_bagged_feed_streak == 2 ? 0.25 : 0 ) )"
+        ]
+      },
       {
         "if": { "or": [ { "u_has_trait": "VAMPIRE" }, { "u_has_effect": "vampire_virus" } ] },
         "then": [
-          { "math": [ "u_vitamin('human_blood_vitamin')", "+=", "400 + rand(100)" ] },
+          { "math": [ "u_vitamin('human_blood_vitamin')", "+=", "( 400 + rand(100) ) * ( u_xe_feed_bagged == 1 ? 0.75 : 1 )" ] },
           {
             "u_add_effect": "effect_drank_blood_recently",
             "intensity": 1,
@@ -14,17 +25,33 @@
           },
           { "u_lose_morale": "morale_vw_no_fun" },
           {
-            "if": { "u_has_trait": "BLOOD_FUN" },
+            "if": { "and": [ { "u_has_trait": "BLOOD_FUN" }, { "math": [ "u_xe_feed_morale_scale > 0" ] } ] },
             "then": [
               {
                 "if": { "u_has_trait": "BLOOD_FUN_UPGRADE" },
-                "then": [ { "u_add_morale": "morale_drank_blood", "bonus": 90, "max_bonus": 180, "duration": "60 m", "decay_start": "30 m" } ],
-                "else": { "u_add_morale": "morale_drank_blood", "bonus": 30, "max_bonus": 60, "duration": "20 m", "decay_start": "10 m" }
+                "then": [
+                  {
+                    "u_add_morale": "morale_drank_blood",
+                    "bonus": { "math": [ "90 * u_xe_feed_morale_scale" ] },
+                    "max_bonus": { "math": [ "180 * u_xe_feed_morale_scale" ] },
+                    "duration": "60 m",
+                    "decay_start": "30 m"
+                  }
+                ],
+                "else": {
+                  "u_add_morale": "morale_drank_blood",
+                  "bonus": { "math": [ "30 * u_xe_feed_morale_scale" ] },
+                  "max_bonus": { "math": [ "60 * u_xe_feed_morale_scale" ] },
+                  "duration": "20 m",
+                  "decay_start": "10 m"
+                }
               }
             ]
           }
         ],
-        "else": [ { "math": [ "u_vitamin('human_blood_vitamin')", "+=", "250 + rand(100)" ] } ]
+        "else": [
+          { "math": [ "u_vitamin('human_blood_vitamin')", "+=", "( 250 + rand(100) ) * ( u_xe_feed_bagged == 1 ? 0.75 : 1 )" ] }
+        ]
       },
       {
         "if": { "u_has_trait": "DHAMPIR_WEAKNESS_BLOODTHIRST" },
@@ -32,11 +59,14 @@
           { "u_lose_morale": "morale_craving_human_blood" },
           { "u_lose_effect": "effect_dhampir_bloodlust_cravings" },
           {
-            "u_add_morale": "morale_drank_blood",
-            "bonus": 30,
-            "max_bonus": 60,
-            "duration": "20 m",
-            "decay_start": "10 m"
+            "if": { "math": [ "u_xe_feed_morale_scale > 0" ] },
+            "then": {
+              "u_add_morale": "morale_drank_blood",
+              "bonus": { "math": [ "30 * u_xe_feed_morale_scale" ] },
+              "max_bonus": { "math": [ "60 * u_xe_feed_morale_scale" ] },
+              "duration": "20 m",
+              "decay_start": "10 m"
+            }
           }
         ]
       },
@@ -128,7 +158,9 @@
         "then": { "math": [ "u_vampire_just_drank_fae_blood = 1" ] }
       },
       { "u_lose_morale": "morale_vw_no_fun" },
-      { "run_eocs": "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN" }
+      { "math": [ "u_xe_feed_bagged = 1" ] },
+      { "run_eocs": "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN" },
+      { "math": [ "u_xe_feed_bagged = 0" ] }
     ]
   },
   {
@@ -244,6 +276,7 @@
       {
         "if": { "and": [ "u_is_npc", { "not": { "u_has_trait": "FAE_CREATURE" } } ] },
         "then": [
+          { "set_string_var": "human", "target_var": { "npc_val": "xe_feed_kind" } },
           { "run_eocs": "EOC_VAMPIRE_DRINK_FROM_HUMAN_IN_COMBAT", "alpha_talker": "npc", "time_in_future": 2 },
           { "math": [ "u_vitamin('blood')", "-=", "750  + rand(450)" ] },
           { "math": [ "u_vitamin('redcells')", "-=", "750 + rand(450)" ] },
@@ -269,6 +302,19 @@
               {
                 "if": { "or": [ { "u_has_species": "CHANGELING" }, { "u_has_species": "HOMULLUS" }, { "u_has_trait": "FAE_CREATURE" } ] },
                 "then": [ { "math": [ "n_vampire_just_drank_fae_blood = 1" ] } ]
+              },
+              {
+                "if": { "or": [ { "u_has_species": "CHANGELING" }, { "u_has_species": "HOMULLUS" }, { "u_has_trait": "FAE_CREATURE" } ] },
+                "then": { "set_string_var": "fae", "target_var": { "npc_val": "xe_feed_kind" } },
+                "else": {
+                  "if": { "u_has_species": "RENFIELD" },
+                  "then": { "set_string_var": "renfield", "target_var": { "npc_val": "xe_feed_kind" } },
+                  "else": {
+                    "if": { "u_has_species": "FERAL" },
+                    "then": { "set_string_var": "feral", "target_var": { "npc_val": "xe_feed_kind" } },
+                    "else": { "set_string_var": "human", "target_var": { "npc_val": "xe_feed_kind" } }
+                  }
+                }
               },
               { "run_eocs": "EOC_VAMPIRE_DRINK_FROM_HUMAN_IN_COMBAT", "alpha_talker": "npc", "time_in_future": 2 },
               { "u_add_effect": "effect_vampire_drunk_from_in_combat", "duration": "48 hours" },
@@ -335,7 +381,10 @@
     "type": "effect_on_condition",
     "id": "EOC_VAMPIRE_DRINK_FROM_HUMAN_IN_COMBAT",
     "condition": { "u_has_effect": "effect_vampire_blood_drinking" },
-    "effect": [ { "run_eocs": [ "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN", "EOC_DHAMPIR_GAIN_CALORIES_FROM_NON_BAGGED_BLOOD" ] } ]
+    "effect": [
+      { "run_eocs": [ "EOC_VAMPIRE_GAIN_BLOOD_VITAMIN", "EOC_DHAMPIR_GAIN_CALORIES_FROM_NON_BAGGED_BLOOD" ] },
+      { "run_eocs": "EOC_XE_FEEDING_LEDGER_RECORD_LIVE" }
+    ]
   },
   {
     "id": "EOC_VAMPIRE_DRINK_BLOOD_INTERRUPTED_CHECK",
