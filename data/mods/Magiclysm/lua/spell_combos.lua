@@ -10,7 +10,8 @@
 --   * The second cast must complete within WINDOW turns of the first.
 --   * Both spells must be difficulty 1 or higher and belong to a school.
 --   * Each combination has its own cooldown per caster; there is no shared lockout.
---   * A same-school combination also needs both casts to land within NEAR tiles of each other.
+--   * A same-school combination also needs both casts to land within NEAR tiles of each other,
+--     or within the row's `near(first)` tiles when it has one.
 --   * Firing a combination forgets the caster's recent casts, so one cast never counts twice.
 --   * NPC casters trigger combinations as the avatar does.
 
@@ -48,7 +49,12 @@ local COMBOS = {
         second = { spells = set_of({ "jolt", "lightning_bolt" }) },
     },
     {
+        -- Seismic Stomp is centred on the caster, so the bolt may hit anything inside its blast:
+        -- radius 3 at level 0, 1 more per level, at most 12 (earthshaper.json).
         id = "crushing_blow", eoc = "EOC_MAGICLYSM_COMBO_CRUSHING_BLOW", same_target = true,
+        near = function(first)
+            return math.min(12, 3 + first.level)
+        end,
         first = { spells = set_of({ "seismic_stomp" }) },
         second = { spells = set_of({ "eshaper_rockbolt", "eshaper_piercing_bolt" }) },
     },
@@ -110,8 +116,16 @@ local function matches(spec, cast)
     return spec.spells[cast.spell] == true
 end
 
-local function near(a, b)
-    return a.z == b.z and math.abs(a.x - b.x) <= NEAR and math.abs(a.y - b.y) <= NEAR
+local function near(a, b, radius)
+    return a.z == b.z and math.abs(a.x - b.x) <= radius and math.abs(a.y - b.y) <= radius
+end
+
+local function targets_match(combo, first, cast)
+    if not combo.same_target then
+        return true
+    end
+    local radius = combo.near and combo.near(first) or NEAR
+    return near(first.target, cast.target, radius)
 end
 
 -- The caster's casts still inside the window.  A cast stamped after now (the clock was set
@@ -171,6 +185,7 @@ cata.on_event("character_casts_spell", function(ctx, ev)
         spell = ev.spell,
         school = ev.school,
         turn = now,
+        level = math.max(0, ctx:u():spell_level(ev.spell)),
         target = { x = ev.target.x, y = ev.target.y, z = ev.target.z },
     }
     local casts = casts_in_window(key, now)
@@ -179,8 +194,7 @@ cata.on_event("character_casts_spell", function(ctx, ev)
         if cooldowns[combo.id] == nil and matches(combo.second, cast) then
             for i = #casts, 1, -1 do
                 local first = casts[i]
-                if matches(combo.first, first)
-                    and (not combo.same_target or near(first.target, cast.target)) then
+                if matches(combo.first, first) and targets_match(combo, first, cast) then
                     recent[key] = nil
                     fire(ctx, ev, key, combo, now)
                     return

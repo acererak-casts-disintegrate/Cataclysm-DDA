@@ -107,7 +107,7 @@
   {
     "type": "effect_on_condition",
     "id": "EOC_MAGICLYSM_COMBO_CRUSHING_BLOW",
-    "//": "Seismic Stomp, then Rockbolt or Piercing Bolt, landing within 1 tile.",
+    "//": "Seismic Stomp, then Rockbolt or Piercing Bolt at anything inside the stomp's blast (radius 3 + level, at most 12).",
     "effect": [
       {
         "if": { "math": [ "_combo_discovered == 1" ] },
@@ -196,14 +196,14 @@
     "effect": [
       {
         "if": { "math": [ "_combo_discovered == 1" ] },
-        "then": [ { "u_message": "You discover a spell combination: Ionised Beam!", "type": "good" } ]
+        "then": [ { "u_message": "You discover a spell combination: Ionized Beam!", "type": "good" } ]
       },
       {
         "u_cast_spell": {
           "id": "magiclysm_combo_ionised_beam",
           "min_level": { "math": [ "_combo_level" ] },
-          "message": "Your laser rides the ionised path!",
-          "npc_message": "<npcname>'s laser rides the ionised path!"
+          "message": "Your laser rides the ionized path!",
+          "npc_message": "<npcname>'s laser rides the ionized path!"
         },
         "loc": { "context_val": "target" }
       }
@@ -222,8 +222,8 @@
         "u_cast_spell": {
           "id": "magiclysm_combo_dissolve",
           "min_level": { "math": [ "_combo_level" ] },
-          "message": "The acid burns deeper into the paralysed flesh!",
-          "npc_message": "<npcname>'s acid burns deeper into the paralysed flesh!"
+          "message": "The acid burns deeper into the paralyzed flesh!",
+          "npc_message": "<npcname>'s acid burns deeper into the paralyzed flesh!"
         },
         "loc": { "context_val": "target" }
       }

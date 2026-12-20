@@ -72,7 +72,7 @@ Not available: `io`, `os`, `debug`, `package`, `coroutine`. Randomness goes thro
 | `cata.store` | This mod's saved table ([Saved state](#saved-state-catastore)). |
 | `cata.log(message)` | Writes a line to the debug log. |
 
-`register_*`, `on_loaded` and `on_event` work only while scripts load.
+`on_loaded` and `on_event` work only while scripts load. `register_*` also works later, for example from an `on_loaded` function; JSON that names such a handler or query needs `"late_bound": true`.
 
 ## Context: `ctx`
 
@@ -87,10 +87,10 @@ Every handler, query and event handler receives a `ctx` for the dialogue it runs
 | `ctx:set_context(key, value)` | Action. Sets a context variable. |
 | `ctx:get_global(key)` | A global variable, or `nil`. |
 | `ctx:set_global(key, value)` | Action. Sets a global variable; `nil` removes it. |
-| `ctx:test_eoc(id)` | Whether the EoC's condition holds. |
+| `ctx:test_eoc(id, vars)` | Whether the EoC's condition holds, with the optional `vars` added as context variables. |
 | `ctx:run_eoc(id, vars)` | Action. Runs the EoC now in a copy of this dialogue, with `vars` added as context variables. Returns whether it ran, and a table of the context variables it left. |
 | `ctx:queue_eoc(id, seconds, vars)` | Action. Queues the EoC on the alpha character after `seconds`. |
-| `ctx:rng_int(lo, hi)`, `ctx:rng_float(lo, hi)`, `ctx:one_in(n)`, `ctx:x_in_y(x, y)` | Random numbers from the game's generator. |
+| `ctx:rng_int(lo, hi)`, `ctx:rng_float(lo, hi)`, `ctx:one_in(n)`, `ctx:x_in_y(x, y)` | Action. Random numbers from the game's generator; refused in queries, since a roll advances its state. |
 | `ctx:menu(spec)` | Action. Shows the player a list to choose from and returns the chosen entry's index, or `nil` ([Menus](#menus)). |
 | `ctx:add_msg(text, type)` | Action. Adds a message to the log when the alpha is the player. `type` is `good`, `bad`, `mixed`, `neutral`, `info` or `warning`; default `neutral`. |
 
@@ -104,8 +104,8 @@ Talkers are the characters, NPCs and monsters in a dialogue. A talker handle is 
 | `t:pos()` | The absolute map position as `{ x, y, z }`. |
 | `t:get_var(key)` | The talker's variable (EoC `u_key`), or `nil`. |
 | `t:set_var(key, value)` | Action. Sets it; `nil` removes it. |
-| `t:has_trait(id)`, `t:has_flag(id)`, `t:has_effect(id)`, `t:has_bionic(id)` | Booleans. |
-| `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. |
+| `t:has_trait(id)`, `t:has_flag(id)`, `t:has_effect(id, bodypart)`, `t:has_bionic(id)` | Booleans. `bodypart` is optional; an unknown one raises an error. |
+| `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. `bodypart` is optional; an unknown one raises an error. |
 | `t:vitamin(id)`, `t:skill(id)`, `t:spell_level(id)` | Integers. |
 | `t:power_j()` | Bionic power in joules. |
 
@@ -180,7 +180,7 @@ ctx:add_msg(_("The weave folds back on itself."), "good")
 ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations known.", n), n))
 ```
 
-`lang/update_pot.sh` extracts the literal arguments of `_()` and `n_gettext()` from every `.lua` file under `data/`, with any `-- ~` comment above as a translator note. Only string literals are extracted: `_(name)` translates at run time but never reaches the catalogue. Source text is US English; the British English catalogue is built from it like any other text.
+`lang/update_pot.sh` extracts the literal arguments of `_()` and `n_gettext()` from every `.lua` file under `data/`, with any `-- ~` comment above as a translator note. Only string literals are extracted: `_(name)` translates at run time but never reaches the catalogue. Write non-ASCII characters as UTF-8 in the literal, not as `\u{...}` escapes, which xgettext 0.21 extracts wrongly. Source text is US English; the British English catalogue is built from it like any other text.
 
 ## Limits and errors
 

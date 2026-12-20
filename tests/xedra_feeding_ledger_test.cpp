@@ -160,6 +160,7 @@ TEST_CASE( "xedra_bagged_blood_gives_less_and_its_morale_steps_down", "[lua][xed
     if( !xedra_loaded() ) {
         return;
     }
+    restore_on_out_of_scope restore_turn( calendar::turn );
     on_out_of_scope cleanup( []() {
         get_globals().remove_global_value( "xe_feeding_ledger_lua" );
         clear_avatar();
@@ -204,6 +205,7 @@ TEST_CASE( "xedra_feeding_variety_gives_morale_and_a_longer_window", "[lua][xedr
     if( !ledger_active() ) {
         return;
     }
+    restore_on_out_of_scope restore_turn( calendar::turn );
     on_out_of_scope cleanup( []() {
         get_globals().remove_global_value( "xe_feeding_ledger_lua" );
         clear_avatar();
@@ -273,6 +275,7 @@ TEST_CASE( "xedra_feeding_ledger_covers_npc_vampires", "[lua][xedra_evolved]" )
     if( !ledger_active() ) {
         return;
     }
+    restore_on_out_of_scope restore_turn( calendar::turn );
     on_out_of_scope cleanup( []() {
         get_globals().remove_global_value( "xe_feeding_ledger_lua" );
         clear_avatar();
@@ -302,6 +305,7 @@ TEST_CASE( "xedra_fang_feeding_names_the_kind_of_blood", "[lua][xedra_evolved]" 
     }
     reset_feeding();
     avatar &you = get_avatar();
+    restore_on_out_of_scope restore_turn( calendar::turn );
     on_out_of_scope cleanup( [&you]() {
         get_globals().remove_global_value( "xe_feeding_ledger_lua" );
         you.queued_effect_on_conditions = queued_eocs();
@@ -347,6 +351,7 @@ TEST_CASE( "xedra_feeding_ledger_waits_for_lua", "[lua][xedra_evolved]" )
         return;
     }
     CHECK( mod_xedra_evolved->lua_optional );
+    restore_on_out_of_scope restore_turn( calendar::turn );
     on_out_of_scope cleanup( []() {
         get_globals().remove_global_value( "xe_feeding_ledger_lua" );
         clear_avatar();
