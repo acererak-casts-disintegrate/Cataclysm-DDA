@@ -45,7 +45,7 @@ Here is a full list of supported values for MOD_INFO:
     "core": false,                                  // Optional, default false. Core mods will be loaded before anything else. Used for DDA, third-party use will not be supported.
     "obsolete": false,                              // Optional, default false. Obsolete mods are loaded for legacy saves but cannot be used when starting new worlds
     "lua_scripts": [ "lua/main.lua" ],              // Optional. Lua entry scripts, relative to the mod's directory, run in order when the mod loads.
-    "lua_optional": false,                          // Optional, default false. If true, a build compiled with CATA_LUA=0 loads the mod without its lua_scripts; otherwise such a build refuses the mod.
+    "lua_optional": false,                          // Optional, default false. If true, a build compiled with CATA_LUA=0 loads the mod without its lua_scripts; otherwise such a build refuses the mod. See LUA.md for the scripting API.
     "path": "my_mod_files/"                         // Optional, this directory relative to modinfo.json's location will be considered the mod's actual directory. e.g. if modinfo.json is located at C:\CDDA\my_mod\modinfo.json, then the mod files would be considered to be at C:\CDDA\my_mod\my_mod_files\. A file such as C:\CDDA\my_mod\some_other_file.json would be ignored, it isn't located inside the specified directory.
   }
 ]
