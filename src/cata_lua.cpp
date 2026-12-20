@@ -22,6 +22,7 @@
 #include <variant>
 #include <vector>
 
+#include "cached_options.h"
 #include "calendar.h"
 #include "cata_path.h"
 #include "cata_scope_helpers.h"
@@ -1335,12 +1336,16 @@ menu_test_state &menu_test()
 
 constexpr std::size_t max_menu_entries = 200;
 
+// A string field that may be absent.  With allow_false, `false` counts as absent, so
+// `field = cond and "text"` works.
 std::string optional_string_field( lua_State *L, int table_idx, const char *field,
-                                   const std::string &where )
+                                   const std::string &where, bool allow_false = false )
 {
     lua_getfield( L, table_idx, field );
     std::string out;
-    if( !lua_isnil( L, -1 ) ) {
+    const bool absent = lua_isnil( L, -1 ) ||
+                        ( allow_false && lua_isboolean( L, -1 ) && !lua_toboolean( L, -1 ) );
+    if( !absent ) {
         if( lua_type( L, -1 ) != LUA_TSTRING ) {
             lua_pop( L, 1 );
             throw std::runtime_error( where + "." + field + " must be a string" );
@@ -1376,6 +1381,10 @@ int ctx_menu( lua_State *L )
             shown.title = _( "Select an option." );
         }
         lua_getfield( s, spec_idx, "allow_cancel" );
+        if( !lua_isnil( s, -1 ) && !lua_isboolean( s, -1 ) ) {
+            lua_pop( s, 1 );
+            throw std::runtime_error( "menu.allow_cancel must be a boolean" );
+        }
         shown.allow_cancel = lua_isnil( s, -1 ) || lua_toboolean( s, -1 ) != 0;
         lua_pop( s, 1 );
 
@@ -1393,6 +1402,7 @@ int ctx_menu( lua_State *L )
                                       std::to_string( max_menu_entries ) + " entries" );
         }
         bool any_enabled = false;
+        std::set<int> keys_used;
         for( lua_Integer i = 1; i <= count; ++i ) {
             lua_rawgeti( s, entries_idx, i );
             const std::string where = "menu.entries[" + std::to_string( i ) + "]";
@@ -1406,18 +1416,30 @@ int ctx_menu( lua_State *L )
                 throw std::runtime_error( where + ".text must be a non-empty string" );
             }
             entry.desc = optional_string_field( s, entry_idx, "desc", where );
-            entry.disabled = optional_string_field( s, entry_idx, "disabled", where );
+            entry.disabled = optional_string_field( s, entry_idx, "disabled", where, true );
             const std::string key = optional_string_field( s, entry_idx, "key", where );
-            if( key.size() > 1 || ( key.size() == 1 &&
-                                    !std::isalnum( static_cast<unsigned char>( key[0] ) ) ) ) {
-                throw std::runtime_error( where + ".key must be one letter or digit" );
+            if( !key.empty() ) {
+                // ASCII only: the locale's isalnum() accepts bytes above 0x7F on Windows.
+                const unsigned char c = static_cast<unsigned char>( key[0] );
+                const bool ascii_alnum = ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) ||
+                                         ( c >= '0' && c <= '9' );
+                if( key.size() > 1 || !ascii_alnum ) {
+                    throw std::runtime_error( where + ".key must be one letter or digit" );
+                }
+                if( !keys_used.insert( c ).second ) {
+                    throw std::runtime_error( where + ".key '" + key + "' is used by an earlier entry" );
+                }
             }
-            entry.key = key.empty() ? MENU_AUTOASSIGN : key[0];
+            entry.key = key.empty() ? MENU_AUTOASSIGN : static_cast<int>( static_cast<unsigned char>
+                        ( key[0] ) );
             any_enabled = any_enabled || entry.disabled.empty();
             shown.entries.push_back( std::move( entry ) );
             lua_settop( s, entries_idx );
         }
         lua_settop( s, spec_idx );
+        if( !any_enabled && !shown.allow_cancel ) {
+            throw std::runtime_error( "menu has no enabled entry and cannot be cancelled" );
+        }
 
         // Only the player sees menus.  An NPC or monster alpha gets no choice.
         if( !ud->mut_d->has_actor( false ) ) {
@@ -1440,14 +1462,19 @@ int ctx_menu( lua_State *L )
             test.answers.erase( test.answers.begin() );
             if( answer < 1 || answer > static_cast<int>( shown.entries.size() ) ||
                 !shown.entries[answer - 1].disabled.empty() ) {
+                if( !shown.allow_cancel ) {
+                    throw std::runtime_error( "test answer " + std::to_string( answer ) +
+                                              " is not an enabled entry, and the menu cannot be cancelled" );
+                }
                 lua_pushnil( s );
             } else {
                 lua_pushinteger( s, answer );
             }
             return 1;
         }
-        if( !any_enabled && !shown.allow_cancel ) {
-            throw std::runtime_error( "menu has no enabled entry and cannot be cancelled" );
+        if( test_mode ) {
+            // uilist asserts outside test mode; fail the script instead of the test binary.
+            throw std::runtime_error( "ctx:menu() in a test needs cata_lua::set_menu_answers_for_test()" );
         }
 
         uilist menu;
@@ -1461,7 +1488,9 @@ int ctx_menu( lua_State *L )
                 desc += desc.empty() ? entry.disabled : "\n" + entry.disabled;
             }
             menu.desc_enabled = menu.desc_enabled || !desc.empty();
-            menu.entries.emplace_back( static_cast<int>( i ) + 1, entry.disabled.empty(), entry.key,
+            // A disabled entry takes no key: uilist skips it in the keymap but would still draw it.
+            const int key = entry.disabled.empty() ? entry.key : MENU_AUTOASSIGN;
+            menu.entries.emplace_back( static_cast<int>( i ) + 1, entry.disabled.empty(), key,
                                        entry.text, string_join( foldstring( desc, 60 ), "\n" ) );
         }
         menu.query();

@@ -1444,6 +1444,8 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         cata_lua::clear_menu_answers_for_test();
         cata_lua::remove_event_handlers_for_test( "test_lua_menu" );
         get_globals().remove_global_value( "lua_menu_in_event" );
+        get_globals().remove_global_value( "lua_menu_via_eoc" );
+        clear_map();
         clear_avatar();
         clear_npcs();
     } );
@@ -1467,13 +1469,37 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
                     if args.no_cancel == 1 then
                         spec.allow_cancel = false
                     end
+                    if args.no_title == 1 then
+                        spec.title = nil
+                    end
                     return { choice = ctx:menu(spec) or 0 }
+                end)
+                cata.register_handler("test.menu_disabled_false", function(ctx)
+                    local far = false
+                    return { choice = ctx:menu({ entries = {
+                        { text = "Near", disabled = far and "Too far away." },
+                    } }) or 0 }
+                end)
+                cata.register_handler("test.menu_via_eoc", function(ctx)
+                    local ok, msg = pcall(function() return ctx:menu(gateways()) end)
+                    ctx:set_global("lua_menu_via_eoc", ok and "opened" or msg)
                 end)
                 cata.register_handler("test.menu_errors", function(ctx, args)
                     local function refused(spec)
                         return pcall(function() return ctx:menu(spec) end) and 0 or 1
                     end
+                    local many = {}
+                    for i = 1, 201 do
+                        many[i] = { text = "x" }
+                    end
                     return {
+                        too_many = refused({ entries = many }),
+                        bad_cancel = refused({ allow_cancel = 0, entries = { { text = "a" } } }),
+                        dup_key = refused({ entries = { { text = "a", key = "a" },
+                                                        { text = "b", key = "a" } } }),
+                        non_ascii_key = refused({ entries = { { text = "a", key = "\xE9" } } }),
+                        stuck = refused({ allow_cancel = false,
+                                          entries = { { text = "a", disabled = "no" } } }),
                         not_table = refused("menu"),
                         no_entries = refused({ entries = {} }),
                         missing_text = refused({ entries = { { desc = "x" } } }),
@@ -1488,12 +1514,14 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
                 cata.on_event("character_wakes_up", function(ctx, ev)
                     local ok, msg = pcall(function() return ctx:menu(gateways()) end)
                     ctx:set_global("lua_menu_in_event", ok and "opened" or msg)
+                    ctx:run_eoc("EOC_LUA_TEST_MENU_VIA_EOC")
                 end)
             )"
         }
     }, &err ) );
     INFO( err );
 
+    clear_map();
     clear_avatar();
     avatar &you = get_avatar();
     dialogue d( get_talker_for( you ), nullptr );
@@ -1520,6 +1548,8 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
             REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
             CHECK( d.get_value( "choice" ) == 0 );
         }
+        // A fresh queue clears the last menu, so this proves the refused menu is recorded.
+        cata_lua::set_menu_answers_for_test( {} );
         CHECK_FALSE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
         CHECK( err.find( "no test answer queued" ) != std::string::npos );
         const cata_lua::menu_for_test shown = cata_lua::last_menu_for_test();
@@ -1528,6 +1558,26 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         REQUIRE( cata_lua::run_handler( "test.menu", d, { { "no_cancel", diag_value{ 1.0 } } }, &err ) );
         CHECK( d.get_value( "choice" ) == 1 );
         CHECK_FALSE( cata_lua::last_menu_for_test().allow_cancel );
+        // A menu that cannot be cancelled cannot take a cancel or a disabled entry either.
+        for( int answer : {
+                 0, 2
+             } ) {
+            CAPTURE( answer );
+            cata_lua::set_menu_answers_for_test( { answer } );
+            CHECK_FALSE( cata_lua::run_handler( "test.menu", d, { { "no_cancel", diag_value{ 1.0 } } },
+            &err ) );
+            CHECK( err.find( "cannot be cancelled" ) != std::string::npos );
+        }
+    }
+
+    SECTION( "defaults and a false disabled reason" ) {
+        cata_lua::set_menu_answers_for_test( { 2, 1 } );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, { { "no_title", diag_value{ 1.0 } } }, &err ) );
+        CHECK( cata_lua::last_menu_for_test().title == "Select an option." );
+        REQUIRE( cata_lua::run_handler( "test.menu_disabled_false", d, {}, &err ) );
+        CHECK( d.get_value( "choice" ) == 1 );
+        REQUIRE( cata_lua::last_menu_for_test().entries.size() == 1 );
+        CHECK( cata_lua::last_menu_for_test().entries[0].disabled.empty() );
     }
 
     SECTION( "an NPC alpha gets no menu" ) {
@@ -1541,11 +1591,25 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         CHECK( d.get_value( "choice" ) == 1 );
     }
 
+    SECTION( "a monster alpha or no alpha gets no menu" ) {
+        monster &mon = spawn_test_monster( "mon_zombie", you.pos_bub() + tripoint::east * 3 );
+        cata_lua::set_menu_answers_for_test( { 1 } );
+        dialogue mon_d( get_talker_for( mon ), nullptr );
+        REQUIRE( cata_lua::run_handler( "test.menu", mon_d, {}, &err ) );
+        CHECK( mon_d.get_value( "choice" ) == 0 );
+        dialogue empty_d( nullptr, nullptr );
+        REQUIRE( cata_lua::run_handler( "test.menu", empty_d, {}, &err ) );
+        CHECK( empty_d.get_value( "choice" ) == 0 );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( d.get_value( "choice" ) == 1 );
+    }
+
     SECTION( "malformed menus are refused" ) {
         cata_lua::set_menu_answers_for_test( {} );
         REQUIRE( cata_lua::run_handler( "test.menu_errors", d, {}, &err ) );
         for( const char *key : {
-                 "not_table", "no_entries", "missing_text", "bad_key", "bad_key_symbol", "bad_desc"
+                 "too_many", "bad_cancel", "dup_key", "non_ascii_key", "stuck", "not_table",
+                 "no_entries", "missing_text", "bad_key", "bad_key_symbol", "bad_desc"
              } ) {
             CAPTURE( key );
             CHECK( d.get_value( key ) == 1 );
@@ -1560,6 +1624,11 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         const diag_value *in_event = get_globals().maybe_get_global_value( "lua_menu_in_event" );
         REQUIRE( in_event != nullptr );
         CHECK( in_event->str().find( "cannot open a menu inside a cata.on_event() handler" ) !=
+               std::string::npos );
+        // The refusal holds through an EoC that the handler runs.
+        const diag_value *via_eoc = get_globals().maybe_get_global_value( "lua_menu_via_eoc" );
+        REQUIRE( via_eoc != nullptr );
+        CHECK( via_eoc->str().find( "cannot open a menu inside a cata.on_event() handler" ) !=
                std::string::npos );
         // Neither consumed an answer.
         REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );

@@ -128,13 +128,13 @@ end
 ```
 
 * It returns the 1-based index of the chosen entry, or `nil` if the player cancels.
-* Each entry needs `text`. `desc` is shown beside the list. `disabled` greys the entry out and adds its reason to the description. `key` is one letter or digit; without it a key is assigned.
-* `title` defaults to "Select an option.". `allow_cancel` defaults to true.
+* Each entry needs `text`. `desc` is shown below the list while the entry is highlighted. `disabled` greys the entry out and adds its reason to the description; `nil`, `false` and `""` leave it enabled, so `disabled = too_far and _("Too far away.")` works. `key` is one ASCII letter or digit, used by no other entry; without it, or on a disabled entry, a key is assigned.
+* `title` defaults to "Select an option.". `allow_cancel` is a boolean and defaults to true; a menu with no enabled entry must allow cancelling.
 * At most 200 entries. A malformed spec raises an error.
 * Only the player sees menus: with an NPC or monster as alpha, or no alpha, it returns `nil` at once. A script that NPCs also run must choose for them.
 * It is refused in queries and conditions, and inside `cata.on_event()` handlers, including anything they run, so a menu never appears in the middle of a turn. Open menus from handlers that a player action starts: a spell, an activated item or mutation, a dialogue response.
 
-Tests cannot show a screen. `cata_lua::set_menu_answers_for_test({ 2, 0 })` queues answers (an index, or 0 to cancel) that menus take in turn; while answers are active, a menu with none left raises an error. `cata_lua::last_menu_for_test()` returns the last menu as the script built it, and `clear_menu_answers_for_test()` ends the mode.
+Tests cannot show a screen. `cata_lua::set_menu_answers_for_test({ 2, 0 })` queues answers (an index, or 0 to cancel) that menus take in turn; while answers are active, a menu with none left raises an error, as does a cancel or disabled answer to a menu that cannot be cancelled. A menu opened in a test without queued answers raises an error. `cata_lua::last_menu_for_test()` returns the last menu as the script built it, and `clear_menu_answers_for_test()` ends the mode.
 
 ## Values passed between Lua and EoCs
 
