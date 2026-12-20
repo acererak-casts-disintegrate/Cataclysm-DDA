@@ -31,6 +31,8 @@
 #include "math_parser.h"
 #include "math_parser_diag_value.h"
 #include "messages.h"
+#include "monster.h"
+#include "npc.h"
 #include "player_helpers.h"
 #include "point.h"
 #include "string_formatter.h"
@@ -1320,4 +1322,115 @@ TEST_CASE( "cata_lua_unreadable_store_is_kept_unchanged", "[lua]" )
     const std::string written = saved_state_json();
     CHECK( written.find( "just text" ) == std::string::npos );
     CHECK( written.find( "\"fresh\":1" ) != std::string::npos );
+}
+
+TEST_CASE( "cata_lua_talker_id_pos_and_position_values", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_positions", "positions.lua", R"(
+        cata.register_handler("test.positions", function(ctx, args)
+            local u = ctx:u()
+            local here = u:pos()
+            u:set_var("lua_pos", here)
+            local back = u:get_var("lua_pos")
+            local moved = { x = here.x + 1, y = here.y, z = here.z }
+            u:set_var("lua_pos_east", moved)
+            local refused_partial = not pcall(function() u:set_var("bad", { x = 1, y = 2 }) end)
+            local refused_fraction = not pcall(function() u:set_var("bad", { x = 1, y = 2, z = 0.5 }) end)
+            local beta_id = nil
+            if ctx:has_beta() then
+                beta_id = ctx:npc():id()
+            end
+            return {
+                u_id = u:id(),
+                beta_id = beta_id or -1,
+                beta_is_character = beta_id and 1 or 0,
+                same_back = (back.x == here.x and back.y == here.y and back.z == here.z) and 1 or 0,
+                ints = (math.type(here.x) == "integer" and math.type(back.z) == "integer") and 1 or 0,
+                refused_partial = refused_partial and 1 or 0,
+                refused_fraction = refused_fraction and 1 or 0,
+                target = moved,
+            }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_map();
+    clear_avatar();
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+        clear_npcs();
+        clear_map();
+    } );
+    avatar &you = get_avatar();
+    const tripoint_abs_ms here = you.pos_abs();
+
+    SECTION( "characters have an id and positions round trip as location values" ) {
+        npc &other = spawn_npc( you.pos_bub().xy() + point::south * 3, "test_talker" );
+        dialogue d( get_talker_for( you ), get_talker_for( other ) );
+        REQUIRE( cata_lua::run_handler( "test.positions", d, {}, &err ) );
+        CHECK( d.get_value( "u_id" ).dbl() == you.getID().get_value() );
+        CHECK( d.get_value( "beta_is_character" ) == 1 );
+        CHECK( d.get_value( "beta_id" ).dbl() == other.getID().get_value() );
+        CHECK( d.get_value( "same_back" ) == 1 );
+        CHECK( d.get_value( "ints" ) == 1 );
+        CHECK( d.get_value( "refused_partial" ) == 1 );
+        CHECK( d.get_value( "refused_fraction" ) == 1 );
+
+        // The values are EoC location variables, not tables or strings.
+        REQUIRE( you.get_value( "lua_pos" ).is_tripoint() );
+        CHECK( you.get_value( "lua_pos" ).tripoint() == here );
+        REQUIRE( you.get_value( "lua_pos_east" ).is_tripoint() );
+        CHECK( you.get_value( "lua_pos_east" ).tripoint() == here + tripoint::east );
+        REQUIRE( d.get_value( "target" ).is_tripoint() );
+        CHECK( d.get_value( "target" ).tripoint() == here + tripoint::east );
+        // EoC location maths reads them.
+        CHECK( eval_math_u( "distance('u', u_lua_pos_east)", d ) == Approx( 1.0 ) );
+    }
+
+    SECTION( "a monster has no id" ) {
+        monster &mon = spawn_test_monster( "mon_zombie", you.pos_bub() + tripoint::east * 3 );
+        dialogue d( get_talker_for( you ), get_talker_for( mon ) );
+        REQUIRE( cata_lua::run_handler( "test.positions", d, {}, &err ) );
+        CHECK( d.get_value( "beta_is_character" ) == 0 );
+    }
+}
+
+TEST_CASE( "cata_lua_gettext_functions", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_gettext", "gettext.lua", R"(
+        cata.register_handler("test.gettext", function(ctx, args)
+            return {
+                plain = _("You feel the weave answer."),
+                empty = _(""),
+                one = n_gettext("%d combo", "%d combos", 1),
+                many = n_gettext("%d combo", "%d combos", 3),
+                negative = n_gettext("%d combo", "%d combos", -1),
+                formatted = string.format(n_gettext("%d combo", "%d combos", 2), 2),
+                bad_arg = pcall(function() return _(nil) end) and 0 or 1,
+            }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.gettext", d, {}, &err ) );
+    // Tests run untranslated, so the lookups give the source text back.
+    CHECK( d.get_value( "plain" ).str() == "You feel the weave answer." );
+    CHECK( d.get_value( "empty" ).str().empty() );
+    CHECK( d.get_value( "one" ).str() == "%d combo" );
+    CHECK( d.get_value( "many" ).str() == "%d combos" );
+    CHECK( d.get_value( "negative" ).str() == "%d combo" );
+    CHECK( d.get_value( "formatted" ).str() == "2 combos" );
+    CHECK( d.get_value( "bad_arg" ) == 1 );
 }

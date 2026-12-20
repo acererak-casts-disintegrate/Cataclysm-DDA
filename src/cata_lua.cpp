@@ -43,6 +43,7 @@
 #include "mod_manager.h"
 #include "rng.h"
 #include "talker.h"
+#include "translations.h"
 #include "units.h"
 
 #if defined(CATA_LUA) && CATA_LUA
@@ -601,6 +602,17 @@ int check_int_arg( lua_State *L, int idx, const char *arg_name )
     return static_cast<int>( val );
 }
 
+void push_position( lua_State *L, const tripoint_abs_ms &pt )
+{
+    lua_createtable( L, 0, 3 );
+    lua_pushinteger( L, pt.x() );
+    lua_setfield( L, -2, "x" );
+    lua_pushinteger( L, pt.y() );
+    lua_setfield( L, -2, "y" );
+    lua_pushinteger( L, pt.z() );
+    lua_setfield( L, -2, "z" );
+}
+
 void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int depth )
 {
     if( depth > max_table_depth ) {
@@ -630,13 +642,7 @@ void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int dep
         },
         [L]( tripoint_abs_ms const & pt )
         {
-            lua_createtable( L, 0, 3 );
-            lua_pushinteger( L, pt.x() );
-            lua_setfield( L, -2, "x" );
-            lua_pushinteger( L, pt.y() );
-            lua_setfield( L, -2, "y" );
-            lua_pushinteger( L, pt.z() );
-            lua_setfield( L, -2, "z" );
+            push_position( L, pt );
         },
         [L, depth]( diag_value::legacy_value const & lv )
         {
@@ -652,6 +658,41 @@ void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int dep
 void push_diag_value( lua_State *L, const diag_value &val )
 {
     push_diag_value_impl( L, val.data, 0 );
+}
+
+// A table whose only keys are x, y and z, each a whole number, is an absolute map position:
+// the shape push_diag_value() and event fields give positions in.  Returns false for any
+// other table, including the empty one.
+bool lua_table_to_position( lua_State *L, int abs_idx, tripoint_abs_ms &out )
+{
+    int keys = 0;
+    lua_pushnil( L );
+    while( lua_next( L, abs_idx ) != 0 ) {
+        lua_pop( L, 1 );
+        ++keys;
+        if( lua_type( L, -1 ) != LUA_TSTRING || keys > 3 ) {
+            lua_pop( L, 1 );
+            return false;
+        }
+    }
+    if( keys != 3 ) {
+        return false;
+    }
+    std::array<int, 3> coords{};
+    const std::array<const char *, 3> names = { "x", "y", "z" };
+    for( std::size_t i = 0; i < names.size(); ++i ) {
+        lua_getfield( L, abs_idx, names[i] );
+        int is_integral = 0;
+        const lua_Integer v = lua_tointegerx( L, -1, &is_integral );
+        lua_pop( L, 1 );
+        if( is_integral == 0 || v < std::numeric_limits<int>::min() ||
+            v > std::numeric_limits<int>::max() ) {
+            return false;
+        }
+        coords[i] = static_cast<int>( v );
+    }
+    out = tripoint_abs_ms( coords[0], coords[1], coords[2] );
+    return true;
 }
 
 diag_value lua_to_diag_value( lua_State *L, int idx, int depth = 0 )
@@ -675,6 +716,10 @@ diag_value lua_to_diag_value( lua_State *L, int idx, int depth = 0 )
             return diag_value{ std::string( s, len ) };
         }
         case LUA_TTABLE: {
+            tripoint_abs_ms pos;
+            if( lua_table_to_position( L, abs_idx, pos ) ) {
+                return diag_value{ pos };
+            }
             const lua_Integer n = static_cast<lua_Integer>( lua_rawlen( L, abs_idx ) );
             // Verify table has only 1..n integer keys (or is empty).
             lua_Integer count = 0;
@@ -683,7 +728,8 @@ diag_value lua_to_diag_value( lua_State *L, int idx, int depth = 0 )
                 lua_pop( L, 1 );
                 if( !lua_isinteger( L, -1 ) ) {
                     lua_pop( L, 1 );
-                    throw std::runtime_error( "diag_value tables must be 1-indexed arrays" );
+                    throw std::runtime_error(
+                        "diag_value tables must be 1-indexed arrays or { x, y, z } positions" );
                 }
                 const lua_Integer k = lua_tointeger( L, -1 );
                 if( k < 1 || k > n ) {
@@ -969,6 +1015,30 @@ int talker_power_j( lua_State *L )
     return lua_cpp_trampoline( L, []( lua_State * s ) {
         lua_talker_ud *ud = check_talker( s, 1 );
         lua_pushnumber( s, static_cast<lua_Number>( units::to_joule( ud->const_t->power_cur() ) ) );
+        return 1;
+    } );
+}
+
+// The character id of a character or NPC, as event fields give it; nil for a monster or any
+// other talker that is not a character.
+int talker_id( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        if( ud->const_t->get_const_character() == nullptr ) {
+            lua_pushnil( s );
+        } else {
+            lua_pushinteger( s, ud->const_t->getID().get_value() );
+        }
+        return 1;
+    } );
+}
+
+int talker_pos( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        push_position( s, ud->const_t->pos_abs() );
         return 1;
     } );
 }
@@ -1468,6 +1538,32 @@ int cata_print( lua_State *L )
     } );
 }
 
+// _(text): the text in the player's language.
+int lua_gettext( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string msgid = check_string_arg( s, 1, "text" );
+        // gettext maps "" to the catalogue header.
+        const std::string translated = msgid.empty() ? msgid : _( msgid );
+        lua_pushlstring( s, translated.data(), translated.size() );
+        return 1;
+    } );
+}
+
+// n_gettext(singular, plural, count): the form for count in the player's language.
+int lua_n_gettext( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string singular = check_string_arg( s, 1, "singular" );
+        const std::string plural = check_string_arg( s, 2, "plural" );
+        const int count = check_int_arg( s, 3, "count" );
+        const unsigned long n = static_cast<unsigned long>( std::abs( static_cast<long>( count ) ) );
+        const std::string translated = n_gettext( singular.c_str(), plural.c_str(), n );
+        lua_pushlstring( s, translated.data(), translated.size() );
+        return 1;
+    } );
+}
+
 int readonly_newindex( lua_State *L )
 {
     return luaL_error( L, "attempted to modify read-only shared Lua table" );
@@ -1678,6 +1774,8 @@ void register_metatables( lua_State *L )
         { "skill", talker_skill },
         { "spell_level", talker_spell_level },
         { "power_j", talker_power_j },
+        { "id", talker_id },
+        { "pos", talker_pos },
         { nullptr, nullptr }
     };
 
@@ -1750,6 +1848,11 @@ void ensure_initialized()
     }
     lua_pushcfunction( L, cata_print );
     lua_setfield( L, -2, "print" );
+    // Translation lookups, spelled as in C++ so lang/update_pot.sh extracts their literals.
+    lua_pushcfunction( L, lua_gettext );
+    lua_setfield( L, -2, "_" );
+    lua_pushcfunction( L, lua_n_gettext );
+    lua_setfield( L, -2, "n_gettext" );
 
     // Strip math.random / math.randomseed so gameplay randomness goes via ctx:rng_*.
     lua_getfield( L, -1, "math" );
