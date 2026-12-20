@@ -138,6 +138,9 @@ void set_memory_limit_bytes( std::size_t bytes );
 std::size_t memory_used_bytes();
 int instruction_limit();
 void set_instruction_limit( int limit );
+// Map tiles the map and creature queries may visit per call into Lua (default 100,000).
+int map_query_budget();
+void set_map_query_budget( int tiles );
 
 // Named argument map passed from EoC JSON into Lua handlers/queries.
 using arg_map = std::unordered_map<std::string, diag_value>;
