@@ -4,7 +4,7 @@ This fork embeds Lua 5.4 beside effect_on_conditions (EoCs). Lua is for logic th
 
 Builds compile Lua in with `CATA_LUA=1`, the default. A `CATA_LUA=0` build has no Lua at all.
 
-Current users: Mind Over Matter's Nether Attunement consequences and Noetic Feedback Shunt (`data/mods/MindOverMatter/lua/`), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
+Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt and Gateway destinations (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
 
 * [Loading scripts](#loading-scripts)
 * [Calling Lua from JSON](#calling-lua-from-json)
@@ -192,7 +192,7 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 ## Testing
 
-Lua tests live in `tests/cata_lua_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`). Patterns:
+Lua tests live in `tests/cata_lua_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`). Patterns:
 
 * `cata_lua::load_chunk_for_test(mod, chunk_name, code, &err)` loads a script as a test mod.
 * `cata_lua::run_handler(name, d, args, &err)` runs a handler; `eval_condition` and `eval_math` run queries.
