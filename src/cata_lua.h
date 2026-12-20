@@ -72,6 +72,27 @@ bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::str
 bool has_handler( const std::string &name );
 bool has_query( const std::string &name );
 
+// A ctx:menu() as the script built it, recorded for tests.
+struct menu_for_test {
+    struct entry {
+        std::string text;
+        std::string desc;
+        // Why the entry cannot be chosen; empty when it can.
+        std::string disabled;
+        int key = -1;
+    };
+    std::string title;
+    bool allow_cancel = true;
+    std::vector<entry> entries;
+};
+// From this call until clear_menu_answers_for_test(), ctx:menu() shows nothing for the player
+// and takes the next queued answer instead: a 1-based entry index, or 0 to cancel.  A menu
+// with no answer left raises a Lua error.
+void set_menu_answers_for_test( const std::vector<int> &answers );
+void clear_menu_answers_for_test();
+// The last menu a script opened for the player while test answers were active.
+menu_for_test last_menu_for_test();
+
 // Event-bus subscriber that runs cata.on_event() handlers.  game subscribes it after
 // eoc_events, so a handler sees an event after every EVENT EoC has run on it.  Events with
 // no handler are skipped without entering Lua.

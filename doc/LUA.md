@@ -12,6 +12,7 @@ Current users: Mind Over Matter's Nether Attunement consequences and Noetic Feed
 * [`cata`](#cata)
 * [Context: `ctx`](#context-ctx)
 * [Talkers](#talkers)
+* [Menus](#menus)
 * [Values passed between Lua and EoCs](#values-passed-between-lua-and-eocs)
 * [Events](#events)
 * [Saved state: `cata.store`](#saved-state-catastore)
@@ -90,6 +91,7 @@ Every handler, query and event handler receives a `ctx` for the dialogue it runs
 | `ctx:run_eoc(id, vars)` | Action. Runs the EoC now in a copy of this dialogue, with `vars` added as context variables. Returns whether it ran, and a table of the context variables it left. |
 | `ctx:queue_eoc(id, seconds, vars)` | Action. Queues the EoC on the alpha character after `seconds`. |
 | `ctx:rng_int(lo, hi)`, `ctx:rng_float(lo, hi)`, `ctx:one_in(n)`, `ctx:x_in_y(x, y)` | Action. Random numbers from the game's generator; refused in queries, since a roll advances its state. |
+| `ctx:menu(spec)` | Action. Shows the player a list to choose from and returns the chosen entry's index, or `nil` ([Menus](#menus)). |
 | `ctx:add_msg(text, type)` | Action. Adds a message to the log when the alpha is the player. `type` is `good`, `bad`, `mixed`, `neutral`, `info` or `warning`; default `neutral`. |
 
 ## Talkers
@@ -106,6 +108,33 @@ Talkers are the characters, NPCs and monsters in a dialogue. A talker handle is 
 | `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. `bodypart` is optional; an unknown one raises an error. |
 | `t:vitamin(id)`, `t:skill(id)`, `t:spell_level(id)` | Integers. |
 | `t:power_j()` | Bionic power in joules. |
+
+## Menus
+
+`ctx:menu(spec)` opens the same list picker as the EoC effect `run_eoc_selector`, built from data instead of a fixed list of EoCs:
+
+```lua
+local choice = ctx:menu{
+    title = _("Choose a gateway."),
+    entries = {
+        { text = _("Home"), desc = _("The cabin by the lake."), key = "h" },
+        { text = _("Laboratory"), disabled = _("Too far away to reach.") },
+    },
+    allow_cancel = true,
+}
+if choice == nil then
+    return
+end
+```
+
+* It returns the 1-based index of the chosen entry, or `nil` if the player cancels.
+* Each entry needs `text`. `desc` is shown below the list while the entry is highlighted. `disabled` greys the entry out and adds its reason to the description; `nil`, `false` and `""` leave it enabled, so `disabled = too_far and _("Too far away.")` works. `key` is one ASCII letter or digit, used by no other entry; without it, or on a disabled entry, a key is assigned.
+* `title` defaults to "Select an option.". `allow_cancel` is a boolean and defaults to true; a menu with no enabled entry must allow cancelling.
+* At most 200 entries. A malformed spec raises an error.
+* Only the player sees menus: with an NPC or monster as alpha, or no alpha, it returns `nil` at once. A script that NPCs also run must choose for them.
+* It is refused in queries and conditions, and inside `cata.on_event()` handlers, including anything they run, so a menu never appears in the middle of a turn. Open menus from handlers that a player action starts: a spell, an activated item or mutation, a dialogue response.
+
+Tests cannot show a screen. `cata_lua::set_menu_answers_for_test({ 2, 0 })` queues answers (an index, or 0 to cancel) that menus take in turn; while answers are active, a menu with none left raises an error, as does a cancel or disabled answer to a menu that cannot be cancelled. A menu opened in a test without queued answers raises an error. `cata_lua::last_menu_for_test()` returns the last menu as the script built it, and `clear_menu_answers_for_test()` ends the mode.
 
 ## Values passed between Lua and EoCs
 
