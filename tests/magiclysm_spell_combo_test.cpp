@@ -136,7 +136,9 @@ bool discovered( const Character &who, const std::string &combo )
     return mine.has_bool( combo ) && mine.get_bool( combo );
 }
 
-// A fresh map, no combination state, and a clock far from any remembered cast.
+// A fresh map, no combination state, and a clock far from any remembered cast.  The clock
+// only moves forward in these tests: the script keeps recent casts by turn, so winding it back
+// could put old casts inside a new window.
 void reset_combos()
 {
     clear_map();
@@ -221,7 +223,9 @@ void check_combo_fires( Character &caster, const combo_case &combo )
     caster.set_part_hp_cur( torso, caster.get_part_hp_max( torso ) - 10 );
     const int torso_before = caster.get_part_hp_cur( torso );
 
-    report_cast( caster, combo.first, target );
+    // Seismic Stomp is centred on the caster, so the event names the caster's tile.
+    report_cast( caster, combo.first,
+                 combo.first == spell_seismic_stomp ? caster.pos_bub() : target );
     calendar::turn += 2_turns;
     CHECK_FALSE( discovered( caster, combo.id ) );
     report_cast( caster, combo.second, target );
@@ -265,6 +269,9 @@ TEST_CASE( "magiclysm_spell_combos_fire_for_the_avatar_and_npcs", "[lua][magicly
     }
     on_out_of_scope cleanup( []() {
         load_saved_state_json( "{}" );
+        clear_npcs();
+        clear_map();
+        clear_avatar();
     } );
 
     for( const combo_case &combo : all_combos() ) {
@@ -288,6 +295,9 @@ TEST_CASE( "magiclysm_spell_combos_need_order_window_and_target", "[lua][magicly
     }
     on_out_of_scope cleanup( []() {
         load_saved_state_json( "{}" );
+        clear_npcs();
+        clear_map();
+        clear_avatar();
     } );
     reset_combos();
     avatar &you = get_avatar();
@@ -340,6 +350,29 @@ TEST_CASE( "magiclysm_spell_combos_need_order_window_and_target", "[lua][magicly
         calendar::turn += 2_turns;
         report_cast( you, spell_laze, target );
         CHECK( discovered( you, "ionised_beam" ) );
+    }
+
+    SECTION( "crushing blow reaches anything inside the stomp's blast" ) {
+        // Level 0: radius 3.
+        report_cast( you, spell_seismic_stomp, you.pos_bub() );
+        calendar::turn += 1_turns;
+        report_cast( you, spell_eshaper_rockbolt, you.pos_bub() + tripoint::east * 4 );
+        CHECK_FALSE( discovered( you, "crushing_blow" ) );
+        report_cast( you, spell_seismic_stomp, you.pos_bub() );
+        calendar::turn += 1_turns;
+        report_cast( you, spell_eshaper_rockbolt, you.pos_bub() + tripoint::east * 3 );
+        CHECK( discovered( you, "crushing_blow" ) );
+
+        // Level 5: radius 8.  The discovery is already made, so the stun shows it fired.
+        you.magic->learn_spell( spell_seismic_stomp, you, true );
+        you.magic->get_spell( spell_seismic_stomp ).set_level( you, 5 );
+        const tripoint_bub_ms far_target = you.pos_bub() + tripoint::east * 8;
+        monster &zombie = spawn_test_monster( "mon_test_zombie", far_target );
+        calendar::turn += 1_hours;
+        report_cast( you, spell_seismic_stomp, you.pos_bub() );
+        calendar::turn += 1_turns;
+        report_cast( you, spell_eshaper_rockbolt, far_target );
+        CHECK( zombie.has_effect( effect_stunned ) );
     }
 
     SECTION( "a cast that completes a combination cannot start another" ) {
@@ -414,6 +447,9 @@ TEST_CASE( "magiclysm_spell_combo_discovery_and_cooldown_survive_a_save", "[lua]
     }
     on_out_of_scope cleanup( []() {
         load_saved_state_json( "{}" );
+        clear_npcs();
+        clear_map();
+        clear_avatar();
     } );
     reset_combos();
     avatar &you = get_avatar();
@@ -461,6 +497,8 @@ TEST_CASE( "magiclysm_json_only_thermal_fracture_matches_the_lua_combo", "[lua][
     on_out_of_scope cleanup( [&globals]() {
         globals.remove_global_value( "magiclysm_combo_json_comparison" );
         load_saved_state_json( "{}" );
+        clear_map();
+        clear_avatar();
     } );
     reset_combos();
     avatar &you = get_avatar();

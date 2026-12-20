@@ -719,6 +719,10 @@ TEST_CASE( "mom_nether_attunement_lua_pilot_parity_and_extensibility",
     REQUIRE( cata_lua::has_handler( "mom.nether_attunement.roll_consequence" ) );
     REQUIRE( cata_lua::has_handler( "mom.nether_attunement.check_consequence" ) );
 
+    on_out_of_scope reset_avatar( []() {
+        clear_avatar();
+        clear_map();
+    } );
     clear_avatar();
     avatar &you = get_avatar();
     dialogue d( get_talker_for( you ), nullptr );
@@ -1433,4 +1437,68 @@ TEST_CASE( "cata_lua_gettext_functions", "[lua]" )
     CHECK( d.get_value( "negative" ).str() == "%d combo" );
     CHECK( d.get_value( "formatted" ).str() == "2 combos" );
     CHECK( d.get_value( "bad_arg" ) == 1 );
+}
+
+TEST_CASE( "cata_lua_argument_edge_cases", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+    } );
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_edges", "edges.lua", R"(
+        local function refused(fn)
+            return pcall(fn) and 0 or 1
+        end
+        local function nest(levels)
+            local t = { 1 }
+            for _ = 1, levels do
+                t = { t }
+            end
+            return t
+        end
+        cata.register_handler("test.edges", function(ctx, args)
+            return {
+                empty_one = n_gettext("", "many", 1),
+                empty_many = n_gettext("", "many", 3),
+                min_int = n_gettext("one", "many", -2147483648),
+                string_coords = refused(function()
+                    ctx:set_context("p", { x = "1", y = "2", z = "3" })
+                end),
+                bad_bodypart = refused(function()
+                    return ctx:u():has_effect("downed", "no_such_part")
+                end),
+                bad_bodypart_intensity = refused(function()
+                    return ctx:u():effect_intensity("downed", "no_such_part")
+                end),
+                good_bodypart = refused(function()
+                    return ctx:u():has_effect("downed", "torso")
+                end),
+                nan_delay = refused(function()
+                    ctx:queue_eoc("EOC_LUA_TEST_OUT_CTX", 0 / 0)
+                end),
+                deep_ok = refused(function() ctx:set_context("deep", nest(15)) end),
+                too_deep = refused(function() ctx:set_context("deep", nest(17)) end),
+            }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    dialogue d( get_talker_for( get_avatar() ), nullptr );
+    REQUIRE( cata_lua::run_handler( "test.edges", d, {}, &err ) );
+    // gettext maps "" to the catalogue header, so it is never looked up.
+    CHECK( d.get_value( "empty_one" ).str().empty() );
+    CHECK( d.get_value( "empty_many" ).str() == "many" );
+    CHECK( d.get_value( "min_int" ).str() == "many" );
+    CHECK( d.get_value( "string_coords" ) == 1 );
+    CHECK( d.get_value( "bad_bodypart" ) == 1 );
+    CHECK( d.get_value( "bad_bodypart_intensity" ) == 1 );
+    CHECK( d.get_value( "good_bodypart" ) == 0 );
+    CHECK( d.get_value( "nan_delay" ) == 1 );
+    CHECK( d.get_value( "deep_ok" ) == 0 );
+    CHECK( d.get_value( "too_deep" ) == 1 );
 }

@@ -22,6 +22,7 @@
 #include <variant>
 #include <vector>
 
+#include "bodypart.h"
 #include "calendar.h"
 #include "cata_path.h"
 #include "cata_scope_helpers.h"
@@ -618,6 +619,10 @@ void push_diag_value_impl( lua_State *L, const diag_value::impl_t &data, int dep
     if( depth > max_table_depth ) {
         throw std::runtime_error( "diag_value nesting limit exceeded" );
     }
+    // Each level of nesting holds a table on the stack; Lua guarantees only LUA_MINSTACK slots.
+    if( !lua_checkstack( L, 4 ) ) {
+        throw std::runtime_error( "Lua stack exhausted converting a diag_value" );
+    }
     std::visit( overloaded{
         [L]( std::monostate const & )
         {
@@ -681,9 +686,11 @@ bool lua_table_to_position( lua_State *L, int abs_idx, tripoint_abs_ms &out )
     std::array<int, 3> coords{};
     const std::array<const char *, 3> names = { "x", "y", "z" };
     for( std::size_t i = 0; i < names.size(); ++i ) {
-        lua_getfield( L, abs_idx, names[i] );
+        // Raw access and a number check: no __index lookups, and no "1" coerced to 1.
+        lua_pushstring( L, names[i] );
+        lua_rawget( L, abs_idx );
         int is_integral = 0;
-        const lua_Integer v = lua_tointegerx( L, -1, &is_integral );
+        const lua_Integer v = lua_type( L, -1 ) == LUA_TNUMBER ? lua_tointegerx( L, -1, &is_integral ) : 0;
         lua_pop( L, 1 );
         if( is_integral == 0 || v < std::numeric_limits<int>::min() ||
             v > std::numeric_limits<int>::max() ) {
@@ -699,6 +706,9 @@ diag_value lua_to_diag_value( lua_State *L, int idx, int depth = 0 )
 {
     if( depth > max_table_depth ) {
         throw std::runtime_error( "Lua table nesting limit exceeded" );
+    }
+    if( !lua_checkstack( L, 4 ) ) {
+        throw std::runtime_error( "Lua stack exhausted converting a Lua value" );
     }
     const int abs_idx = lua_absindex( L, idx );
     const int t = lua_type( L, abs_idx );
@@ -925,6 +935,19 @@ int talker_has_flag( lua_State *L )
     } );
 }
 
+// The body part named by a talker method's optional bodypart argument: none when empty.
+bodypart_id check_bodypart( const std::string &bp_str )
+{
+    if( bp_str.empty() ) {
+        return bodypart_str_id::NULL_ID().id();
+    }
+    const bodypart_str_id bp( bp_str );
+    if( !bp.is_valid() ) {
+        throw std::runtime_error( "unknown bodypart id: " + bp_str );
+    }
+    return bp.id();
+}
+
 int talker_has_effect( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -932,7 +955,7 @@ int talker_has_effect( lua_State *L )
         const std::string id_str = check_string_arg( s, 2, "effect_id" );
         const std::string bp_str = optional_string_arg( s, 3, "bodypart" );
         const efftype_id eid( id_str );
-        const bodypart_id bp = bp_str.empty() ? bodypart_str_id::NULL_ID().id() : bodypart_id( bp_str );
+        const bodypart_id bp = check_bodypart( bp_str );
         lua_pushboolean( s, eid.is_valid() && ud->const_t->has_effect( eid, bp ) ? 1 : 0 );
         return 1;
     } );
@@ -945,7 +968,7 @@ int talker_effect_intensity( lua_State *L )
         const std::string id_str = check_string_arg( s, 2, "effect_id" );
         const std::string bp_str = optional_string_arg( s, 3, "bodypart" );
         const efftype_id eid( id_str );
-        const bodypart_id bp = bp_str.empty() ? bodypart_str_id::NULL_ID().id() : bodypart_id( bp_str );
+        const bodypart_id bp = check_bodypart( bp_str );
         if( !eid.is_valid() ) {
             lua_pushinteger( s, -1 );
             return 1;
@@ -1224,8 +1247,13 @@ int ctx_queue_eoc( lua_State *L )
         for( const auto &kv : overrides ) {
             queued_ctx[kv.first] = kv.second;
         }
-        const time_duration dur =
-            time_duration::from_seconds( static_cast<int>( std::max( 0.0, seconds ) ) );
+        if( !std::isfinite( seconds ) ) {
+            throw std::runtime_error( "queue_eoc seconds must be a finite number" );
+        }
+        // Clamped before the cast: a double beyond int's range does not convert.
+        const double clamped = std::clamp( seconds, 0.0,
+                                           static_cast<double>( std::numeric_limits<int>::max() ) );
+        const time_duration dur = time_duration::from_seconds( static_cast<int>( clamped ) );
         effect_on_conditions::queue_effect_on_condition( dur, eoc_id, *chr, queued_ctx );
         return 0;
     } );
@@ -1557,8 +1585,12 @@ int lua_n_gettext( lua_State *L )
         const std::string singular = check_string_arg( s, 1, "singular" );
         const std::string plural = check_string_arg( s, 2, "plural" );
         const int count = check_int_arg( s, 3, "count" );
-        const unsigned long n = static_cast<unsigned long>( std::abs( static_cast<long>( count ) ) );
-        const std::string translated = n_gettext( singular.c_str(), plural.c_str(), n );
+        // Through int64: std::abs( INT_MIN ) overflows, and long is 32 bits on Windows.
+        const std::int64_t wide = count;
+        const unsigned long n = static_cast<unsigned long>( wide < 0 ? -wide : wide );
+        // gettext maps "" to the catalogue header.
+        const std::string translated = singular.empty() ? ( n == 1 ? singular : plural ) :
+                                       n_gettext( singular.c_str(), plural.c_str(), n );
         lua_pushlstring( s, translated.data(), translated.size() );
         return 1;
     } );
@@ -1582,8 +1614,10 @@ bool is_safe_relative_module_name( std::string_view name )
         return false;
     }
     for( const char ch : name ) {
-        const unsigned char uch = static_cast<unsigned char>( ch );
-        if( !std::isalnum( uch ) && ch != '_' && ch != '-' && ch != '.' && ch != '/' ) {
+        // ASCII only: the locale's isalnum() accepts bytes above 0x7F on Windows.
+        const bool ascii_alnum = ( ch >= 'a' && ch <= 'z' ) || ( ch >= 'A' && ch <= 'Z' ) ||
+                                 ( ch >= '0' && ch <= '9' );
+        if( !ascii_alnum && ch != '_' && ch != '-' && ch != '.' && ch != '/' ) {
             return false;
         }
     }
@@ -2294,6 +2328,9 @@ void write_lua_value_json( lua_State *L, int idx, JsonOut &out, const std::strin
         throw std::runtime_error( path + " nests tables more than " +
                                   std::to_string( max_saved_state_depth ) + " deep" );
     }
+    if( !lua_checkstack( L, 4 ) ) {
+        throw std::runtime_error( path + " exhausted the Lua stack" );
+    }
     const void *table_ptr = lua_topointer( L, idx );
     if( !visiting.insert( table_ptr ).second ) {
         throw std::runtime_error( path + " contains itself" );
@@ -2323,7 +2360,7 @@ void write_lua_value_json( lua_State *L, int idx, JsonOut &out, const std::strin
                                   "string keys or the keys 1 to n" );
     }
     if( integer_keys > 0 ) {
-        if( static_cast<std::size_t>( max_index ) != integer_keys ) {
+        if( max_index != static_cast<lua_Integer>( integer_keys ) ) {
             throw std::runtime_error( path + " is a list with gaps" );
         }
         out.start_array();

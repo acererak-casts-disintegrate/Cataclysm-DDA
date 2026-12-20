@@ -25630,6 +25630,15 @@ msgstr ""
 msgid "Crystallizes mana into solid form.  Your physiological changes have made this spell much more efficient and easier to cast."
 msgstr "Crystallises mana into solid form.  Your physiological changes have made this spell much more efficient and easier to cast."
 
+msgid "Ionized Beam"
+msgstr "Ionised Beam"
+
+msgid "The laser rides the ionized path the taser left behind.  Cast by the Technomancer taze-then-laze spell combination."
+msgstr "The laser rides the ionised path the taser left behind.  Cast by the Technomancer taze-then-laze spell combination."
+
+msgid "Paralyzed flesh cannot shake off the acid, which burns deeper.  Cast by the Biomancer dart-then-spray spell combination."
+msgstr "Paralysed flesh cannot shake off the acid, which burns deeper.  Cast by the Biomancer dart-then-spray spell combination."
+
 msgid "Ionization"
 msgstr "Ionisation"
 
@@ -25683,6 +25692,21 @@ msgstr "Creates a conductive channel from the caster's hand to the target by ion
 
 msgid "Cool down every creature in range 'till their flesh cracks, bones shatter, and armor fractures."
 msgstr "Cool down every creature in range 'till their flesh cracks, bones shatter, and armour fractures."
+
+msgid "You discover a spell combination: Ionized Beam!"
+msgstr "You discover a spell combination: Ionised Beam!"
+
+msgid "Your laser rides the ionized path!"
+msgstr "Your laser rides the ionised path!"
+
+msgid "<npcname>'s laser rides the ionized path!"
+msgstr "<npcname>'s laser rides the ionised path!"
+
+msgid "The acid burns deeper into the paralyzed flesh!"
+msgstr "The acid burns deeper into the paralysed flesh!"
+
+msgid "<npcname>'s acid burns deeper into the paralyzed flesh!"
+msgstr "<npcname>'s acid burns deeper into the paralysed flesh!"
 
 msgid "You feel revitalized."
 msgstr "You feel revitalised."

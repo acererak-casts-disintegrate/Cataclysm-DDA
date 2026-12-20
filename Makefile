@@ -195,7 +195,8 @@ endif
 
 # Enable embedded Lua scripting support (0 or 1)
 CATA_LUA ?= 1
-ifneq ($(filter $(CATA_LUA),0 1),$(CATA_LUA))
+# One word, 0 or 1: an empty or multi-word value would reach the compiler as -DCATA_LUA=.
+ifneq ($(filter-out 0 1,$(CATA_LUA))$(words $(CATA_LUA)),1)
   $(error CATA_LUA must be 0 or 1)
 endif
 

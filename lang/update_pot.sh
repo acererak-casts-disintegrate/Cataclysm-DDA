@@ -36,10 +36,17 @@ fi
 
 echo "> Extracting strings from Lua scripts"
 # Mod scripts translate with _("text") and n_gettext("one", "many", n), as C++ does.
-lua_files=$(find data -name '*.lua' -not -path 'data/mods/TEST_DATA/*' | sort)
-if [ -n "$lua_files" ]; then
-    # shellcheck disable=SC2086 # one argument per file
-    xgettext --default-domain="cataclysm-dda" \
+lua_list=$(mktemp)
+# The list goes to xgettext as a file, so paths are never split on spaces or globbed.
+if ! find data -name '*.lua' ! -path 'data/mods/TEST_DATA/*' > "$lua_list.unsorted"; then
+    echo "Error listing Lua scripts. Aborting."
+    rm -f "$lua_list" "$lua_list.unsorted"
+    exit 1
+fi
+sort "$lua_list.unsorted" > "$lua_list"
+rm -f "$lua_list.unsorted"
+if [ -s "$lua_list" ]; then
+    if ! xgettext --default-domain="cataclysm-dda" \
              --add-comments="~" \
              --sort-by-file \
              --join-existing \
@@ -48,12 +55,13 @@ if [ -n "$lua_files" ]; then
              --keyword="_" \
              --keyword="n_gettext:1,2" \
              --from-code="UTF-8" \
-             $lua_files
-    if [ $? -ne 0 ]; then
+             --files-from="$lua_list"; then
         echo "Error in extracting strings from Lua scripts. Aborting."
+        rm -f "$lua_list"
         exit 1
     fi
 fi
+rm -f "$lua_list"
 
 package="cataclysm-dda"
 version=$(grep '^VERSION *= *' Makefile | tr -d [:space:] | cut -f 2 -d '=')
