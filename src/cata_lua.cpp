@@ -22,6 +22,7 @@
 #include <variant>
 #include <vector>
 
+#include "cached_options.h"
 #include "calendar.h"
 #include "cata_path.h"
 #include "cata_scope_helpers.h"
@@ -41,9 +42,11 @@
 #include "json.h"
 #include "messages.h"
 #include "mod_manager.h"
+#include "output.h"
 #include "rng.h"
 #include "talker.h"
 #include "translations.h"
+#include "uilist.h"
 #include "units.h"
 
 #if defined(CATA_LUA) && CATA_LUA
@@ -380,6 +383,9 @@ struct lua_runtime {
     int call_nesting = 0;
     // True while mod scripts load; cata.on_loaded() is only accepted then.
     bool loading_scripts = false;
+    // Nesting depth of cata.on_event() dispatch.  ctx:menu() refuses to open a menu while
+    // it is above zero, so a menu never appears in the middle of a turn.
+    int event_dispatch_depth = 0;
     std::uint64_t next_scope_id = 1;
     std::vector<std::uint64_t> active_scopes;
     std::unordered_map<std::string, std::filesystem::path> mod_lua_roots;
@@ -403,6 +409,7 @@ struct lua_runtime {
         mod_lua_roots.clear();
         event_has_handlers.clear();
         loading_scripts = false;
+        event_dispatch_depth = 0;
     }
 
     bool is_scope_active( std::uint64_t id ) const {
@@ -1313,6 +1320,189 @@ int ctx_add_msg( lua_State *L )
 // upvalue 1 of every per-mod `cata` function.  A mod may re-register its own names (a reload,
 // or a test re-running a chunk); a name already owned by another mod raises a debugmsg and is
 // then replaced, so the later mod in load order wins.
+// Answers queued by tests for ctx:menu(), and the last menu shown, so tests never need a
+// screen.  While test answers are active, a menu with no answer left raises an error.
+struct menu_test_state {
+    bool active = false;
+    std::vector<int> answers;
+    menu_for_test last;
+};
+
+menu_test_state &menu_test()
+{
+    static menu_test_state state;
+    return state;
+}
+
+constexpr std::size_t max_menu_entries = 200;
+
+// A string field that may be absent.  With allow_false, `false` counts as absent, so
+// `field = cond and "text"` works.
+std::string optional_string_field( lua_State *L, int table_idx, const char *field,
+                                   const std::string &where, bool allow_false = false )
+{
+    lua_getfield( L, table_idx, field );
+    std::string out;
+    const bool absent = lua_isnil( L, -1 ) ||
+                        ( allow_false && lua_isboolean( L, -1 ) && !lua_toboolean( L, -1 ) );
+    if( !absent ) {
+        if( lua_type( L, -1 ) != LUA_TSTRING ) {
+            lua_pop( L, 1 );
+            throw std::runtime_error( where + "." + field + " must be a string" );
+        }
+        std::size_t len = 0;
+        const char *str = lua_tolstring( L, -1, &len );
+        out.assign( str, len );
+    }
+    lua_pop( L, 1 );
+    return out;
+}
+
+// ctx:menu{ title = text, entries = { { text =, desc =, disabled =, key = }, ... },
+//           allow_cancel = true }
+// Shows a list picker to the player and returns the chosen entry's index, or nil when the
+// player cancels.  Returns nil without showing anything when the alpha is not the player.
+// Refused in queries and inside cata.on_event() handlers.
+int ctx_menu( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_action_ctx( s, 1 );
+        if( runtime_from_state( s ).event_dispatch_depth > 0 ) {
+            throw std::runtime_error( "ctx:menu() cannot open a menu inside a cata.on_event() handler" );
+        }
+        if( !lua_istable( s, 2 ) ) {
+            throw std::runtime_error( "ctx:menu() expects a table" );
+        }
+        const int spec_idx = lua_absindex( s, 2 );
+
+        menu_for_test shown;
+        shown.title = optional_string_field( s, spec_idx, "title", "menu" );
+        if( shown.title.empty() ) {
+            shown.title = _( "Select an option." );
+        }
+        lua_getfield( s, spec_idx, "allow_cancel" );
+        if( !lua_isnil( s, -1 ) && !lua_isboolean( s, -1 ) ) {
+            lua_pop( s, 1 );
+            throw std::runtime_error( "menu.allow_cancel must be a boolean" );
+        }
+        shown.allow_cancel = lua_isnil( s, -1 ) || lua_toboolean( s, -1 ) != 0;
+        lua_pop( s, 1 );
+
+        lua_getfield( s, spec_idx, "entries" );
+        if( !lua_istable( s, -1 ) ) {
+            throw std::runtime_error( "menu.entries must be a table of entries" );
+        }
+        const int entries_idx = lua_gettop( s );
+        const lua_Integer count = static_cast<lua_Integer>( lua_rawlen( s, entries_idx ) );
+        if( count < 1 ) {
+            throw std::runtime_error( "menu.entries must hold at least one entry" );
+        }
+        if( static_cast<std::size_t>( count ) > max_menu_entries ) {
+            throw std::runtime_error( "menu.entries holds more than " +
+                                      std::to_string( max_menu_entries ) + " entries" );
+        }
+        bool any_enabled = false;
+        std::set<int> keys_used;
+        for( lua_Integer i = 1; i <= count; ++i ) {
+            lua_rawgeti( s, entries_idx, i );
+            const std::string where = "menu.entries[" + std::to_string( i ) + "]";
+            if( !lua_istable( s, -1 ) ) {
+                throw std::runtime_error( where + " must be a table" );
+            }
+            const int entry_idx = lua_gettop( s );
+            menu_for_test::entry entry;
+            entry.text = optional_string_field( s, entry_idx, "text", where );
+            if( entry.text.empty() ) {
+                throw std::runtime_error( where + ".text must be a non-empty string" );
+            }
+            entry.desc = optional_string_field( s, entry_idx, "desc", where );
+            entry.disabled = optional_string_field( s, entry_idx, "disabled", where, true );
+            const std::string key = optional_string_field( s, entry_idx, "key", where );
+            if( !key.empty() ) {
+                // ASCII only: the locale's isalnum() accepts bytes above 0x7F on Windows.
+                const unsigned char c = static_cast<unsigned char>( key[0] );
+                const bool ascii_alnum = ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) ||
+                                         ( c >= '0' && c <= '9' );
+                if( key.size() > 1 || !ascii_alnum ) {
+                    throw std::runtime_error( where + ".key must be one letter or digit" );
+                }
+                if( !keys_used.insert( c ).second ) {
+                    throw std::runtime_error( where + ".key '" + key + "' is used by an earlier entry" );
+                }
+            }
+            entry.key = key.empty() ? MENU_AUTOASSIGN : static_cast<int>( static_cast<unsigned char>
+                        ( key[0] ) );
+            any_enabled = any_enabled || entry.disabled.empty();
+            shown.entries.push_back( std::move( entry ) );
+            lua_settop( s, entries_idx );
+        }
+        lua_settop( s, spec_idx );
+        if( !any_enabled && !shown.allow_cancel ) {
+            throw std::runtime_error( "menu has no enabled entry and cannot be cancelled" );
+        }
+
+        // Only the player sees menus.  An NPC or monster alpha gets no choice.
+        if( !ud->mut_d->has_actor( false ) ) {
+            lua_pushnil( s );
+            return 1;
+        }
+        const Character *chr = ud->mut_d->actor( false )->get_const_character();
+        if( chr == nullptr || !chr->is_avatar() ) {
+            lua_pushnil( s );
+            return 1;
+        }
+
+        menu_test_state &test = menu_test();
+        if( test.active ) {
+            test.last = shown;
+            if( test.answers.empty() ) {
+                throw std::runtime_error( "ctx:menu() opened with no test answer queued" );
+            }
+            const int answer = test.answers.front();
+            test.answers.erase( test.answers.begin() );
+            if( answer < 1 || answer > static_cast<int>( shown.entries.size() ) ||
+                !shown.entries[answer - 1].disabled.empty() ) {
+                if( !shown.allow_cancel ) {
+                    throw std::runtime_error( "test answer " + std::to_string( answer ) +
+                                              " is not an enabled entry, and the menu cannot be cancelled" );
+                }
+                lua_pushnil( s );
+            } else {
+                lua_pushinteger( s, answer );
+            }
+            return 1;
+        }
+        if( test_mode ) {
+            // uilist asserts outside test mode; fail the script instead of the test binary.
+            throw std::runtime_error( "ctx:menu() in a test needs cata_lua::set_menu_answers_for_test()" );
+        }
+
+        uilist menu;
+        menu.text = shown.title;
+        menu.allow_cancel = shown.allow_cancel;
+        menu.hilight_disabled = true;
+        for( std::size_t i = 0; i < shown.entries.size(); ++i ) {
+            const menu_for_test::entry &entry = shown.entries[i];
+            std::string desc = entry.desc;
+            if( !entry.disabled.empty() ) {
+                desc += desc.empty() ? entry.disabled : "\n" + entry.disabled;
+            }
+            menu.desc_enabled = menu.desc_enabled || !desc.empty();
+            // A disabled entry takes no key: uilist skips it in the keymap but would still draw it.
+            const int key = entry.disabled.empty() ? entry.key : MENU_AUTOASSIGN;
+            menu.entries.emplace_back( static_cast<int>( i ) + 1, entry.disabled.empty(), key,
+                                       entry.text, string_join( foldstring( desc, 60 ), "\n" ) );
+        }
+        menu.query();
+        if( menu.ret < 1 || menu.ret > static_cast<int>( shown.entries.size() ) ) {
+            lua_pushnil( s );
+        } else {
+            lua_pushinteger( s, menu.ret );
+        }
+        return 1;
+    } );
+}
+
 void register_named_value( lua_State *s, const char *reg_key, const char *owner_key,
                            const char *what, const std::string &name )
 {
@@ -1751,6 +1941,7 @@ void register_metatables( lua_State *L )
         { "x_in_y", ctx_x_in_y },
         { "one_in", ctx_one_in },
         { "add_msg", ctx_add_msg },
+        { "menu", ctx_menu },
         { nullptr, nullptr }
     };
 
@@ -2180,6 +2371,10 @@ void dispatch_event( lua_runtime &rt, const cata::event &e, std::unique_ptr<talk
     }
     dialogue d( std::move( alpha ), std::move( beta ), {}, context );
 
+    ++rt.event_dispatch_depth;
+    on_out_of_scope leave_dispatch( [&rt]() {
+        --rt.event_dispatch_depth;
+    } );
     bool any_enabled = false;
     const lua_Integer count = static_cast<lua_Integer>( lua_rawlen( L, list_idx ) );
     for( lua_Integer i = 1; i <= count; ++i ) {
@@ -2707,6 +2902,24 @@ bool has_handler( const std::string &name )
     return found;
 }
 
+void set_menu_answers_for_test( const std::vector<int> &answers )
+{
+    menu_test_state &test = menu_test();
+    test.active = true;
+    test.answers = answers;
+    test.last = menu_for_test();
+}
+
+void clear_menu_answers_for_test()
+{
+    menu_test() = menu_test_state();
+}
+
+menu_for_test last_menu_for_test()
+{
+    return menu_test().last;
+}
+
 bool has_query( const std::string &name )
 {
     lua_runtime &rt = get_runtime();
@@ -3108,6 +3321,19 @@ bool load_mod_chunks_for_test( const std::vector<std::pair<std::string, std::str
 bool has_handler( const std::string & /*name*/ )
 {
     return false;
+}
+
+void set_menu_answers_for_test( const std::vector<int> & )
+{
+}
+
+void clear_menu_answers_for_test()
+{
+}
+
+menu_for_test last_menu_for_test()
+{
+    return menu_for_test();
 }
 
 bool has_query( const std::string & /*name*/ )

@@ -927,5 +927,10 @@
     "type": "effect_on_condition",
     "id": "EOC_LUA_TEST_MIXED_COUNTDOWN",
     "effect": [ { "run_lua": { "handler": "test.mixed_countdown", "late_bound": true, "args": { "n": { "context_val": "n" } } } } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_LUA_TEST_MENU_VIA_EOC",
+    "effect": [ { "run_lua": { "handler": "test.menu_via_eoc", "late_bound": true } } ]
   }
 ]
