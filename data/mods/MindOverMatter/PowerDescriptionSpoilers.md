@@ -1529,7 +1529,7 @@ Powers causing telepathic damage have a 5% chance to down the target, a 33% chan
 *Duration*: Instant<br />
 *Stamina Cost*: 10000, minus 200 per level to a minimum of 6000<br />
 *Channeling Time*: 200 moves, minus 5.5 moves per level to a minimum of 75. Attunement takes 8 hours, minus 20 minutes per power level of Gateway to a minimum of 30 minutes<br />
-*Effects*: Transport the psion through the Nether to an attuned location. This power works at any distance.  The psion may have a number of destinations simultaneously equal to 1 + 1 per 3 levels of Gateway (2.5 levels with the Good Memory trait, 4 levels with the Forgetful trait).  The psion may always teleport themselves, and can carry 10L of gear, plus 7.5L per power level.<br />
+*Effects*: Transport the psion through the Nether to an attuned location. This power works at any distance.  The psion may have a number of destinations simultaneously equal to 1 + 1 per 2 levels of Gateway (1.67 levels with the Good Memory trait, 2.66 levels with the Forgetful trait), with no fixed maximum.  A destination beyond that number, such as after gaining the Forgetful trait, can still be travelled to but not attuned again.  The psion may always teleport themselves, and can carry 10L of gear, plus 7.5L per power level.<br />
 *Prerequisites*: Farstep 10, Loci Establishment 6 <br />
 </details>
 <details>
