@@ -1434,3 +1434,138 @@ TEST_CASE( "cata_lua_gettext_functions", "[lua]" )
     CHECK( d.get_value( "formatted" ).str() == "2 combos" );
     CHECK( d.get_value( "bad_arg" ) == 1 );
 }
+
+TEST_CASE( "cata_lua_menu_binding", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        cata_lua::clear_menu_answers_for_test();
+        cata_lua::remove_event_handlers_for_test( "test_lua_menu" );
+        get_globals().remove_global_value( "lua_menu_in_event" );
+        clear_avatar();
+        clear_npcs();
+    } );
+    const bool wakes_handled_by_mods = cata_lua::has_event_handler( event_type::character_wakes_up );
+
+    std::string err;
+    REQUIRE( cata_lua::load_mod_chunks_for_test( { {
+            "test_lua_menu", R"(
+                local function gateways()
+                    return {
+                        title = _("Choose a gateway."),
+                        entries = {
+                            { text = "Home", desc = "The cabin.", key = "h" },
+                            { text = "Lab", disabled = "Too far away." },
+                            { text = "Shelter" },
+                        },
+                    }
+                end
+                cata.register_handler("test.menu", function(ctx, args)
+                    local spec = gateways()
+                    if args.no_cancel == 1 then
+                        spec.allow_cancel = false
+                    end
+                    return { choice = ctx:menu(spec) or 0 }
+                end)
+                cata.register_handler("test.menu_errors", function(ctx, args)
+                    local function refused(spec)
+                        return pcall(function() return ctx:menu(spec) end) and 0 or 1
+                    end
+                    return {
+                        not_table = refused("menu"),
+                        no_entries = refused({ entries = {} }),
+                        missing_text = refused({ entries = { { desc = "x" } } }),
+                        bad_key = refused({ entries = { { text = "a", key = "ab" } } }),
+                        bad_key_symbol = refused({ entries = { { text = "a", key = "!" } } }),
+                        bad_desc = refused({ entries = { { text = "a", desc = 3 } } }),
+                    }
+                end)
+                cata.register_query("test.menu_in_query", function(ctx)
+                    return ctx:menu(gateways()) ~= nil
+                end)
+                cata.on_event("character_wakes_up", function(ctx, ev)
+                    local ok, msg = pcall(function() return ctx:menu(gateways()) end)
+                    ctx:set_global("lua_menu_in_event", ok and "opened" or msg)
+                end)
+            )"
+        }
+    }, &err ) );
+    INFO( err );
+
+    clear_avatar();
+    avatar &you = get_avatar();
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "the player's choice comes back as its index" ) {
+        cata_lua::set_menu_answers_for_test( { 3 } );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( d.get_value( "choice" ) == 3 );
+        const cata_lua::menu_for_test shown = cata_lua::last_menu_for_test();
+        CHECK( shown.title == "Choose a gateway." );
+        CHECK( shown.allow_cancel );
+        REQUIRE( shown.entries.size() == 3 );
+        CHECK( shown.entries[0].text == "Home" );
+        CHECK( shown.entries[0].desc == "The cabin." );
+        CHECK( shown.entries[0].key == 'h' );
+        CHECK( shown.entries[1].disabled == "Too far away." );
+        CHECK( shown.entries[2].key == -1 );
+    }
+
+    SECTION( "cancelling, a disabled entry or no answer left" ) {
+        cata_lua::set_menu_answers_for_test( { 0, 2, 4 } );
+        for( int i = 0; i < 3; ++i ) {
+            CAPTURE( i );
+            REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+            CHECK( d.get_value( "choice" ) == 0 );
+        }
+        CHECK_FALSE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( err.find( "no test answer queued" ) != std::string::npos );
+        const cata_lua::menu_for_test shown = cata_lua::last_menu_for_test();
+        CHECK( shown.entries.size() == 3 );
+        cata_lua::set_menu_answers_for_test( { 1 } );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, { { "no_cancel", diag_value{ 1.0 } } }, &err ) );
+        CHECK( d.get_value( "choice" ) == 1 );
+        CHECK_FALSE( cata_lua::last_menu_for_test().allow_cancel );
+    }
+
+    SECTION( "an NPC alpha gets no menu" ) {
+        npc &other = spawn_npc( you.pos_bub().xy() + point::south * 3, "test_talker" );
+        cata_lua::set_menu_answers_for_test( { 1 } );
+        dialogue npc_d( get_talker_for( other ), get_talker_for( you ) );
+        REQUIRE( cata_lua::run_handler( "test.menu", npc_d, {}, &err ) );
+        CHECK( npc_d.get_value( "choice" ) == 0 );
+        // The queued answer is still there for the player's menu.
+        REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( d.get_value( "choice" ) == 1 );
+    }
+
+    SECTION( "malformed menus are refused" ) {
+        cata_lua::set_menu_answers_for_test( {} );
+        REQUIRE( cata_lua::run_handler( "test.menu_errors", d, {}, &err ) );
+        for( const char *key : {
+                 "not_table", "no_entries", "missing_text", "bad_key", "bad_key_symbol", "bad_desc"
+             } ) {
+            CAPTURE( key );
+            CHECK( d.get_value( key ) == 1 );
+        }
+    }
+
+    SECTION( "queries and event handlers cannot open menus" ) {
+        cata_lua::set_menu_answers_for_test( { 1, 1 } );
+        CHECK_FALSE( cata_lua::eval_condition( "test.menu_in_query", d, {}, &err ) );
+        CHECK( !err.empty() );
+        get_event_bus().send<event_type::character_wakes_up>( you.getID() );
+        const diag_value *in_event = get_globals().maybe_get_global_value( "lua_menu_in_event" );
+        REQUIRE( in_event != nullptr );
+        CHECK( in_event->str().find( "cannot open a menu inside a cata.on_event() handler" ) !=
+               std::string::npos );
+        // Neither consumed an answer.
+        REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( d.get_value( "choice" ) == 1 );
+    }
+
+    cata_lua::remove_event_handlers_for_test( "test_lua_menu" );
+    CHECK( cata_lua::has_event_handler( event_type::character_wakes_up ) == wakes_handled_by_mods );
+}
