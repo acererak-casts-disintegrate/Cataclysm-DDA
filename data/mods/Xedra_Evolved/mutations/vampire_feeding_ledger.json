@@ -1,0 +1,57 @@
+[
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_XE_FEEDING_LEDGER_LUA_RESET",
+    "//": "The global is 1 only while the feeding ledger's Lua script is loaded: this runs before the script's own game_load and game_start handlers, which set it back to 1.  A build without Lua leaves it at 0.",
+    "eoc_type": "EVENT",
+    "required_event": "game_load",
+    "effect": [ { "math": [ "xe_feeding_ledger_lua = 0" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_XE_FEEDING_LEDGER_LUA_RESET_NEW_GAME",
+    "eoc_type": "EVENT",
+    "required_event": "game_start",
+    "effect": [ { "math": [ "xe_feeding_ledger_lua = 0" ] } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_XE_FEEDING_LEDGER_RECORD_LIVE",
+    "//": "Records a live feed in the feeder's ledger.  u is the feeder; u_xe_feed_kind names what they fed on.",
+    "condition": { "math": [ "xe_feeding_ledger_lua == 1" ] },
+    "effect": [ { "run_lua": "xe.feeding_ledger.record_live" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_XE_FEEDING_LEDGER_APPLY",
+    "//": "Run by lua/feeding_ledger.lua after each feed.  _variety_morale is 5, 10 or 15 for 2, 3 or 4+ kinds fed on in the last 3 days.  _window_minutes lengthens the post-feed window that blocks cravings and lifts the joy ban.",
+    "effect": [
+      {
+        "if": { "math": [ "_palate_discovered == 1" ] },
+        "then": { "u_message": "You savor the variety of your recent meals.", "type": "good" }
+      },
+      {
+        "if": { "math": [ "_variety_morale > 0" ] },
+        "then": [
+          { "u_lose_morale": "morale_xe_varied_palate" },
+          {
+            "u_add_morale": "morale_xe_varied_palate",
+            "bonus": { "math": [ "_variety_morale" ] },
+            "max_bonus": { "math": [ "_variety_morale" ] },
+            "duration": "6 h",
+            "decay_start": "3 h"
+          }
+        ]
+      },
+      {
+        "if": { "and": [ { "math": [ "_window_minutes > 0" ] }, { "u_has_effect": "effect_drank_blood_recently" } ] },
+        "then": { "u_add_effect": "effect_drank_blood_recently", "duration": { "math": [ "time('1 m') * _window_minutes" ] } }
+      }
+    ]
+  },
+  {
+    "id": "morale_xe_varied_palate",
+    "type": "morale_type",
+    "text": "Varied palate"
+  }
+]
