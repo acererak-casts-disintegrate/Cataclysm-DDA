@@ -1,7 +1,7 @@
--- Mind Over Matter: [Ψ]Gateway and [Ψ]Dilated Gateway destinations.
+-- Mind Over Matter: [Ψ]Gateway destinations, also used by [Ψ]Dilated Gateway and [Ψ]Relocation.
 --
 -- Replaces the ten copies of each per-slot EoC (selector, teleport, attune, attune success,
--- dilated select) with one slot list.  Gameplay pieces stay in JSON EoCs in
+-- dilated select, relocation select) with one slot list.  Gameplay pieces stay in JSON EoCs in
 -- powers/teleportation_eoc.json; this script builds the menus and keeps the slots.
 --
 -- Slot n is the character variables gateway_destination_<n> (a position) and
@@ -10,14 +10,18 @@
 --
 -- Slots: one at spell level 0, then one per LEVELS_PER_SLOT levels, scaled by Good Memory
 -- (x1.2) and Forgetful (/1.33).  There is no fixed cap: the spell's maximum level,
--- 1.5 x Intelligence, bounds it.  A destination stored in a slot past the current count (after
--- Intelligence falls or Forgetful is gained) can still be travelled to, but not re-attuned.
+-- 1.5 x Intelligence, bounds how far it can be trained.  A lower Intelligence later does not
+-- take levels away.  A destination stored in a slot past the current count (after Forgetful is
+-- gained, Good Memory lost or the power's level lowered) can still be travelled to, but not
+-- re-attuned.
 
 local SPELL = "teleport_gateway"
 local LEVELS_PER_SLOT = 2
 -- Slots a save from the JSON version can hold, searched for destinations stored before
 -- gateway_highest_slot was kept.
 local JSON_SLOTS = 10
+-- ctx:menu() takes at most 200 entries.
+local MAX_SHOWN = 200
 
 local function destination_var(n)
     return "gateway_destination_" .. n
@@ -45,9 +49,9 @@ end
 
 -- The highest slot holding a destination, or 0.
 local function highest_stored(u)
-    local highest = math.tointeger(u:get_var("gateway_highest_slot")) or 0
+    local highest = math.max(0, math.tointeger(u:get_var("gateway_highest_slot")) or 0)
     for n = highest + 1, JSON_SLOTS do
-        if u:get_var(destination_var(n)) ~= nil then
+        if type(u:get_var(destination_var(n))) == "table" then
             highest = n
         end
     end
@@ -87,12 +91,42 @@ local function travel(ctx, pos)
 end
 
 local function attune(ctx, n)
+    local u = ctx:u()
     ctx:run_eoc("EOC_TELEPORT_GATEWAY_ATTUNE")
-    local seconds = 28800 - math.min(27000, spell_level(ctx:u()) * 1200)
+    -- Numbers each attunement, so a cancelled one's queued success cannot finish a later one.
+    local seq = (math.tointeger(u:get_var("gateway_attune_seq")) or 0) + 1
+    u:set_var("gateway_attune_seq", seq)
+    local seconds = 28800 - math.min(27000, spell_level(u) * 1200)
     ctx:queue_eoc("EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS", seconds, {
         gateway_slot = n,
         gateway_default_name = string.format(_("Destination %d"), n),
+        gateway_attune_seq = seq,
     })
+end
+
+-- A menu of the attuned destinations, labelled with `label` (a format taking the name).
+-- Returns the chosen destination's position, or nil.
+local function pick_attuned(ctx, label, desc)
+    local u = ctx:u()
+    local entries = {}
+    local positions = {}
+    for n = 1, math.min(highest_stored(u), MAX_SHOWN) do
+        local pos, name = destination_of(u, n)
+        if pos ~= nil then
+            entries[#entries + 1] = {
+                text = string.format(label, name),
+                desc = desc,
+                key = slot_key(n),
+            }
+            positions[#entries] = pos
+        end
+    end
+    if #entries == 0 then
+        ctx:add_msg(_("You have not attuned to any destination."), "bad")
+        return nil
+    end
+    local choice = ctx:menu({ entries = entries })
+    return choice and positions[choice]
 end
 
 -- The menu for one slot: travel there, or attune it to where the caster stands.
@@ -133,7 +167,7 @@ cata.register_handler("mom.gateway.open", function(ctx)
         return
     end
     local count = slot_count(u)
-    local shown = math.max(count, highest_stored(u))
+    local shown = math.min(math.max(count, highest_stored(u)), MAX_SHOWN)
     local entries = {}
     for n = 1, shown do
         local pos, name = destination_of(u, n)
@@ -177,32 +211,25 @@ cata.register_handler("mom.gateway.attuned", function(ctx, args)
     ctx:run_eoc("EOC_TELEPORTER_ATTUNED_MESSAGE")
 end)
 
--- [Ψ]Dilated Gateway: pick an attuned destination for the caster and everyone adjacent.
+-- [Ψ]Dilated Gateway: the caster and everyone adjacent go to an attuned destination.
 cata.register_handler("mom.gateway.dilated", function(ctx)
-    local u = ctx:u()
-    if u == nil then
+    if ctx:u() == nil then
         return
     end
-    local entries = {}
-    local slots = {}
-    for n = 1, highest_stored(u) do
-        local pos, name = destination_of(u, n)
-        if pos ~= nil then
-            entries[#entries + 1] = {
-                text = string.format(_("Dilated Gateway: %s"), name),
-                desc = _("Teleport target to a destination."),
-                key = slot_key(n),
-            }
-            slots[#entries] = pos
-        end
-    end
-    if #entries == 0 then
-        ctx:add_msg(_("You have not attuned to any destination."), "bad")
-        return
-    end
-    local choice = ctx:menu({ entries = entries })
-    if choice ~= nil then
-        u:set_var("dilated_gateway_location", slots[choice])
+    local pos = pick_attuned(ctx, _("Dilated Gateway: %s"), _("Teleport target to a destination."))
+    if pos ~= nil then
+        ctx:u():set_var("dilated_gateway_location", pos)
         ctx:run_eoc("EOC_DILATED_GATEWAY_ACTIVATE")
+    end
+end)
+
+-- [Ψ]Relocation: the caster's wielded items go to an attuned destination.
+cata.register_handler("mom.gateway.relocate", function(ctx)
+    if ctx:u() == nil then
+        return
+    end
+    local pos = pick_attuned(ctx, _("Item Portal: %s"), _("Teleport items to a destination."))
+    if pos ~= nil then
+        ctx:run_eoc("EOC_TELEPORT_RELOCATION_SEND", { gateway_target = pos })
     end
 end)

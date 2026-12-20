@@ -10,11 +10,14 @@
 #include "coordinates.h"
 #include "dialogue.h"
 #include "effect_on_condition.h"
+#include "item.h"
+#include "line.h"
 #include "magic.h"
 #include "map.h"
 #include "map_helpers.h"
 #include "math_parser_diag_value.h"
 #include "messages.h"
+#include "monster.h"
 #include "player_helpers.h"
 #include "point.h"
 #include "talker.h"
@@ -24,10 +27,17 @@ static const effect_on_condition_id
 EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS( "EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS" );
 static const effect_on_condition_id
 EOC_TELEPORT_GATEWAY_SELECTOR( "EOC_TELEPORT_GATEWAY_SELECTOR" );
+static const effect_on_condition_id
+EOC_TELEPORT_RELOCATION_PRE_CHECK( "EOC_TELEPORT_RELOCATION_PRE_CHECK" );
+
+static const itype_id itype_rock( "rock" );
+
+static const activity_id ACT_PSI_TELEPORTER_ATTUNING( "ACT_PSI_TELEPORTER_ATTUNING" );
 
 static const efftype_id effect_teleporter_attuning_to_area( "effect_teleporter_attuning_to_area" );
 
 static const spell_id spell_teleport_gateway( "teleport_gateway" );
+static const spell_id spell_teleport_relocation( "teleport_relocation" );
 
 static const trait_id trait_FORGETFUL( "FORGETFUL" );
 static const trait_id trait_GOODMEMORY( "GOODMEMORY" );
@@ -68,6 +78,18 @@ cata_lua::menu_for_test open_gateway( Character &who, const std::vector<int> &an
     std::string err;
     REQUIRE( cata_lua::run_handler( "mom.gateway.open", d, {}, &err ) );
     return cata_lua::last_menu_for_test();
+}
+
+// The queued attunement successes, oldest first.
+std::vector<queued_eoc> queued_successes( const Character &who )
+{
+    std::vector<queued_eoc> found;
+    for( const queued_eoc &q : who.queued_effect_on_conditions.list ) {
+        if( q.eoc == EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS ) {
+            found.push_back( q );
+        }
+    }
+    return found;
 }
 
 int count_messages( const std::string &text )
@@ -142,6 +164,9 @@ TEST_CASE( "mom_gateway_attunes_and_travels", "[lua][mindovermatter]" )
     if( !gateway_active() ) {
         return;
     }
+    // Attuning queues EoCs on the avatar, which clear_avatar() leaves alone.
+    restore_on_out_of_scope restore_queue( get_avatar().queued_effect_on_conditions );
+    get_avatar().queued_effect_on_conditions = queued_eocs();
     on_out_of_scope cleanup( []() {
         cata_lua::clear_menu_answers_for_test();
         clear_avatar();
@@ -158,17 +183,49 @@ TEST_CASE( "mom_gateway_attunes_and_travels", "[lua][mindovermatter]" )
         REQUIRE( menu.entries.size() == 1 );
         CHECK( menu.entries[0].text == "Attune to Area" );
         CHECK( you.has_effect( effect_teleporter_attuning_to_area ) );
-        bool queued = false;
-        for( const queued_eoc &q : you.queued_effect_on_conditions.list ) {
-            if( q.eoc == EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS ) {
-                queued = true;
-                // Level 2: 8 hours less 2 x 20 minutes.
-                CHECK( q.time == calendar::turn + 28800_seconds - 2400_seconds );
-                CHECK( q.context.at( "gateway_slot" ).dbl() == 2 );
-                CHECK( q.context.at( "gateway_default_name" ).str() == "Destination 2" );
-            }
+        CHECK( you.activity.id() == ACT_PSI_TELEPORTER_ATTUNING );
+        const std::vector<queued_eoc> queued = queued_successes( you );
+        REQUIRE( queued.size() == 1 );
+        // Level 2: 8 hours less 2 x 20 minutes.
+        CHECK( queued[0].time == calendar::turn + 28800_seconds - 2400_seconds );
+        CHECK( queued[0].context.at( "gateway_slot" ).dbl() == 2 );
+        CHECK( queued[0].context.at( "gateway_default_name" ).str() == "Destination 2" );
+    }
+
+    SECTION( "attunement takes at least 30 minutes" ) {
+        you.magic->get_spell( spell_teleport_gateway ).set_level( you, 25 );
+        open_gateway( you, { 1, 1 } );
+        const std::vector<queued_eoc> queued = queued_successes( you );
+        REQUIRE( queued.size() == 1 );
+        CHECK( queued[0].time == calendar::turn + 1800_seconds );
+    }
+
+    SECTION( "a cancelled attunement cannot finish a later one" ) {
+        open_gateway( you, { 1, 1 } );
+        you.remove_effect( effect_teleporter_attuning_to_area );
+        open_gateway( you, { 2, 1 } );
+        const std::vector<queued_eoc> queued = queued_successes( you );
+        REQUIRE( queued.size() == 2 );
+        for( const queued_eoc &q : queued ) {
+            CAPTURE( q.context.at( "gateway_slot" ).dbl() );
+            dialogue d( get_talker_for( you ), nullptr, {}, q.context );
+            CHECK( EOC_TELEPORT_GATEWAY_ATTUNE_SUCCESS->test_condition( d ) ==
+                   ( q.context.at( "gateway_slot" ).dbl() == 2 ) );
         }
-        CHECK( queued );
+    }
+
+    SECTION( "an unnamed destination is named after its slot" ) {
+        dialogue d( get_talker_for( you ), nullptr );
+        std::string err;
+        REQUIRE( cata_lua::run_handler( "mom.gateway.attuned", d, {
+            { "slot", diag_value{ 2.0 } }, { "name", diag_value{ std::string() } }
+        }, &err ) );
+        CHECK( you.get_value( "gateway_destination_name_2" ).str() == "Destination 2" );
+        REQUIRE( cata_lua::run_handler( "mom.gateway.attuned", d, {
+            { "slot", diag_value{ 1.0 } }, { "name", diag_value{ std::string( "Home" ) } }
+        }, &err ) );
+        // A lower slot leaves the highest where it was.
+        CHECK( you.get_value( "gateway_highest_slot" ).dbl() == 2 );
     }
 
     SECTION( "a named slot takes the caster there" ) {
@@ -288,6 +345,51 @@ TEST_CASE( "mom_dilated_gateway_lists_attuned_destinations", "[lua][mindovermatt
         CHECK( you.get_value( "dilated_gateway_location" ).tripoint() == tower );
         CHECK( you.pos_abs() == tower );
     }
+
+    SECTION( "an adjacent creature goes too" ) {
+        const tripoint_abs_ms cabin = here.get_abs( start + tripoint::east * 8 );
+        store_destination( you, 1, cabin, "Cabin" );
+        monster &zombie = spawn_test_monster( "mon_test_zombie", start + tripoint::south );
+        cata_lua::set_menu_answers_for_test( { 1 } );
+        REQUIRE( cata_lua::run_handler( "mom.gateway.dilated", d, {}, &err ) );
+        // The zombie goes first and takes the tile, so the caster lands beside it.
+        CHECK( rl_dist( you.pos_abs(), cabin ) <= 2 );
+        CHECK( rl_dist( zombie.pos_abs(), cabin ) <= 2 );
+    }
+}
+
+TEST_CASE( "mom_relocation_sends_wielded_items_to_an_attuned_destination",
+           "[lua][mindovermatter]" )
+{
+    if( !gateway_active() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        cata_lua::clear_menu_answers_for_test();
+        clear_avatar();
+        clear_map();
+    } );
+    avatar &you = gateway_caster( 0 );
+    map &here = get_map();
+    const tripoint_bub_ms cabin_bub = you.pos_bub() + tripoint::east * 5;
+    store_destination( you, 3, here.get_abs( cabin_bub ), "Cabin" );
+    // The volume limit scales with this; MoM sets it when a power is channelled.
+    you.set_value( "nether_attunement_power_scaling", diag_value{ 1.0 } );
+    // Relocation's own level sets how much it can send: level 0 takes 1 L.
+    you.magic->learn_spell( spell_teleport_relocation, you, true );
+    item rock( itype_rock );
+    you.wield( rock );
+    REQUIRE( you.get_wielded_item() );
+
+    cata_lua::set_menu_answers_for_test( { 1 } );
+    dialogue d( get_talker_for( you ), nullptr );
+    CHECK( EOC_TELEPORT_RELOCATION_PRE_CHECK->activate( d ) );
+    const cata_lua::menu_for_test menu = cata_lua::last_menu_for_test();
+    REQUIRE( menu.entries.size() == 1 );
+    CHECK( menu.entries[0].text == "Item Portal: Cabin" );
+    CHECK( menu.entries[0].key == '3' );
+    CHECK_FALSE( you.get_wielded_item() );
+    CHECK( here.has_items( cabin_bub ) );
 }
 
 TEST_CASE( "mom_gateway_power_opens_the_lua_menu", "[lua][mindovermatter]" )
