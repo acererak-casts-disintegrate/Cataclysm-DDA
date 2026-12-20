@@ -26,11 +26,15 @@ Cataclysm: Dark Days Ahead is a turn-based survival game set in a post-apocalypt
 
 This fork is based on the 0.I stable release (0.I-1) and carries forward the changes it made to 0.H. **[CHANGES.md](CHANGES.md) lists them in full.** In short:
 
-* **Core game:** classic bionic acquisition (loot and bionic zombies, not the Exodii), the Exodii reduced to a rare scavenger faction, no natural portal storms, skill rust off by default, restored Rivtech, pneumatic, classic sci-fi, power armour and atomic-cell content, and a British English language option.
-* **Aftershock:** this fork's own version, set on Earth, kept active and overriding much less of the core game, with a family of makeshift and military coilguns.
-* **Cataclysm++** and **Arcana and Magic Items:** included as in-repo mods, converted to 0.I and fitted to this fork.
-* **3D Printing:** a new in-repo mod with Bright Nights' 3D printers and carbon fiber crafting, plus metal printing.
-* **Other in-repo mods:** Exodii removal and data fixes for Magiclysm, Mind Over Matter, Xedra Evolved and others.
+* **Core game:** classic bionic acquisition (loot and bionic zombies, not the Exodii), the Exodii reduced to a rare scavenger faction, no natural portal storms, skill rust off by default, restored Rivtech, pneumatic, classic sci-fi, power armour and atomic-cell content, restorable wind turbines, and a British English language option.
+* **Realistic AI:** fourteen pre-Cataclysm language models, from pocket assistants to frontier and lab research models, whose knowledge ends with the world. Each runs only on hardware with the memory for it, at a pace set by memory bandwidth, from a phone or laptop compute rack to a GPU rig or an inference coprocessor CBM, and none is always right. They give consultations, faster crafting, companionship and hacking.
+* **Lua scripting beside EoCs:** embedded Lua 5.4 that effects on condition can call and that can run them in turn, with event handlers and per-mod saved state. It already drives Mind Over Matter's Nether Attunement, Magiclysm's spell combinations and Xedra Evolved's vampire feeding. [doc/LUA.md](doc/LUA.md) documents it for modders.
+* **Weapons and ammunition:** shothammers and the RM124 breaching ram; a machine shop of grid-powered lathes and mills; brass recycling, steel-cased rounds and bootleg caseless ammunition; railguns that wear out their rails.
+* **Aftershock:** this fork's own version, set on Earth, kept active and overriding much less of the core game, with families of makeshift and military coilguns and railguns (from a muzzle-loaded rail handcannon to the RG-40 anti-materiel railgun), monofilament whip CBMs and a hydrogen plasma brand.
+* **Cataclysm++** and **Arcana and Magic Items:** included as in-repo mods, converted to 0.I and fitted to this fork; Arcana adds Hands of Glory and magitech refits of Aftershock gear.
+* **3D Printing:** a new in-repo mod with Bright Nights' 3D printers and carbon fiber crafting, plus metal printing, sintered cartridge cases and printed caseless ammunition.
+* **Other in-repo mods:** Exodii removal and data fixes, plus psionic-augmentation CBMs and a fixed channelling formula for Mind Over Matter, spell combinations for Magiclysm and varied vampire feeding for Xedra Evolved.
+* **Fixes:** crash, hang and exploit fixes ported from the official development branch and from Cataclysm: Bright Nights.
 * **Builds:** prebuilt Windows, Linux and macOS packages; CI also builds and tests the game on FreeBSD, OpenBSD and NetBSD.
 
 ## Downloads
