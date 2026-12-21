@@ -454,6 +454,18 @@
     "coverage": 40,
     "required_str": -1,
     "flags": [ "TRANSPARENT", "MOUNTABLE" ],
+    "deconstruct": {
+      "items": [
+        { "item": "pulse_capacitor", "count": [ 20, 28 ] },
+        { "item": "scrap", "count": [ 4, 8 ] },
+        { "item": "cable", "charges": [ 400, 800 ] },
+        { "item": "pipe", "count": [ 2, 4 ] },
+        { "item": "circuit", "count": [ 2, 5 ] },
+        { "item": "e_scrap", "count": [ 6, 10 ] },
+        { "item": "power_supply", "count": [ 1, 2 ] },
+        { "item": "metal_tank_little", "count": [ 4, 6 ] }
+      ]
+    },
     "bash": {
       "str_min": 25,
       "str_max": 200,
@@ -465,6 +477,7 @@
         { "item": "cable", "charges": [ 100, 800 ] },
         { "item": "pipe", "count": [ 0, 4 ] },
         { "item": "circuit", "count": [ 0, 5 ] },
+        { "item": "pulse_capacitor", "count": [ 0, 6 ] },
         { "item": "e_scrap", "count": [ 2, 8 ] },
         { "item": "amplifier", "count": [ 0, 4 ] },
         { "item": "power_supply", "count": [ 0, 2 ] },

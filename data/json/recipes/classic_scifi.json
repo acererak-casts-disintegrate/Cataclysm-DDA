@@ -300,7 +300,8 @@
       [ "welding_standard", 50 ],
       [ "blacksmithing_standard", 12 ],
       [ "surface_heat", 30 ],
-      [ "steel_standard", 3 ]
+      [ "steel_standard", 3 ],
+      [ "pulse_power_storage", 4 ]
     ],
     "difficulty": 10,
     "time": "12 h",
