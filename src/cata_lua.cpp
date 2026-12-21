@@ -17,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <variant>
@@ -30,6 +31,8 @@
 #include "cata_utility.h"
 #include "character.h"
 #include "condition.h"
+#include "coordinates.h"
+#include "creature.h"
 #include "debug.h"
 #include "dialogue.h"
 #include "dialogue_helpers.h"
@@ -38,11 +41,19 @@
 #include "enum_conversions.h"
 #include "event.h"
 #include "filesystem.h"
+#include "field.h"
+#include "field_type.h"
 #include "flexbuffer_json.h"
+#include "game.h"
 #include "global_vars.h"
 #include "json.h"
+#include "line.h"
+#include "map.h"
+#include "mapdata.h"
 #include "messages.h"
 #include "mod_manager.h"
+#include "monster.h"
+#include "mtype.h"
 #include "output.h"
 #include "rng.h"
 #include "talker.h"
@@ -328,6 +339,11 @@ namespace
 constexpr std::size_t default_memory_limit = 32U * 1024U * 1024U;
 constexpr int default_instruction_limit = 500000;
 constexpr int max_table_depth = 16;
+// Map tiles that the map and creature queries may visit in one call into Lua, so a script
+// cannot spend unbounded C++ time that the instruction limit does not count.
+constexpr int default_map_query_budget = 100000;
+// Largest radius or range the queries take: the player's view distance.
+constexpr int max_query_radius = 60;
 
 const char *const reg_key_runtime = "cata_lua.runtime";
 const char *const reg_key_handlers = "cata_lua.handlers";
@@ -373,6 +389,15 @@ struct lua_talker_ud {
     talker *mut_t = nullptr;
     const_talker const *const_t = nullptr;
     bool is_query = true;
+    // Nonzero for a talker from ctx:creatures(): it is valid only while the runtime's
+    // creature_generation still has this value.
+    std::uint64_t generation = 0;
+};
+
+// A talker that ctx:creatures() made, owned until the call scope it belongs to ends.
+struct scoped_talker {
+    std::uint64_t scope_id = 0;
+    std::unique_ptr<const_talker> owner;
 };
 
 struct lua_runtime {
@@ -389,6 +414,13 @@ struct lua_runtime {
     int event_dispatch_depth = 0;
     std::uint64_t next_scope_id = 1;
     std::vector<std::uint64_t> active_scopes;
+    // Tiles the map and creature queries may still visit in the current call into Lua.
+    int map_budget_limit = default_map_query_budget;
+    int map_budget_remaining = 0;
+    // Raised before ctx:run_eoc(), which can kill or move creatures, so creature talkers
+    // from ctx:creatures() made before it can no longer be used.
+    std::uint64_t creature_generation = 1;
+    std::vector<scoped_talker> scoped_talkers;
     std::unordered_map<std::string, std::filesystem::path> mod_lua_roots;
     // Indexed by event_type: true while that type has an enabled cata.on_event() handler.
     // Lets the event forwarder skip every other event without touching Lua.
@@ -407,6 +439,8 @@ struct lua_runtime {
         inst_remaining = 0;
         call_nesting = 0;
         active_scopes.clear();
+        scoped_talkers.clear();
+        map_budget_remaining = 0;
         mod_lua_roots.clear();
         event_has_handlers.clear();
         loading_scripts = false;
@@ -490,6 +524,7 @@ struct lua_call_scope_guard {
         rt.active_scopes.push_back( scope_id );
         if( rt.call_nesting == 0 ) {
             rt.inst_remaining = rt.inst_limit;
+            rt.map_budget_remaining = rt.map_budget_limit;
             rt.hook_step = std::max( 1, std::min( 1000, rt.inst_limit ) );
             lua_sethook( rt.L, lua_instruction_hook, LUA_MASKCOUNT, rt.hook_step );
             installed_hook = true;
@@ -506,6 +541,11 @@ struct lua_call_scope_guard {
         if( it != rt.active_scopes.end() ) {
             rt.active_scopes.erase( it );
         }
+        const std::uint64_t id = scope_id;
+        rt.scoped_talkers.erase( std::remove_if( rt.scoped_talkers.begin(), rt.scoped_talkers.end(),
+        [id]( const scoped_talker & st ) {
+            return st.scope_id == id;
+        } ), rt.scoped_talkers.end() );
     }
 
     lua_call_scope_guard( const lua_call_scope_guard & ) = delete;
@@ -855,6 +895,10 @@ lua_talker_ud *check_talker( lua_State *L, int idx = 1 )
     if( !rt.is_scope_active( ud->scope_id ) || ud->const_t == nullptr ) {
         throw std::runtime_error( "attempted to use expired cata.talker handle outside callback" );
     }
+    if( ud->generation != 0 && ud->generation != rt.creature_generation ) {
+        throw std::runtime_error(
+            "creature handle from ctx:creatures() used after ctx:run_eoc(); call ctx:creatures() again" );
+    }
     return ud;
 }
 
@@ -879,7 +923,7 @@ void push_context_ud( lua_State *L, std::uint64_t scope_id, dialogue *mut_d,
 }
 
 void push_talker_ud( lua_State *L, std::uint64_t scope_id, talker *mut_t,
-                     const_talker const *const_t, bool is_query )
+                     const_talker const *const_t, bool is_query, std::uint64_t generation = 0 )
 {
     lua_talker_ud *ud =
         static_cast<lua_talker_ud *>( lua_newuserdatauv( L, sizeof( lua_talker_ud ), 0 ) );
@@ -887,6 +931,7 @@ void push_talker_ud( lua_State *L, std::uint64_t scope_id, talker *mut_t,
     ud->mut_t = mut_t;
     ud->const_t = const_t;
     ud->is_query = is_query;
+    ud->generation = generation;
     luaL_setmetatable( L, mt_talker );
 }
 
@@ -1073,6 +1118,94 @@ int talker_pos( lua_State *L )
     } );
 }
 
+// The creature behind a talker, or an error for an item, furniture or other non-creature.
+const Creature &check_creature( const lua_talker_ud *ud, const char *method )
+{
+    const Creature *c = ud->const_t->get_const_creature();
+    if( c == nullptr ) {
+        throw std::runtime_error( std::string( method ) + " needs a creature talker" );
+    }
+    return *c;
+}
+
+int talker_kind( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const Creature *c = ud->const_t->get_const_creature();
+        if( c == nullptr ) {
+            lua_pushstring( s, "other" );
+        } else if( c->is_avatar() ) {
+            lua_pushstring( s, "avatar" );
+        } else if( c->is_npc() ) {
+            lua_pushstring( s, "npc" );
+        } else if( c->is_monster() ) {
+            lua_pushstring( s, "monster" );
+        } else {
+            lua_pushstring( s, "other" );
+        }
+        return 1;
+    } );
+}
+
+int talker_monster_type( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const monster *mon = ud->const_t->get_const_monster();
+        if( mon == nullptr ) {
+            lua_pushnil( s );
+        } else {
+            const std::string &id = mon->type->id.str();
+            lua_pushlstring( s, id.data(), id.size() );
+        }
+        return 1;
+    } );
+}
+
+int talker_is_hallucination( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const Creature *c = ud->const_t->get_const_creature();
+        lua_pushboolean( s, c != nullptr && c->is_hallucination() ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_hp_fraction( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const Creature &c = check_creature( check_talker( s, 1 ), "hp_fraction()" );
+        const int hp_max = c.get_hp_max();
+        lua_pushnumber( s, hp_max > 0 ? std::clamp( static_cast<double>( c.get_hp() ) / hp_max, 0.0,
+                        1.0 ) : 0.0 );
+        return 1;
+    } );
+}
+
+int talker_attitude_to( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const Creature &self = check_creature( check_talker( s, 1 ), "attitude_to()" );
+        const Creature &other = check_creature( check_talker( s, 2 ), "attitude_to()" );
+        switch( self.attitude_to( other ) ) {
+            case Creature::Attitude::HOSTILE:
+                lua_pushstring( s, "hostile" );
+                break;
+            case Creature::Attitude::FRIENDLY:
+                lua_pushstring( s, "friendly" );
+                break;
+            case Creature::Attitude::NEUTRAL:
+            case Creature::Attitude::ANY:
+            default:
+                lua_pushstring( s, "neutral" );
+                break;
+        }
+        return 1;
+    } );
+}
+
 // ---------- cata.context methods ----------
 
 int ctx_is_query( lua_State *L )
@@ -1220,6 +1353,11 @@ int ctx_run_eoc( lua_State *L )
             throw std::runtime_error( "invalid effect_on_condition id: " + id_str );
         }
         const global_variables::impl_t overrides = read_vars_table( s, 3 );
+        // The EoC may kill or move creatures, so earlier ctx:creatures() handles expire, and
+        // the talkers behind them, which no handle can reach any more, are freed.
+        lua_runtime &rt = runtime_from_state( s );
+        ++rt.creature_generation;
+        rt.scoped_talkers.clear();
         dialogue d_call( *ud->mut_d );
         for( const auto &kv : overrides ) {
             d_call.set_value( kv.first, kv.second );
@@ -1558,6 +1696,284 @@ void register_named_value( lua_State *s, const char *reg_key, const char *owner_
     lua_pushvalue( s, 2 );
     lua_rawset( s, -3 );
     lua_pop( s, 1 );
+}
+
+// ---------- map and creature queries (cata.context methods, read-only) ----------
+
+tripoint_abs_ms check_position_arg( lua_State *L, int idx, const char *arg_name )
+{
+    tripoint_abs_ms pos;
+    if( lua_type( L, idx ) != LUA_TTABLE || !lua_table_to_position( L, lua_absindex( L, idx ), pos ) ) {
+        throw std::runtime_error( std::string( "expected position { x, y, z } for " ) + arg_name );
+    }
+    return pos;
+}
+
+int check_radius_arg( lua_State *L, int idx, const char *arg_name )
+{
+    const int r = check_int_arg( L, idx, arg_name );
+    if( r < 0 || r > max_query_radius ) {
+        throw std::runtime_error( std::string( arg_name ) + " must be from 0 to " +
+                                  std::to_string( max_query_radius ) + ", got " + std::to_string( r ) );
+    }
+    return r;
+}
+
+// rl_dist() for any two positions a script can name.  rl_dist() works in int and overflows
+// for points more than about 46,000 tiles apart; this works in 64 bits and gives the same
+// answer for every distance that rl_dist() gets right.
+std::int64_t query_distance( const tripoint_abs_ms &a, const tripoint_abs_ms &b )
+{
+    const std::int64_t dx = std::abs( static_cast<std::int64_t>( a.x() ) - b.x() );
+    const std::int64_t dy = std::abs( static_cast<std::int64_t>( a.y() ) - b.y() );
+    const std::int64_t dz = std::abs( static_cast<std::int64_t>( a.z() ) - b.z() );
+    if( trigdist ) {
+        const double sum = static_cast<double>( dx ) * dx + static_cast<double>( dy ) * dy +
+                           static_cast<double>( dz ) * dz;
+        // trig_dist() returns a float that rl_dist() truncates.
+        return static_cast<std::int64_t>( static_cast<float>( std::sqrt( sum ) ) );
+    }
+    return std::max( { dx, dy, dz } );
+}
+
+// The position's place in the loaded map, or nothing outside it.  The offset is worked out
+// in 64 bits, since map::get_bub() overflows for positions near the int limits.
+std::optional<tripoint_bub_ms> to_loaded( const map &here, const tripoint_abs_ms &p )
+{
+    const tripoint_abs_ms origin = here.get_abs( tripoint_bub_ms::zero );
+    const std::int64_t x = static_cast<std::int64_t>( p.x() ) - origin.x();
+    const std::int64_t y = static_cast<std::int64_t>( p.y() ) - origin.y();
+    if( x < 0 || y < 0 || x > std::numeric_limits<int>::max() ||
+        y > std::numeric_limits<int>::max() ) {
+        return std::nullopt;
+    }
+    const tripoint_bub_ms bub( static_cast<int>( x ), static_cast<int>( y ), p.z() );
+    if( !here.inbounds( bub ) ) {
+        return std::nullopt;
+    }
+    return bub;
+}
+
+// Takes `tiles` from the current call's map query budget.
+void spend_map_budget( lua_State *L, std::int64_t tiles )
+{
+    lua_runtime &rt = runtime_from_state( L );
+    tiles = std::max<std::int64_t>( tiles, 0 );
+    if( tiles > rt.map_budget_remaining ) {
+        rt.map_budget_remaining = 0;
+        throw std::runtime_error( "map query budget (" + std::to_string( rt.map_budget_limit ) +
+                                  " tiles per call) exceeded" );
+    }
+    rt.map_budget_remaining -= static_cast<int>( tiles );
+}
+
+// The position's place in the loaded map, or nothing outside it.
+std::optional<tripoint_bub_ms> loaded_tile( lua_State *L, int idx, const char *arg_name )
+{
+    const tripoint_abs_ms pos = check_position_arg( L, idx, arg_name );
+    spend_map_budget( L, 1 );
+    return to_loaded( get_map(), pos );
+}
+
+int ctx_ter( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        if( !p ) {
+            lua_pushnil( s );
+            return 1;
+        }
+        const std::string &id = get_map().ter( *p ).id().str();
+        lua_pushlstring( s, id.data(), id.size() );
+        return 1;
+    } );
+}
+
+int ctx_furn( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        const furn_id f = p ? get_map().furn( *p ) : furn_id();
+        if( !f ) {
+            lua_pushnil( s );
+            return 1;
+        }
+        const std::string &id = f.id().str();
+        lua_pushlstring( s, id.data(), id.size() );
+        return 1;
+    } );
+}
+
+int ctx_fields( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        lua_newtable( s );
+        if( !p ) {
+            return 1;
+        }
+        lua_Integer n = 0;
+        for( const auto &entry : get_map().field_at( *p ) ) {
+            const field_entry &fe = entry.second;
+            if( !fe.is_field_alive() ) {
+                continue;
+            }
+            lua_createtable( s, 0, 3 );
+            const std::string &id = fe.get_field_type().id().str();
+            lua_pushlstring( s, id.data(), id.size() );
+            lua_setfield( s, -2, "id" );
+            lua_pushinteger( s, fe.get_field_intensity() );
+            lua_setfield( s, -2, "intensity" );
+            lua_pushboolean( s, fe.is_dangerous() ? 1 : 0 );
+            lua_setfield( s, -2, "dangerous" );
+            lua_rawseti( s, -2, ++n );
+        }
+        return 1;
+    } );
+}
+
+int ctx_has_flag( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        check_position_arg( s, 2, "pos" );
+        const std::string flag = check_string_arg( s, 3, "flag" );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        lua_pushboolean( s, p && get_map().has_flag( flag, *p ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_move_cost( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        lua_pushinteger( s, p ? get_map().move_cost( *p ) : 0 );
+        return 1;
+    } );
+}
+
+int ctx_passable( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        lua_pushboolean( s, p && get_map().passable( *p ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_has_floor( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        lua_pushboolean( s, p && get_map().has_floor_or_support( *p ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_distance( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const tripoint_abs_ms a = check_position_arg( s, 2, "from" );
+        const tripoint_abs_ms b = check_position_arg( s, 3, "to" );
+        lua_pushinteger( s, query_distance( a, b ) );
+        return 1;
+    } );
+}
+
+int ctx_sees( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const tripoint_abs_ms from = check_position_arg( s, 2, "from" );
+        const tripoint_abs_ms to = check_position_arg( s, 3, "to" );
+        const int range = lua_isnoneornil( s, 4 ) ? max_query_radius : check_radius_arg( s, 4, "range" );
+        const std::int64_t dist = query_distance( from, to );
+        // A line of sight visits about one tile per step, up to the range.
+        spend_map_budget( s, 1 + std::min<std::int64_t>( dist, range ) );
+        const map &here = get_map();
+        const std::optional<tripoint_bub_ms> f = to_loaded( here, from );
+        const std::optional<tripoint_bub_ms> t = to_loaded( here, to );
+        const bool seen = dist <= range && f && t && here.sees( *f, *t, range );
+        lua_pushboolean( s, seen ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int ctx_cover( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        check_ctx( s, 1 );
+        const tripoint_abs_ms from = check_position_arg( s, 2, "from" );
+        const tripoint_abs_ms to = check_position_arg( s, 3, "to" );
+        spend_map_budget( s, 1 );
+        const map &here = get_map();
+        const std::optional<tripoint_bub_ms> f = to_loaded( here, from );
+        const std::optional<tripoint_bub_ms> t = to_loaded( here, to );
+        int cover = 0;
+        if( f && t && *f != *t ) {
+            cover = here.obstacle_coverage( *f, *t );
+        }
+        lua_pushinteger( s, cover );
+        return 1;
+    } );
+}
+
+int ctx_creatures( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_ctx_ud *ud = check_ctx( s, 1 );
+        const tripoint_abs_ms center = check_position_arg( s, 2, "pos" );
+        const int radius = check_radius_arg( s, 3, "radius" );
+        lua_runtime &rt = runtime_from_state( s );
+        std::vector<Creature *> found;
+        int examined = 0;
+        for( Creature &c : g->all_creatures() ) {
+            ++examined;
+            if( !c.is_dead_state() && query_distance( c.pos_abs(), center ) <= radius ) {
+                found.push_back( &c );
+            }
+        }
+        spend_map_budget( s, examined + static_cast<int>( found.size() ) );
+        // Nearest first; ties by position, then characters before the monsters they ride, so
+        // the order never depends on the tracker's.
+        const auto sort_key = [&center]( const Creature * c ) {
+            const tripoint_abs_ms p = c->pos_abs();
+            return std::make_tuple( query_distance( p, center ), p.z(), p.y(), p.x(),
+                                    c->is_avatar() ? 0 : c->is_npc() ? 1 : 2 );
+        };
+        std::sort( found.begin(), found.end(), [&sort_key]( const Creature * a, const Creature * b ) {
+            return sort_key( a ) < sort_key( b );
+        } );
+        const bool mutable_talkers = !ud->is_query && ud->mut_d != nullptr;
+        lua_createtable( s, static_cast<int>( found.size() ), 0 );
+        lua_Integer n = 0;
+        for( Creature *c : found ) {
+            talker *mut_t = nullptr;
+            const_talker *const_t = nullptr;
+            std::unique_ptr<const_talker> owner;
+            if( mutable_talkers ) {
+                std::unique_ptr<talker> t = get_talker_for( *c );
+                mut_t = t.get();
+                const_t = mut_t;
+                owner = std::move( t );
+            } else {
+                owner = get_const_talker_for( *c );
+                const_t = owner.get();
+            }
+            rt.scoped_talkers.push_back( scoped_talker{ ud->scope_id, std::move( owner ) } );
+            push_talker_ud( s, ud->scope_id, mut_t, const_t, ud->is_query, rt.creature_generation );
+            lua_rawseti( s, -2, ++n );
+        }
+        return 1;
+    } );
 }
 
 int cata_register_handler( lua_State *L )
@@ -1976,6 +2392,17 @@ void register_metatables( lua_State *L )
         { "one_in", ctx_one_in },
         { "add_msg", ctx_add_msg },
         { "menu", ctx_menu },
+        { "ter", ctx_ter },
+        { "furn", ctx_furn },
+        { "fields", ctx_fields },
+        { "has_flag", ctx_has_flag },
+        { "move_cost", ctx_move_cost },
+        { "passable", ctx_passable },
+        { "has_floor", ctx_has_floor },
+        { "distance", ctx_distance },
+        { "sees", ctx_sees },
+        { "cover", ctx_cover },
+        { "creatures", ctx_creatures },
         { nullptr, nullptr }
     };
 
@@ -2001,6 +2428,11 @@ void register_metatables( lua_State *L )
         { "power_j", talker_power_j },
         { "id", talker_id },
         { "pos", talker_pos },
+        { "kind", talker_kind },
+        { "monster_type", talker_monster_type },
+        { "is_hallucination", talker_is_hallucination },
+        { "hp_fraction", talker_hp_fraction },
+        { "attitude_to", talker_attitude_to },
         { nullptr, nullptr }
     };
 
@@ -3020,6 +3452,16 @@ void set_instruction_limit( int limit )
     get_runtime().inst_limit = std::max( 1, limit );
 }
 
+int map_query_budget()
+{
+    return get_runtime().map_budget_limit;
+}
+
+void set_map_query_budget( int tiles )
+{
+    get_runtime().map_budget_limit = std::max( 0, tiles );
+}
+
 bool run_handler( const std::string &name, dialogue &d, const arg_map &args,
                   std::string *error_out )
 {
@@ -3398,6 +3840,15 @@ int instruction_limit()
 }
 
 void set_instruction_limit( int /*limit*/ )
+{
+}
+
+int map_query_budget()
+{
+    return 0;
+}
+
+void set_map_query_budget( int /*tiles*/ )
 {
 }
 

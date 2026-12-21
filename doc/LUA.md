@@ -13,6 +13,7 @@ Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedbac
 * [Context: `ctx`](#context-ctx)
 * [Talkers](#talkers)
 * [Menus](#menus)
+* [Map and creature queries](#map-and-creature-queries)
 * [Values passed between Lua and EoCs](#values-passed-between-lua-and-eocs)
 * [Events](#events)
 * [Saved state: `cata.store`](#saved-state-catastore)
@@ -93,10 +94,11 @@ Every handler, query and event handler receives a `ctx` for the dialogue it runs
 | `ctx:rng_int(lo, hi)`, `ctx:rng_float(lo, hi)`, `ctx:one_in(n)`, `ctx:x_in_y(x, y)` | Action. Random numbers from the game's generator; refused in queries, since a roll advances its state. |
 | `ctx:menu(spec)` | Action. Shows the player a list to choose from and returns the chosen entry's index, or `nil` ([Menus](#menus)). |
 | `ctx:add_msg(text, type)` | Action. Adds a message to the log when the alpha is the player. `type` is `good`, `bad`, `mixed`, `neutral`, `info` or `warning`; default `neutral`. |
+| `ctx:ter(pos)`, `ctx:furn(pos)`, `ctx:fields(pos)` and the other map queries | What is at a map position, and the creatures near one ([Map and creature queries](#map-and-creature-queries)). |
 
 ## Talkers
 
-Talkers are the characters, NPCs and monsters in a dialogue. A talker handle is valid only during the call that produced it; keeping one and using it later raises an error.
+Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `ctx:creatures()` lists. A talker handle is valid only during the call that produced it; keeping one and using it later raises an error.
 
 | Method | Returns |
 | --- | --- |
@@ -108,6 +110,11 @@ Talkers are the characters, NPCs and monsters in a dialogue. A talker handle is 
 | `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. `bodypart` is optional; an unknown one raises an error. |
 | `t:vitamin(id)`, `t:skill(id)`, `t:spell_level(id)` | Integers. |
 | `t:power_j()` | Bionic power in joules. |
+| `t:kind()` | `"avatar"`, `"npc"`, `"monster"`, or `"other"` for an item, furniture or other talker. |
+| `t:monster_type()` | The monster type id, such as `"mon_zombie"`, or `nil` for anything else. |
+| `t:is_hallucination()` | Whether the creature is a hallucination; false for anything that is not a creature. |
+| `t:hp_fraction()` | Current hit points over maximum, from 0 to 1. Characters count every body part. Raises an error for a talker that is not a creature. |
+| `t:attitude_to(other)` | How this creature regards the talker `other`: `"hostile"`, `"neutral"` or `"friendly"`. Raises an error unless both are creatures. |
 
 ## Menus
 
@@ -135,6 +142,42 @@ end
 * It is refused in queries and conditions, and inside `cata.on_event()` handlers, including anything they run, so a menu never appears in the middle of a turn. Open menus from handlers that a player action starts: a spell, an activated item or mutation, a dialogue response.
 
 Tests cannot show a screen. `cata_lua::set_menu_answers_for_test({ 2, 0 })` queues answers (an index, or 0 to cancel) that menus take in turn; while answers are active, a menu with none left raises an error, as does a cancel or disabled answer to a menu that cannot be cancelled. A menu opened in a test without queued answers raises an error. `cata_lua::last_menu_for_test()` returns the last menu as the script built it, and `clear_menu_answers_for_test()` ends the mode.
+
+## Map and creature queries
+
+These read the map and the creatures on it. None changes anything, so all of them work in queries and conditions as well as in handlers. Positions are absolute `{ x, y, z }` tables, the form `t:pos()` and events give.
+
+| Function | Returns |
+| --- | --- |
+| `ctx:ter(pos)` | The terrain id, such as `"t_floor"`. |
+| `ctx:furn(pos)` | The furniture id, or `nil` where there is none. |
+| `ctx:fields(pos)` | An array of `{ id, intensity, dangerous }`, one per field on the tile; empty for none. `dangerous` is true for a field that harms creatures in it. |
+| `ctx:has_flag(pos, flag)` | Whether the terrain or furniture has the flag, such as `"WALL"` or `"DEEP_WATER"`. |
+| `ctx:passable(pos)` | Whether the tile's move cost is above 0. It does not check for a floor, deep water or a creature already there: open air above the ground is passable. |
+| `ctx:has_floor(pos)` | Whether the tile has a floor or something to stand on, so a creature there would not fall. |
+| `ctx:move_cost(pos)` | The tile's move cost; 0 is impassable. |
+| `ctx:sees(from, to, range)` | Whether there is a clear line of sight from one position to the other, within `range` (default and maximum 60). Light and the viewer's eyesight do not count. It reads the game's sight cache, which is rebuilt each turn, so a wall an EoC destroyed in the same call still blocks sight, and in a `game_load` handler, which runs before the cache is first built, nothing is in sight. |
+| `ctx:cover(from, to)` | The cover, as a percentage, that the obstacle next to `to` gives a creature there against one at `from`; 0 for none. It is the cover the game uses to hide a crouching or prone creature. |
+| `ctx:distance(from, to)` | The game's distance in tiles, following the circular-distance option. It is exact at any range. |
+| `ctx:creatures(pos, radius)` | Every living creature within `radius` (0 to 60), the player, the creature at `pos` and hallucinations included, as talkers, nearest first. Creatures at the same distance come in position order, a rider before its mount. |
+
+* Positions outside the loaded map (the area around the player) read as empty: `ter` and `furn` return `nil`, `fields` an empty array, `has_flag`, `passable` and `sees` false, `move_cost` and `cover` 0. A malformed position raises an error.
+* A creature talker from a handler may call action methods such as `t:set_var`; one from a query may not, as with `ctx:u()`.
+* Hallucinations are listed, since the player sees them too. A script that must ignore them checks `t:is_hallucination()`; one whose choice the player can see should think about whether that gives the hallucination away.
+* `ctx:run_eoc()` can kill or move creatures, so it invalidates every creature talker that `ctx:creatures()` returned before it. Call `ctx:creatures()` again afterwards.
+* Monsters have no id, so a script cannot follow one between calls. Work out rankings fresh each time.
+
+```lua
+-- The nearest hostile creature that the player can see, or nil.
+local function nearest_threat(ctx)
+    local u = ctx:u()
+    for _, t in ipairs(ctx:creatures(u:pos(), 20)) do
+        if t:attitude_to(u) == "hostile" and ctx:sees(u:pos(), t:pos()) then
+            return t
+        end
+    end
+end
+```
 
 ## Values passed between Lua and EoCs
 
@@ -186,13 +229,14 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 * Memory: 32 MiB for all scripts together.
 * Instructions: 500,000 per call into Lua. A call that runs longer raises an error.
+* Map queries: 100,000 tiles per call into Lua. Each tile query costs 1, `ctx:sees()` 1 plus the distance up to its range, and `ctx:creatures()` 1 per creature in the loaded map plus 1 per creature returned. A call that spends more raises an error. Every query on every tile within 20 of the player fits in both limits with room to spare.
 * Recursion: EoCs and Lua share one depth limit of 256 nested calls.
 * Integer arguments reject fractions.
 * Errors raise a debugmsg with a Lua traceback, naming the handler. A failing handler or query returns false or 0 to JSON.
 
 ## Testing
 
-Lua tests live in `tests/cata_lua_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`). Patterns:
+Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`). Patterns:
 
 * `cata_lua::load_chunk_for_test(mod, chunk_name, code, &err)` loads a script as a test mod.
 * `cata_lua::run_handler(name, d, args, &err)` runs a handler; `eval_condition` and `eval_math` run queries.
