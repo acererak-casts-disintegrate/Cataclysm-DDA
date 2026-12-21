@@ -9,6 +9,9 @@
 #include "coordinates.h"
 #include "creature.h"
 #include "dialogue.h"
+#include "item.h"
+#include "item_location.h"
+#include "line.h"
 #include "field_type.h"
 #include "map.h"
 #include "map_helpers.h"
@@ -21,6 +24,8 @@
 #include "type_id.h"
 
 static const field_type_str_id field_fd_fire( "fd_fire" );
+
+static const itype_id itype_rock( "rock" );
 
 static const furn_str_id furn_f_counter( "f_counter" );
 
@@ -35,7 +40,7 @@ const char *const map_query_script = R"(
     end
 
     -- Everything a tactical power would read about the tiles and creatures around `u`.
-    local function probe(ctx, a)
+    local function probe(ctx)
         local u = ctx:u()
         local here = u:pos()
         local function at(dx, dy)
@@ -63,13 +68,69 @@ const char *const map_query_script = R"(
         out.sees_short = ctx:sees(here, at(-4, 0), 3) and 1 or 0
         out.cover_counter = ctx:cover(at(0, -7), at(0, -1))
         out.cover_open = ctx:cover(at(-6, 0), at(-1, 0))
+        out.cover_self = ctx:cover(here, here)
+        out.sees_self = ctx:sees(here, here, 0) and 1 or 0
         out.distance = ctx:distance(here, at(3, -5))
+        out.distance_diagonal = ctx:distance(here, at(4, -5))
+        out.ground_floor = ctx:has_floor(here) and 1 or 0
+        local air = { x = here.x, y = here.y, z = here.z + 1 }
+        out.air_passable = ctx:passable(air) and 1 or 0
+        out.air_floor = ctx:has_floor(air) and 1 or 0
         local far = { x = here.x + 1000, y = here.y, z = here.z }
         out.far_ter = ctx:ter(far) or "none"
+        out.far_furn = ctx:furn(far) or "none"
+        out.far_fields = #ctx:fields(far)
+        out.far_flag = ctx:has_flag(far, "WALL") and 1 or 0
         out.far_passable = ctx:passable(far) and 1 or 0
+        out.far_floor = ctx:has_floor(far) and 1 or 0
+        out.far_cost = ctx:move_cost(far)
+        out.far_cover = ctx:cover(here, far)
         out.far_sees = ctx:sees(here, far) and 1 or 0
         return out
     end
+
+    -- Positions far enough apart to overflow 32-bit distance arithmetic.
+    cata.register_handler("test.map.far", function(ctx)
+        local here = ctx:u():pos()
+        local function east(dx)
+            return { x = here.x + dx, y = here.y, z = here.z }
+        end
+        local extreme = { x = -2147483648, y = here.y, z = here.z }
+        return {
+            d50000 = ctx:distance(here, east(50000)),
+            d65536 = ctx:distance(here, east(65536)),
+            d_extreme = ctx:distance(here, extreme),
+            near_50000 = #ctx:creatures(east(50000), 0),
+            near_65536 = #ctx:creatures(east(65536), 0),
+            near_extreme = #ctx:creatures(extreme, 60),
+            extreme_ter = ctx:ter(extreme) or "none",
+            extreme_sees = ctx:sees(here, extreme) and 1 or 0,
+            extreme_cover = ctx:cover(extreme, here),
+        }
+    end)
+    cata.register_query("test.map.far_sees_loop", function(ctx)
+        local here = ctx:u():pos()
+        local far = { x = here.x + 50000, y = here.y, z = here.z }
+        for _ = 1, 100 do
+            ctx:sees(here, far)
+        end
+        return true
+    end)
+
+    -- A talker that is not a creature, and the player's own health.
+    cata.register_handler("test.map.other_talker", function(ctx)
+        local t = ctx:npc()
+        local hp_ok, hp_err = pcall(function() return t:hp_fraction() end)
+        local att_ok, att_err = pcall(function() return t:attitude_to(ctx:u()) end)
+        return {
+            kind = t:kind(),
+            monster_type = t:monster_type() or "none",
+            hallucination = t:is_hallucination() and 1 or 0,
+            hp_error = hp_ok and "accepted" or tostring(hp_err),
+            attitude_error = att_ok and "accepted" or tostring(att_err),
+            u_hp = ctx:u():hp_fraction(),
+        }
+    end)
 
     cata.register_handler("test.map.probe", function(ctx)
         return probe(ctx)
@@ -82,7 +143,7 @@ const char *const map_query_script = R"(
     -- Creatures within `radius`, nearest first, with what a script can ask of each.
     local function list(ctx, radius)
         local u = ctx:u()
-        local out = { count = 0, kinds = "", hostile = 0 }
+        local out = { count = 0, kinds = "", hostile = 0, hallucinations = 0 }
         local kinds = {}
         for i, t in ipairs(ctx:creatures(u:pos(), radius)) do
             out.count = out.count + 1
@@ -93,6 +154,9 @@ const char *const map_query_script = R"(
                 out.monster_attitude = t:attitude_to(u)
                 out.monster_pos = pos_text(t:pos())
                 out.monster_has_no_id = t:id() == nil and 1 or 0
+            end
+            if t:is_hallucination() then
+                out.hallucinations = out.hallucinations + 1
             end
             if t:attitude_to(u) == "hostile" then
                 out.hostile = out.hostile + 1
@@ -192,9 +256,10 @@ TEST_CASE( "cata_lua_map_queries", "[lua]" )
     }
 
     std::string err;
-    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
-                                            map_query_script, &err ) );
+    const bool loaded = cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
+                        map_query_script, &err );
     INFO( err );
+    REQUIRE( loaded );
 
     clear_map();
     clear_avatar();
@@ -234,13 +299,65 @@ TEST_CASE( "cata_lua_map_queries", "[lua]" )
         CHECK( d.get_value( "sees_walled" ) == 0 );
         CHECK( d.get_value( "sees_short" ) == 0 );
         // Seen from the north, the counter north of the target gives its coverage.
-        CHECK( d.get_value( "cover_counter" ) == 60 );
+        CHECK( d.get_value( "cover_counter" ).dbl() == furn_f_counter->coverage );
         CHECK( d.get_value( "cover_open" ) == 0 );
+        CHECK( d.get_value( "cover_self" ) == 0 );
+        CHECK( d.get_value( "sees_self" ) == 1 );
         CHECK( d.get_value( "distance" ) == 5 );
+        CHECK( d.get_value( "ground_floor" ) == 1 );
+        // Open air moves like floor, but has nothing to stand on.
+        CHECK( d.get_value( "air_passable" ) == 1 );
+        CHECK( d.get_value( "air_floor" ) == 0 );
         // Outside the loaded map: nothing there, nothing passable, nothing seen.
         CHECK( d.get_value( "far_ter" ).str() == "none" );
+        CHECK( d.get_value( "far_furn" ).str() == "none" );
+        CHECK( d.get_value( "far_fields" ) == 0 );
+        CHECK( d.get_value( "far_flag" ) == 0 );
         CHECK( d.get_value( "far_passable" ) == 0 );
+        CHECK( d.get_value( "far_floor" ) == 0 );
+        CHECK( d.get_value( "far_cost" ) == 0 );
+        CHECK( d.get_value( "far_cover" ) == 0 );
         CHECK( d.get_value( "far_sees" ) == 0 );
+    }
+
+    SECTION( "distance follows the circular-distance option" ) {
+        restore_on_out_of_scope restore_trigdist( trigdist );
+        trigdist = true;
+        REQUIRE( cata_lua::run_handler( "test.map.probe", d, {}, &err ) );
+        CHECK( d.get_value( "distance_diagonal" ) == 6 );
+        trigdist = false;
+        REQUIRE( cata_lua::run_handler( "test.map.probe", d, {}, &err ) );
+        CHECK( d.get_value( "distance_diagonal" ) == 5 );
+    }
+
+    SECTION( "positions far apart do not overflow" ) {
+        restore_on_out_of_scope restore_trigdist( trigdist );
+        for( const bool circular : {
+                 true, false
+             } ) {
+            CAPTURE( circular );
+            trigdist = circular;
+            REQUIRE( cata_lua::run_handler( "test.map.far", d, {}, &err ) );
+            CHECK( d.get_value( "d50000" ) == 50000 );
+            CHECK( d.get_value( "d65536" ) == 65536 );
+            CHECK( d.get_value( "d_extreme" ).dbl() ==
+                   Approx( static_cast<double>( you.pos_abs().x() ) + 2147483648.0 ) );
+            CHECK( d.get_value( "near_50000" ) == 0 );
+            CHECK( d.get_value( "near_65536" ) == 0 );
+            CHECK( d.get_value( "near_extreme" ) == 0 );
+            CHECK( d.get_value( "extreme_ter" ).str() == "none" );
+            CHECK( d.get_value( "extreme_sees" ) == 0 );
+            CHECK( d.get_value( "extreme_cover" ) == 0 );
+        }
+        // Each far look still costs its range, so a loop of them runs out of budget.
+        const int old_budget = cata_lua::map_query_budget();
+        on_out_of_scope restore_budget( [old_budget]() {
+            cata_lua::set_map_query_budget( old_budget );
+        } );
+        cata_lua::set_map_query_budget( 1000 );
+        err.clear();
+        CHECK_FALSE( cata_lua::eval_condition( "test.map.far_sees_loop", d, {}, &err ) );
+        CHECK( err.find( "map query budget" ) != std::string::npos );
     }
 
     SECTION( "map queries work in conditions" ) {
@@ -272,9 +389,10 @@ TEST_CASE( "cata_lua_creature_queries", "[lua]" )
     }
 
     std::string err;
-    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
-                                            map_query_script, &err ) );
+    const bool loaded = cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
+                        map_query_script, &err );
     INFO( err );
+    REQUIRE( loaded );
 
     clear_map();
     clear_avatar();
@@ -303,6 +421,34 @@ TEST_CASE( "cata_lua_creature_queries", "[lua]" )
         CHECK( d.get_value( "monster_pos" ).str() ==
                std::to_string( zp.x() ) + "," + std::to_string( zp.y() ) + "," + std::to_string( zp.z() ) );
         CHECK( d.get_value( "hostile" ) == 1 );
+        CHECK( d.get_value( "hallucinations" ) == 0 );
+    }
+
+    SECTION( "equal distances come in position order, and hallucinations are marked" ) {
+        monster &phantom = spawn_test_monster( "mon_zombie", u + tripoint::north * 2 );
+        phantom.hallucination = true;
+        REQUIRE( cata_lua::run_handler( "test.map.creatures", d, { { "radius", diag_value( 3 ) } },
+                                        &err ) );
+        // The NPC and the hallucination are both 2 away; the one further north comes first.
+        CHECK( d.get_value( "kinds" ).str() == "avatar,monster,npc" );
+        CHECK( d.get_value( "hallucinations" ) == 1 );
+    }
+
+    SECTION( "a talker that is not a creature" ) {
+        item rock( itype_rock );
+        you.wield( rock );
+        item_location wielded = you.get_wielded_item();
+        REQUIRE( wielded );
+        dialogue with_item( get_talker_for( you ), get_talker_for( wielded ) );
+        REQUIRE( cata_lua::run_handler( "test.map.other_talker", with_item, {}, &err ) );
+        CHECK( with_item.get_value( "kind" ).str() == "other" );
+        CHECK( with_item.get_value( "monster_type" ).str() == "none" );
+        CHECK( with_item.get_value( "hallucination" ) == 0 );
+        CHECK( with_item.get_value( "hp_error" ).str().find( "needs a creature talker" ) !=
+               std::string::npos );
+        CHECK( with_item.get_value( "attitude_error" ).str().find( "needs a creature talker" ) !=
+               std::string::npos );
+        CHECK( with_item.get_value( "u_hp" ).dbl() == Approx( 1.0 ) );
     }
 
     SECTION( "the radius limits the list" ) {
@@ -351,9 +497,10 @@ TEST_CASE( "cata_lua_map_scan_stays_inside_the_limits", "[lua]" )
     }
 
     std::string err;
-    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
-                                            map_query_script, &err ) );
+    const bool loaded = cata_lua::load_chunk_for_test( "test_lua_map_queries", "map_queries.lua",
+                        map_query_script, &err );
     INFO( err );
+    REQUIRE( loaded );
 
     clear_map();
     clear_avatar();
