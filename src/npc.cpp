@@ -7,7 +7,9 @@
 #include <functional>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <ostream>
+#include <set>
 
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
@@ -1840,15 +1842,24 @@ void npc::decide_needs()
         elem = 20;
     }
     if( weapon && weapon->is_gun() ) {
+        // A gun can need both energy and rounds; it is as short of ammo as the scarcer of them
+        std::optional<double> ammo_rank;
         units::energy energy_drain = weapon->get_gun_energy_drain();
         if( energy_drain > 0_kJ ) {
             units::energy energy_charges = weapon->energy_remaining( this );
-            needrank[need_ammo] = static_cast<double>( energy_charges / energy_drain );
-        } else {
-            const ammotype ammo_type = weapon->ammo_type();
-            if( ammo_type != ammotype::NULL_ID() ) {
-                needrank[need_ammo] = get_ammo( ammo_type ).size();
+            ammo_rank = static_cast<double>( energy_charges / energy_drain );
+        }
+        // item::ammo_type() is null for every gun, so count spare ammo of each type the gun takes
+        const std::set<ammotype> ammo_types = weapon->ammo_types();
+        if( !ammo_types.empty() ) {
+            double rounds_rank = 0.0;
+            for( const ammotype &at : ammo_types ) {
+                rounds_rank += get_ammo( at ).size();
             }
+            ammo_rank = ammo_rank ? std::min( *ammo_rank, rounds_rank ) : rounds_rank;
+        }
+        if( ammo_rank ) {
+            needrank[need_ammo] = *ammo_rank;
         }
         needrank[need_ammo] *= 5;
     }

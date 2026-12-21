@@ -210,6 +210,8 @@
     "name": { "str": "7x30mm hand-assembled guided coilgun dart" },
     "description": "A plain sintered steel dart with a hand-fitted guidance insert for the XM730-S Whisper.  The salvaged electronics make small corrections in flight using targeting data from the carbine, but without a tungsten core the lighter steel body hits notably softer than factory darts.  The insert is destroyed on impact.",
     "weight": "10 g",
+    "//": "Same 7x30mm body as the standard dart, so the same 2.5 ml a dart.",
+    "volume": "25 ml",
     "price": "12 USD",
     "price_postapoc": "6 USD",
     "count": 10,

@@ -67,7 +67,11 @@
     ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_nailmag_small" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "ALLOWS_BODY_BLOCK", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils_compact" } ],
+    "faults": [
+      { "fault": "fault_overheat_safety" },
+      { "fault": "afs_fault_fused_coils_compact" },
+      { "fault": "fault_fail_to_feed" }
+    ],
     "modes": [ [ "DEFAULT", "semi-auto", 1 ], [ "BURST", "3 rd.", 3 ], [ "AUTO", "auto", 6 ] ],
     "overheat_threshold": 45,
     "heat_per_shot": 2.5,
@@ -109,9 +113,14 @@
       [ "feed", 1 ],
       [ "driver", 1 ]
     ],
+    "default_mods": [ "folding_stock" ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "nailmag", "afs_nailmag_small" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils_compact" } ],
+    "faults": [
+      { "fault": "fault_overheat_safety" },
+      { "fault": "afs_fault_fused_coils_compact" },
+      { "fault": "fault_fail_to_feed" }
+    ],
     "modes": [ [ "DEFAULT", "semi-auto", 1 ], [ "BURST", "3 rd.", 3 ] ],
     "overheat_threshold": 100,
     "heat_per_shot": 2.5,
@@ -183,7 +192,7 @@
     ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_coilgun_hopper", "nailmag", "afs_nailmag_small" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" } ],
+    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" }, { "fault": "fault_fail_to_feed" } ],
     "modes": [ [ "DEFAULT", "semi-auto", 1 ], [ "BURST", "5 rd.", 5 ], [ "AUTO", "auto", 10 ] ],
     "overheat_threshold": 110,
     "heat_per_shot": 2,
@@ -228,7 +237,7 @@
     ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_nailmag_small", "nailmag" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" } ],
+    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" }, { "fault": "fault_fail_to_feed" } ],
     "overheat_threshold": 80,
     "heat_per_shot": 10,
     "cooling_value": 2,
@@ -278,7 +287,7 @@
       }
     ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "RELOAD_ONE", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" } ],
+    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils" }, { "fault": "fault_fail_to_feed" } ],
     "overheat_threshold": 75,
     "heat_per_shot": 12,
     "cooling_value": 2,
@@ -360,7 +369,7 @@
     ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "afs_coilgun_hopper", "nailmag" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "MOUNTED_GUN", "OVERHEATS" ],
-    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils_heavy" } ],
+    "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils_heavy" }, { "fault": "fault_fail_to_feed" } ],
     "modes": [ [ "DEFAULT", "burst", 6 ], [ "AUTO", "high auto", 15 ] ],
     "overheat_threshold": 250,
     "heat_per_shot": 2.5,
@@ -400,7 +409,7 @@
     "energy_drain": "1 kJ",
     "reload": 120,
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE" ],
-    "faults": [ { "fault": "fault_gun_dirt" }, { "fault": "fault_fail_to_feed" } ],
+    "faults": [ { "fault": "fault_fail_to_feed" } ],
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE",
@@ -498,6 +507,7 @@
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",
+        "magazine_well": "120 ml",
         "item_restriction": [ "afs_xm730_mag_12", "afs_xm730_mag_20" ],
         "default_magazine": "afs_xm730_mag_12"
       }

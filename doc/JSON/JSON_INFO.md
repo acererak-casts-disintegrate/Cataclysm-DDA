@@ -1632,6 +1632,7 @@ Fault fixes are methods to fix faults, the fixes can optionally add other faults
   "skills": { "mechanics": 1 }, // skills required to apply fix
   "set_variables": { "dirt": 0, "pos": { "tripoint": [ 0, 1, 0 ] }, "name": { "str": "blorg" } }, // sets the variables on the item when fix is applied
   "adjust_variables_multiply": { "dirt": 0.8 }, // adjusts the variables on the item when fix is applied using MULTIPLICATION, rounding to a whole number; variables the item doesn't have stay unset
+  "adjust_variables_subtract_scaled": { "rail_wear": { "by": "rail_stock", "factor": 0.2, "default": 10000 } }, // before the multiplication, subtracts factor times another variable (or default, if the item lacks it), rounding to a whole number and stopping at 0; variables the item doesn't have stay unset
   "requirements": [ [ "gun_cleaning", 1 ] ], // requirements array, see below
   "mod_damage": 1000, // damage to modify on item when fix is applied, can be negative to repair
   "mod_degradation": 50, // degradation to modify on item when fix is applied, can be negative to reduce degradation

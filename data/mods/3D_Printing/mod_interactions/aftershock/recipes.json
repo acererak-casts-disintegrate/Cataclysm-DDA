@@ -269,7 +269,8 @@
     "charges": 10,
     "book_learn": [ [ "textbook_computer", 4 ], [ "advanced_electronics", 4 ], [ "reference_fabrication1", 4 ], [ "textbook_anarch", 4 ] ],
     "autolearn": false,
-    "using": [ [ "3d_printing_metal", 4 ] ],
+    "//2": "Ten 11 g rounds are about 110 g of metal: two lots of 50 g.",
+    "using": [ [ "3d_printing_metal", 2 ] ],
     "tools": [
       [
         [ "hk_g80", -1 ],

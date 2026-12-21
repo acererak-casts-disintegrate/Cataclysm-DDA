@@ -340,17 +340,8 @@
     "difficulty": 1,
     "time": "6 m",
     "autolearn": true,
-    "tools": [
-      [
-        [ "afs_coilgun_pistol", -1 ],
-        [ "afs_coilgun_machine_pistol", -1 ],
-        [ "afs_coilgun_pdw", -1 ],
-        [ "afs_smart_coilgun_pdw", -1 ],
-        [ "afs_coilgun_lmg", -1 ],
-        [ "afs_coilgun_marksman", -1 ]
-      ],
-      [ [ "nail", -1 ], [ "combatnail", -1 ] ]
-    ],
+    "using": [ [ "coilguns_nail_small", 1 ] ],
+    "tools": [ [ [ "nail", -1 ], [ "combatnail", -1 ] ] ],
     "qualities": [ { "id": "HAMMER", "level": 2 }, { "id": "SAW_M", "level": 1 } ],
     "components": [ [ [ "scrap", 2 ] ], [ [ "duct_tape", 10 ] ] ]
   },
@@ -609,6 +600,21 @@
     "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "CUT", "level": 1 }, { "id": "SAW_M", "level": 1 } ],
     "reversible": true,
     "components": [ [ [ "hose", 1 ] ], [ [ "motor_micro", 1 ] ], [ [ "scrap_copper", 1 ] ], [ [ "water_clean", 1 ], [ "water", 1 ] ] ]
+  },
+  {
+    "id": "coilguns_nail_small",
+    "type": "requirement",
+    "//": "Coilguns that take the 15-round makeshift nail magazine, to size one against.  Mod interactions extend this with their own coilguns.",
+    "tools": [
+      [
+        [ "afs_coilgun_pistol", -1 ],
+        [ "afs_coilgun_machine_pistol", -1 ],
+        [ "afs_coilgun_pdw", -1 ],
+        [ "afs_smart_coilgun_pdw", -1 ],
+        [ "afs_coilgun_lmg", -1 ],
+        [ "afs_coilgun_marksman", -1 ]
+      ]
+    ]
   },
   {
     "id": "coilguns_nail",

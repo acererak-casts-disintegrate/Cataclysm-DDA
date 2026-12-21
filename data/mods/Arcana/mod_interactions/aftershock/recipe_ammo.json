@@ -56,5 +56,16 @@
     ],
     "components": [ [ [ "silver_small", 20 ] ] ],
     "byproducts": [ [ "steel_swarf", 106 ] ]
+  },
+  {
+    "id": "coilguns_nail",
+    "type": "requirement",
+    "//": "Nail magazines can be sized against the Bloodseeker PDW.",
+    "extend": { "tools": [ [ [ "arcana_bloodseeker_pdw", -1 ] ] ] }
+  },
+  {
+    "id": "coilguns_nail_small",
+    "type": "requirement",
+    "extend": { "tools": [ [ [ "arcana_bloodseeker_pdw", -1 ] ] ] }
   }
 ]

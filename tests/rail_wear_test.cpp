@@ -357,8 +357,8 @@ TEST_CASE( "dressing_rails_buys_fewer_shots_each_time", "[gun][rail_wear]" )
                 finish_mending( you, gun, fault_gun_rails_pitted_alloy,
                                 fault_fix_mend_gun_rails_dress_alloy );
                 REQUIRE_FALSE( gun->has_fault( fault_gun_rails_pitted_alloy ) );
-                // Two-fifths of the wear off, from rails filed to 85% of what they were
-                CHECK( gun->gun_rail_wear() == Approx( wear * 0.6 / 0.85 ).margin( 0.001 ) );
+                // Wear worth a fifth of the rails off, from rails filed to 85% of what they were
+                CHECK( gun->gun_rail_wear() == Approx( ( wear - 0.2 ) / 0.85 ).margin( 0.001 ) );
             }
         }
     }
@@ -379,6 +379,31 @@ TEST_CASE( "dressing_rails_buys_fewer_shots_each_time", "[gun][rail_wear]" )
     // Three dressings add an eighth to the rails' life, and no number of them adds a third
     CHECK( shots == Approx( rail_life * 1.129 ).epsilon( 0.01 ) );
     CHECK( shots < rail_life * 4 / 3 );
+}
+
+TEST_CASE( "dressing_rails_late_buys_no_more_than_dressing_them_at_once", "[gun][rail_wear]" )
+{
+    clear_avatar();
+    avatar &you = get_avatar();
+    you.worn.wear_item( you, item( itype_debug_backpack ), false, false );
+    you.i_add( item( itype_metal_file ) );
+    you.i_add( item( itype_screwdriver ) );
+    const auto shots_left_after_dressing = [&you]( double wear ) {
+        item_location gun = you.i_add( item( itype_hk_g80 ) );
+        REQUIRE( gun );
+        gun->set_var( "rail_stock", 10000 );
+        gun->set_var( "rail_wear", 10000 * wear );
+        REQUIRE( gun->set_fault( fault_gun_rails_pitted_alloy, false, false ) );
+        finish_mending( you, gun, fault_gun_rails_pitted_alloy, fault_fix_mend_gun_rails_dress_alloy );
+        const double left = gun->get_var( "rail_stock", 0.0 ) - gun->get_var( "rail_wear", 0.0 );
+        gun.remove_item();
+        return left;
+    };
+    // Each dressing adds 5% of the rails' stock to their life, whenever it is done: before, a
+    // dressing near burnout added nearly a quarter, and repeated late dressings could stretch the
+    // rails to more than two and a half times their life
+    CHECK( shots_left_after_dressing( 0.5 ) == Approx( 10000 * ( 0.5 + 0.05 ) ).margin( 1 ) );
+    CHECK( shots_left_after_dressing( 0.95 ) == Approx( 10000 * ( 0.05 + 0.05 ) ).margin( 1 ) );
 }
 
 TEST_CASE( "alloy_railguns_support_field_expedient_copper_and_alloy_refits", "[gun][rail_wear]" )

@@ -805,7 +805,7 @@ TEST_CASE( "magiclysm_pyromantic_coiler_slug_matches_design", "[gun][coilgun][ma
     item scatter( itype_afs_scattercoiler );
     CHECK( scatter.put_in( item( itype_magiclysm_pyromantic_coiler_slug, calendar::turn, 4 ),
                            pocket_type::MAGAZINE ).success() );
-    // Damage follows the square root of mass: 12 for a 45 g hollow slug, so 13 at 52 g, plus 9
+    // Damage follows the square root of mass: 11 for the 36 g high-explosive slug, so 13 at 52 g, plus 9
     CHECK( scatter.gun_damage( itype_magiclysm_pyromantic_coiler_slug ).type_damage(
                damage_bullet ) == Approx( 22.0f ) );
     item drum( itype_afs_scattercoiler_drum );

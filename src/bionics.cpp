@@ -653,11 +653,9 @@ void npc::check_or_use_weapon_cbm( const bionic_id &cbm_id )
     item_location weapon = get_wielded_item();
     const item &weap = weapon ? *weapon : null_item_reference();
 
-    int ammo_count = weap.ammo_remaining( this );
-    const units::energy ups_drain = weap.get_gun_ups_drain();
-    if( ups_drain > 0_kJ ) {
-        ammo_count = units::from_kilojoule( static_cast<std::int64_t>( ammo_count ) ) / ups_drain;
-    }
+    // Counts both rounds and energy, so a gun that needs both counts its shots and not its rounds
+    // as kilojoules
+    const int ammo_count = weap.is_gun() ? weap.shots_remaining( get_map(), this ) : 0;
 
     // the weapon value from `weapon_value` may be different from `npc_attack_rating`
     // to avoid NPC infinitely switch weapon,

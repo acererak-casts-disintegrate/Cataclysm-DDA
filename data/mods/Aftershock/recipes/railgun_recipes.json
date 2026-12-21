@@ -50,7 +50,7 @@
     "difficulty": 2,
     "time": "20 m",
     "autolearn": true,
-    "tools": [ [ [ "afs_rail_carbine_makeshift", -1 ], [ "hk_g80mag", -1 ], [ "afs_rail_pistol_mag", -1 ] ] ],
+    "tools": [ [ [ "afs_rail_carbine_makeshift", -1 ] ] ],
     "qualities": [ { "id": "HAMMER", "level": 2 }, { "id": "SAW_M", "level": 1 } ],
     "components": [ [ [ "sheet_metal_small", 2 ] ], [ [ "scrap", 1 ] ] ]
   },

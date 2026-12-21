@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -1536,6 +1537,17 @@ void activity_handlers::mend_item_finish( player_activity *act, Character *you )
     }
     for( const auto &[var_name, var_value] : fix.set_variables ) {
         target.set_var( var_name, var_value );
+    }
+    // Read every scaling variable before any adjustment changes it
+    std::map<std::string, double> subtracted;
+    for( const auto &[var_name, sub] : fix.adjust_variables_subtract_scaled ) {
+        if( target.has_var( var_name ) ) {
+            subtracted[var_name] = sub.factor * target.get_var( sub.by, sub.fallback );
+        }
+    }
+    for( const auto &[var_name, amount] : subtracted ) {
+        const double var_oldvalue = target.get_var( var_name, 0.0 );
+        target.set_var( var_name, std::max( 0.0, std::round( var_oldvalue - amount ) ) );
     }
     for( const auto &[var_name, var_value] : fix.adjust_variables_multiply ) {
         // A variable the item doesn't have stays unset rather than becoming 0

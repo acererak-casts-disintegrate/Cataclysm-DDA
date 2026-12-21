@@ -537,21 +537,22 @@ static int gun_battery_mags_drain( const itype &guntype )
 
 static std::string get_looks_like( const vpart_info &vpi, const itype &it )
 {
-    static const auto has_light_ammo = []( const std::set<ammotype> &ats ) {
+    static const auto has_solid_ammo = []( const std::set<ammotype> &ats ) {
         for( const ammotype &at : ats ) {
             if( !at->default_ammotype() ) {
                 continue;
             }
-            const units::mass at_weight = at->default_ammotype()->weight;
-            if( 15_gram > at_weight && at_weight > 3_gram ) {
-                return true; // detects g80 and coil gun
+            // Any solid projectile: rail slugs and stakes, coilgun nails, darts and slugs
+            if( at->default_ammotype()->phase == phase_id::SOLID &&
+                at->default_ammotype()->weight > 3_gram ) {
+                return true;
             }
         }
         return false;
     };
 
-    if( it.gun->energy_drain > 0_kJ && has_light_ammo( it.gun->ammo ) ) {
-        return "mounted_hk_g80"; // railguns
+    if( it.gun->energy_drain > 0_kJ && has_solid_ammo( it.gun->ammo ) ) {
+        return "mounted_hk_g80"; // railguns and coilguns
     } else if( vpi.has_flag( "USE_BATTERIES" ) || it.gun->energy_drain > 0_kJ ) {
         return "laser_rifle"; // generic energy weapons
     } else if( vpi.has_flag( "USE_TANKS" ) ) {
@@ -599,6 +600,11 @@ void vehicles::parts::finalize()
             new_part.set_flag( "USE_BATTERIES" );
             // +1 electronics level per 15 battery charges used for electric plumbing
             electronics_req += static_cast<int>( std::ceil( battery_mags_drain / 15.0 ) );
+        }
+        if( item->gun->energy_drain > 0_kJ ) {
+            // +1 electronics level per 25 kJ a shot drawn from the vehicle's batteries
+            electronics_req += static_cast<int>( std::ceil( units::to_joule( item->gun->energy_drain ) /
+                                                 25000.0 ) );
         }
 
         // make part foldable for pistols and SMGs

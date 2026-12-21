@@ -66,8 +66,9 @@ TEST_CASE( "u_buy_monster_refunds_when_pet_cannot_spawn", "[npc_talk]" )
 {
     map &here = get_map();
     clear_avatar();
-    clear_vehicles();
+    // NPCs first: one left aboard a vehicle by an earlier test can't unboard once it is gone
     clear_npcs();
+    clear_vehicles();
     clear_map();
 
     avatar &player_character = get_avatar();

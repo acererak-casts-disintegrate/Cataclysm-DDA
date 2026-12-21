@@ -1,6 +1,7 @@
 #include "vehicle.h" // IWYU pragma: associated
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -259,8 +260,10 @@ turret_data::status turret_data::query() const
         }
     }
 
+    // Count the fraction of a kJ still owed from earlier volleys, which post_fire charges first
     const units::energy energy_drain = gun.get_gun_energy_drain() * gun.gun_current_mode().qty;
-    if( energy_drain > units::from_kilojoule( veh->fuel_left( here, fuel_type_battery ) ) ) {
+    const double needed_j = units::to_joule( energy_drain ) + gun.get_var( "energy_carry_j", 0.0 );
+    if( needed_j > 1000.0 * veh->fuel_left( here, fuel_type_battery ) ) {
         return status::no_power;
     }
 
@@ -315,7 +318,19 @@ void turret_data::post_fire( map *here, Character &you, int shots )
         clear_mag_wells( *base() );
     }
 
-    veh->drain( here, fuel_type_battery, units::to_kilojoule( mode->get_gun_energy_drain() * shots ) );
+    // Vehicle batteries drain in whole kJ, so carry any fraction over to the next volley rather
+    // than dropping it, which would let a turret drawing under 1 kJ a shot fire for free
+    item &gun = *base();
+    const double drain_j = units::to_joule( mode->get_gun_energy_drain() * shots ) +
+                           gun.get_var( "energy_carry_j", 0.0 );
+    const double drain_kj = std::floor( drain_j / 1000.0 );
+    veh->drain( here, fuel_type_battery, static_cast<int>( drain_kj ) );
+    const double carry_j = drain_j - drain_kj * 1000.0;
+    if( carry_j > 0.0 ) {
+        gun.set_var( "energy_carry_j", carry_j );
+    } else {
+        gun.remove_var( "energy_carry_j" );
+    }
 }
 
 int turret_data::fire( Character &c, map *here, const tripoint_bub_ms &target )
@@ -618,7 +633,8 @@ int vehicle::automatic_fire_turret( vehicle_part &pt )
                                  overheat_modifier, 5.0 );
 
     // Heat is too hot, do not fire. The warning chime will have just started sounding.
-    if( heat > threshold * 0.6 ) {
+    // A gun without an overheat threshold can't overheat.
+    if( gun.base()->type->gun->overheat_threshold >= 0.0 && heat > threshold * 0.6 ) {
         return shots;
     }
 
