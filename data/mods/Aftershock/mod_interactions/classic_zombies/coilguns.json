@@ -49,7 +49,16 @@
       "afs_coil_optical_timing",
       "afs_coil_feed_assist",
       "afs_coil_hyperburst_driver",
-      "afs_coil_auto_driver"
+      "afs_coil_auto_driver",
+      "afs_shotgun_gauss",
+      "afs_magnetic_choke",
+      "wasp_gun",
+      "3x35_pistol",
+      "3x35_75_mag",
+      "3x35_150_mag",
+      "3x35dart",
+      "3x35frangible",
+      "3x35toxic"
     ]
   }
 ]

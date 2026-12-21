@@ -281,6 +281,17 @@ void fault_fix::load( const JsonObject &jo, std::string_view )
     optional( jo, was_loaded, "time", time );
     optional( jo, was_loaded, "set_variables", set_variables );
     optional( jo, was_loaded, "adjust_variables_multiply", adjust_variables_multiply );
+    if( jo.has_object( "adjust_variables_subtract_scaled" ) ) {
+        adjust_variables_subtract_scaled.clear();
+        for( const JsonMember &jm : jo.get_object( "adjust_variables_subtract_scaled" ) ) {
+            const JsonObject sub = jm.get_object();
+            scaled_subtraction entry;
+            entry.by = sub.get_string( "by" );
+            entry.factor = sub.get_float( "factor" );
+            entry.fallback = sub.get_float( "default", 0.0 );
+            adjust_variables_subtract_scaled.emplace( jm.name(), entry );
+        }
+    }
     optional( jo, was_loaded, "skills", skills );
     optional( jo, was_loaded, "faults_removed", faults_removed );
     optional( jo, was_loaded, "faults_added", faults_added );

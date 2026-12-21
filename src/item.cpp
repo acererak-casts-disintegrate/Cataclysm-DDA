@@ -3670,8 +3670,24 @@ void item::gunmod_info( std::vector<iteminfo> &info, const iteminfo_query *parts
     }
     if( mod.loudness_multiplier != 1.0 && parts->test( iteminfo_parts::GUNMOD_LOUDNESS_MULTIPLIER ) ) {
         info.emplace_back( "GUNMOD", _( "Loudness multiplier: " ), "",
-                           iteminfo::lower_is_better | iteminfo::show_plus,
-                           mod.loudness );
+                           iteminfo::lower_is_better | iteminfo::is_decimal,
+                           mod.loudness_multiplier );
+    }
+    if( mod.energy_drain_multiplier != 1.0f && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
+        info.emplace_back( "GUNMOD", _( "Energy drain multiplier: " ), "",
+                           iteminfo::lower_is_better | iteminfo::is_decimal, mod.energy_drain_multiplier );
+    }
+    if( mod.heat_per_shot_multiplier != 1.0f && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
+        info.emplace_back( "GUNMOD", _( "Heat per shot multiplier: " ), "",
+                           iteminfo::lower_is_better | iteminfo::is_decimal, mod.heat_per_shot_multiplier );
+    }
+    if( mod.overheat_threshold_multiplier != 1.0f && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
+        info.emplace_back( "GUNMOD", _( "Overheat threshold multiplier: " ), "",
+                           iteminfo::is_decimal, mod.overheat_threshold_multiplier );
+    }
+    if( mod.cooling_value_multiplier != 1.0f && parts->test( iteminfo_parts::GUNMOD_RELOAD ) ) {
+        info.emplace_back( "GUNMOD", _( "Cooling multiplier: " ), "",
+                           iteminfo::is_decimal, mod.cooling_value_multiplier );
     }
     if( !type->mod->ammo_modifier.empty() && parts->test( iteminfo_parts::GUNMOD_AMMO ) ) {
         for( const ammotype &at : type->mod->ammo_modifier ) {

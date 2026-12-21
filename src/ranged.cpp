@@ -197,6 +197,8 @@ static const std::set<material_id> ferric = { material_iron, material_steel, mat
 
 // Maximum duration of aim-and-fire loop, in turns
 static constexpr int AIF_DURATION_LIMIT = 10;
+// Stacked WEAPON_DISPERSION enchantments can reduce dispersion by at most 90%
+static constexpr double min_weapon_dispersion_mult = 0.1;
 
 static projectile make_gun_projectile( const item &gun );
 static int time_to_attack( const Character &p, const itype &firing );
@@ -1008,14 +1010,14 @@ bool Character::handle_gun_overheat( item &it )
         heat_modifier += mod->type->gunmod->heat_per_shot_modifier;
         heat_multiplier *= mod->type->gunmod->heat_per_shot_multiplier;
     }
-    double heat = it.get_var( "gun_heat", 0.0 );
-    double threshold = std::max( ( it.type->gun->overheat_threshold * overheat_multiplier ) +
-                                 overheat_modifier, 5.0 );
     const islot_gun &gun_type = *it.type->gun;
-
-    if( threshold < 0.0 ) {
+    // A gun without an overheat threshold can't overheat, so it keeps no heat either
+    if( gun_type.overheat_threshold < 0.0 ) {
         return true;
     }
+    double heat = it.get_var( "gun_heat", 0.0 );
+    double threshold = std::max( ( gun_type.overheat_threshold * overheat_multiplier ) +
+                                 overheat_modifier, 5.0 );
 
     if( heat > threshold ) {
         if( it.faults_potential().count( fault_overheat_safety ) && !one_in( gun_type.durability ) ) {
@@ -1533,6 +1535,7 @@ int Character::thrown_item_adjusted_damage( const item &thrown ) const
 {
     const std::optional<int> throw_assist = character_throw_assist( *this );
     const bool do_railgun = has_active_bionic( bio_railgun ) && thrown.made_of_any( ferric ) &&
+                            get_power_level() >= bio_railgun->power_trigger &&
                             !throw_assist;
 
     // The damage dealt due to item's weight, player's strength, and skill level
@@ -1612,6 +1615,7 @@ dealt_projectile_attack Character::throw_item( const tripoint_bub_ms &target, co
     std::set<ammo_effect_str_id> &proj_effects = proj.proj_effects;
 
     const bool do_railgun = has_active_bionic( bio_railgun ) && thrown.made_of_any( ferric ) &&
+                            get_power_level() >= bio_railgun->power_trigger &&
                             !throw_assist;
 
     impact.add_damage( damage_bash, std::min( weight / 100.0_gram,
@@ -1878,6 +1882,10 @@ static double confidence_estimate( const Target_attributes &attributes,
         return 2 * attributes.size;
     }
     double max_lateral_offset = iso_tangent( attributes.range, units::from_arcmin( dispersion.max() ) );
+    if( max_lateral_offset <= 0.0 ) {
+        // A shot with no spread at all can't miss
+        return 2 * attributes.size;
+    }
     return 1 / ( max_lateral_offset / attributes.size );
 }
 
@@ -2655,9 +2663,12 @@ dispersion_sources Character::get_weapon_dispersion( const item &obj ) const
                               300 / get_option< float >( "GUN_DISPERSION_DIVIDER" ) ) );
     }
 
-    float disperation_mod = enchantment_cache->modify_value( enchant_vals::mod::WEAPON_DISPERSION,
-                            1.0f );
-    if( disperation_mod != 1.0f ) {
+    // Enchantment multipliers add, so stacked reductions can pass -100%.  A negative multiplier
+    // would turn every miss into a negative miss distance, which inflates critical hits the
+    // worse the shot and breaks the aiming odds, so stacked reductions stop at 90%.
+    const double disperation_mod = std::max( enchantment_cache->modify_value(
+                                       enchant_vals::mod::WEAPON_DISPERSION, 1.0 ), min_weapon_dispersion_mult );
+    if( disperation_mod != 1.0 ) {
         dispersion.add_multiplier( disperation_mod );
     }
 
@@ -4534,12 +4545,12 @@ bool gunmode_checks_weapon( avatar &you, const map &m, std::vector<std::string> 
                                                    gmode->tname() ) );
             } else if( gmode->has_flag( flag_USES_BIONIC_POWER ) ) {
                 messages.push_back( string_format(
-                                        _( "You need at least %2$d kJ of bionic power to fire the %1$s!" ),
-                                        gmode->tname(), units::to_kilojoule( energy_drain ) ) );
+                                        _( "You need at least %2$s of bionic power to fire the %1$s!" ),
+                                        gmode->tname(), units::display( energy_drain ) ) );
             } else if( gmode->has_flag( flag_USE_UPS ) ) {
                 messages.push_back( string_format(
-                                        _( "You need a UPS with at least %2$d kJ to fire the %1$s!" ),
-                                        gmode->tname(), units::to_kilojoule( energy_drain ) ) );
+                                        _( "You need a UPS with at least %2$s to fire the %1$s!" ),
+                                        gmode->tname(), units::display( energy_drain ) ) );
             }
         }
     }

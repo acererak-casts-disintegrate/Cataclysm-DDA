@@ -109,6 +109,7 @@
       [ "feed", 1 ],
       [ "driver", 1 ]
     ],
+    "built_in_mods": [ "folding_stock" ],
     "pocket_data": [ { "pocket_type": "MAGAZINE_WELL", "item_restriction": [ "nailmag", "afs_nailmag_small" ] } ],
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE", "OVERHEATS" ],
     "faults": [ { "fault": "fault_overheat_safety" }, { "fault": "afs_fault_fused_coils_compact" } ],
@@ -400,7 +401,7 @@
     "energy_drain": "1 kJ",
     "reload": 120,
     "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE" ],
-    "faults": [ { "fault": "fault_gun_dirt" }, { "fault": "fault_fail_to_feed" } ],
+    "faults": [ { "fault": "fault_fail_to_feed" } ],
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE",
@@ -498,6 +499,7 @@
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",
+        "magazine_well": "120 ml",
         "item_restriction": [ "afs_xm730_mag_12", "afs_xm730_mag_20" ],
         "default_magazine": "afs_xm730_mag_12"
       }

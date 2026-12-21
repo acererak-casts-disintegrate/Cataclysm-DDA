@@ -399,7 +399,11 @@
       "8mm_civilian",
       "8mm_fmj",
       "8mm_inc",
-      "rm298"
+      "rm298",
+      "heavy_rail_rifle",
+      "rebar_rail",
+      "steel_rail",
+      "bio_railgun"
     ]
   }
 ]

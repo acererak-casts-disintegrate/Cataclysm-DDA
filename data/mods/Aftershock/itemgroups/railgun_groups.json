@@ -36,8 +36,8 @@
     "subtype": "collection",
     "ammo": 100,
     "entries": [
-      { "item": "afs_rail_amr", "charges": [ 0, 5 ] },
-      { "item": "afs_rail_amr_mag" },
+      { "item": "afs_rail_amr", "charges": [ 0, 5 ], "ammo-item": "afs_rail_penetrator" },
+      { "item": "afs_rail_amr_mag", "ammo-item": "afs_rail_penetrator" },
       { "item": "afs_rail_penetrator", "charges": [ 4, 10 ] }
     ]
   },

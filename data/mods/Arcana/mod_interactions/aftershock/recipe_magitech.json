@@ -12,14 +12,15 @@
     "book_learn": [ [ "book_bloodmagic", 6 ], [ "recipe_lab_arcana", 6 ] ],
     "using": [ [ "soldering_standard", 20 ] ],
     "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "SCREW_FINE", "level": 1 } ],
-    "tools": [ [ [ "book_bloodmagic", -1 ] ], [ [ "recipe_lab_arcana", -1 ] ], [ [ "candle_warding_active", -1 ] ] ],
+    "tools": [ [ [ "candle_warding_active", -1 ] ] ],
     "components": [
       [ [ "afs_smart_coilgun_pdw", 1 ] ],
       [ [ "silver_small", 35 ] ],
       [ [ "essence_blood", 6 ] ],
       [ [ "cable", 10 ] ],
       [ [ "amplifier", 2 ] ]
-    ]
+    ],
+    "flags": [ "SECRET" ]
   },
   {
     "type": "recipe",

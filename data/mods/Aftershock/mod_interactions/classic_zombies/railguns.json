@@ -23,7 +23,12 @@
       "afs_rail_amr",
       "afs_rail_amr_mag",
       "afs_rail_penetrator",
-      "afs_rail_cannon"
+      "afs_rail_cannon",
+      "afs_rebar_rifle",
+      "afs_railbow",
+      "afs_rail_arrow_sabot",
+      "exo_rod_launcher",
+      "mining_rod"
     ]
   }
 ]

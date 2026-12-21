@@ -41,6 +41,7 @@
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",
+        "magazine_well": "130 ml",
         "item_restriction": [ "afs_rail_pistol_mag" ],
         "default_magazine": "afs_rail_pistol_mag"
       }
@@ -96,6 +97,7 @@
       [ "rail inserts", 1 ],
       [ "augment", 1 ]
     ],
+    "built_in_mods": [ "folding_stock" ],
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",

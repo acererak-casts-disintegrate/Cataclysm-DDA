@@ -46,8 +46,15 @@ class fault_fix
         translation success_msg; // message to print on applying successfully
         time_duration time = 0_seconds;
         std::map<std::string, diag_value> set_variables; // item vars applied to item
-        // item vars adjustment(s) applied to item via multiplication; // item vars adjustment(s) applied to item via multiplication
+        // item vars adjustment(s) applied to item via multiplication
         std::map<std::string, double> adjust_variables_multiply;
+        // item vars reduced, before multiplication, by a fraction of another item var
+        struct scaled_subtraction {
+            std::string by; // the item var to take the fraction of
+            double factor = 0.0; // the fraction of it subtracted
+            double fallback = 0.0; // what it counts as if the item doesn't have it
+        };
+        std::map<std::string, scaled_subtraction> adjust_variables_subtract_scaled;
         std::map<skill_id, int> skills; // map of skill_id to required level
         std::set<fault_id> faults_removed; // which faults are removed on applying
         std::set<fault_id> faults_added; // which faults are added on applying

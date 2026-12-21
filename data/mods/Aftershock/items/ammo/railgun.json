@@ -47,6 +47,9 @@
     "subtypes": [ "AMMO" ],
     "name": { "str_sp": "12mm handmade rail slug" },
     "description": "A 12mm railgun projectile made by hand: a filed steel core pressed into an aluminum armature cut from scrap.  It fits H&K railgun magazines, but it is lighter, less true and less dense than the factory round.",
+    "//": "Recoil scales with momentum at equal muzzle energy, the square root of the mass ratio to the 11 g factory round.",
+    "weight": "9 g",
+    "recoil": 90,
     "price": "8 USD",
     "price_postapoc": "2 USD",
     "material": [ "steel", "aluminum" ],
@@ -61,6 +64,9 @@
     "subtypes": [ "AMMO" ],
     "name": { "str_sp": "12mm tungsten-core rail slug" },
     "description": "A military 12mm railgun projectile with a tungsten alloy core in place of steel, seated in an aluminum armature.  The denser core punches through armor far better, at the cost of a little damage to soft targets.",
+    "//": "Recoil scales with momentum at equal muzzle energy, the square root of the mass ratio to the 11 g factory round.",
+    "weight": "16 g",
+    "recoil": 120,
     "price": "120 USD",
     "price_postapoc": "20 USD",
     "damage": { "damage_type": "bullet", "amount": 45, "armor_penetration": 60 }
@@ -86,6 +92,7 @@
     "damage": { "damage_type": "bullet", "amount": 70, "armor_penetration": 55 },
     "dispersion": 10,
     "recoil": 6000,
-    "loudness": 0
+    "loudness": 0,
+    "effects": [ "NON_FOULING", "NEVER_MISFIRES" ]
   }
 ]

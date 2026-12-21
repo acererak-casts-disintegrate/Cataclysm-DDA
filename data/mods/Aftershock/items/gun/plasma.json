@@ -81,7 +81,6 @@
     "range": 5,
     "ranged_damage": [ { "damage_type": "afs_plasma", "amount": 50 } ],
     "delete": { "ammo_effects": [ "FLAME" ] },
-    "extend": { "flags": [ "OVERHEATS" ] },
     "built_in_mods": [ "afs_terrible_sights" ],
     "ammo": [ "afs_shydrogen" ],
     "dispersion": 900,
