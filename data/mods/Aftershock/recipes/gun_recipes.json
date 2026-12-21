@@ -33,10 +33,9 @@
       { "proficiency": "prof_metalworking", "time_multiplier": 1.25 }
     ],
     "qualities": [ { "id": "SCREW_FINE", "level": 1 }, { "id": "WRENCH_FINE", "level": 1 }, { "id": "SAW_M_FINE", "level": 1 } ],
-    "using": [ [ "soldering_standard", 30 ], [ "welding_standard", 6 ] ],
+    "using": [ [ "soldering_standard", 30 ], [ "welding_standard", 6 ], [ "pulse_power_storage", 1 ] ],
     "components": [
       [ [ "compbow_low", 1 ], [ "compbow", 1 ], [ "compbow_high", 1 ], [ "compgreatbow", 1 ] ],
-      [ [ "high_density_capacitor", 2 ] ],
       [ [ "alloy_sheet", 1 ] ],
       [ [ "power_supply", 2 ] ],
       [ [ "copper_scrap_equivalent", 2, "LIST" ] ],

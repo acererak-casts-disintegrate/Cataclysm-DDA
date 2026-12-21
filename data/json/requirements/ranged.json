@@ -18,5 +18,17 @@
     "type": "requirement",
     "//": "Any coilgun that feeds from nail magazines, to size a magazine against.  Mods extend this with their own coilguns.",
     "tools": [ [ [ "coilgun", -1 ] ] ]
+  },
+  {
+    "id": "pulse_power_storage",
+    "type": "requirement",
+    "//": "Pulse energy storage for an electromagnetic weapon, about 30 kJ per unit.  Size a recipe as one unit per started 30 kJ of energy drain per shot.  Mods extend this with their own capacitors at one unit each.",
+    "components": [ [ [ "high_density_capacitor", 1 ], [ "capacitor_bank_salvaged", 3 ] ] ]
+  },
+  {
+    "id": "pulse_power_storage_large",
+    "type": "requirement",
+    "//": "Four units of pulse_power_storage (about 120 kJ) in one, so large weapons can also take capacitors that store several units each.  Mods extend this with their own capacitors.",
+    "components": [ [ [ "high_density_capacitor", 4 ], [ "capacitor_bank_salvaged", 12 ] ] ]
   }
 ]

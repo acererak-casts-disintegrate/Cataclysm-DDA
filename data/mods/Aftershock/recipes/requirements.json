@@ -62,5 +62,17 @@
         [ [ "afs_atomic_smartphone", -1 ], [ "afs_atomic_smartphone_flashlight", -1 ], [ "afs_atomic_smartphone_music", -1 ] ]
       ]
     }
+  },
+  {
+    "id": "pulse_power_storage",
+    "type": "requirement",
+    "//": "An ultracapacitor counts as one unit (about 30 kJ), like a high-density capacitor.",
+    "extend": { "components": [ [ [ "afs_energy_storage_2", 1 ] ] ] }
+  },
+  {
+    "id": "pulse_power_storage_large",
+    "type": "requirement",
+    "//": "Four units (about 120 kJ): four ultracapacitors or one ultracapacitor array.",
+    "extend": { "components": [ [ [ "afs_energy_storage_2", 4 ], [ "afs_energy_storage_3", 1 ] ] ] }
   }
 ]
