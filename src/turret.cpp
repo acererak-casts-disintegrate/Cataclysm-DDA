@@ -260,8 +260,10 @@ turret_data::status turret_data::query() const
         }
     }
 
+    // Count the fraction of a kJ still owed from earlier volleys, which post_fire charges first
     const units::energy energy_drain = gun.get_gun_energy_drain() * gun.gun_current_mode().qty;
-    if( energy_drain > units::from_kilojoule( veh->fuel_left( here, fuel_type_battery ) ) ) {
+    const double needed_j = units::to_joule( energy_drain ) + gun.get_var( "energy_carry_j", 0.0 );
+    if( needed_j > 1000.0 * veh->fuel_left( here, fuel_type_battery ) ) {
         return status::no_power;
     }
 

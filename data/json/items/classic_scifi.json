@@ -67,7 +67,7 @@
     "subtypes": [ "BIONIC_ITEM" ],
     "name": { "str": "Railgun CBM" },
     "looks_like": "bio_int_enhancer",
-    "description": "EM field generators in the user's arms increase the range and damage of thrown magnetic objects at a cost of 1 bionic power per throw.  They will create a trail of electricity that can cause additional damage.",
+    "description": "EM field generators in the user's arms increase the range and damage of thrown magnetic objects at a cost of 1 kJ of bionic power per throw.  They will create a trail of electricity that can cause additional damage.",
     "price": "220000 cent",
     "weight": "1000 g",
     "difficulty": 3

@@ -51,6 +51,7 @@
       "afs_coil_hyperburst_driver",
       "afs_coil_auto_driver",
       "afs_shotgun_gauss",
+      "afs_shotgun_magnastorm",
       "afs_magnetic_choke",
       "wasp_gun",
       "3x35_pistol",

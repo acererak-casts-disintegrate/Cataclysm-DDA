@@ -62,7 +62,7 @@
       [ "augment", 1 ]
     ],
     "ammo_effects": [ "TRAIL" ],
-    "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE" ],
+    "flags": [ "USE_UPS", "NEVER_JAMS", "NON_FOULING", "NEEDS_NO_LUBE" ],
     "melee_damage": { "bash": 10 },
     "faults": [ { "fault": "fault_gun_rails_pitted_heavy" }, { "fault": "fault_gun_rails_burnt_out_heavy" } ]
   },
@@ -125,7 +125,7 @@
       }
     ],
     "use_action": [  ],
-    "extend": { "flags": [ "USE_UPS" ], "ammo_effects": [ "WHIP" ] },
+    "extend": { "flags": [ "USE_UPS", "NON_FOULING", "NEEDS_NO_LUBE" ], "ammo_effects": [ "WHIP" ] },
     "delete": { "flags": [ "PRIMITIVE_RANGED_WEAPON", "WATERPROOF_GUN" ] }
   }
 ]

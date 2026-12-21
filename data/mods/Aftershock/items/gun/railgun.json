@@ -97,7 +97,7 @@
       [ "rail inserts", 1 ],
       [ "augment", 1 ]
     ],
-    "built_in_mods": [ "folding_stock" ],
+    "default_mods": [ "folding_stock" ],
     "pocket_data": [
       {
         "pocket_type": "MAGAZINE_WELL",

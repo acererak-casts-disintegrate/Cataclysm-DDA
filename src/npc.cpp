@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 #include <ostream>
+#include <set>
 
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
@@ -1848,9 +1849,13 @@ void npc::decide_needs()
             units::energy energy_charges = weapon->energy_remaining( this );
             ammo_rank = static_cast<double>( energy_charges / energy_drain );
         }
-        const ammotype ammo_type = weapon->ammo_type();
-        if( ammo_type != ammotype::NULL_ID() ) {
-            const double rounds_rank = get_ammo( ammo_type ).size();
+        // item::ammo_type() is null for every gun, so count spare ammo of each type the gun takes
+        const std::set<ammotype> ammo_types = weapon->ammo_types();
+        if( !ammo_types.empty() ) {
+            double rounds_rank = 0.0;
+            for( const ammotype &at : ammo_types ) {
+                rounds_rank += get_ammo( at ).size();
+            }
             ammo_rank = ammo_rank ? std::min( *ammo_rank, rounds_rank ) : rounds_rank;
         }
         if( ammo_rank ) {
