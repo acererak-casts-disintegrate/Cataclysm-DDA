@@ -65,6 +65,10 @@ TEST_CASE( "weapon_recipes_store_enough_energy_for_one_shot", "[recipe][crafting
     int recipes_checked = 0;
     for( const auto &entry : recipe_dict ) {
         const recipe &r = entry.second;
+        // Blueprints and some mod recipes name results that are not items
+        if( !item_controller->has_template( r.result() ) ) {
+            continue;
+        }
         const itype *result = item_controller->find_template( r.result() );
         if( !result->gun || result->gun->energy_drain <= 0_kJ ) {
             continue;
