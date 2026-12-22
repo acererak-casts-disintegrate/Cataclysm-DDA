@@ -58,6 +58,8 @@
 #include "rng.h"
 #include "talker.h"
 #include "translations.h"
+#include "trap.h"
+#include "vpart_position.h"
 #include "uilist.h"
 #include "units.h"
 
@@ -116,6 +118,8 @@ lua_call_spec::arg_eval_fn parse_lua_arg_value( const JsonValue &jv, int depth =
     if( jv.test_object() ) {
         JsonObject obj = jv.get_object();
         if( obj.has_array( "math" ) ) {
+            // get_dbl_or_var() reads, and checks, its own view of the object.
+            obj.allow_omitted_members();
             dbl_or_var expr = get_dbl_or_var( jv );
             return [expr = std::move( expr )]( const_dialogue const & d ) {
                 return diag_value{ expr.evaluate( d ) };
@@ -341,7 +345,7 @@ constexpr int default_instruction_limit = 500000;
 constexpr int max_table_depth = 16;
 // Map tiles that the map and creature queries may visit in one call into Lua, so a script
 // cannot spend unbounded C++ time that the instruction limit does not count.
-constexpr int default_map_query_budget = 100000;
+constexpr int default_map_query_budget = 250000;
 // Largest radius or range the queries take: the player's view distance.
 constexpr int max_query_radius = 60;
 
@@ -371,6 +375,8 @@ constexpr std::array<const char *, 4> per_mod_library_tables = {
 
 const char *const mt_context = "cata.context";
 const char *const mt_talker = "cata.talker";
+
+const field_type_str_id field_fd_clairvoyant( "fd_clairvoyant" );
 
 struct lua_memory_tracker {
     std::size_t used = 0;
@@ -1926,6 +1932,64 @@ int ctx_cover( lua_State *L )
     } );
 }
 
+int talker_sees( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const Creature &c = check_creature( check_talker( s, 1 ), "sees()" );
+        const Creature *target = nullptr;
+        if( luaL_testudata( s, 2, mt_talker ) != nullptr ) {
+            target = &check_creature( check_talker( s, 2 ), "sees()" );
+        }
+        const tripoint_abs_ms to = target != nullptr ? target->pos_abs() :
+                                   check_position_arg( s, 2, "pos" );
+        const std::int64_t dist = query_distance( c.pos_abs(), to );
+        spend_map_budget( s, 1 + std::min<std::int64_t>( dist, max_query_radius ) );
+        const map &here = get_map();
+        const std::optional<tripoint_bub_ms> t = to_loaded( here, to );
+        bool seen = false;
+        // Creature::sees() does not check that the viewer is on the map.
+        if( t && to_loaded( here, c.pos_abs() ) ) {
+            if( target != nullptr ) {
+                seen = c.sees( here, *target );
+            } else {
+                // The player sees through clairvoyance fields, as drawn on screen.
+                // Character::sees() counts them for creatures but not for positions.
+                seen = c.sees( here, *t ) || ( c.is_avatar() && field_fd_clairvoyant.is_valid() &&
+                                               here.get_field( *t, field_fd_clairvoyant ) != nullptr );
+            }
+        }
+        lua_pushboolean( s, seen ? 1 : 0 );
+        return 1;
+    } );
+}
+
+int talker_endangered_at( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const Creature &c = check_creature( check_talker( s, 1 ), "endangered_at()" );
+        const std::optional<tripoint_bub_ms> p = loaded_tile( s, 2, "pos" );
+        bool danger = false;
+        if( p ) {
+            const map &here = get_map();
+            // A removed field stays on the tile, dead, until fields are next processed.
+            for( const auto &entry : here.field_at( *p ) ) {
+                danger = danger || ( entry.second.is_field_alive() && c.is_dangerous_field( entry.second ) );
+            }
+            const trap &tr = here.tr_at( *p );
+            if( !danger && !tr.is_null() && !tr.is_benign() &&
+                !here.veh_at( *p ).part_with_feature( "BOARDABLE", true ) ) {
+                // Terrain such as lava or a pit is a trap in plain sight.  Others count only if
+                // the character knows of them, so a script cannot give away a hidden trap.
+                const Character *who = c.as_character();
+                danger = here.ter( *p )->trap == tr.loadid ||
+                         ( who != nullptr && tr.can_see( *p, *who ) );
+            }
+        }
+        lua_pushboolean( s, danger ? 1 : 0 );
+        return 1;
+    } );
+}
+
 int ctx_creatures( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -2433,6 +2497,8 @@ void register_metatables( lua_State *L )
         { "is_hallucination", talker_is_hallucination },
         { "hp_fraction", talker_hp_fraction },
         { "attitude_to", talker_attitude_to },
+        { "sees", talker_sees },
+        { "endangered_at", talker_endangered_at },
         { nullptr, nullptr }
     };
 

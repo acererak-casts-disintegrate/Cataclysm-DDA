@@ -1423,6 +1423,17 @@ Powers causing telepathic damage have a 5% chance to down the target, a 33% chan
 *Prerequisites*: Stutterstep 10, Apportation 5 <br />
 </details>
 <details>
+<summary><h3>Slipstep</h3></summary>
+
+*Difficulty*: 4<br />
+*Target*: Self, moving up to 3 squares plus 0.4 squares per power level, to a maximum of 12 squares<br />
+*Duration*: Instant<br />
+*Stamina Cost*: 3000, minus 75 per level to a minimum of 1500; a quarter of that if there is no visible enemy within 20 squares<br />
+*Channeling Time*: 60 moves, minus 3 moves per level to a minimum of 15<br />
+*Effects*: Teleport to the safest square in range. Each square gains 2 points per square of distance from the nearest enemy (up to 12 squares), loses 6 per enemy next to it and 3 per enemy that can see it, and gains 1 per 20% cover, up to 2, against each enemy that can see it. The nearest six visible enemies within 20 squares count, hallucinations included, and ties are broken at random. The landing square must be passable, unoccupied ground without deep water, lava, pits, known traps or fields that would harm the psion, and either in a clear line from the psion or visible to them, so clairvoyance opens squares behind walls. If no square is better than the psion's own, they stay put, unless something on their own square is hurting them. The psion can carry 5L of gear, plus 3.5L per power level.<br />
+*Prerequisites*: Blink 8, Phase 4<br />
+</details>
+<details>
 <summary><h3>Reactive Displacement (C)</h3></summary>
 
 *Difficulty*: 5<br />

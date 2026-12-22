@@ -21,7 +21,10 @@
 #include "player_helpers.h"
 #include "point.h"
 #include "talker.h"
+#include "trap.h"
 #include "type_id.h"
+
+static const efftype_id effect_invisibility( "invisibility" );
 
 static const field_type_str_id field_fd_fire( "fd_fire" );
 
@@ -29,7 +32,13 @@ static const itype_id itype_rock( "rock" );
 
 static const furn_str_id furn_f_counter( "f_counter" );
 
+static const mtype_id mon_zombie( "mon_zombie" );
+
+static const ter_str_id ter_t_floor( "t_floor" );
+static const ter_str_id ter_t_lava( "t_lava" );
 static const ter_str_id ter_t_wall( "t_wall" );
+
+static const trap_str_id tr_beartrap_buried( "tr_beartrap_buried" );
 
 namespace
 {
@@ -118,6 +127,38 @@ const char *const map_query_script = R"(
     end)
 
     -- A talker that is not a creature, and the player's own health.
+    cata.register_handler("test.map.talker_sees", function(ctx, args)
+        local u = ctx:u()
+        local p = u:pos()
+        local far = { x = p.x + 100000, y = p.y, z = p.z }
+        local tile = { x = p.x + args.dx, y = p.y, z = p.z }
+        ctx:set_context("u_sees", u:sees(tile) and 1 or 0)
+        ctx:set_context("u_sees_far", u:sees(far) and 1 or 0)
+        for _, t in ipairs(ctx:creatures(p, 10)) do
+            if t:kind() == "monster" then
+                ctx:set_context("monster_sees", t:sees(tile) and 1 or 0)
+            ctx:set_context("u_sees_monster", u:sees(t) and 1 or 0)
+            ctx:set_context("u_sees_monster_tile", u:sees(t:pos()) and 1 or 0)
+            end
+        end
+        local n = ctx:npc()
+        if n then
+            local ok, message = pcall(function() return n:sees(p) end)
+            ctx:set_context("sees_error", ok and "none" or tostring(message))
+        end
+    end)
+    cata.register_handler("test.map.off_map_viewer", function(ctx)
+        local n = ctx:npc()
+        return {
+            sees_tile = n:sees(ctx:u():pos()) and 1 or 0,
+            sees_u = n:sees(ctx:u()) and 1 or 0,
+            seen = ctx:u():sees(n) and 1 or 0,
+        }
+    end)
+    cata.register_handler("test.map.endangered", function(ctx, args)
+        local p = ctx:u():pos()
+        return { endangered = ctx:u():endangered_at({ x = p.x + args.dx, y = p.y, z = p.z }) and 1 or 0 }
+    end)
     cata.register_handler("test.map.other_talker", function(ctx)
         local t = ctx:npc()
         local hp_ok, hp_err = pcall(function() return t:hp_fraction() end)
@@ -451,6 +492,84 @@ TEST_CASE( "cata_lua_creature_queries", "[lua]" )
         CHECK( with_item.get_value( "u_hp" ).dbl() == Approx( 1.0 ) );
     }
 
+    SECTION( "t:sees() follows the game's own sight" ) {
+        set_time_to_day();
+        map &here = get_map();
+        const auto look = [&]() {
+            here.invalidate_map_cache( u.z() );
+            here.build_map_cache( u.z(), true );
+            here.update_visibility_cache( u.z() );
+            REQUIRE( cata_lua::run_handler( "test.map.talker_sees", d, { { "dx", diag_value( 6 ) } },
+                                            &err ) );
+        };
+        look();
+        CHECK( d.get_value( "u_sees" ) == 1 );
+        CHECK( d.get_value( "u_sees_far" ) == 0 );
+        CHECK( d.get_value( "monster_sees" ) == 1 );
+        // A wall between the zombie, 4 east, and the tile 6 east, blocks both.
+        for( int y = -10; y <= 10; ++y ) {
+            here.ter_set( u + tripoint( 5, y, 0 ), ter_t_wall );
+        }
+        look();
+        CHECK( d.get_value( "u_sees" ) == 0 );
+        CHECK( d.get_value( "monster_sees" ) == 0 );
+
+        item rock( itype_rock );
+        you.wield( rock );
+        item_location wielded = you.get_wielded_item();
+        REQUIRE( wielded );
+        dialogue with_item( get_talker_for( you ), get_talker_for( wielded ) );
+        REQUIRE( cata_lua::run_handler( "test.map.talker_sees", with_item,
+        { { "dx", diag_value( 6 ) } }, &err ) );
+        CHECK( with_item.get_value( "sees_error" ).str().find( "needs a creature talker" ) !=
+               std::string::npos );
+    }
+
+    SECTION( "t:sees() of a creature is not t:sees() of its tile" ) {
+        set_time_to_day();
+        zombie.add_effect( effect_invisibility, 1_hours );
+        REQUIRE( cata_lua::run_handler( "test.map.talker_sees", d, { { "dx", diag_value( 6 ) } },
+                                        &err ) );
+        CHECK( d.get_value( "u_sees_monster_tile" ) == 1 );
+        CHECK( d.get_value( "u_sees_monster" ) == 0 );
+        zombie.remove_effect( effect_invisibility );
+        REQUIRE( cata_lua::run_handler( "test.map.talker_sees", d, { { "dx", diag_value( 6 ) } },
+                                        &err ) );
+        CHECK( d.get_value( "u_sees_monster" ) == 1 );
+    }
+
+    SECTION( "a viewer outside the loaded map sees nothing" ) {
+        monster distant( mon_zombie );
+        distant.spawn( you.pos_abs() + tripoint::west * 1000 );
+        dialogue with_distant( get_talker_for( you ), get_talker_for( distant ) );
+        REQUIRE( cata_lua::run_handler( "test.map.off_map_viewer", with_distant, {}, &err ) );
+        CHECK( with_distant.get_value( "sees_tile" ) == 0 );
+        CHECK( with_distant.get_value( "sees_u" ) == 0 );
+        CHECK( with_distant.get_value( "seen" ) == 0 );
+    }
+
+    SECTION( "t:endangered_at() knows fields, lava and known traps, but not hidden traps" ) {
+        map &here = get_map();
+        const tripoint_bub_ms tile = u + tripoint::east;
+        const auto endangered = [&]() {
+            REQUIRE( cata_lua::run_handler( "test.map.endangered", d, { { "dx", diag_value( 1 ) } },
+                                            &err ) );
+            return d.get_value( "endangered" ) == 1;
+        };
+        CHECK_FALSE( endangered() );
+        here.add_field( tile, field_fd_fire, 1 );
+        CHECK( endangered() );
+        here.remove_field( tile, field_fd_fire );
+        CHECK_FALSE( endangered() );
+        here.ter_set( tile, ter_t_lava );
+        CHECK( endangered() );
+        here.ter_set( tile, ter_t_floor );
+        here.trap_set( tile, tr_beartrap_buried );
+        CHECK_FALSE( endangered() );
+        you.add_known_trap( tile, here.tr_at( tile ) );
+        CHECK( endangered() );
+    }
+
     SECTION( "the radius limits the list" ) {
         REQUIRE( cata_lua::run_handler( "test.map.creatures", d, { { "radius", diag_value( 3 ) } },
                                         &err ) );
@@ -518,7 +637,7 @@ TEST_CASE( "cata_lua_map_scan_stays_inside_the_limits", "[lua]" )
 
     SECTION( "a radius-20 scan of every query fits the default limits" ) {
         REQUIRE( cata_lua::instruction_limit() == 500000 );
-        REQUIRE( cata_lua::map_query_budget() == 100000 );
+        REQUIRE( cata_lua::map_query_budget() == 250000 );
         // An empty test map: every tile within 20 is open floor in sight.
         CHECK( cata_lua::eval_math( "test.map.scan", d, { diag_value( 20 ) }, &err ) ==
                Approx( 41.0 * 41.0 ) );

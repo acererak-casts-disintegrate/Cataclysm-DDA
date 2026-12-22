@@ -301,6 +301,76 @@
   },
   {
     "type": "effect_on_condition",
+    "id": "EOC_TELEPORT_SLIPSTEP_INITIATE",
+    "condition": {
+      "and": [
+        { "not": { "u_has_worn_with_flag": "DIMENSIONAL_ANCHOR" } },
+        { "not": { "u_has_flag": "DIMENSIONAL_ANCHOR" } },
+        { "not": { "u_has_flag": "TELEPORT_LOCK" } }
+      ]
+    },
+    "effect": [
+      {
+        "//": "Opening the powers menu sets the scaling for the player only, so an NPC needs it set here.",
+        "run_eocs": [ "EOC_PSIONICS_SET_NETHER_ATTUNEMENT_BOOST_2", "EOC_TELEPORT_SELF_CARRIED_VOLUME_CHECKER" ]
+      },
+      {
+        "math": [
+          "_teleport_slipstep_limit = ( ( ( u_spell_level('teleport_slipstep') * 3500 ) + 5000 ) * scaling_factor( u_val('intelligence') ) * u_nether_attunement_power_scaling )"
+        ]
+      },
+      {
+        "if": { "math": [ "u_teleport_total_carried_volume <= _teleport_slipstep_limit" ] },
+        "then": [
+          {
+            "run_lua": "mom.slipstep.cast",
+            "args": {
+              "range": {
+                "math": [
+                  "clamp( ( 3 + ( u_spell_level('teleport_slipstep') * 0.4 ) ) * scaling_factor( u_val('intelligence') ) * u_nether_attunement_power_scaling, 3, 12 )"
+                ]
+              }
+            }
+          }
+        ],
+        "else": [
+          {
+            "u_message": "You attempt to slip away, but your skin merely tingles and nothing happens.  You're carrying too much.",
+            "type": "bad"
+          }
+        ]
+      }
+    ],
+    "false_effect": [ { "u_message": "You feel a strange, inward force.", "type": "bad" } ]
+  },
+  {
+    "type": "effect_on_condition",
+    "id": "EOC_TELEPORT_SLIPSTEP_JUMP",
+    "//": "Run by mom.slipstep.cast (lua/slipstep.lua) with the chosen tile in the context variable slipstep_target.",
+    "effect": [
+      { "u_teleport": { "context_val": "slipstep_target" } },
+      { "u_message": "You slip through the void and out of reach.", "type": "neutral" },
+      {
+        "//": "The same as EOC_TELEPORTER_THE_HOUNDS_FOLLOW, which runs when a power is used, but only when Slipstep moves you.",
+        "if": {
+          "and": [
+            { "u_has_trait": "TELEPORTER" },
+            { "math": [ "u_monsters_nearby('mon_hound_tindalos', 'radius': 50) > 0" ] },
+            { "not": { "u_has_flag": "TEEPSHIELD" } }
+          ]
+        },
+        "then": [
+          {
+            "u_message": "As you come out of the darkness and the cold of the teleport, you feel the prickling sensation of watching eyes and see wisps of swirling fog in the corners of your vision.  They're still on your trail.",
+            "type": "bad"
+          },
+          { "u_add_effect": "tindrift", "duration": "1 day" }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "effect_on_condition",
     "id": "EOC_TELEPORTER_OUBLIETTE_HANDLING",
     "condition": {
       "and": [
