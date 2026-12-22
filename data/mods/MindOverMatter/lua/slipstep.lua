@@ -5,20 +5,24 @@
 -- EOC_TELEPORT_SLIPSTEP_JUMP to move the caster there.
 --
 -- Threats are the hostile creatures the caster can see within THREAT_RADIUS, nearest first, at
--- most MAX_THREATS of them.  Hallucinations count: the caster believes in them, and leaving them
--- out would show the player which monsters are fake.
+-- most MAX_THREATS of them.  Sight is the game's own, so an invisible or burrowed monster does not
+-- count and the choice of tile cannot give it away.  For the player, hallucinations count: the
+-- caster believes in them, and leaving them out would show which monsters are fake.
 --
 -- A landing tile is on the caster's level, within range, passable, with a floor, not deep
--- water, holding no creature and no dangerous field, and either in a clear line from the caster
--- or seen by the caster, so clairvoyance adds tiles behind walls and darkness removes none.
+-- water, holding no creature and nothing the caster knows would hurt them (fields, lava, pits,
+-- known traps), and either in a clear line from the caster or seen by the caster, so clairvoyance
+-- adds tiles behind walls and darkness removes none.
 --
 -- Each tile, and the caster's own, scores:
 --   +2 per tile from the nearest threat, up to 12
 --   -6 per threat next to it
 --   -3 per threat that can see it
---   +1 per 20% cover against each threat that can see it
--- The caster moves to the best tile, ties broken at random, if it beats staying put.  With no
--- threat the power does nothing; its cost (see teleport_slipstep) drops to a quarter.
+--   +1 per 20% cover against each threat that can see it, up to +2, so that being hidden
+--      always beats being seen behind cover
+-- The caster moves to the best tile, ties broken at random, if it beats staying put; any landing
+-- tile beats staying in something that hurts them.  With no threat the power does nothing; its
+-- cost (see teleport_slipstep) drops to a quarter.
 
 local THREAT_RADIUS = 20
 local MAX_THREATS = 6
@@ -29,9 +33,15 @@ local DISTANCE_CAP = 12
 local ADJACENT_WEIGHT = -6
 local SEEN_WEIGHT = -3
 local COVER_PER_POINT = 20
+local COVER_CAP = 2
 
 local function key(p)
     return p.x .. "," .. p.y .. "," .. p.z
+end
+
+local function is_threat(ctx, u, here, t)
+    return ctx:distance(here, t:pos()) <= THREAT_RADIUS and t:attitude_to(u) == "hostile"
+        and u:sees(t)
 end
 
 -- The hostile creatures `u` can see within THREAT_RADIUS, nearest first, at most MAX_THREATS,
@@ -44,8 +54,7 @@ local function survey(ctx, u, radius)
     for _, t in ipairs(ctx:creatures(here, reach)) do
         local p = t:pos()
         occupied[key(p)] = true
-        if #threats < MAX_THREATS and ctx:distance(here, p) <= THREAT_RADIUS
-            and t:attitude_to(u) == "hostile" and u:sees(p) then
+        if #threats < MAX_THREATS and is_threat(ctx, u, here, t) then
             threats[#threats + 1] = { talker = t, pos = p }
         end
     end
@@ -57,8 +66,13 @@ local function has_threat(ctx)
     if u == nil then
         return false
     end
-    local threats = survey(ctx, u, 0)
-    return #threats > 0
+    local here = u:pos()
+    for _, t in ipairs(ctx:creatures(here, THREAT_RADIUS)) do
+        if is_threat(ctx, u, here, t) then
+            return true
+        end
+    end
+    return false
 end
 
 local function score(ctx, tile, threats)
@@ -71,7 +85,8 @@ local function score(ctx, tile, threats)
             total = total + ADJACENT_WEIGHT
         end
         if threat.talker:sees(tile) then
-            total = total + SEEN_WEIGHT + ctx:cover(threat.pos, tile) / COVER_PER_POINT
+            local cover = ctx:cover(threat.pos, tile) / COVER_PER_POINT
+            total = total + SEEN_WEIGHT + math.min(cover, COVER_CAP)
         end
     end
     return total + DISTANCE_WEIGHT * nearest
@@ -84,10 +99,8 @@ local function landable(ctx, u, from, tile, radius, occupied)
     if not ctx:passable(tile) or not ctx:has_floor(tile) or ctx:has_flag(tile, "DEEP_WATER") then
         return false
     end
-    for _, f in ipairs(ctx:fields(tile)) do
-        if f.dangerous then
-            return false
-        end
+    if u:endangered_at(tile) then
+        return false
     end
     return ctx:sees(from, tile, radius) or u:sees(tile)
 end
@@ -99,7 +112,7 @@ local function pick(ctx, u, radius)
     if #threats == 0 then
         return nil, "no_threat"
     end
-    local best = score(ctx, here, threats)
+    local best = u:endangered_at(here) and -math.huge or score(ctx, here, threats)
     local candidates = {}
     for dx = -radius, radius do
         for dy = -radius, radius do

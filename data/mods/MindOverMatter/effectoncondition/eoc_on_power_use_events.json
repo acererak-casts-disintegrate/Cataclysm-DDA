@@ -749,7 +749,6 @@
             { "compare_string": [ "teleport_blink", { "context_val": "spell" } ] },
             { "compare_string": [ "teleport_phase", { "context_val": "spell" } ] },
             { "compare_string": [ "teleport_transpose", { "context_val": "spell" } ] },
-            { "compare_string": [ "teleport_slipstep", { "context_val": "spell" } ] },
             { "compare_string": [ "teleport_farstep", { "context_val": "spell" } ] }
           ]
         },

@@ -29,15 +29,26 @@
 static const effect_on_condition_id
 EOC_TELEPORT_SLIPSTEP_INITIATE( "EOC_TELEPORT_SLIPSTEP_INITIATE" );
 
+static const efftype_id effect_invisibility( "invisibility" );
+static const efftype_id effect_tindrift( "tindrift" );
+
+static const field_type_str_id field_fd_clairvoyant( "fd_clairvoyant" );
 static const field_type_str_id field_fd_fire( "fd_fire" );
 
+static const furn_str_id furn_f_displaycase( "f_displaycase" );
+
+static const itype_id itype_log( "log" );
 static const itype_id itype_rock( "rock" );
 
 static const spell_id spell_teleport_slipstep( "teleport_slipstep" );
 
+static const ter_str_id ter_t_floor( "t_floor" );
+static const ter_str_id ter_t_lava( "t_lava" );
+static const ter_str_id ter_t_pit_spiked( "t_pit_spiked" );
 static const ter_str_id ter_t_wall( "t_wall" );
 
 static const trait_id trait_DEBUG_CLAIRVOYANCE_PLUS( "DEBUG_CLAIRVOYANCE_PLUS" );
+static const trait_id trait_TELEPORTER( "TELEPORTER" );
 
 // The reality bubble can shift when the avatar moves, so checks after a move compare absolute
 // positions.
@@ -49,15 +60,13 @@ bool slipstep_active()
     return cata_lua::is_enabled() && cata_lua::has_handler( "mom.slipstep.cast" );
 }
 
-// A caster with Intelligence 10 (scaling 1) and no nether attunement, at noon on a clear map.
+// A caster with Intelligence 10 (scaling 1) at noon on a clear map.
 avatar &slipstep_caster()
 {
     clear_map();
     clear_avatar();
     set_time_to_day();
-    avatar &you = get_avatar();
-    you.set_value( "nether_attunement_power_scaling", diag_value{ 1.0 } );
-    return you;
+    return get_avatar();
 }
 
 void refresh_vision( Character &who )
@@ -67,9 +76,8 @@ void refresh_vision( Character &who )
     here.build_map_cache( who.posz(), true );
     who.recalc_sight_limits();
     if( who.is_avatar() ) {
-        here.update_visibility_cache( who.posz() );
         here.invalidate_visibility_cache();
-        here.build_map_cache( who.posz(), true );
+        here.update_visibility_cache( who.posz() );
     }
 }
 
@@ -142,6 +150,27 @@ TEST_CASE( "mom_slipstep_moves_away_from_threats", "[lua][mindovermatter]" )
         CHECK( you.pos_abs().x() >= abs_start.x() - 2 );
     }
 
+    SECTION( "never into lava or a pit" ) {
+        map &here = get_map();
+        const ter_str_id hazard = GENERATE( ter_t_lava, ter_t_pit_spiked );
+        CAPTURE( hazard.str() );
+        for( int x = -12; x <= -3; ++x ) {
+            for( int y = -12; y <= 12; ++y ) {
+                here.ter_set( start + tripoint( x, y, 0 ), hazard );
+            }
+        }
+        CHECK( slip( you, 6 ) == "moved" );
+        CHECK( here.ter( you.pos_bub() ) != hazard );
+        CHECK( you.pos_abs().x() >= abs_start.x() - 2 );
+    }
+
+    SECTION( "an invisible creature is not a threat, and the cost does not give it away" ) {
+        zombie.add_effect( effect_invisibility, 1_hours );
+        CHECK( cost_factor( you ) == Approx( 0.25 ) );
+        CHECK( slip( you, 6 ) == "no_threat" );
+        CHECK( you.pos_abs() == abs_start );
+    }
+
     SECTION( "a hallucination counts as a threat" ) {
         zombie.hallucination = true;
         CHECK( slip( you, 6 ) == "moved" );
@@ -183,6 +212,17 @@ TEST_CASE( "mom_slipstep_lands_only_where_the_caster_can_see", "[lua][mindoverma
         CHECK( slip( you, 8 ) == "moved" );
         CHECK( you.pos_abs().x() < abs_start.x() - 2 );
     }
+
+    SECTION( "so do clairvoyance fields, which Mind Over Matter's Clairvoyance makes" ) {
+        map &here = get_map();
+        for( int x = -8; x <= -3; ++x ) {
+            for( int y = -8; y <= 8; ++y ) {
+                here.add_field( start + tripoint( x, y, 0 ), field_fd_clairvoyant, 1 );
+            }
+        }
+        CHECK( slip( you, 8 ) == "moved" );
+        CHECK( you.pos_abs().x() < abs_start.x() - 2 );
+    }
 }
 
 TEST_CASE( "mom_slipstep_stays_when_nowhere_is_better", "[lua][mindovermatter]" )
@@ -211,6 +251,79 @@ TEST_CASE( "mom_slipstep_stays_when_nowhere_is_better", "[lua][mindovermatter]" 
     CHECK( you.pos_abs() == abs_start );
 }
 
+TEST_CASE( "mom_slipstep_prefers_hiding_to_cover", "[lua][mindovermatter]" )
+{
+    if( !slipstep_active() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+        clear_map();
+    } );
+    avatar &you = slipstep_caster();
+    const tripoint_bub_ms start = you.pos_bub();
+    const tripoint_abs_ms abs_start = you.pos_abs();
+    map &here = get_map();
+    // Walls all around, but for a corridor east to the zombie, a niche to the south out of its
+    // sight, and a tile to the west in its sight behind a display case.  Every tile in range is
+    // 12 or more from the zombie, so distance scores them the same.
+    for( int x = -4; x <= 4; ++x ) {
+        for( int y = -4; y <= 4; ++y ) {
+            here.ter_set( start + tripoint( x, y, 0 ), ter_t_wall );
+        }
+    }
+    const tripoint_bub_ms behind_case = start + tripoint::west * 2;
+    for( int x = -2; x <= 4; ++x ) {
+        here.ter_set( start + tripoint( x, 0, 0 ), ter_t_floor );
+    }
+    here.ter_set( start + tripoint::south, ter_t_floor );
+    here.ter_set( start + tripoint::south * 2, ter_t_floor );
+    here.furn_set( start + tripoint::west, furn_f_displaycase );
+    monster &zombie = spawn_test_monster( "mon_zombie", start + tripoint::east * 16 );
+    refresh_vision( you );
+    REQUIRE( here.obstacle_coverage( zombie.pos_bub(), behind_case ) == 80 );
+    REQUIRE( zombie.sees( here, behind_case ) );
+    REQUIRE_FALSE( zombie.sees( here, start + tripoint::south * 2 ) );
+
+    CHECK( slip( you, 3 ) == "moved" );
+    CHECK( you.pos_abs().x() == abs_start.x() );
+    CHECK( you.pos_abs().y() > abs_start.y() );
+}
+
+TEST_CASE( "mom_slipstep_leaves_a_burning_tile_for_a_worse_one", "[lua][mindovermatter]" )
+{
+    if( !slipstep_active() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+        clear_map();
+    } );
+    avatar &you = slipstep_caster();
+    const tripoint_bub_ms start = you.pos_bub();
+    const tripoint_abs_ms abs_start = you.pos_abs();
+    map &here = get_map();
+    // A dead-end corridor with the zombie at its open end: every other tile is nearer to it.
+    for( int x = -1; x <= 4; ++x ) {
+        for( int y = -1; y <= 1; ++y ) {
+            if( y != 0 || x == -1 || x == 4 ) {
+                here.ter_set( start + tripoint( x, y, 0 ), ter_t_wall );
+            }
+        }
+    }
+    spawn_test_monster( "mon_zombie", start + tripoint::east * 3 );
+
+    SECTION( "unharmed, the caster stays" ) {
+        CHECK( slip( you, 6 ) == "nowhere_better" );
+        CHECK( you.pos_abs() == abs_start );
+    }
+    SECTION( "in fire, the caster moves" ) {
+        here.add_field( start, field_fd_fire, 1 );
+        CHECK( slip( you, 6 ) == "moved" );
+        CHECK( you.pos_abs() == abs_start + tripoint::east );
+    }
+}
+
 TEST_CASE( "mom_slipstep_works_for_npc_casters", "[lua][mindovermatter]" )
 {
     if( !slipstep_active() ) {
@@ -223,14 +336,31 @@ TEST_CASE( "mom_slipstep_works_for_npc_casters", "[lua][mindovermatter]" )
     } );
     avatar &you = slipstep_caster();
     npc &caster = spawn_npc( ( you.pos_bub() + tripoint::north * 10 ).xy(), "test_talker" );
-    caster.set_value( "nether_attunement_power_scaling", diag_value{ 1.0 } );
     const tripoint_bub_ms start = caster.pos_bub();
     const tripoint_abs_ms abs_start = caster.pos_abs();
     monster &zombie = spawn_test_monster( "mon_zombie", start + tripoint::east * 2 );
     REQUIRE( zombie.attitude_to( caster ) == Creature::Attitude::HOSTILE );
-    CHECK( slip( caster, 6 ) == "moved" );
-    CHECK( caster.pos_abs() != abs_start );
-    CHECK( rl_dist( caster.pos_abs(), zombie.pos_abs() ) > 2 );
+
+    SECTION( "through the power's EoC, with no Nether Attunement scaling set beforehand" ) {
+        caster.magic->learn_spell( spell_teleport_slipstep, caster, true );
+        caster.magic->get_spell( spell_teleport_slipstep ).set_level( caster, 5 );
+        // Its class's gear is over the carried-volume limit, so swap it for a rock.
+        caster.clear_worn();
+        item rock( itype_rock );
+        caster.wield( rock );
+        REQUIRE_FALSE( caster.maybe_get_value( "nether_attunement_power_scaling" ) );
+        refresh_vision( caster );
+        dialogue d( get_talker_for( caster ), nullptr );
+        CHECK( EOC_TELEPORT_SLIPSTEP_INITIATE->activate( d ) );
+        CHECK( caster.pos_abs() != abs_start );
+        CHECK( rl_dist( caster.pos_abs(), zombie.pos_abs() ) > 2 );
+    }
+
+    SECTION( "but not from the player's hallucinations" ) {
+        zombie.hallucination = true;
+        CHECK( slip( caster, 6 ) == "no_threat" );
+        CHECK( caster.pos_abs() == abs_start );
+    }
 }
 
 TEST_CASE( "mom_slipstep_power_end_to_end", "[lua][mindovermatter]" )
@@ -262,20 +392,45 @@ TEST_CASE( "mom_slipstep_power_end_to_end", "[lua][mindovermatter]" )
         dialogue d( get_talker_for( you ), nullptr );
         CHECK( EOC_TELEPORT_SLIPSTEP_INITIATE->activate( d ) );
         CHECK( you.pos_abs() != abs_start );
-        // Level 5 at Intelligence 10: 3 + 0.4 x 5 = 5 tiles.
+        // Level 5 at Intelligence 10: 3 + 0.4 x 5 = 5 tiles, less with little Nether Attunement.
         CHECK( rl_dist( you.pos_abs(), abs_start ) <= 5 );
         CHECK( rl_dist( you.pos_abs(), zombie.pos_abs() ) > 2 );
     }
 
     SECTION( "too much gear and it fails" ) {
-        // Level 5 at Intelligence 10 carries 5 + 3.5 x 5 = 22.5 L; attunement cuts it to 0.225 L.
-        you.set_value( "nether_attunement_power_scaling", diag_value{ 0.01 } );
-        item rock( itype_rock );
-        REQUIRE( rock.volume() > 225_ml );
-        you.wield( rock );
+        // Level 5 at Intelligence 10 carries 5 + 3.5 x 5 = 22.5 L, less with little Nether Attunement.
+        item log( itype_log );
+        REQUIRE( log.volume() > 22500_ml );
+        you.wield( log );
         dialogue d( get_talker_for( you ), nullptr );
         EOC_TELEPORT_SLIPSTEP_INITIATE->activate( d );
         CHECK( you.pos_abs() == abs_start );
+    }
+}
+
+TEST_CASE( "mom_slipstep_lets_hounds_follow_only_when_it_moves_you", "[lua][mindovermatter]" )
+{
+    if( !slipstep_active() ) {
+        return;
+    }
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+        clear_map();
+    } );
+    avatar &you = slipstep_caster();
+    you.set_mutation( trait_TELEPORTER );
+    const tripoint_bub_ms start = you.pos_bub();
+    // Out of threat range, but within the 50 tiles at which a hound can follow a teleport.
+    spawn_test_monster( "mon_hound_tindalos", start + tripoint::south * 30 );
+
+    SECTION( "no move, no trail" ) {
+        CHECK( slip( you, 6 ) == "no_threat" );
+        CHECK_FALSE( you.has_effect( effect_tindrift ) );
+    }
+    SECTION( "a move leaves one" ) {
+        spawn_test_monster( "mon_zombie", start + tripoint::east * 2 );
+        CHECK( slip( you, 6 ) == "moved" );
+        CHECK( you.has_effect( effect_tindrift ) );
     }
 }
 
@@ -290,12 +445,13 @@ TEST_CASE( "mom_slipstep_worst_case_fits_the_limits", "[lua][mindovermatter]" )
     } );
     avatar &you = slipstep_caster();
     const tripoint_bub_ms start = you.pos_bub();
-    // Twelve zombies around the edge of the threat radius, so six count and each tile is far
-    // from them: the most line-of-sight work the scorer can do, at the largest range.
+    restore_on_out_of_scope restore_trigdist( trigdist );
+    trigdist = GENERATE( true, false );
+    CAPTURE( trigdist );
+    // Twelve zombies near the edge of the threat radius, under either distance rule.  Six of them
+    // count, each far from every tile: about the most line-of-sight work the scorer can do.
     for( int i = 0; i < 12; ++i ) {
-        const int x = i < 6 ? -18 + i * 6 : -18 + ( i - 6 ) * 6;
-        const int y = i < 6 ? -18 : 18;
-        spawn_test_monster( "mon_zombie", start + tripoint( x, y, 0 ) );
+        spawn_test_monster( "mon_zombie", start + tripoint( i % 6 - 3, i < 6 ? -19 : 19, 0 ) );
     }
     const std::string result = slip( you, 12 );
     CHECK( ( result == "moved" || result == "nowhere_better" ) );

@@ -1164,16 +1164,19 @@ int spell::energy_cost( const Character &guy ) const
 {
     int cost;
     const_dialogue d( get_const_talker_for( guy ), nullptr );
-    if( type->base_energy_cost.evaluate( d ) < type->final_energy_cost.evaluate( d ) ) {
-        cost = std::min( static_cast<int>( type->final_energy_cost.evaluate( d ) ),
-                         static_cast<int>( std::round( type->base_energy_cost.evaluate( d ) +
+    // Evaluated once each, since they can be costly maths, such as a Lua query.
+    const double base_cost = type->base_energy_cost.evaluate( d );
+    const double final_cost = type->final_energy_cost.evaluate( d );
+    if( base_cost < final_cost ) {
+        cost = std::min( static_cast<int>( final_cost ),
+                         static_cast<int>( std::round( base_cost +
                                            type->energy_increment.evaluate( d ) * get_effective_level() ) ) );
-    } else if( type->base_energy_cost.evaluate( d ) > type->final_energy_cost.evaluate( d ) ) {
-        cost = std::max( static_cast<int>( type->final_energy_cost.evaluate( d ) ),
-                         static_cast<int>( std::round( type->base_energy_cost.evaluate( d ) +
+    } else if( base_cost > final_cost ) {
+        cost = std::max( static_cast<int>( final_cost ),
+                         static_cast<int>( std::round( base_cost +
                                            type->energy_increment.evaluate( d ) * get_effective_level() ) ) );
     } else {
-        cost = type->base_energy_cost.evaluate( d );
+        cost = base_cost;
     }
     if( !no_hands() && !guy.has_flag( json_flag_SUBTLE_SPELL ) ) {
         // the first 10 points of combined encumbrance is ignored, but quickly adds up

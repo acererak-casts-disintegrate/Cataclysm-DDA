@@ -115,7 +115,8 @@ Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `
 | `t:is_hallucination()` | Whether the creature is a hallucination; false for anything that is not a creature. |
 | `t:hp_fraction()` | Current hit points over maximum, from 0 to 1. Characters count every body part. Raises an error for a talker that is not a creature. |
 | `t:attitude_to(other)` | How this creature regards the talker `other`: `"hostile"`, `"neutral"` or `"friendly"`. Raises an error unless both are creatures. |
-| `t:sees(pos)` | Whether this creature can see the position, by the game's own rules: light, sight range, obstacles, and clairvoyance for characters. False outside the loaded map. Raises an error for a talker that is not a creature. `ctx:sees()` checks only for a clear line. |
+| `t:sees(target)` | Whether this creature can see `target`, a position or another creature's talker, by the game's own rules: light, sight range, obstacles, and clairvoyance for characters. Prefer the talker for a creature: a position counts as seen when its tile is, even if the creature on it is invisible, burrowed or hidden. NPCs and monsters do not see the player's hallucinations. False if either is outside the loaded map. Raises an error for a talker that is not a creature. `ctx:sees()` checks only for a clear line. |
+| `t:endangered_at(pos)` | Whether this creature knows of something on the tile that would hurt it: a dangerous field it is not immune to, terrain such as lava or a pit, or a harmful trap that a character knows of. A trap nobody has found stays hidden. False outside the loaded map. Raises an error for a talker that is not a creature. |
 
 ## Menus
 
@@ -173,7 +174,7 @@ These read the map and the creatures on it. None changes anything, so all of the
 local function nearest_threat(ctx)
     local u = ctx:u()
     for _, t in ipairs(ctx:creatures(u:pos(), 20)) do
-        if t:attitude_to(u) == "hostile" and ctx:sees(u:pos(), t:pos()) then
+        if t:attitude_to(u) == "hostile" and u:sees(t) then
             return t
         end
     end
