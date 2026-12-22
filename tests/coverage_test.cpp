@@ -226,7 +226,8 @@ TEST_CASE( "Ranged_coverage_vs_bullet", "[coverage] [ranged]" )
 {
     SECTION( "Full melee and ranged coverage vs. ranged attack" ) {
         const float dmg = get_avg_bullet_dmg( itype_test_hazmat_suit );
-        check_near( "Average damage", dmg, 16.4f, 0.2f );
+        // 60 runs averaged 16.25, with a standard deviation of 0.02.
+        check_near( "Average damage", dmg, 16.25f, 0.2f );
     }
 
     SECTION( "No ranged coverage vs. ranged attack" ) {
