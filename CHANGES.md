@@ -245,6 +245,7 @@ This fork is based on the 0.I stable release (0.I-1). It carries forward the cha
   * Sky Island: warp tokens make budget, low-, medium- and high-carbon, case-hardened and quenched-and-tempered steel chunks and lumps in place of generic steel (upstream #85153).
 * **Portal Storms Ignore NPCs** (`personal_portal_storms`) is marked obsolete and no longer in the default mod list for new worlds: it only changes how storm monsters treat NPCs, and natural storms no longer happen.
 * **Generic Guns casings.** Generic Guns' casings melt down with the matching brass classes and can be turned on a lathe or drawn on the press like the core casings. Steel-cased rounds become the matching generic ammunition, and the per-calibre and steel case recipes are hidden.
+* **Desert Region mesas beside overhanging structures.** Each mesa tile needs open sky for two levels above it, so a mesa growing beside a building with an overhang, such as Arcana's Floating Temple, left a gap in its edge and raised an "unresolved joins" error as the world generated. The tile under the overhang is now solid mesa at ground level, and mesas no longer start under one.
 
 ## Builds, platforms and code
 

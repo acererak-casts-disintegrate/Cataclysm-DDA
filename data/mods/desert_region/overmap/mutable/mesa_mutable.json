@@ -8,7 +8,10 @@
     "city_sizes": [ 0, -1 ],
     "occurrences": [ 0, 12 ],
     "flags": [ "CLASSIC" ],
-    "check_for_locations_area": [ { "type": [ "field", "forest_with_swamp" ], "from": [ -4, -4, 0 ], "to": [ 4, 4, 0 ] } ],
+    "check_for_locations_area": [
+      { "type": [ "field", "forest_with_swamp" ], "from": [ -4, -4, 0 ], "to": [ 4, 4, 0 ] },
+      { "type": [ "open_air" ], "from": [ 0, 0, 1 ], "to": [ 0, 0, 2 ] }
+    ],
     "joins": [ "mesa_to_mesa", "mesa_to_edge", "mesa_to_top" ],
     "overmaps": {
       "mesa_root": {
@@ -196,6 +199,12 @@
         {
           "name": "mesa filler root",
           "chunk": [ { "overmap": "mesa_root_filler", "pos": [ 0, 0, 1 ] }, { "overmap": "mesa_top", "pos": [ 0, 0, 2 ] } ],
+          "weight": 1
+        },
+        {
+          "//": "Ground only, for where another special overhangs the tile, such as Arcana's Floating Temple.",
+          "name": "mesa filler under another special",
+          "chunk": [ { "overmap": "mesa_filler_ground", "pos": [ 0, 0, 0 ] } ],
           "weight": 1
         }
       ]
