@@ -378,6 +378,7 @@ local CONSEQUENCES = {
             teleport_blink = true,
             teleport_phase = true,
             teleport_transpose = true,
+            teleport_slipstep = true,
             teleport_farstep = true,
             teleport_loci_technique = true,
             teleport_gateway = true,

@@ -2,3 +2,4 @@
 require("nether_attunement")
 require("feedback_shunt")
 require("gateway")
+require("slipstep")

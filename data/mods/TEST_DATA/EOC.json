@@ -910,7 +910,7 @@
       {
         "run_lua": "test.roundtrip_action",
         "late_bound": true,
-        "args": { "tag": "pilot", "nums": [ 2, 3, 5 ], "dyn": { "context_val": "incoming" } }
+        "args": { "tag": "pilot", "nums": [ 2, 3, { "math": [ "2 + 3" ] } ], "dyn": { "context_val": "incoming" } }
       },
       { "math": [ "u_after_lua_sum = _returned_sum + _direct_out" ] }
     ]

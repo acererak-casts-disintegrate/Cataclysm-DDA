@@ -116,6 +116,8 @@ lua_call_spec::arg_eval_fn parse_lua_arg_value( const JsonValue &jv, int depth =
     if( jv.test_object() ) {
         JsonObject obj = jv.get_object();
         if( obj.has_array( "math" ) ) {
+            // get_dbl_or_var() reads, and checks, its own view of the object.
+            obj.allow_omitted_members();
             dbl_or_var expr = get_dbl_or_var( jv );
             return [expr = std::move( expr )]( const_dialogue const & d ) {
                 return diag_value{ expr.evaluate( d ) };
@@ -341,7 +343,7 @@ constexpr int default_instruction_limit = 500000;
 constexpr int max_table_depth = 16;
 // Map tiles that the map and creature queries may visit in one call into Lua, so a script
 // cannot spend unbounded C++ time that the instruction limit does not count.
-constexpr int default_map_query_budget = 100000;
+constexpr int default_map_query_budget = 250000;
 // Largest radius or range the queries take: the player's view distance.
 constexpr int max_query_radius = 60;
 
@@ -1926,6 +1928,20 @@ int ctx_cover( lua_State *L )
     } );
 }
 
+int talker_sees( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const Creature &c = check_creature( check_talker( s, 1 ), "sees()" );
+        const tripoint_abs_ms to = check_position_arg( s, 2, "pos" );
+        const std::int64_t dist = query_distance( c.pos_abs(), to );
+        spend_map_budget( s, 1 + std::min<std::int64_t>( dist, max_query_radius ) );
+        const map &here = get_map();
+        const std::optional<tripoint_bub_ms> t = to_loaded( here, to );
+        lua_pushboolean( s, t && c.sees( here, *t ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
 int ctx_creatures( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -2433,6 +2449,7 @@ void register_metatables( lua_State *L )
         { "is_hallucination", talker_is_hallucination },
         { "hp_fraction", talker_hp_fraction },
         { "attitude_to", talker_attitude_to },
+        { "sees", talker_sees },
         { nullptr, nullptr }
     };
 

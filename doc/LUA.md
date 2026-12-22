@@ -4,7 +4,7 @@ This fork embeds Lua 5.4 beside effect_on_conditions (EoCs). Lua is for logic th
 
 Builds compile Lua in with `CATA_LUA=1`, the default. A `CATA_LUA=0` build has no Lua at all.
 
-Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt and Gateway destinations (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
+Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt, Gateway destinations and Slipstep (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`, `slipstep.lua` of the map and creature queries), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
 
 * [Loading scripts](#loading-scripts)
 * [Calling Lua from JSON](#calling-lua-from-json)
@@ -115,6 +115,7 @@ Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `
 | `t:is_hallucination()` | Whether the creature is a hallucination; false for anything that is not a creature. |
 | `t:hp_fraction()` | Current hit points over maximum, from 0 to 1. Characters count every body part. Raises an error for a talker that is not a creature. |
 | `t:attitude_to(other)` | How this creature regards the talker `other`: `"hostile"`, `"neutral"` or `"friendly"`. Raises an error unless both are creatures. |
+| `t:sees(pos)` | Whether this creature can see the position, by the game's own rules: light, sight range, obstacles, and clairvoyance for characters. False outside the loaded map. Raises an error for a talker that is not a creature. `ctx:sees()` checks only for a clear line. |
 
 ## Menus
 
@@ -229,14 +230,14 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 * Memory: 32 MiB for all scripts together.
 * Instructions: 500,000 per call into Lua. A call that runs longer raises an error.
-* Map queries: 100,000 tiles per call into Lua. Each tile query costs 1, `ctx:sees()` 1 plus the distance up to its range, and `ctx:creatures()` 1 per creature in the loaded map plus 1 per creature returned. A call that spends more raises an error. Every query on every tile within 20 of the player fits in both limits with room to spare.
+* Map queries: 250,000 tiles per call into Lua. Each tile query costs 1, `ctx:sees()` 1 plus the distance up to its range, `t:sees()` 1 plus the distance up to 60, and `ctx:creatures()` 1 per creature in the loaded map plus 1 per creature returned. A call that spends more raises an error. Every query on every tile within 20 of the player fits in both limits with room to spare.
 * Recursion: EoCs and Lua share one depth limit of 256 nested calls.
 * Integer arguments reject fractions.
 * Errors raise a debugmsg with a Lua traceback, naming the handler. A failing handler or query returns false or 0 to JSON.
 
 ## Testing
 
-Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`). Patterns:
+Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`, `tests/mom_slipstep_lua_test.cpp`). Patterns:
 
 * `cata_lua::load_chunk_for_test(mod, chunk_name, code, &err)` loads a script as a test mod.
 * `cata_lua::run_handler(name, d, args, &err)` runs a handler; `eval_condition` and `eval_math` run queries.
