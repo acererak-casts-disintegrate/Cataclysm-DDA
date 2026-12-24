@@ -480,6 +480,14 @@ void bionic_data::check_bionic_consistency()
             debugmsg( "Bionic %s uses undefined requirement_id %s", bio.id.c_str(),
                       bio.installation_requirement.c_str() );
         }
+        if( bio.armor_interface_draw < 0.0f ) {
+            debugmsg( "Bionic %s has a negative armor_interface_draw", bio.id.c_str() );
+        }
+        if( bio.has_flag( STATIC( json_character_flag( "BIONIC_ARMOR_INTERFACE" ) ) ) &&
+            bio.charge_time <= 0_turns ) {
+            debugmsg( "Bionic %s is an armor interface with no charge time, so it would never cost power",
+                      bio.id.c_str() );
+        }
         if( bio.has_flag( json_flag_BIONIC_GUN ) && bio.has_flag( json_flag_BIONIC_WEAPON ) ) {
             debugmsg( "Bionic %s specified as both gun and weapon bionic", bio.id.c_str() );
         }
@@ -1533,12 +1541,7 @@ static units::energy active_power_armor_draw( const Character &p )
     units::energy draw = 0_kJ;
     p.visit_items( [&draw]( const item * it, const item * ) {
         if( it->active && it->is_power_armor() && it->type->tool ) {
-            const islot_tool &tool = *it->type->tool;
-            if( tool.turns_per_charge > 0 ) {
-                draw += 1_kJ / tool.turns_per_charge;
-            } else {
-                draw += tool.power_draw * 1_seconds;
-            }
+            draw += it->energy_per_second();
         }
         return VisitResponse::NEXT;
     } );

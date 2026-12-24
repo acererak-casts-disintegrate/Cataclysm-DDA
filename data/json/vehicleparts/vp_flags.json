@@ -469,7 +469,7 @@
   {
     "id": "AIRFRAME_MECHANIC",
     "type": "json_flag",
-    "//": "Only characters with the prof_aircraft_mechanic proficiency can install this part (e.g. helicopter rotors)."
+    "//": "Only characters with the prof_aircraft_mechanic proficiency can install this part, or replace it when broken (e.g. helicopter rotors)."
   },
   {
     "id": "NO_INSTALL_PLAYER",

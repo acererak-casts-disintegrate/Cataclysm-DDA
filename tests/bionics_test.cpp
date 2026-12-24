@@ -10,6 +10,7 @@
 #include "bionics.h"
 #include "calendar.h"
 #include "cata_catch.h"
+#include "cata_scope_helpers.h"
 #include "character.h"
 #include "character_attire.h"
 #include "coordinates.h"
@@ -643,6 +644,9 @@ TEST_CASE( "power_armor_interface_pays_for_the_suit_it_runs", "[bionics][power_a
 
     clear_avatar();
     clear_map();
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+    } );
     avatar &you = get_avatar();
     you.add_bionic( bio_power_storage );
     you.add_bionic( interface_id );

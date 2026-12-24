@@ -1196,6 +1196,13 @@ void veh_interact::do_repair( map &here )
                                   c_red );
                 ok = false;
             }
+            if( vp.has_flag( "AIRFRAME_MECHANIC" ) &&
+                !player_character.has_proficiency( proficiency_prof_aircraft_mechanic ) ) {
+                nmsg += colorize( string_format(
+                                      _( "\nYou require the \"%s\" proficiency to replace this part.\n" ),
+                                      proficiency_prof_aircraft_mechanic->name() ), c_red );
+                ok = false;
+            }
 
         } else {
             if( !pt.is_repairable() ) {
@@ -3182,8 +3189,9 @@ void veh_interact::complete_vehicle( map &here, Character &you )
 
         case 'r': {
             vehicle_part &vp = veh.part( you.activity.values[6] );
-            veh_utils::repair_part( here, veh, vp, you );
-            restore_airworthiness( veh, you );
+            if( veh_utils::repair_part( here, veh, vp, you ) ) {
+                restore_airworthiness( veh, you );
+            }
             break;
         }
 

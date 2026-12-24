@@ -1638,6 +1638,7 @@ Note: Vehicle parts requiring other parts is defined by setting a `requires_flag
 
 - ```ADVANCED_PLANTER``` This planter doesn't spill seeds and avoids damaging itself on non-diggable surfaces.
 - ```AIRCRAFT_REPAIRABLE_NOPROF``` Allows the player to safely remove part from an aircraft without any proficiency.
+- ```AIRFRAME_MECHANIC``` Only characters with the `prof_aircraft_mechanic` proficiency can install this part, or replace it when it is broken.  Anyone can remove it.
 - ```AISLE_LIGHT``` This part lightens up surroundings.
 - ```AISLE``` Player can move over this part with less speed penalty than normal.
 - ```ALTERNATOR``` Recharges batteries installed on the vehicle.  Can only be installed on a part with `E_ALTERNATOR` flag.
