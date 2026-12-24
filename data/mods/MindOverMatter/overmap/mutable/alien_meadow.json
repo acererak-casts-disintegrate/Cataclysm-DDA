@@ -34,7 +34,9 @@
       }
     },
     "root": "alien_meadow_core",
+    "//2": "The first phase makes sure that every meadow has at least one join tile, since a world has only one meadow.",
     "phases": [
+      [ { "overmap": "alien_meadow_join", "max": 1 } ],
       [
         { "overmap": "alien_meadow_join", "weight": 250 },
         { "overmap": "alien_meadow_end", "weight": 50 },
