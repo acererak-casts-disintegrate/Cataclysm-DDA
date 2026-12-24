@@ -4,7 +4,7 @@ This fork embeds Lua 5.4 beside effect_on_conditions (EoCs). Lua is for logic th
 
 Builds compile Lua in with `CATA_LUA=1`, the default. A `CATA_LUA=0` build has no Lua at all.
 
-Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt, Gateway destinations and Slipstep (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`, `slipstep.lua` of the map and creature queries), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
+Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt, Gateway destinations, Slipstep and channeling success modifiers (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`, `slipstep.lua` of the map and creature queries), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
 
 * [Loading scripts](#loading-scripts)
 * [Calling Lua from JSON](#calling-lua-from-json)
@@ -12,6 +12,7 @@ Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedbac
 * [`cata`](#cata)
 * [Context: `ctx`](#context-ctx)
 * [Talkers](#talkers)
+* [Services from in-repo mods](#services-from-in-repo-mods)
 * [Menus](#menus)
 * [Map and creature queries](#map-and-creature-queries)
 * [Values passed between Lua and EoCs](#values-passed-between-lua-and-eocs)
@@ -110,6 +111,7 @@ Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `
 | `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. `bodypart` is optional; an unknown one raises an error. |
 | `t:vitamin(id)`, `t:skill(id)`, `t:spell_level(id)` | Integers. |
 | `t:power_j()` | Bionic power in joules. |
+| `t:pain()` | Pain before painkillers, an integer, as `u_pain()` gives in EoC maths; 0 for a talker that is not a creature. |
 | `t:kind()` | `"avatar"`, `"npc"`, `"monster"`, or `"other"` for an item, furniture or other talker. |
 | `t:monster_type()` | The monster type id, such as `"mon_zombie"`, or `nil` for anything else. |
 | `t:is_hallucination()` | Whether the creature is a hallucination; false for anything that is not a creature. |
@@ -117,6 +119,31 @@ Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `
 | `t:attitude_to(other)` | How this creature regards the talker `other`: `"hostile"`, `"neutral"` or `"friendly"`. Raises an error unless both are creatures. |
 | `t:sees(target)` | Whether this creature can see `target`, a position or another creature's talker, by the game's own rules: light, sight range, obstacles, and clairvoyance for characters. Prefer the talker for a creature: a position counts as seen when its tile is, even if the creature on it is invisible, burrowed or hidden. NPCs and monsters do not see the player's hallucinations. False if either is outside the loaded map. Raises an error for a talker that is not a creature. `ctx:sees()` checks only for a clear line. |
 | `t:endangered_at(pos)` | Whether this creature knows of something on the tile that would hurt it: a dangerous field it is not immune to, terrain such as lava or a pit, or a harmful trap that a character knows of. A trap nobody has found stays hidden. False outside the loaded map. Raises an error for a talker that is not a creature. |
+
+## Services from in-repo mods
+
+A service lets several mods extend one rule, where a `jmath_function` override allows only one: the last mod loaded wins. Fetch it at load time if your mod depends on the mod that publishes it, or from `cata.on_loaded` if that mod is optional; `cata.get_service` returns `nil` when it is not loaded.
+
+`mom.success_modifiers` (Mind Over Matter) adds terms to the chance of channeling a power. `register(id, fn)` adds a modifier, or replaces the one with that id, and `unregister(id)` removes one and returns whether it was there.
+
+```lua
+cata.on_loaded(function()
+    local success = cata.get_service("mom.success_modifiers")
+    if not success then
+        return
+    end
+    success.register("mymod.calm", function(ctx, spell_id)
+        return ctx:u():has_effect("mymod_calm") and 4 or nil
+    end)
+end)
+```
+
+* `fn(ctx, spell_id)` runs as a query for the caster and the power's spell id, and returns the points to add to effective skill, or `nil` for none. Negative points make channeling harder.
+* Effective skill runs from 0, certain failure, to 40, certain success. The caps of the Concentration proficiencies apply after every modifier, so none can lift a psion past them.
+* It runs for each power whenever the game shows or rolls a failure chance, so keep it cheap.
+* A modifier that raises an error, or returns anything but a finite number or `nil`, is reported once and dropped until data reloads. No modifier counts in the one evaluation that failed.
+
+`data/mods/MindOverMatter/lua/bombastic_perks.lua` registers the Clear-Minded Channeling perk this way. Mind Over Matter also publishes `mom.nether_attunement`, for interceptors and consequences of Nether Attunement (see `nether_attunement.lua` and `feedback_shunt.lua`).
 
 ## Menus
 
@@ -238,7 +265,7 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 ## Testing
 
-Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`, `tests/mom_slipstep_lua_test.cpp`). Patterns:
+Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`, `tests/mom_slipstep_lua_test.cpp`, `tests/mom_success_modifier_lua_test.cpp`). Patterns:
 
 * `cata_lua::load_chunk_for_test(mod, chunk_name, code, &err)` loads a script as a test mod.
 * `cata_lua::run_handler(name, d, args, &err)` runs a handler; `eval_condition` and `eval_math` run queries.
