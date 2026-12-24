@@ -302,6 +302,30 @@
     "price_postapoc": "100 USD"
   },
   {
+    "id": "steam_turbine_large",
+    "copy-from": "engine_steam",
+    "type": "ITEM",
+    "subtypes": [ "ENGINE" ],
+    "name": { "str": "large steam turbine" },
+    "description": "A large steam turbine.  An integrated boiler burns coal to heat water into steam, driving a bladed rotor.  A condenser recaptures the water, making this a closed-cycle system.",
+    "weight": "190 kg",
+    "volume": "45 L",
+    "price": "5 kUSD 950 USD",
+    "price_postapoc": "120 USD"
+  },
+  {
+    "id": "steam_turbine_giant",
+    "copy-from": "engine_steam",
+    "type": "ITEM",
+    "subtypes": [ "ENGINE" ],
+    "name": { "str": "huge steam turbine" },
+    "description": "A huge steam turbine.  An integrated boiler burns coal to heat water into steam, driving a bladed rotor.  A condenser recaptures the water, making this a closed-cycle system.",
+    "weight": "345 kg",
+    "volume": "81250 ml",
+    "price": "10 kUSD 600 USD",
+    "price_postapoc": "160 USD"
+  },
+  {
     "id": "engine_block_massive",
     "copy-from": "spare_part",
     "type": "ITEM",

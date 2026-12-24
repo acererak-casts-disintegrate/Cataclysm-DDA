@@ -30,6 +30,70 @@
     ]
   },
   {
+    "result": "steam_turbine_large",
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "category": "CC_OTHER",
+    "subcategory": "CSC_OTHER_VEHICLE",
+    "skill_used": "fabrication",
+    "difficulty": 9,
+    "skills_required": [ "mechanics", 6 ],
+    "time": "16 h",
+    "autolearn": false,
+    "book_learn": [ [ "textbook_fabrication", 9 ], [ "textbook_mechanics", 9 ] ],
+    "//": "Turn the rotor, mill its blades from steel chunks, then weld up the casing, boiler and condenser from plate and pipe.  Lathe and mill figures are minutes of spindle time.",
+    "using": [ [ "lathe_turning", 240 ], [ "milling", 360 ], [ "welding_standard", 1000 ], [ "steel_chunk_any", 60 ] ],
+    "proficiencies": [
+      { "proficiency": "prof_machining" },
+      { "proficiency": "prof_welding" },
+      { "proficiency": "prof_basic_engines" },
+      { "proficiency": "prof_high_pressure_systems" }
+    ],
+    "qualities": [ { "id": "HAMMER", "level": 2 }, { "id": "SAW_M", "level": 2 }, { "id": "WRENCH", "level": 2 } ],
+    "components": [
+      [ [ "steel_plate", 10 ] ],
+      [ [ "pipe", 40 ] ],
+      [ [ "sheet_metal", 4 ] ],
+      [ [ "bearing", 50 ] ],
+      [ [ "well_pump", 2 ] ],
+      [ [ "frame", 1 ] ],
+      [ [ "filter_air", 1 ], [ "filter_air_makeshift", 1 ] ],
+      [ [ "water", 150 ], [ "water_clean", 150 ] ]
+    ]
+  },
+  {
+    "result": "steam_turbine_giant",
+    "type": "recipe",
+    "activity_level": "MODERATE_EXERCISE",
+    "category": "CC_OTHER",
+    "subcategory": "CSC_OTHER_VEHICLE",
+    "skill_used": "fabrication",
+    "difficulty": 9,
+    "skills_required": [ "mechanics", 6 ],
+    "time": "24 h",
+    "autolearn": false,
+    "book_learn": [ [ "textbook_fabrication", 9 ], [ "textbook_mechanics", 9 ] ],
+    "//": "Turn the rotor, mill its blades from steel chunks, then weld up the casing, boiler and condenser from plate and pipe.  Lathe and mill figures are minutes of spindle time.",
+    "using": [ [ "lathe_turning", 360 ], [ "milling", 600 ], [ "welding_standard", 1500 ], [ "steel_chunk_any", 100 ] ],
+    "proficiencies": [
+      { "proficiency": "prof_machining" },
+      { "proficiency": "prof_welding" },
+      { "proficiency": "prof_basic_engines" },
+      { "proficiency": "prof_high_pressure_systems" }
+    ],
+    "qualities": [ { "id": "HAMMER", "level": 2 }, { "id": "SAW_M", "level": 2 }, { "id": "WRENCH", "level": 2 } ],
+    "components": [
+      [ [ "steel_plate", 19 ] ],
+      [ [ "pipe", 60 ] ],
+      [ [ "sheet_metal", 6 ] ],
+      [ [ "bearing", 100 ] ],
+      [ [ "well_pump", 4 ] ],
+      [ [ "frame", 2 ] ],
+      [ [ "filter_air", 1 ], [ "filter_air_makeshift", 1 ] ],
+      [ [ "water", 250 ], [ "water_clean", 250 ] ]
+    ]
+  },
+  {
     "type": "recipe",
     "activity_level": "MODERATE_EXERCISE",
     "result": "fuel_bunker",
