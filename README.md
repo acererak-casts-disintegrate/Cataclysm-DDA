@@ -73,6 +73,8 @@ This fork exists only because of the work of those volunteers. Any changes made 
 
 Parts of this fork are also adapted from [Cataclysm: Bright Nights](https://github.com/cataclysmbn/Cataclysm-BN), a separate fork of Cataclysm: Dark Days Ahead that is likewise licensed under CC BY-SA 3.0. Thanks go to its contributors; [CHANGES.md](CHANGES.md) credits each ported change to its source.
 
+[Cataclysm 2040](https://github.com/neonspectra/Cataclysm-2040), neonspectra's fork of 0.G under the same licence, set out to restore the futuristic setting too. Its README supplied the gameplay-first rule and core activities in this fork's [design principles](doc/design-balance-lore/design-balance.md), and it is a source for futuristic 0.G content brought back here.
+
 ## Frequently Asked Questions
 
 #### Is there a tutorial?
