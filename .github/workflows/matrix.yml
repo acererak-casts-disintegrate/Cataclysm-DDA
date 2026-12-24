@@ -384,6 +384,10 @@ jobs:
             run_core_tests: 0
             mods: mindovermatter
             test-stage: ''
+          - title: Bombastic Perks
+            run_core_tests: 0
+            mods: bombastic_perks,magiclysm,mindovermatter,xedra_evolved
+            test-stage: ''
           - title: Bionic Professions
             run_core_tests: 0
             mods: package_bionic_professions
