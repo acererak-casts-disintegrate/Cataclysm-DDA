@@ -293,7 +293,7 @@ Some armor flags, such as `WATCH` and `ALARMCLOCK` are compatible with other ite
 
 ## Bionics
 
-- ```BIONIC_ARMOR_INTERFACE``` This bionic can provide power to powered armor.
+- ```BIONIC_ARMOR_INTERFACE``` This bionic, while active, powers powered armor from bionic power.  `armor_interface_draw` sets how much of the armor's draw it pays.
 - ```BIONIC_FAULTY``` This bionic is a "faulty" bionic.
 - ```BIONIC_GUN``` This bionic is a gun bionic and activating it will fire it.  Prevents all other activation effects including power draw by bionic.
 - ```BIONIC_NPC_USABLE``` The NPC AI knows how to use this CBM, and it can be installed on an NPC.
@@ -760,7 +760,7 @@ These flags can be applied via JSON item definition to most items.  Not to be co
 - ```BATTERY_LIGHT``` This item is a light battery, and can be put in pockets that have light battery restriction.
 - ```BATTERY_MEDIUM``` This item is a medium battery, and can be put in pockets that have medium battery restriction.
 - ```BATTERY_ULTRA_LIGHT``` This item is an ultra light battery, and can be put in pockets that have ultra light battery restriction.
-- ```BIONIC_ARMOR_INTERFACE``` This bionic can provide power to powered armor.
+- ```BIONIC_ARMOR_INTERFACE``` This bionic, while active, powers powered armor from bionic power.  `armor_interface_draw` sets how much of the armor's draw it pays.
 - ```BIONIC_FUEL_SOURCE``` Contents of this item is used for fueling bionics.
 - ```BIONIC_NPC_USABLE``` Safe CBMs that NPCs can use without extensive NPC rewrites to utilize toggle CBMs.
 - ```BIONIC_POWER_SOURCE``` This bionic is a source of bionic power.
@@ -1709,7 +1709,7 @@ Note: Vehicle parts requiring other parts is defined by setting a `requires_flag
 - ```NEEDS_WHEEL_MOUNT_MEDIUM``` Can only be installed on a part with `WHEEL_MOUNT_MEDIUM` flag.
 - ```NEEDS_WINDOW``` Can only be installed on a part with `WINDOW` flag.
 - ```NO_INSTALL_HIDDEN``` Part can't be installed by player and hidden in install menu (e.g. power cords, inflatable boat parts, summoned vehicle parts).
-- ```NO_INSTALL_PLAYER``` Part can't be installed by player but visible in install menu (e.g. helicopter rotors).
+- ```NO_INSTALL_PLAYER``` Part can't be installed by player but visible in install menu.
 - ```NO_LEAK``` Causes a boat hull to float even when damaged.
 - ```NO_MODIFY_VEHICLE``` Installing a part with this flag on a vehicle will mean that it can no longer be modified.  Parts with this flag should not be installable by players.
 - ```NO_REPAIR``` Cannot be repaired.

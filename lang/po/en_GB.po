@@ -97,6 +97,10 @@ msgstr "/!\\ CBM is not sterile. /!\\ Please use autoclave to sterilise."
 msgid "%s training helps to minimize the complications."
 msgstr "%s training helps to minimise the complications."
 
+#, c-format
+msgid "%d%% of armor draw"
+msgstr "%d%% of armour draw"
+
 msgid "You can't toggle fuel saving mode on a non-fueled CBM."
 msgstr "You can't toggle fuel saving mode on a non-fuelled CBM."
 
@@ -1553,6 +1557,18 @@ msgstr "Small radiation sensors have been surgically implanted throughout your b
 
 msgid "Offensive Defense System"
 msgstr "Offensive Defence System"
+
+msgid "Power Armor Interface"
+msgstr "Power Armour Interface"
+
+msgid "Couples your power banks to the internal charging port on suits of power armor.  While active, it runs any powered armor you carry straight from bionic power, at the suit's full draw.  It draws nothing while the armor is off."
+msgstr "Couples your power banks to the internal charging port on suits of power armour.  While active, it runs any powered armour you carry straight from bionic power, at the suit's full draw.  It draws nothing while the armour is off."
+
+msgid "Power Armor Interface Mk. II"
+msgstr "Power Armour Interface Mk. II"
+
+msgid "Couples your power banks to the internal charging port on suits of power armor.  While active, it runs any powered armor you carry from bionic power, and recovers energy from the suit's joints each time they brake, so it needs only half the suit's draw.  It draws nothing while the armor is off, and replaces a Mk. I interface if you have one."
+msgstr "Couples your power banks to the internal charging port on suits of power armour.  While active, it runs any powered armour you carry from bionic power, and recovers energy from the suit's joints each time they brake, so it needs only half the suit's draw.  It draws nothing while the armour is off, and replaces a Mk. I interface if you have one."
 
 msgid "Increases your body's wavelength, allowing you to quantum tunnel through walls, reappearing on the other side.  Power drain in standby is minimal, but each tile tunneled through costs 250 bionic power."
 msgstr "Increases your body's wavelength, allowing you to quantum tunnel through walls, reappearing on the other side.  Power drain in standby is minimal, but each tile tunnelled through costs 250 bionic power."
@@ -3876,6 +3892,22 @@ msgid_plural "Offensive Defense System CBMs"
 msgstr[0] "Offensive Defence System CBM"
 msgstr[1] "Offensive Defence System CBMs"
 
+msgid "Power Armor Interface CBM"
+msgid_plural "Power Armor Interface CBMs"
+msgstr[0] "Power Armour Interface CBM"
+msgstr[1] "Power Armour Interface CBMs"
+
+msgid "Couples the user's bionic power banks to the internal charging port on suits of power armor, so the suit runs on bionic power at its full draw.  Contractors sold it to security firms that ran their own exoskeletons."
+msgstr "Couples the user's bionic power banks to the internal charging port on suits of power armour, so the suit runs on bionic power at its full draw.  Contractors sold it to security firms that ran their own exoskeletons."
+
+msgid "Power Armor Interface Mk. II CBM"
+msgid_plural "Power Armor Interface Mk. II CBMs"
+msgstr[0] "Power Armour Interface Mk. II CBM"
+msgstr[1] "Power Armour Interface Mk. II CBMs"
+
+msgid "Couples the user's bionic power banks to the internal charging port on suits of power armor, and recovers energy from the suit's joints as they brake, halving what the suit draws.  DoubleTech Industries designed it for the combat exoskeletons it showed off on television."
+msgstr "Couples the user's bionic power banks to the internal charging port on suits of power armour, and recovers energy from the suit's joints as they brake, halving what the suit draws.  DoubleTech Industries designed it for the combat exoskeletons it showed off on television."
+
 msgid "Increases the body's wavelength, allowing the user to quantum tunnel through walls, reappearing on the other side.  Power drain in standby is minimal, but each tile tunneled through costs 250 bionic power."
 msgstr "Increases the body's wavelength, allowing the user to quantum tunnel through walls, reappearing on the other side.  Power drain in standby is minimal, but each tile tunnelled through costs 250 bionic power."
 
@@ -4540,6 +4572,9 @@ msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless frag rou
 
 msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into molded smokeless propellant.  Its fuze has no arming delay."
 msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless high explosive round: a homemade high explosive payload pressed into moulded smokeless propellant.  Its fuze has no arming delay."
+
+msgid "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless incendiary round: a homemade incendiary payload pressed into molded smokeless propellant."
+msgstr "A handcrafted bootleg duplicate of the Rivtech 20x66mm caseless incendiary round: a homemade incendiary payload pressed into moulded smokeless propellant."
 
 msgid "A .22 caliber cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
 msgstr "A .22 calibre cartridge loaded with very small pieces of shot contained within a fragmenting plastic capsule.  It has an extremely short range and poor penetration ability, but the spread of shot can hit targets with greater ease."
@@ -19994,6 +20029,9 @@ msgstr "FORMER RCI DIVISION PURCHASED BY FOREIGN INVESTORS.  A former division o
 msgid "GOVERNMENT SCIENCE BOOST: The government has drastically increased research and development budgets after UN disarmament demands.  \"This not only keeps money in our country, but maintains our lead on China and keeps us defended\", President Oswald said.  \"This is a fight we can't afford to lose.  We're not deaf to the concerns of our population: this is a blanket increase, not just to military R&D spending but civilian as well.  We've authorized the construction of seventy nine new private civilian research facilities along the Eastern Seaboard alone!\""
 msgstr "GOVERNMENT SCIENCE BOOST: The government has drastically increased research and development budgets after UN disarmament demands.  \"This not only keeps money in our country, but maintains our lead on China and keeps us defended\", President Oswald said.  \"This is a fight we can't afford to lose.  We're not deaf to the concerns of our population: this is a blanket increase, not just to military R&D spending but civilian as well.  We've authorised the construction of seventy nine new private civilian research facilities along the Eastern Seaboard alone!\""
 
+msgid "MEET THE SOLDIER OF THE FUTURE.  [Photograph: Colonel Andrea Sylver poses in her powered combat exoskeleton.]  The new wave of military exoskeleton, or 'power armor', has been unveiled to the public after extensive testing on battlefields in Afghanistan and in police actions in South America and Indonesia.  \"These suits are like being a real-life super hero,\" Colonel Sylver announced to a gathered press.  \"I'm immune to all but the heaviest weapons, but just as mobile and light as any infantry soldier.  With an attached hauling rig, I can carry as much as a civilian cargo exoskeleton.  I'm basically a bulletproof forklift in a human-sized package.\"  We attempted to inquire about rumors of bionic-enhanced supersoldiers deploying alongside the new power armor, but Colonel Sylver declined to answer those questions."
+msgstr "MEET THE SOLDIER OF THE FUTURE.  [Photograph: Colonel Andrea Sylver poses in her powered combat exoskeleton.]  The new wave of military exoskeleton, or 'power armour', has been unveiled to the public after extensive testing on battlefields in Afghanistan and in police actions in South America and Indonesia.  \"These suits are like being a real-life super hero,\" Colonel Sylver announced to a gathered press.  \"I'm immune to all but the heaviest weapons, but just as mobile and light as any infantry soldier.  With an attached hauling rig, I can carry as much as a civilian cargo exoskeleton.  I'm basically a bulletproof forklift in a human-sized package.\"  We attempted to inquire about rumours of bionic-enhanced supersoldiers deploying alongside the new power armour, but Colonel Sylver declined to answer those questions."
+
 msgid "TECHWORLD NEWS: 'UNCANNY' REBRANDING.  Toy company at the origin of the successful talking doll rebrands and becomes Uncanny.  A spokesperson from the newly formed Uncanny told the press, \"We think we can do more than just entertain.  We have new plans, big plans, plans that will shape the very fabric of reality!\"  Unconfirmed rumors suggest that Uncanny has already received large orders from the government."
 msgstr "TECHWORLD NEWS: 'UNCANNY' REBRANDING.  Toy company at the origin of the successful talking doll rebrands and becomes Uncanny.  A spokesperson from the newly formed Uncanny told the press, \"We think we can do more than just entertain.  We have new plans, big plans, plans that will shape the very fabric of reality!\"  Unconfirmed rumours suggest that Uncanny has already received large orders from the government."
 
@@ -21133,8 +21171,19 @@ msgstr "%s tries to grasp you, but it slides off your armour."
 msgid "%s tries to grasp <npcname>, but its legs slide of their armor."
 msgstr "%s tries to grasp <npcname>, but its legs slide of their armour."
 
+msgctxt "scen_desc_male"
+msgid "During the riots and chaos, you hid in a robot dispatch center, hoping the robots would protect you.  They may prove more dangerous than the zombies."
+msgstr "During the riots and chaos, you hid in a robot dispatch centre, hoping the robots would protect you.  They may prove more dangerous than the zombies."
+
+msgctxt "scen_desc_female"
+msgid "During the riots and chaos, you hid in a robot dispatch center, hoping the robots would protect you.  They may prove more dangerous than the zombies."
+msgstr "During the riots and chaos, you hid in a robot dispatch centre, hoping the robots would protect you.  They may prove more dangerous than the zombies."
+
 msgid "Reveals a cone shaped area centered on the caster."
 msgstr "Reveals a cone shaped area centred on the caster."
+
+msgid "Robot Dispatch Center"
+msgstr "Robot Dispatch Centre"
 
 msgid "A miniaturized fusion reactor.  It has modest output, but will run continuously for over two hundred years thanks to its internal nuclear fuel reservoir."
 msgstr "A miniaturised fusion reactor.  It has modest output, but will run continuously for over two hundred years thanks to its internal nuclear fuel reservoir."
@@ -21767,6 +21816,9 @@ msgstr "This is a centrifuge, a liquid separating device with an automated analy
 
 msgid "Armory Entrance"
 msgstr "Armoury Entrance"
+
+msgid "robot dispatch center"
+msgstr "robot dispatch centre"
 
 msgid "fossilized conifer"
 msgstr "fossilised conifer"
@@ -31653,9 +31705,6 @@ msgstr ""
 "\n"
 "Or so you thought, until you had heard some tantalising rumours about espers, centred on a backwater planet on the edge of known civilisation.  You remember buying passage to the Salus system, arriving at Port Augustmoon, buying supplies, and descending to the surface, but after that things get hazy…  You're not entirely sure where you are, and you've clearly been through it, but somehow you've rediscovered that lost secret.  Now you just need to make it back alive."
 
-msgid "Robot Dispatch Center"
-msgstr "Robot Dispatch Centre"
-
 msgid ""
 "An orbital drop in a rackety cargo shuttle preceded by an almost interminable wait within Port Augustmoon customs level leads you to the planetary wastes below.\n"
 "\n"
@@ -31901,9 +31950,6 @@ msgstr "Vandalised remains of a Standard Interstellar Communications Cluster.  W
 
 msgid "A miniature forest of metallic fins and sparkling panels, this is a dedicated heat dissipation module for a Standard Interstellar Communications Cluster.  It is installed outside to utilize the frigid air for maximum cooling."
 msgstr "A miniature forest of metallic fins and sparkling panels, this is a dedicated heat dissipation module for a Standard Interstellar Communications Cluster.  It is installed outside to utilise the frigid air for maximum cooling."
-
-msgid "robot dispatch center"
-msgstr "robot dispatch centre"
 
 msgid "metal vapor forge"
 msgstr "metal vapour forge"

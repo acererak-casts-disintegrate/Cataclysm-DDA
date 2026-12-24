@@ -14,6 +14,10 @@
         "text": "CELEBRATED PHYSICIST GOES MISSING.  Dr. Amy Takatoshi, a celebrated quantum physicist at MIT dubbed by some as \"the next Hawking\" has gone missing shortly before a press conference that was expected to be the announcement of her newest research results, rumored to be in the field of teleportation."
       },
       {
+        "id": "many_years_old_news_3",
+        "text": "FACIAL RECOGNITION ROLLS OUT.  Commissioner McConnaugh of the NYPD announced at a press conference today that a new wave of facial recognition drones would be employed by police services.  \"These new guys, we're calling them 'eyebots', they can move where stationary cameras can't, and can identify known troublemakers.  They lead to a much lower rate of false alarms, and a much higher rate of successful convictions without an increase in wrongful arrest.  I know there have been concerns, but overall these little guys make us all safer, not just from criminals but from human error as well.\""
+      },
+      {
         "id": "many_years_old_news_4",
         "name": "EDITORIAL: THE UN SHOULD PUT ON ITS BIG-BOY PANTS",
         "text": "EDITORIAL: THE UN SHOULD PUT ON ITS BIG-BOY PANTS.  So, driven by decreasing regulation of radioactive materials in the US and China, the UN is pushing hard again for nuclear disarmament.  What a tired old litany this has become.  With deregulation, we've been able to slate three new green nuclear reactors in the Eastern US alone, bringing greenhouse-gas free power to millions of people.  Whatever happened to the UN's focus on global warming?  This is a classic situation of the world painting the USA as villains no matter what we do."
@@ -122,6 +126,18 @@
         "id": "years_old_news_2",
         "name": "HOME GROWN SCIENCE",
         "text": "HOME GROWN SCIENCE: Several governors & legislators from the New England region discussed a new regional initiative today, which relaxed laws that limit the distance a hazardous-material laboratory or factory can be from a city.  \"This should keep our economy going strong for years to come, with all the R&D facilities being established,\", one mayor remarked.  \"With all the new money coming in, we've seen a huge uptick in highly educated people moving into the area too.  It's been nice, our coffee shops in particular are doing very well.\""
+      },
+      {
+        "id": "years_old_news_4",
+        "text": "EYEBOTS SEE WIDESPREAD USE.  A recent survey of police departments in the Eastern US found that over 85% of police stations, even in small towns, now contain at least one flight of facial recognition drones.  \"They're awesome,\" Sheriff Mark Louis told a reporter from his office in Pontstown, Vermont.  \"We've got a flight of four eyebots on a solar dock on the roof.  They take hardly any maintenance, they respond to any suspicious business downtown, and they don't hurt anyone.  If it's just a minor scuffle they grab some photos and help keep things from escalating.  If it's a bigger deal, or if it's someone they know is trouble, they call us in right away.  They save us a lot of false alarms: if we get an eyebot call-in we know it's a big deal.\""
+      },
+      {
+        "id": "years_old_news_6",
+        "text": "MEET THE SOLDIER OF THE FUTURE.  [Photograph: Colonel Andrea Sylver poses in her powered combat exoskeleton.]  The new wave of military exoskeleton, or 'power armor', has been unveiled to the public after extensive testing on battlefields in Afghanistan and in police actions in South America and Indonesia.  \"These suits are like being a real-life super hero,\" Colonel Sylver announced to a gathered press.  \"I'm immune to all but the heaviest weapons, but just as mobile and light as any infantry soldier.  With an attached hauling rig, I can carry as much as a civilian cargo exoskeleton.  I'm basically a bulletproof forklift in a human-sized package.\"  We attempted to inquire about rumors of bionic-enhanced supersoldiers deploying alongside the new power armor, but Colonel Sylver declined to answer those questions."
+      },
+      {
+        "id": "years_old_news_9",
+        "text": "EDITORIAL: EYEBOTS REPRESENT A CONCERNING TREND.  There it is, as it always is: the endless buzz of eyebots cruising the streets, hunting for wrongdoing.  I've written many an article on these things, and read many more.  I've spoken to experts.  When we get to the bottom of it, there's a key disturbing truth to these ubiquitous robots… no one knows how they work.  The artificial intelligence used in the little drones is more than just facial recognition, it's also threat processing and decision making, and at its very heart is a new-wave deep learning AI that is, essentially, a wild card.  Without knowing how these things learn and make decisions, I don't think we can trust them in public, let alone handling our safety.  That's not even considering the dangers of letting them have access to our faces and criminal records."
       },
       {
         "id": "years_old_news_10",
@@ -283,6 +299,10 @@
         "id": "months_old_news_6",
         "name": "EDITORIAL: THE CHINESE CONTROL OUR MEDIA",
         "text": "EDITORIAL: THE CHINESE CONTROL OUR MEDIA.  No, I don't mean they're writing the articles, but there's no doubt in my mind our social media, from FriendFace to Twitfeed to Eddit, is now run by Chinese influencers.  The real question is not IF they're doing it, but HOW they're using this influence to affect American minds."
+      },
+      {
+        "id": "months_old_news_7",
+        "text": "EDITORIAL: AI IS GETTING AHEAD OF US.  I saw the new article on unmanned robots with the rest of you, and I have to say I'm not as excited as I am worried.  Even the scientists describing these robots say they don't fully understand how this deep learning stuff works, and now we're putting it in cars?  There are some semi-autonomous AI robots even working in prisons now to quell riots.  It's easy to see how this could get out of hand.  We've all seen the movies."
       },
       {
         "id": "months_old_news_8",

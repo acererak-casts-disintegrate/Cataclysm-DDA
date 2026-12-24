@@ -119,6 +119,7 @@
         { "group": "clothing_work_mask", "chance": 50, "repeat": 2, "x": 81, "y": 7 },
         { "group": "clothing_work_mask", "chance": 50, "repeat": 2, "x": 87, "y": 21 },
         { "group": "tools_mechanic", "chance": 50, "repeat": 4, "x": 88, "y": 21 },
+        { "item": "manual_aviation", "chance": 50, "x": 88, "y": 21 },
         { "group": "tools_mechanic", "chance": 50, "repeat": 4, "x": 81, "y": 8 }
       ],
       "items": { "q": { "item": "SUS_trash_dumpster", "chance": 30 }, "I": { "item": "SUS_office_desk", "chance": 75 } },

@@ -172,5 +172,24 @@
     "see_cost": "full_high",
     "mondensity": 2,
     "flags": [ "RISK_HIGH" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "robot_dispatch_first",
+    "name": "robot dispatch center",
+    "sym": "R",
+    "color": "i_pink",
+    "see_cost": "high",
+    "mondensity": 2,
+    "flags": [ "SIDEWALK" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "robot_dispatch_second", "robot_dispatch_roof" ],
+    "name": "robot dispatch center",
+    "sym": "R",
+    "color": "i_pink",
+    "see_cost": "high",
+    "mondensity": 2
   }
 ]

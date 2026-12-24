@@ -1268,6 +1268,7 @@ mod = min( max, ( limb_score / denominator ) - subtract );
 | `fuel_capacity`              | (_optional_) Volume of fuel this bionic can store.
 | `fuel_efficiency`            | (_optional_) Fraction of fuel energy converted into power. (default: `0`)
 | `passive_fuel_efficiency`    | (_optional_) Fraction of fuel energy passively converted into power. Useful for CBM using PERPETUAL fuel like `muscle`, `wind` or `sun_light`. (default: `0`)
+| `armor_interface_draw`       | (_optional_) For bionics with the `BIONIC_ARMOR_INTERFACE` flag, the fraction of active powered armor's draw that is paid from bionic power each `time`, on top of any `react_cost`. (default: `1.0`)
 | `exothermic_power_gen`       | (_optional_) If true this bionic emits heat when producing power. (default: `false`)
 | `coverage_power_gen_penalty` | (_optional_) Fraction of coverage diminishing fuel_efficiency. Float between 0.0 and 1.0. (default: `nullopt`)
 | `power_gen_emission`         | (_optional_) `emit_id` of the field emitted by this bionic when it produces energy. Emit_ids are defined in `emit.json`.

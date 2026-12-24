@@ -18,6 +18,8 @@
 #include "game.h"
 #include "item.h"
 #include "item_location.h"
+#include "itype.h"
+#include "map.h"
 #include "map_helpers.h"
 #include "options_helpers.h"
 #include "pimpl.h"
@@ -36,6 +38,8 @@ static const bionic_id bio_earplugs( "bio_earplugs" );
 static const bionic_id bio_ears( "bio_ears" );
 static const bionic_id bio_fuel_cell_gasoline( "bio_fuel_cell_gasoline" );
 static const bionic_id bio_fuel_wood( "bio_fuel_wood" );
+static const bionic_id bio_power_armor_interface( "bio_power_armor_interface" );
+static const bionic_id bio_power_armor_interface_mkII( "bio_power_armor_interface_mkII" );
 static const bionic_id bio_power_storage( "bio_power_storage" );
 // Change to some other weapon CBM if bio_surgical_razor is ever removed
 static const bionic_id bio_surgical_razor( "bio_surgical_razor" );
@@ -50,6 +54,9 @@ static const itype_id itype_backpack( "backpack" );
 static const itype_id itype_jumper_cable( "jumper_cable" );
 static const itype_id itype_light_battery_cell( "light_battery_cell" );
 static const itype_id itype_pants_cargo( "pants_cargo" );
+static const itype_id itype_power_armor_basic( "power_armor_basic" );
+static const itype_id itype_power_armor_basic_on( "power_armor_basic_on" );
+static const itype_id itype_power_armor_helmet_basic_on( "power_armor_helmet_basic_on" );
 static const itype_id itype_solarpack_on( "solarpack_on" );
 static const itype_id itype_splinter( "splinter" );
 static const itype_id itype_test_backpack( "test_backpack" );
@@ -622,6 +629,83 @@ TEST_CASE( "Trickle_charge_is_applied_once_per_turn", "[bionics] [power]" )
         dummy.suffer();
         THEN( "power still rises by the trickle rate only once" ) {
             CHECK( dummy.get_power_level() == 2_J );
+        }
+    }
+}
+
+TEST_CASE( "power_armor_interface_pays_for_the_suit_it_runs", "[bionics][power_armor]" )
+{
+    const auto [interface_id, share] = GENERATE( table<bionic_id, double>( {
+        { bio_power_armor_interface, 1.0 },
+        { bio_power_armor_interface_mkII, 0.5 }
+    } ) );
+    CAPTURE( interface_id );
+
+    clear_avatar();
+    clear_map();
+    avatar &you = get_avatar();
+    you.add_bionic( bio_power_storage );
+    you.add_bionic( interface_id );
+    bionic &interface_bio = you.my_bionics->back();
+    REQUIRE( interface_bio.id == interface_id );
+    const units::energy full = you.get_max_power_level();
+    you.set_power_level( full );
+    REQUIRE( you.activate_bionic( interface_bio ) );
+    REQUIRE( you.get_power_level() == full );
+    REQUIRE( you.can_interface_armor() );
+
+    SECTION( "no suit draws nothing, and the interface stays on" ) {
+        you.process_bionic( interface_bio );
+        CHECK( you.get_power_level() == full );
+        CHECK( interface_bio.powered );
+    }
+
+    SECTION( "a suit that is off draws nothing" ) {
+        REQUIRE( you.wear_item( item( itype_power_armor_basic ), false ) );
+        you.process_bionic( interface_bio );
+        CHECK( you.get_power_level() == full );
+        CHECK( interface_bio.powered );
+    }
+
+    SECTION( "a running suit" ) {
+        item suit( itype_power_armor_basic_on );
+        suit.active = true;
+        REQUIRE( suit.is_power_armor() );
+        const units::energy suit_draw = suit.type->tool->power_draw * 1_seconds;
+        REQUIRE( suit_draw > 1_kJ );
+        std::optional<std::list<item>::iterator> worn_suit = you.wear_item( suit, false );
+        REQUIRE( worn_suit );
+        const units::energy cost = suit_draw * share;
+
+        SECTION( "costs its share of the draw each turn, and keeps running" ) {
+            you.process_bionic( interface_bio );
+            CHECK( you.get_power_level() == full - cost );
+            you.process_bionic( interface_bio );
+            CHECK( you.get_power_level() == full - cost * 2 );
+            CHECK( interface_bio.powered );
+            // The suit has no battery of its own, so only the interface keeps it on.
+            CHECK_FALSE( ( *worn_suit )->process( get_map(), &you, you.pos_bub() ) );
+            CHECK( ( *worn_suit )->active );
+            CHECK( ( *worn_suit )->typeId() == itype_power_armor_basic_on );
+        }
+
+        SECTION( "adds the helmet's draw to the suit's" ) {
+            item helmet( itype_power_armor_helmet_basic_on );
+            helmet.active = true;
+            const units::energy helmet_draw = helmet.type->tool->power_draw * 1_seconds;
+            REQUIRE( helmet_draw > 0_kJ );
+            REQUIRE( you.wear_item( helmet, false ) );
+            you.process_bionic( interface_bio );
+            CHECK( units::to_millijoule( full - you.get_power_level() ) ==
+                   Approx( units::to_millijoule( suit_draw + helmet_draw ) * share ).margin( 1 ) );
+        }
+
+        SECTION( "shuts the interface down when power runs short" ) {
+            you.set_power_level( cost - 1_kJ );
+            you.process_bionic( interface_bio );
+            CHECK_FALSE( interface_bio.powered );
+            CHECK_FALSE( you.can_interface_armor() );
+            CHECK( you.get_power_level() == cost - 1_kJ );
         }
     }
 }

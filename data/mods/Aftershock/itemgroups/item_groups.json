@@ -642,5 +642,17 @@
     "subtype": "collection",
     "//": "An executive's or researcher's atomic laptop, on about one desk in a hundred.",
     "extend": { "items": [ { "item": "afs_atomic_laptop", "prob": 1, "contents-group": "SUS_efiles_office" } ] }
+  },
+  {
+    "type": "item_group",
+    "id": "afs_robot_dispatch_parts",
+    "subtype": "distribution",
+    "//": "Spares on the repair bay's rack in a robot dispatch center.",
+    "entries": [
+      { "group": "robots", "prob": 80 },
+      { "item": "utilibot_chassis", "prob": 10 },
+      { "item": "utilibot_const_chassis", "prob": 6 },
+      { "item": "utilibot_fire_chassis", "prob": 4 }
+    ]
   }
 ]

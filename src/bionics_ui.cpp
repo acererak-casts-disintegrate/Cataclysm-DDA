@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -336,6 +337,10 @@ static std::string build_bionic_poweronly_string( const bionic &bio, avatar *p )
                               ? string_format( _( "%s/turn" ), units::display( bio_data.power_over_time ) )
                               : string_format( _( "%s/%d turns" ), units::display( bio_data.power_over_time ),
                                                to_turns<int>( bio_data.charge_time ) ) );
+    }
+    if( bio_data.has_flag( STATIC( json_character_flag( "BIONIC_ARMOR_INTERFACE" ) ) ) ) {
+        properties.push_back( string_format( _( "%d%% of armor draw" ),
+                                             static_cast<int>( std::lround( bio_data.armor_interface_draw * 100 ) ) ) );
     }
     if( bio_data.has_flag( STATIC( json_character_flag( "BIONIC_TOGGLED" ) ) ) ) {
         properties.emplace_back( bio.powered ? _( "ON" ) : _( "OFF" ) );

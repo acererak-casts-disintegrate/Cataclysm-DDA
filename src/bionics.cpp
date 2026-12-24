@@ -326,6 +326,7 @@ void bionic_data::load( const JsonObject &jsobj, std::string_view src )
 
     optional( jsobj, was_loaded, "fuel_efficiency", fuel_efficiency, 0 );
     optional( jsobj, was_loaded, "passive_fuel_efficiency", passive_fuel_efficiency, 0 );
+    optional( jsobj, was_loaded, "armor_interface_draw", armor_interface_draw, 1.0f );
 
     optional( jsobj, was_loaded, "passive_pseudo_items", passive_pseudo_items );
     optional( jsobj, was_loaded, "toggled_pseudo_items", toggled_pseudo_items );
@@ -1524,6 +1525,27 @@ float Character::get_effective_efficiency( const bionic &bio, float fuel_efficie
 }
 
 /**
+ * Total energy the active powered armor carried by @p p needs for one turn.
+ * Carried but unworn suits count, because item::process_tool also lets those run off an interface.
+ */
+static units::energy active_power_armor_draw( const Character &p )
+{
+    units::energy draw = 0_kJ;
+    p.visit_items( [&draw]( const item * it, const item * ) {
+        if( it->active && it->is_power_armor() && it->type->tool ) {
+            const islot_tool &tool = *it->type->tool;
+            if( tool.turns_per_charge > 0 ) {
+                draw += 1_kJ / tool.turns_per_charge;
+            } else {
+                draw += tool.power_draw * 1_seconds;
+            }
+        }
+        return VisitResponse::NEXT;
+    } );
+    return draw;
+}
+
+/**
  * @param p the player
  * @param bio the bionic that is meant to be recharged.
  * @param amount the amount of power that is to be spent recharging the bionic.
@@ -1533,25 +1555,23 @@ static bool attempt_recharge( Character &p, bionic &bio, units::energy &amount )
 {
     const bionic_data &info = bio.info();
     units::energy power_cost = info.power_over_time;
-    bool recharged = false;
+    const bool armor_interface = info.has_flag(
+                                     STATIC( json_character_flag( "BIONIC_ARMOR_INTERFACE" ) ) );
 
-    if( power_cost > 0_kJ ) {
-        if( info.has_flag( STATIC( json_character_flag( "BIONIC_ARMOR_INTERFACE" ) ) ) ) {
-            // Don't spend any power on armor interfacing unless we're wearing active powered armor.
-            if( !p.worn.is_wearing_active_power_armor() ) {
-                const units::energy armor_power_cost = 1_kJ;
-                power_cost -= armor_power_cost;
-            }
-        }
-        if( p.get_power_level() >= power_cost ) {
-            // Set the recharging cost and charge the bionic.
-            amount = power_cost;
-            bio.charge_timer = info.charge_time;
-            recharged = true;
-        }
+    if( armor_interface ) {
+        // The interface replaces the suit's own power supply, so it pays for whatever the suit draws.
+        power_cost += active_power_armor_draw( p ) * info.armor_interface_draw *
+                      to_turns<int>( info.charge_time );
+    }
+    // An idle interface costs nothing and stays on.  Any other bionic needs a cost to stay on.
+    if( ( power_cost > 0_kJ || armor_interface ) && p.get_power_level() >= power_cost ) {
+        // Set the recharging cost and charge the bionic.
+        amount = power_cost;
+        bio.charge_timer = info.charge_time;
+        return true;
     }
 
-    return recharged;
+    return false;
 }
 
 void Character::process_bionic( bionic &bio )

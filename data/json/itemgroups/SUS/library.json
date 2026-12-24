@@ -36,6 +36,7 @@
       { "item": "mag_mechanics", "count": [ 1, 10 ], "prob": 80 },
       { "item": "manual_mechanics", "count": [ 1, 4 ], "prob": 70 },
       { "item": "textbook_mechanics", "count": [ 1, 4 ], "prob": 80 },
+      { "item": "manual_aviation", "prob": 25 },
       { "item": "book_icef", "count": [ 1, 3 ], "prob": 60 },
       { "item": "welding_book", "count": [ 1, 3 ], "prob": 80 },
       { "item": "textbook_carpentry", "count": [ 1, 2 ], "prob": 50 },
