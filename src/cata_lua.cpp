@@ -49,19 +49,25 @@
 #include "json.h"
 #include "line.h"
 #include "map.h"
+#include "magic.h"
 #include "mapdata.h"
 #include "messages.h"
 #include "mod_manager.h"
 #include "monster.h"
 #include "mtype.h"
+#include "mutation.h"
 #include "output.h"
+#include "proficiency.h"
+#include "recipe.h"
 #include "rng.h"
+#include "skill.h"
 #include "talker.h"
 #include "translations.h"
 #include "trap.h"
 #include "vpart_position.h"
 #include "uilist.h"
 #include "units.h"
+#include "worldfactory.h"
 
 #if defined(CATA_LUA) && CATA_LUA
 #include "lua/lua.h"
@@ -453,6 +459,12 @@ struct lua_runtime {
         event_dispatch_depth = 0;
     }
 
+    // What one call into Lua may spend.
+    void refill_budgets() {
+        inst_remaining = inst_limit;
+        map_budget_remaining = map_budget_limit;
+    }
+
     bool is_scope_active( std::uint64_t id ) const {
         return std::find( active_scopes.begin(), active_scopes.end(), id ) != active_scopes.end();
     }
@@ -529,8 +541,7 @@ struct lua_call_scope_guard {
         scope_id = rt.next_scope_id++;
         rt.active_scopes.push_back( scope_id );
         if( rt.call_nesting == 0 ) {
-            rt.inst_remaining = rt.inst_limit;
-            rt.map_budget_remaining = rt.map_budget_limit;
+            rt.refill_budgets();
             rt.hook_step = std::max( 1, std::min( 1000, rt.inst_limit ) );
             lua_sethook( rt.L, lua_instruction_hook, LUA_MASKCOUNT, rt.hook_step );
             installed_hook = true;
@@ -1109,6 +1120,83 @@ int talker_pain( lua_State *L )
     } );
 }
 
+// The current value of "strength", "dexterity", "intelligence" or "perception".
+int talker_stat( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string stat = check_string_arg( s, 2, "stat" );
+        int value = 0;
+        if( stat == "strength" ) {
+            value = ud->const_t->str_cur();
+        } else if( stat == "dexterity" ) {
+            value = ud->const_t->dex_cur();
+        } else if( stat == "intelligence" ) {
+            value = ud->const_t->int_cur();
+        } else if( stat == "perception" ) {
+            value = ud->const_t->per_cur();
+        } else {
+            throw std::runtime_error( "unknown stat: " + stat );
+        }
+        lua_pushinteger( s, value );
+        return 1;
+    } );
+}
+
+int talker_highest_spell_level( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        lua_pushinteger( s, ud->const_t->get_highest_spell_level() );
+        return 1;
+    } );
+}
+
+// The levels of every known spell of a class, added up.
+int talker_spell_level_sum( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "spell_class" );
+        const trait_id spell_class( id_str );
+        if( !spell_class.is_valid() || spell_class.is_null() ) {
+            throw std::runtime_error( "unknown spell class: " + id_str );
+        }
+        lua_pushinteger( s, ud->const_t->get_spell_sum( spell_class, 0 ) );
+        return 1;
+    } );
+}
+
+int talker_has_proficiency( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "proficiency_id" );
+        const proficiency_id pid( id_str );
+        if( !pid.is_valid() ) {
+            throw std::runtime_error( "unknown proficiency id: " + id_str );
+        }
+        lua_pushboolean( s, ud->const_t->knows_proficiency( pid ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
+// Whether a character knows the recipe by heart; false for anything else.
+int talker_knows_recipe( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        const std::string id_str = check_string_arg( s, 2, "recipe_id" );
+        const recipe_id rid( id_str );
+        if( !rid.is_valid() ) {
+            throw std::runtime_error( "unknown recipe id: " + id_str );
+        }
+        const Character *chr = ud->const_t->get_const_character();
+        lua_pushboolean( s, chr != nullptr && chr->knows_recipe( &rid.obj() ) ? 1 : 0 );
+        return 1;
+    } );
+}
+
 // The character id of a character or NPC, as event fields give it; nil for a monster or any
 // other talker that is not a character.
 int talker_id( lua_State *L )
@@ -1540,9 +1628,12 @@ std::string optional_string_field( lua_State *L, int table_idx, const char *fiel
 }
 
 // ctx:menu{ title = text, entries = { { text =, desc =, disabled =, key = }, ... },
-//           allow_cancel = true }
+//           allow_cancel = true, selected = 1 }
 // Shows a list picker to the player and returns the chosen entry's index, or nil when the
 // player cancels.  Returns nil without showing anything when the alpha is not the player.
+// A choice refills the instruction and map budgets, since a script cannot get one without the
+// player: a menu may then be shown again after each choice for as long as the player likes.
+// Cancelling does not, so a script that reopens a cancelled menu for ever still ends.
 // Refused in queries and inside cata.on_event() handlers.
 int ctx_menu( lua_State *L )
 {
@@ -1618,6 +1709,16 @@ int ctx_menu( lua_State *L )
             lua_settop( s, entries_idx );
         }
         lua_settop( s, spec_idx );
+        lua_getfield( s, spec_idx, "selected" );
+        if( !lua_isnil( s, -1 ) ) {
+            const int selected = check_int_arg( s, lua_gettop( s ), "menu.selected" );
+            if( selected < 1 ) {
+                throw std::runtime_error( "menu.selected must be 1 or more" );
+            }
+            // A list that got shorter since the last time opens on its last entry.
+            shown.selected = std::min( selected, static_cast<int>( shown.entries.size() ) );
+        }
+        lua_settop( s, spec_idx );
         if( !any_enabled && !shown.allow_cancel ) {
             throw std::runtime_error( "menu has no enabled entry and cannot be cancelled" );
         }
@@ -1649,6 +1750,7 @@ int ctx_menu( lua_State *L )
                 }
                 lua_pushnil( s );
             } else {
+                runtime_from_state( s ).refill_budgets();
                 lua_pushinteger( s, answer );
             }
             return 1;
@@ -1674,10 +1776,14 @@ int ctx_menu( lua_State *L )
             menu.entries.emplace_back( static_cast<int>( i ) + 1, entry.disabled.empty(), key,
                                        entry.text, string_join( foldstring( desc, 60 ), "\n" ) );
         }
+        if( shown.selected > 0 ) {
+            menu.set_selected( shown.selected - 1 );
+        }
         menu.query();
         if( menu.ret < 1 || menu.ret > static_cast<int>( shown.entries.size() ) ) {
             lua_pushnil( s );
         } else {
+            runtime_from_state( s ).refill_budgets();
             lua_pushinteger( s, menu.ret );
         }
         return 1;
@@ -2198,6 +2304,78 @@ int cata_turn( lua_State *L )
     } );
 }
 
+// Whether the current world has this mod.
+int cata_mod_is_loaded( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const mod_id mod( check_string_arg( s, 1, "mod_id" ) );
+        bool found = false;
+        if( world_generator && world_generator->active_world ) {
+            const std::vector<mod_id> &mods = world_generator->active_world->active_mod_order;
+            found = std::find( mods.begin(), mods.end(), mod ) != mods.end();
+        }
+        lua_pushboolean( s, found ? 1 : 0 );
+        return 1;
+    } );
+}
+
+struct described_object {
+    std::string name;
+    std::string description;
+};
+
+template<typename Id>
+const auto &checked_obj( const std::string &kind, const std::string &id_str )
+{
+    const Id id( id_str );
+    if( !id.is_valid() ) {
+        throw std::runtime_error( "unknown " + kind + " id: " + id_str );
+    }
+    return id.obj();
+}
+
+// The object that cata.name_of() and cata.description_of() ask about, in the player's language.
+described_object check_described_object( lua_State *L )
+{
+    const std::string kind = check_string_arg( L, 1, "kind" );
+    const std::string id = check_string_arg( L, 2, "id" );
+    if( kind == "trait" ) {
+        const mutation_branch &obj = checked_obj<trait_id>( kind, id );
+        return { obj.name(), obj.desc() };
+    } else if( kind == "skill" ) {
+        const Skill &obj = checked_obj<skill_id>( kind, id );
+        return { obj.name(), obj.description() };
+    } else if( kind == "spell" ) {
+        const spell_type &obj = checked_obj<spell_id>( kind, id );
+        return { obj.name.translated(), obj.description.translated() };
+    } else if( kind == "proficiency" ) {
+        const proficiency &obj = checked_obj<proficiency_id>( kind, id );
+        return { obj.name(), obj.description() };
+    } else if( kind == "recipe" ) {
+        const recipe &obj = checked_obj<recipe_id>( kind, id );
+        return { obj.result_name(), obj.description.translated() };
+    }
+    throw std::runtime_error( "unknown kind: " + kind );
+}
+
+int cata_name_of( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string name = check_described_object( s ).name;
+        lua_pushlstring( s, name.data(), name.size() );
+        return 1;
+    } );
+}
+
+int cata_description_of( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        const std::string description = check_described_object( s ).description;
+        lua_pushlstring( s, description.data(), description.size() );
+        return 1;
+    } );
+}
+
 int cata_log( lua_State *L )
 {
     return lua_cpp_trampoline( L, []( lua_State * s ) {
@@ -2500,6 +2678,11 @@ void register_metatables( lua_State *L )
         { "spell_level", talker_spell_level },
         { "power_j", talker_power_j },
         { "pain", talker_pain },
+        { "stat", talker_stat },
+        { "highest_spell_level", talker_highest_spell_level },
+        { "spell_level_sum", talker_spell_level_sum },
+        { "has_proficiency", talker_has_proficiency },
+        { "knows_recipe", talker_knows_recipe },
         { "id", talker_id },
         { "pos", talker_pos },
         { "kind", talker_kind },
@@ -2693,6 +2876,9 @@ void push_mod_env( lua_State *L, const std::string &mod_ident )
         { "on_event", cata_on_event },
         { "turn", cata_turn },
         { "log", cata_log },
+        { "mod_is_loaded", cata_mod_is_loaded },
+        { "name_of", cata_name_of },
+        { "description_of", cata_description_of },
         { nullptr, nullptr }
     };
     lua_newtable( L );

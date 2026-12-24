@@ -32,15 +32,29 @@
 #include "math_parser_diag_value.h"
 #include "messages.h"
 #include "monster.h"
+#include "mutation.h"
 #include "npc.h"
 #include "player_helpers.h"
 #include "point.h"
+#include "proficiency.h"
+#include "recipe.h"
+#include "skill.h"
 #include "string_formatter.h"
 #include "talker.h"
 #include "type_id.h"
 #include "units.h"
 
+static const proficiency_id prof_knapping( "prof_knapping" );
+
+static const recipe_id recipe_cudgel( "cudgel" );
+
+static const skill_id skill_swimming( "swimming" );
+
 static const spell_id spell_test_eoc_spell( "test_eoc_spell" );
+static const spell_id spell_test_spell_json( "test_spell_json" );
+static const spell_id spell_test_spell_pew( "test_spell_pew" );
+
+static const trait_id trait_SPIRITUAL( "SPIRITUAL" );
 
 namespace
 {
@@ -1540,7 +1554,20 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
                     if args.no_title == 1 then
                         spec.title = nil
                     end
+                    spec.selected = args.selected
                     return { choice = ctx:menu(spec) or 0 }
+                end)
+                -- About 100,000 instructions before each menu.
+                cata.register_handler("test.menu_loop", function(ctx, args)
+                    local shown = 0
+                    for _ = 1, args.times do
+                        for _ = 1, 50000 do
+                            shown = shown + 0
+                        end
+                        ctx:menu(gateways())
+                        shown = shown + 1
+                    end
+                    return { shown = shown }
                 end)
                 cata.register_handler("test.menu_disabled_false", function(ctx)
                     local far = false
@@ -1574,6 +1601,8 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
                         bad_key = refused({ entries = { { text = "a", key = "ab" } } }),
                         bad_key_symbol = refused({ entries = { { text = "a", key = "!" } } }),
                         bad_desc = refused({ entries = { { text = "a", desc = 3 } } }),
+                        bad_selected = refused({ selected = "a", entries = { { text = "a" } } }),
+                        selected_zero = refused({ selected = 0, entries = { { text = "a" } } }),
                     }
                 end)
                 cata.register_query("test.menu_in_query", function(ctx)
@@ -1648,6 +1677,27 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         CHECK( cata_lua::last_menu_for_test().entries[0].disabled.empty() );
     }
 
+    SECTION( "the menu can open on a given entry" ) {
+        cata_lua::set_menu_answers_for_test( { 1, 1, 1 } );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, {}, &err ) );
+        CHECK( cata_lua::last_menu_for_test().selected == 0 );
+        REQUIRE( cata_lua::run_handler( "test.menu", d, { { "selected", diag_value{ 3.0 } } }, &err ) );
+        CHECK( cata_lua::last_menu_for_test().selected == 3 );
+        // Past the end of a list that has got shorter.
+        REQUIRE( cata_lua::run_handler( "test.menu", d, { { "selected", diag_value{ 9.0 } } }, &err ) );
+        CHECK( cata_lua::last_menu_for_test().selected == 3 );
+    }
+
+    SECTION( "each choice restarts the instruction budget, but cancelling does not" ) {
+        const diag_value times{ 20.0 };
+        cata_lua::set_menu_answers_for_test( std::vector<int>( 20, 1 ) );
+        REQUIRE( cata_lua::run_handler( "test.menu_loop", d, { { "times", times } }, &err ) );
+        CHECK( d.get_value( "shown" ) == 20 );
+        cata_lua::set_menu_answers_for_test( std::vector<int>( 20, 0 ) );
+        CHECK_FALSE( cata_lua::run_handler( "test.menu_loop", d, { { "times", times } }, &err ) );
+        CHECK( err.find( "instruction limit" ) != std::string::npos );
+    }
+
     SECTION( "an NPC alpha gets no menu" ) {
         npc &other = spawn_npc( you.pos_bub().xy() + point::south * 3, "test_talker" );
         cata_lua::set_menu_answers_for_test( { 1 } );
@@ -1677,7 +1727,8 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
         REQUIRE( cata_lua::run_handler( "test.menu_errors", d, {}, &err ) );
         for( const char *key : {
                  "too_many", "bad_cancel", "dup_key", "non_ascii_key", "stuck", "not_table",
-                 "no_entries", "missing_text", "bad_key", "bad_key_symbol", "bad_desc"
+                 "no_entries", "missing_text", "bad_key", "bad_key_symbol", "bad_desc",
+                 "bad_selected", "selected_zero"
              } ) {
             CAPTURE( key );
             CHECK( d.get_value( key ) == 1 );
@@ -1705,4 +1756,149 @@ TEST_CASE( "cata_lua_menu_binding", "[lua]" )
 
     cata_lua::remove_event_handlers_for_test( "test_lua_menu" );
     CHECK( cata_lua::has_event_handler( event_type::character_wakes_up ) == wakes_handled_by_mods );
+}
+
+TEST_CASE( "cata_lua_requirement_queries", "[lua]" )
+{
+    if( !cata_lua::is_enabled() ) {
+        return;
+    }
+
+    std::string err;
+    REQUIRE( cata_lua::load_chunk_for_test( "test_lua_requirements", "requirements.lua", R"(
+        cata.register_handler("test.requirements", function(ctx)
+            local u = ctx:u()
+            return {
+                strength = u:stat("strength"),
+                dexterity = u:stat("dexterity"),
+                intelligence = u:stat("intelligence"),
+                perception = u:stat("perception"),
+                highest = u:highest_spell_level(),
+                class_sum = u:spell_level_sum("test_trait"),
+                knapping = u:has_proficiency("prof_knapping") and 1 or 0,
+                metalworking = u:has_proficiency("prof_metalworking") and 1 or 0,
+                cudgel = u:knows_recipe("cudgel") and 1 or 0,
+            }
+        end)
+        cata.register_handler("test.requirement_errors", function(ctx)
+            local u = ctx:u()
+            local function refused(fn, ...)
+                return pcall(fn, ...) and 0 or 1
+            end
+            return {
+                bad_stat = refused(u.stat, u, "charisma"),
+                bad_class = refused(u.spell_level_sum, u, "no_such_trait"),
+                bad_proficiency = refused(u.has_proficiency, u, "no_such_proficiency"),
+                bad_recipe = refused(u.knows_recipe, u, "no_such_recipe"),
+                bad_kind = refused(cata.name_of, "monster", "mon_zombie"),
+                bad_name = refused(cata.name_of, "trait", "no_such_trait"),
+                bad_description = refused(cata.description_of, "skill", "no_such_skill"),
+            }
+        end)
+        cata.register_handler("test.names", function(ctx, args)
+            return {
+                name = cata.name_of(args.kind, args.id),
+                description = cata.description_of(args.kind, args.id),
+            }
+        end)
+        cata.register_handler("test.mods", function(ctx)
+            return {
+                present = cata.mod_is_loaded("test_data") and 1 or 0,
+                absent = cata.mod_is_loaded("no_such_mod") and 1 or 0,
+            }
+        end)
+    )", &err ) );
+    INFO( err );
+
+    clear_avatar();
+    on_out_of_scope cleanup( []() {
+        clear_avatar();
+    } );
+    avatar &you = get_avatar();
+    dialogue d( get_talker_for( you ), nullptr );
+
+    SECTION( "what a new character knows" ) {
+        REQUIRE( cata_lua::run_handler( "test.requirements", d, {}, &err ) );
+        CHECK( d.get_value( "highest" ) == -1 );
+        CHECK( d.get_value( "class_sum" ) == 0 );
+        CHECK( d.get_value( "knapping" ) == 0 );
+        CHECK( d.get_value( "metalworking" ) == 0 );
+        CHECK( d.get_value( "cudgel" ) == 0 );
+    }
+
+    SECTION( "stats, spells, proficiencies and recipes" ) {
+        you.str_max = 13;
+        you.dex_max = 11;
+        you.int_max = 9;
+        you.per_max = 7;
+        you.reset();
+        you.magic->learn_spell( spell_test_eoc_spell, you, true );
+        you.magic->learn_spell( spell_test_spell_json, you, true );
+        you.magic->learn_spell( spell_test_spell_pew, you, true );
+        you.magic->set_spell_level( spell_test_eoc_spell, 5, &you );
+        you.magic->set_spell_level( spell_test_spell_json, 1, &you );
+        you.magic->set_spell_level( spell_test_spell_pew, 7, &you );
+        you.add_proficiency( prof_knapping, true );
+        you.learn_recipe( &recipe_cudgel.obj() );
+        // A bionic, mutation or drug counts, as it does for the character's own rolls.
+        you.str_cur -= 2;
+
+        REQUIRE( cata_lua::run_handler( "test.requirements", d, {}, &err ) );
+        CHECK( d.get_value( "strength" ) == 11 );
+        CHECK( d.get_value( "dexterity" ) == 11 );
+        CHECK( d.get_value( "intelligence" ) == 9 );
+        CHECK( d.get_value( "perception" ) == 7 );
+        CHECK( d.get_value( "highest" ) == 7 );
+        // The third spell is of another class.
+        CHECK( d.get_value( "class_sum" ) == 6 );
+        CHECK( d.get_value( "knapping" ) == 1 );
+        CHECK( d.get_value( "metalworking" ) == 0 );
+        CHECK( d.get_value( "cudgel" ) == 1 );
+    }
+
+    SECTION( "names and descriptions" ) {
+        const std::vector<std::tuple<std::string, std::string, std::string, std::string>> expected = {
+            { "trait", trait_SPIRITUAL.str(), trait_SPIRITUAL->name(), trait_SPIRITUAL->desc() },
+            { "skill", skill_swimming.str(), skill_swimming->name(), skill_swimming->description() },
+            {
+                "spell", spell_test_spell_pew.str(), spell_test_spell_pew->name.translated(),
+                spell_test_spell_pew->description.translated()
+            },
+            {
+                "proficiency", prof_knapping.str(), prof_knapping->name(),
+                prof_knapping->description()
+            },
+            {
+                "recipe", recipe_cudgel.str(), recipe_cudgel->result_name(),
+                recipe_cudgel->description.translated()
+            }
+        };
+        for( const std::tuple<std::string, std::string, std::string, std::string> &object : expected ) {
+            CAPTURE( std::get<0>( object ) );
+            REQUIRE( cata_lua::run_handler( "test.names", d, {
+                { "kind", diag_value{ std::get<0>( object ) } },
+                { "id", diag_value{ std::get<1>( object ) } }
+            }, &err ) );
+            CHECK( !std::get<2>( object ).empty() );
+            CHECK( d.get_value( "name" ) == std::get<2>( object ) );
+            CHECK( d.get_value( "description" ) == std::get<3>( object ) );
+        }
+    }
+
+    SECTION( "loaded mods" ) {
+        REQUIRE( cata_lua::run_handler( "test.mods", d, {}, &err ) );
+        CHECK( d.get_value( "present" ) == 1 );
+        CHECK( d.get_value( "absent" ) == 0 );
+    }
+
+    SECTION( "unknown ids raise errors" ) {
+        REQUIRE( cata_lua::run_handler( "test.requirement_errors", d, {}, &err ) );
+        for( const char *key : {
+                 "bad_stat", "bad_class", "bad_proficiency", "bad_recipe", "bad_kind", "bad_name",
+                 "bad_description"
+             } ) {
+            CAPTURE( key );
+            CHECK( d.get_value( key ) == 1 );
+        }
+    }
 }

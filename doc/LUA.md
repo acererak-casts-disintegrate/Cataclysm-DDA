@@ -73,6 +73,8 @@ Not available: `io`, `os`, `debug`, `package`, `coroutine`. Randomness goes thro
 | `cata.turn()` | The current turn, as an integer count of turns since turn zero. |
 | `cata.store` | This mod's saved table ([Saved state](#saved-state-catastore)). |
 | `cata.log(message)` | Writes a line to the debug log. |
+| `cata.mod_is_loaded(id)` | Whether the current world has the mod. |
+| `cata.name_of(kind, id)`, `cata.description_of(kind, id)` | The name or description, in the player's language, of a `"trait"`, `"skill"`, `"spell"`, `"proficiency"` or `"recipe"` (a recipe's name is its result's). An unknown kind or id raises an error. Call them when you show the text rather than while scripts load: a later mod's data may not be loaded yet, and the player can change the language. |
 
 `on_loaded` and `on_event` work only while scripts load. `register_*` also works later, for example from an `on_loaded` function; JSON that names such a handler or query needs `"late_bound": true`.
 
@@ -110,6 +112,10 @@ Talkers are the characters, NPCs and monsters in a dialogue, and the creatures `
 | `t:has_trait(id)`, `t:has_flag(id)`, `t:has_effect(id, bodypart)`, `t:has_bionic(id)` | Booleans. `bodypart` is optional; an unknown one raises an error. |
 | `t:effect_intensity(id, bodypart)` | The effect's intensity, or -1 without it. `bodypart` is optional; an unknown one raises an error. |
 | `t:vitamin(id)`, `t:skill(id)`, `t:spell_level(id)` | Integers. |
+| `t:stat(name)` | The current value of `"strength"`, `"dexterity"`, `"intelligence"` or `"perception"`, with every bonus and penalty. |
+| `t:highest_spell_level()` | The level of the best spell known, or -1 without one. |
+| `t:spell_level_sum(class)` | The levels of every known spell of the class (a trait id such as `"PYROKINETIC"`), added up. |
+| `t:has_proficiency(id)`, `t:knows_recipe(id)` | Booleans. An unknown id raises an error. `knows_recipe` counts recipes the character has memorized, not those in books nearby. |
 | `t:power_j()` | Bionic power in joules. |
 | `t:pain()` | Pain before painkillers, an integer, as `u_pain()` gives in EoC maths; 0 for a talker that is not a creature. |
 | `t:kind()` | `"avatar"`, `"npc"`, `"monster"`, or `"other"` for an item, furniture or other talker. |
@@ -167,6 +173,9 @@ end
 * It returns the 1-based index of the chosen entry, or `nil` if the player cancels.
 * Each entry needs `text`. `desc` is shown below the list while the entry is highlighted. `disabled` greys the entry out and adds its reason to the description; `nil`, `false` and `""` leave it enabled, so `disabled = too_far and _("Too far away.")` works. `key` is one ASCII letter or digit, used by no other entry; without it, or on a disabled entry, a key is assigned.
 * `title` defaults to "Select an option.". `allow_cancel` is a boolean and defaults to true; a menu with no enabled entry must allow cancelling.
+* Each choice restarts the call's instruction and map budgets ([Limits and errors](#limits-and-errors)), so a script may show menus in a loop. Cancelling does not: leave the loop when `ctx:menu` returns `nil`.
+* `selected` is the 1-based entry the menu opens on, for a menu shown again after a choice. A number past the end opens on the last entry.
+* The player can search the entries' `text` with the list picker's own filter key (`/`).
 * At most 200 entries. A malformed spec raises an error.
 * Only the player sees menus: with an NPC or monster as alpha, or no alpha, it returns `nil` at once. A script that NPCs also run must choose for them.
 * It is refused in queries and conditions, and inside `cata.on_event()` handlers, including anything they run, so a menu never appears in the middle of a turn. Open menus from handlers that a player action starts: a spell, an activated item or mutation, a dialogue response.
