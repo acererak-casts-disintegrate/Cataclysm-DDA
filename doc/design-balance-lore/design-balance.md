@@ -6,12 +6,29 @@ This page states the balance principles this fork works to. [CHANGES.md](../../C
 
 The fork keeps the official project's aim of **verisimilitude**: things that exist in the setting should be present, and should work about as well as their real or plausibly near-future counterparts. It parts company with 0.I on how to handle something that is strong, rare or awkward to balance. 0.I has often removed such content; this fork restores it and balances it with cost, scarcity, upkeep, noise, heat, power and risk.
 
-Four rules follow from that:
+The fork works to five rules:
 
-1. **Restore before rebalance; rebalance before removal.** Content cut upstream for being too strong, too science-fictional or too hard to maintain comes back where the setting supports it (Rivtech guns, classic robots and power armour, atomic cells, CBM loot, pneumatic weapons). Removal is reserved for content that breaks the setting or the engine.
-2. **Numbers come from physics and engineering.** Energy per shot, rail wear, battery capacity, power draw, heat, memory bandwidth and model pace are calculated from stated assumptions, and the assumptions are written down in CHANGES.md or the item description. Where the game's scale demands a compromise, the compromise is documented.
-3. **Strong gear has running costs.** A powerful item should cost something to keep using: ammunition that is hard to make, power that needs infrastructure, heat that needs cooling, parts that wear, noise that draws hordes, or skills and tools that take time to reach.
-4. **The setting is near-future.** The Cataclysm happens at some point between 2045 and 2070. The exact year is deliberately left open, so the technology base can range across that span; engineering calculations such as the railgun and coilgun maths use 2046–2066 figures. Pre-Cataclysm America had more advanced military and corporate technology than ours, and the fork leans into that.
+1. **Realism is good, but gameplay comes first.** Things that work as they do in real life are welcome when that makes them rewarding to use. Realism that only adds tedium is not. A feature that serves none of the [core activities](#core-activities) below should be changed, however realistic it is.
+2. **Restore before rebalance; rebalance before removal.** Content cut upstream for being too strong, too science-fictional or too hard to maintain comes back where the setting supports it (Rivtech guns, classic robots and power armour, atomic cells, CBM loot, pneumatic weapons). Removal is reserved for content that breaks the setting or the engine.
+3. **Numbers come from physics and engineering.** Energy per shot, rail wear, battery capacity, power draw, heat, memory bandwidth and model pace are calculated from stated assumptions, and the assumptions are written down in CHANGES.md or the item description. Where the game's scale demands a compromise, the compromise is documented.
+4. **Strong gear has running costs.** A powerful item should cost something to keep using: ammunition that is hard to make, power that needs infrastructure, heat that needs cooling, parts that wear, noise that draws hordes, or skills and tools that take time to reach.
+5. **The setting is near-future.** The Cataclysm happens at some point between 2045 and 2070. The exact year is deliberately left open, so the technology base can range across that span; engineering calculations such as the railgun and coilgun maths use 2046–2066 figures. Pre-Cataclysm America had more advanced military and corporate technology than ours, and the fork leans into that.
+
+### Core activities
+
+These are what the game is for. New content, ports and reverts are judged by whether they give the player more to do in at least one of them:
+
+- Exploring a dangerous, futuristic post-apocalyptic world and learning its secrets.
+- Going beyond the human condition through bionics and mutation, and asking what it means to survive that way.
+- Making a character of one's own and stepping into their shoes.
+- Stories that emerge from chance meetings with generated people and places.
+- The zen garden: rural living, homesteading and self-sufficiency.
+- Building outlandish contraptions, vehicles and bases from everything in the sandbox.
+- Hoarding valuables, and sorting and curating the hoard.
+
+Complexity is not tedium in itself. Proficiencies stay, for example, because they add horizontal progression, where skills alone would only raise a number.
+
+The rule and the list are adapted from "Realism is good, but gameplay is god" in the [README of Cataclysm 2040](https://github.com/neonspectra/Cataclysm-2040#realism-is-good-but-gameplay-is-god), another fork that restores the futuristic setting.
 
 ## The world
 
