@@ -54,6 +54,13 @@
         "east": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] },
         "west": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] }
       },
+      "canyon_cliff_ground": {
+        "overmap": "field",
+        "north": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] },
+        "east": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] },
+        "south": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] },
+        "west": { "id": "canyon_to_canyon", "type": "available", "alternatives": [ "canyon_to_edge" ] }
+      },
       "canyon_core": { "overmap": "open_air" },
       "canyon_filler": { "overmap": "open_air" },
       "canyon_root_filler": { "overmap": "open_air", "above": { "id": "canyon_to_bottom", "alternatives": [ "canyon_to_edge" ] } },
@@ -234,6 +241,12 @@
         {
           "name": "canyon filler root",
           "chunk": [ { "overmap": "canyon_root_filler", "pos": [ 0, 0, -1 ] }, { "overmap": "canyon_bottom", "pos": [ 0, 0, -2 ] } ],
+          "weight": 1
+        },
+        {
+          "//": "Ground only, for where another special lies under the tile, such as a basement or a subway.",
+          "name": "canyon cliff over another special",
+          "chunk": [ { "overmap": "canyon_cliff_ground", "pos": [ 0, 0, 0 ] } ],
           "weight": 1
         }
       ]
