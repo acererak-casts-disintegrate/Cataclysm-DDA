@@ -841,6 +841,32 @@
     "difficulty": 4
   },
   {
+    "id": "bio_power_armor_interface",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Power Armor Interface CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "Couples the user's bionic power banks to the internal charging port on suits of power armor, so the suit runs on bionic power at its full draw.  Contractors sold it to security firms that ran their own exoskeletons.",
+    "price": "1 kUSD 200 USD",
+    "price_postapoc": "5 USD",
+    "weight": "500 g",
+    "difficulty": 1
+  },
+  {
+    "id": "bio_power_armor_interface_mkII",
+    "copy-from": "bionic_general",
+    "type": "ITEM",
+    "subtypes": [ "BIONIC_ITEM" ],
+    "name": { "str": "Power Armor Interface Mk. II CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "Couples the user's bionic power banks to the internal charging port on suits of power armor, and recovers energy from the suit's joints as they brake, halving what the suit draws.  DoubleTech Industries designed it for the combat exoskeletons it showed off on television.",
+    "price": "10 kUSD",
+    "price_postapoc": "5 USD",
+    "weight": "400 g",
+    "difficulty": 8
+  },
+  {
     "id": "bio_power_storage",
     "copy-from": "bionic_general_npc_usable",
     "type": "ITEM",

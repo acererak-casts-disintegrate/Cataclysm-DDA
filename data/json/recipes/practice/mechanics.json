@@ -49,5 +49,22 @@
     "//": "You drain the battery charge but the kit can be reused.",
     "tools": [ [ [ "engineering_engine_kit", 50 ] ] ],
     "book_learn": [ [ "manual_engine_kit", 0 ] ]
+  },
+  {
+    "id": "prac_mechanics_aircraft_rotor",
+    "type": "practice",
+    "activity_level": "MODERATE_EXERCISE",
+    "category": "CC_PRACTICE",
+    "subcategory": "CSC_PRACTICE_MECHANICS",
+    "name": "competent mechanics - aircraft rotors",
+    "description": "Strip a set of helicopter rotors, inspect every blade and bearing, then grease, reassemble and balance it by the book.",
+    "skill_used": "mechanics",
+    "practice_data": { "min_difficulty": 3, "max_difficulty": 4, "skill_limit": 5 },
+    "proficiencies": [ { "proficiency": "prof_aircraft_mechanic", "time_multiplier": 1, "skill_penalty": 0 } ],
+    "time": "2 h",
+    "qualities": [ { "id": "SCREW_FINE", "level": 1 }, { "id": "WRENCH", "level": 2 }, { "id": "WRENCH_FINE", "level": 1 } ],
+    "tools": [ [ [ "small_helicopter_rotor", -1 ], [ "heavy_duty_military_rotor", -1 ] ] ],
+    "components": [ [ [ "motor_oil", 100 ] ] ],
+    "book_learn": [ [ "manual_aviation", 3 ] ]
   }
 ]

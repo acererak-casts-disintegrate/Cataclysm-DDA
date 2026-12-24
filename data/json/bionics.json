@@ -1382,6 +1382,27 @@
     "flags": [ "BIONIC_FAULTY" ]
   },
   {
+    "id": "bio_power_armor_interface",
+    "type": "bionic",
+    "name": { "str": "Power Armor Interface" },
+    "description": "Couples your power banks to the internal charging port on suits of power armor.  While active, it runs any powered armor you carry straight from bionic power, at the suit's full draw.  It draws nothing while the armor is off.",
+    "occupied_bodyparts": [ [ "torso", 4 ], [ "head", 1 ] ],
+    "available_upgrades": [ "bio_power_armor_interface_mkII" ],
+    "flags": [ "BIONIC_ARMOR_INTERFACE", "BIONIC_TOGGLED" ],
+    "time": "1 s"
+  },
+  {
+    "id": "bio_power_armor_interface_mkII",
+    "type": "bionic",
+    "name": { "str": "Power Armor Interface Mk. II" },
+    "description": "Couples your power banks to the internal charging port on suits of power armor.  While active, it runs any powered armor you carry from bionic power, and recovers energy from the suit's joints each time they brake, so it needs only half the suit's draw.  It draws nothing while the armor is off, and replaces a Mk. I interface if you have one.",
+    "occupied_bodyparts": [ [ "torso", 3 ], [ "head", 2 ] ],
+    "upgraded_bionic": "bio_power_armor_interface",
+    "armor_interface_draw": 0.5,
+    "flags": [ "BIONIC_ARMOR_INTERFACE", "BIONIC_TOGGLED" ],
+    "time": "1 s"
+  },
+  {
     "id": "bio_power_storage",
     "type": "bionic",
     "name": { "str": "Power Storage" },

@@ -584,6 +584,7 @@
       { "item": "emergency_book", "prob": 3 },
       { "item": "carpentry_book", "prob": 4 },
       { "item": "textbook_robots", "prob": 1 },
+      { "item": "manual_aviation", "prob": 4 },
       { "item": "textbook_mechanics", "prob": 12 },
       { "item": "textbook_biodiesel", "prob": 12 },
       { "item": "textbook_fabrication", "prob": 12 },

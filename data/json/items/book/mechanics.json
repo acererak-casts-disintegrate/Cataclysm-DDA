@@ -204,5 +204,28 @@
     "melee_damage": { "bash": 4 },
     "read_skill": "mechanics",
     "read_fun": -1
+  },
+  {
+    "id": "manual_aviation",
+    "type": "ITEM",
+    "subtypes": [ "BOOK" ],
+    "category": "manuals",
+    "name": { "str": "Aviation Maintenance Handbook", "str_pl": "copies of Aviation Maintenance Handbook" },
+    "description": "A thick federal handbook for aircraft mechanics, with chapters on rotor tracking, blade balancing, torque tables, and the paperwork that used to follow every bolt.  With a set of rotors to work on, it could teach you to fit them.",
+    "weight": "1700 g",
+    "volume": "1750 ml",
+    "price": "60 USD",
+    "price_postapoc": "10 USD",
+    "material": [ "paper", "cardboard" ],
+    "symbol": "?",
+    "looks_like": "textbook_mechanics",
+    "color": "light_blue",
+    "required_level": 3,
+    "max_level": 5,
+    "intelligence": 9,
+    "time": "35 m",
+    "melee_damage": { "bash": 4 },
+    "read_skill": "mechanics",
+    "read_fun": -2
   }
 ]

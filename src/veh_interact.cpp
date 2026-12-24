@@ -813,6 +813,11 @@ bool veh_interact::update_part_requirements( map &here )
     } else if( sel_vpart_info->has_flag( "NO_INSTALL_PLAYER" ) ) {
         msg = _( "This part cannot be installed.\n" );
         return false;
+    } else if( sel_vpart_info->has_flag( "AIRFRAME_MECHANIC" ) &&
+               !get_player_character().has_proficiency( proficiency_prof_aircraft_mechanic ) ) {
+        msg = string_format( _( "You require the \"%s\" proficiency to install this part.\n" ),
+                             proficiency_prof_aircraft_mechanic->name() );
+        return false;
     }
 
     if( sel_vpart_info->has_flag( "FUNNEL" ) ) {
@@ -1189,6 +1194,13 @@ void veh_interact::do_repair( map &here )
             if( pt.has_flag( vp_flag::carried_flag ) ) {
                 nmsg += colorize( _( "\nUnracking is required before replacing this part.\n" ),
                                   c_red );
+                ok = false;
+            }
+            if( vp.has_flag( "AIRFRAME_MECHANIC" ) &&
+                !player_character.has_proficiency( proficiency_prof_aircraft_mechanic ) ) {
+                nmsg += colorize( string_format(
+                                      _( "\nYou require the \"%s\" proficiency to replace this part.\n" ),
+                                      proficiency_prof_aircraft_mechanic->name() ), c_red );
                 ok = false;
             }
 
@@ -3040,6 +3052,25 @@ void act_vehicle_unload_fuel( map &here, vehicle *veh )
 }
 
 /**
+ * A trained aircraft mechanic who works on a grounded aircraft clears it to fly again, once none of
+ * the parts that ground it when they break are still broken.
+ */
+static void restore_airworthiness( vehicle &veh, const Character &you )
+{
+    if( veh.is_flyable() || veh.rotors.empty() ||
+        !you.has_proficiency( proficiency_prof_aircraft_mechanic ) ) {
+        return;
+    }
+    for( const vpart_reference &vpr : veh.get_all_parts() ) {
+        if( vpr.part().is_broken() && !vpr.info().has_flag( VPFLAG_SIMPLE_PART ) ) {
+            return;
+        }
+    }
+    veh.set_flyable( true );
+    you.add_msg_if_player( m_good, _( "You check over the %s, and clear it to fly again." ), veh.name );
+}
+
+/**
  * Called when the activity timer for installing parts, repairing, etc times
  * out and the action is complete.
  */
@@ -3152,12 +3183,15 @@ void veh_interact::complete_vehicle( map &here, Character &you )
                 you.practice( sk.first, veh_utils::calc_xp_gain( vpinfo, sk.first, you ) );
             }
             here.add_vehicle_to_cache( &veh );
+            restore_airworthiness( veh, you );
             break;
         }
 
         case 'r': {
             vehicle_part &vp = veh.part( you.activity.values[6] );
-            veh_utils::repair_part( here, veh, vp, you );
+            if( veh_utils::repair_part( here, veh, vp, you ) ) {
+                restore_airworthiness( veh, you );
+            }
             break;
         }
 
@@ -3361,6 +3395,7 @@ void veh_interact::complete_vehicle( map &here, Character &you )
                 if( veh.parts_at_relative( part_mount, true ).empty() ) {
                     here.clear_vehicle_point_from_cache( &veh, part_pos );
                 }
+                restore_airworthiness( veh, you );
             }
             // This will be part of an NPC "job" where they need to clean up the activity
             // items afterwards

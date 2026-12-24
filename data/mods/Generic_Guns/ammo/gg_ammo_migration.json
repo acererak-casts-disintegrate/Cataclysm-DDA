@@ -541,7 +541,7 @@
     "replace": "shot_foster"
   },
   {
-    "id": [ "shot_dragon", "shot_paper_dragon" ],
+    "id": [ "shot_dragon", "shot_paper_dragon", "20x66_inc" ],
     "type": "MIGRATION",
     "replace": "shot_pyro"
   },
@@ -580,7 +580,7 @@
     "replace": "reloaded_shot_foster"
   },
   {
-    "id": [ "reloaded_shot_dragon" ],
+    "id": [ "reloaded_shot_dragon", "20x66_bootleg_inc" ],
     "type": "MIGRATION",
     "replace": "reloaded_shot_pyro"
   },

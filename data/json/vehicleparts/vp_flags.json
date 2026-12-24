@@ -467,9 +467,14 @@
     "type": "json_flag"
   },
   {
+    "id": "AIRFRAME_MECHANIC",
+    "type": "json_flag",
+    "//": "Only characters with the prof_aircraft_mechanic proficiency can install this part, or replace it when broken (e.g. helicopter rotors)."
+  },
+  {
     "id": "NO_INSTALL_PLAYER",
     "type": "json_flag",
-    "//": "Part can't be installed by player but visible in install menu (e.g. helicopter rotors)."
+    "//": "Part can't be installed by player but visible in install menu."
   },
   {
     "id": "NO_INSTALL_HIDDEN",

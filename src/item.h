@@ -2563,8 +2563,10 @@ class item : public visitable
         // Only looking for ammo locally.
         int ammo_remaining() const;
 
-    private:
+        /** Energy this tool uses each turn while active.  Only valid for tools. */
         units::energy energy_per_second() const;
+
+    private:
         // The map parameter is only used if include_linked is true. Somewhat stupid
         // parameter profile, but the operation is only used internally in order not
         // to duplicate most of the code.

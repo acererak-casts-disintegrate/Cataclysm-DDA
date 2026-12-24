@@ -235,6 +235,16 @@
   {
     "type": "profession",
     "subtype": "hobby",
+    "id": "hobby_heli_mechanic",
+    "name": "Aircraft Maintenance",
+    "description": "You hold an airframe and powerplant certificate, and spent your weekends keeping other people's helicopters in the air.  You can fit rotors, and work on an aircraft without grounding it.  Flying one is somebody else's job.",
+    "points": 2,
+    "skills": [ { "level": 3, "name": "mechanics" }, { "level": 1, "name": "fabrication" } ],
+    "proficiencies": [ "prof_basic_engines", "prof_aircraft_mechanic" ]
+  },
+  {
+    "type": "profession",
+    "subtype": "hobby",
     "id": "loves_books",
     "name": "Reading",
     "description": "You love reading, but you never seemed to have enough time.  Maybe the Cataclysm is a blessing in disguise.",

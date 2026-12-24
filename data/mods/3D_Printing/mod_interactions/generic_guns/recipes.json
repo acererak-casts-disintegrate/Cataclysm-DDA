@@ -282,5 +282,23 @@
     "result": "20x66_he_payload",
     "id_suffix": "metal_printed",
     "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_printed_inc",
+    "id_suffix": "printed_around",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_printed_inc",
+    "id_suffix": "seated",
+    "obsolete": true
+  },
+  {
+    "type": "recipe",
+    "result": "20x66_inc_payload",
+    "id_suffix": "metal_printed",
+    "obsolete": true
   }
 ]

@@ -1,0 +1,147 @@
+[
+  {
+    "type": "palette",
+    "id": "afs_robot_dispatch",
+    "terrain": {
+      "#": "t_region_groundcover_urban",
+      "P": "t_pavement",
+      "-": "t_concrete_wall",
+      "|": "t_concrete_wall",
+      "+": "t_door_c",
+      "<": "t_stairs_up",
+      ">": "t_stairs_down",
+      "=": "t_door_metal_locked",
+      "7": "t_gates_mech_control_lab",
+      "G": "t_reinforced_glass",
+      "g": "t_wall_glass"
+    },
+    "furniture": {
+      "%": "f_robotic_arm",
+      "c": "f_chair",
+      "C": "f_counter",
+      "D": "f_desk",
+      "l": "f_locker",
+      "L": "f_rack",
+      "s": "f_sink",
+      "4": "f_machinery_electronic",
+      "6": "f_console_broken"
+    },
+    "toilets": { "&": { "amount": [ 0, 50 ] } },
+    "monsters": { "z": { "monster": "GROUP_UTILIBOT" } },
+    "items": {
+      "%": { "item": "broken_robots", "chance": 25 },
+      "C": { "item": "mechanics", "chance": 30 },
+      "D": { "item": "office", "chance": 80 },
+      "l": { "item": "mechanics", "chance": 80 },
+      "L": { "item": "afs_robot_dispatch_parts", "chance": 90, "repeat": [ 2, 4 ] },
+      "s": { "item": "cleaning", "chance": 25 }
+    },
+    "item": { "w": { "item": "broken_utilibot", "chance": 30 } }
+  },
+  {
+    "type": "mapgen",
+    "om_terrain": "robot_dispatch_first",
+    "//": "The winches turn any line of t_thconc_floor beside their walls into gates, so only open gateways may use it here.",
+    "object": {
+      "fill_ter": "t_strconc_floor",
+      "rows": [
+        "####PPPPPPP#############",
+        "####PPPPPPP#############",
+        "####PPPPPPP#############",
+        "##-G-     -G-G-G-G-G--##",
+        "##|w=     |w|z| |w|z |##",
+        "##|-=     ==========-|##",
+        "##| =               7|##",
+        "##|-=               7|##",
+        "##|z=     ==========-|##",
+        "##|-=     |z| |w| |w |##",
+        "##|w=     -----------|##",
+        "##|-=        %%%%   L|##",
+        "##| =               l|##",
+        "##|-=               C|##",
+        "##|z=               C|##",
+        "##|-=      v        C|##",
+        "##|w=               l|##",
+        "##|--7            ---|##",
+        "##+               +<<|##",
+        "##|CCC644         +<<|##",
+        "##--------------------##",
+        "########################",
+        "########################",
+        "########################"
+      ],
+      "palettes": [ "afs_robot_dispatch" ],
+      "vehicles": { "v": { "vehicle": "warehouse_vehicles", "chance": 70 } }
+    }
+  },
+  {
+    "type": "mapgen",
+    "om_terrain": "robot_dispatch_second",
+    "object": {
+      "fill_ter": "t_thconc_floor",
+      "rows": [
+        "########################",
+        "########################",
+        "########################",
+        "##rrrrrrrrr--ggg-ggg--##",
+        "##rrrrrrrrr|DDD   D6D|##",
+        "##rrrrrrrrrg c     c g##",
+        "##rrrrrrrrrg         g##",
+        "##rrrrrrrrrg        Dg##",
+        "##rrrrrrrrr|       cD|##",
+        "##rrrrrrrrr|        D|##",
+        "##rrrrrrrrr|D      c6|##",
+        "##rrrrrrrrrgDc      D|##",
+        "##rrrrrrrrrgD      c6|##",
+        "##rrrrrrrrr|        D|##",
+        "##---ggg----       c6|##",
+        "##|l    |           D|##",
+        "##|l    +          c6|##",
+        "##|-----|         ---|##",
+        "##|s    +         +>>|##",
+        "##|&    |         +>>|##",
+        "##----gg-----ggg------##",
+        "########################",
+        "########################",
+        "########################"
+      ],
+      "palettes": [ "afs_robot_dispatch" ],
+      "terrain": { "#": "t_open_air", "r": "t_flat_roof" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "om_terrain": "robot_dispatch_roof",
+    "object": {
+      "fill_ter": "t_flat_roof",
+      "rows": [
+        "                        ",
+        "                        ",
+        "                        ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "           ...........  ",
+        "  ....................  ",
+        "  ....................  ",
+        "  ....................  ",
+        "  ....................  ",
+        "  ....................  ",
+        "  ....................  ",
+        "  ....................  ",
+        "                        ",
+        "                        ",
+        "                        "
+      ],
+      "palettes": [ "roof_palette" ],
+      "place_furniture": [ { "furn": "f_air_conditioner", "x": 15, "y": 6 }, { "furn": "f_roof_turbine_vent", "x": 17, "y": 12 } ]
+    }
+  }
+]

@@ -5,10 +5,11 @@
     "categories": [ "movement" ],
     "location": "on_roof",
     "color": "light_blue",
-    "flags": [ "ROTOR", "NO_INSTALL_PLAYER", "NO_REPAIR", "SMASH_REMOVE" ],
+    "flags": [ "ROTOR", "AIRFRAME_MECHANIC" ],
     "description": "A set of aerofoil helicopter rotors, when spun at high speed, they generate thrust via lift.",
     "variants": [ { "symbols": "X", "symbols_broken": "O" } ],
-    "control_requirements": { "air": { "proficiencies": [ "prof_helicopter_pilot" ] } }
+    "control_requirements": { "air": { "proficiencies": [ "prof_helicopter_pilot" ] } },
+    "//": "Fitting rotors takes the Airframe and Powerplant Mechanic proficiency.  Anyone can take them off or patch them, but see vehicle::would_repair_prevent_flyable."
   },
   {
     "id": "heavy_duty_military_rotor",
@@ -21,7 +22,19 @@
     "durability": 450,
     "description": "A set of four military-grade helicopter rotor blades, used to provide lift by rotation.",
     "damage_modifier": 80,
-    "requirements": { "removal": { "skills": [ [ "mechanics", 3 ] ], "time": "1 h", "using": "vehicle_weld_removal" } },
+    "requirements": {
+      "install": {
+        "skills": [ [ "mechanics", 7 ] ],
+        "time": "4 h",
+        "using": [ [ "vehicle_wrench_2", 1 ], [ "vehicle_screw", 1 ], [ "welding_standard", 40 ] ]
+      },
+      "removal": { "skills": [ [ "mechanics", 3 ] ], "time": "1 h", "using": "vehicle_weld_removal" },
+      "repair": {
+        "skills": [ [ "mechanics", 6 ] ],
+        "time": "1 h",
+        "using": [ [ "repair_welding_standard", 3 ], [ "vehicle_wrench_2", 1 ] ]
+      }
+    },
     "breaks_into": [ { "item": "scrap", "count": [ 15, 30 ] }, { "item": "ch_steel_chunk", "count": [ 8, 16 ] } ],
     "damage_reduction": { "all": 66 }
   },
@@ -36,7 +49,19 @@
     "durability": 100,
     "description": "A set of four military-grade helicopter rotor blades, used to provide lift by rotation.",
     "damage_modifier": 80,
-    "requirements": { "removal": { "skills": [ [ "mechanics", 3 ] ], "time": "1 h", "using": "vehicle_weld_removal" } },
+    "requirements": {
+      "install": {
+        "skills": [ [ "mechanics", 5 ] ],
+        "time": "2 h",
+        "using": [ [ "vehicle_wrench_2", 1 ], [ "vehicle_screw", 1 ], [ "welding_standard", 20 ] ]
+      },
+      "removal": { "skills": [ [ "mechanics", 3 ] ], "time": "1 h", "using": "vehicle_weld_removal" },
+      "repair": {
+        "skills": [ [ "mechanics", 4 ] ],
+        "time": "1 h",
+        "using": [ [ "repair_welding_standard", 3 ], [ "vehicle_wrench_2", 1 ] ]
+      }
+    },
     "breaks_into": [ { "item": "scrap", "count": [ 8, 15 ] }, { "item": "ch_steel_chunk", "count": [ 2, 8 ] } ],
     "damage_reduction": { "all": 22 }
   },
