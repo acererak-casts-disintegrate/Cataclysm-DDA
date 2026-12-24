@@ -141,17 +141,16 @@ jobs:
 
     - name: Download FreeType for vcpkg
       # vcpkg gets this file from gitlab.freedesktop.org, which often refuses it with HTTP 429.
-      # FreeType's GitHub mirror serves the same archive. vcpkg checks the hash of a file it
-      # finds here, and downloads its own when it wants another version.
+      # FreeType's GitHub mirror serves the same archive. vcpkg looks in this folder for a file
+      # named after the hash it expects, and downloads anything that is not there itself.
       if: ${{ steps.vcpkg-cache.outputs.cache-hit != 'true' }}
       continue-on-error: true
-      env:
-        FREETYPE_TAG: VER-2-14-3
       run: |
-        mkdir -p ../b/vcpkg/downloads
-        curl -fsSL --retry 5 --retry-all-errors \
-          -o "../b/vcpkg/downloads/freetype-freetype-$FREETYPE_TAG.tar.gz" \
-          "https://github.com/freetype/freetype/archive/refs/tags/$FREETYPE_TAG.tar.gz"
+        mkdir -p vcpkg-assets
+        curl -fsSL --retry 5 --retry-all-errors -o freetype.tar.gz \
+          https://github.com/freetype/freetype/archive/refs/tags/VER-2-14-3.tar.gz
+        mv freetype.tar.gz "vcpkg-assets/$(sha512sum freetype.tar.gz | cut -d ' ' -f 1)"
+        echo "X_VCPKG_ASSET_SOURCES=clear;x-azurl,file://$(cygpath -m "$PWD")/vcpkg-assets/" >> $GITHUB_ENV
       shell: bash
 
     - name: Download ccache
