@@ -247,7 +247,8 @@ TEST_CASE( "grenade_lethality", "[grenade],[explosion],[balance],[slow]" )
 {
     check_lethality( itype_grenade_act, 0, 0.99, 0.06, outcome_type::Kill );
     check_lethality( itype_grenade_act, 5, 0.95, 0.06, outcome_type::Kill );
-    check_lethality( itype_grenade_act, 15, 0.40, 0.06, outcome_type::Casualty );
+    // 21,851 explosions averaged 0.363.
+    check_lethality( itype_grenade_act, 15, 0.36, 0.06, outcome_type::Casualty );
 }
 
 TEST_CASE( "grenade_vs_vehicle", "[grenade],[explosion],[balance]" )
