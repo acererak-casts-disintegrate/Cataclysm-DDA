@@ -58,5 +58,35 @@
     "type": "vehicle_group",
     "id": "parkinglot",
     "vehicles": [ [ "robotic_taxi", 100 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "parkinglotbasic",
+    "vehicles": [ [ "bubble_car", 50 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "parking_garage",
+    "vehicles": [ [ "bubble_car", 200 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "junkyard_vehicles",
+    "vehicles": [ [ "bubble_car", 20 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "oa_vg_cs_vehicles",
+    "vehicles": [ [ "bubble_car", 60 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "afs_lab_cars",
+    "vehicles": [ [ "bubble_car", 10 ] ]
+  },
+  {
+    "type": "vehicle_group",
+    "id": "highway",
+    "vehicles": [ [ "afs_electric_semi", 300 ] ]
   }
 ]

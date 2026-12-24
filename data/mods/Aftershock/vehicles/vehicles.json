@@ -312,5 +312,160 @@
       { "x": 0, "y": 1, "chance": 10, "item_groups": [ "snacks_fancy" ] },
       { "x": 0, "y": 1, "chance": 5, "item_groups": [ "female_underwear" ] }
     ]
+  },
+  {
+    "id": "bubble_car",
+    "type": "vehicle",
+    "//": "From Cataclysm 2040.",
+    "name": "Bubble Car",
+    "blueprint": [
+      [ " --- " ],
+      [ "+o#o-" ],
+      [ "|=##|" ],
+      [ "+o#o-" ],
+      [ " --- " ]
+    ],
+    "parts": [
+      { "x": 0, "y": 0, "parts": [ "xlframe#horizontal", "seat", "seatbelt", "roof" ] },
+      { "x": 0, "y": 0, "parts": [ "drive_by_wire_controls", "dashboard", "vehicle_alarm", "horn_car" ] },
+      { "x": 0, "y": -1, "parts": [ "xlframe#cross", "wheel_mount_medium_steerable", "wheel", "windshield" ] },
+      { "x": 0, "y": -2, "parts": [ "xlframe#nw", "windshield#nw" ] },
+      { "x": 0, "y": 1, "parts": [ "xlframe#cross", "wheel_mount_medium_steerable", "wheel", "windshield" ] },
+      { "x": 0, "y": 2, "parts": [ "xlframe#ne", "windshield#ne" ] },
+      { "x": 1, "y": -1, "parts": [ "xlframe#nw", "windshield#nw" ] },
+      { "x": 1, "y": 0, "parts": [ "xlframe#horizontal_front", "windshield", "headlight" ] },
+      { "x": 1, "y": 1, "parts": [ "xlframe#ne", "windshield#ne" ] },
+      { "x": -1, "y": -1, "parts": [ "xlframe#vertical_2", "engine_electric", "seat_back#left", "seatbelt" ] },
+      { "x": -1, "y": -1, "parts": [ "roof" ] },
+      { "x": -1, "y": -2, "parts": [ "xlframe#vertical_left", "door#nw" ] },
+      { "x": -1, "y": 0, "parts": [ "xlframe#vertical_2", "seat_back", "minireactor" ] },
+      { "x": -1, "y": 0, "parts": [ "seatbelt", "roof" ] },
+      { "x": -1, "y": 1, "parts": [ "xlframe#vertical_2", "engine_electric", "seat_back#right", "seatbelt" ] },
+      { "x": -1, "y": 1, "parts": [ "roof" ] },
+      { "x": -1, "y": 2, "parts": [ "xlframe#vertical_right", "door#ne" ] },
+      { "x": -2, "y": -1, "parts": [ "xlframe#cross", "wheel_mount_medium_steerable", "wheel", "windshield" ] },
+      { "x": -2, "y": -2, "parts": [ "xlframe#sw", "windshield#vertical_left" ] },
+      { "x": -2, "y": 0, "parts": [ "xlframe#horizontal", "medium_storage_battery", "trunk", "roof" ] },
+      { "x": -2, "y": 1, "parts": [ "xlframe#cross", "wheel_mount_medium_steerable", "wheel", "windshield" ] },
+      { "x": -2, "y": 2, "parts": [ "xlframe#se", "windshield#vertical_right" ] },
+      { "x": -3, "y": -1, "parts": [ "xlframe#sw", "windshield#sw_edge" ] },
+      { "x": -3, "y": 0, "parts": [ "xlframe#horizontal_rear", "windshield" ] },
+      { "x": -3, "y": 1, "parts": [ "xlframe#se", "windshield#se_edge" ] }
+    ],
+    "items": [
+      { "x": -2, "y": 0, "chance": 2, "item_groups": [ "car_kit" ] },
+      { "x": -2, "y": 0, "chance": 10, "item_groups": [ "spare_tire_kit_small_jack" ] }
+    ]
+  },
+  {
+    "id": "afs_electric_semi",
+    "type": "vehicle",
+    "//": "From the Blaze Industries mod, by way of Cataclysm 2040.",
+    "name": "Electric Semi",
+    "blueprint": [
+      [ "       o  " ],
+      [ "OO ---+-O-" ],
+      [ "OO=|#|#'|H" ],
+      [ "++-|o|o'|>" ],
+      [ "++-|o+o'|>" ],
+      [ "OO=|#|#'|H" ],
+      [ "OO ---+=O-" ],
+      [ "       o  " ]
+    ],
+    "parts": [
+      { "x": -2, "y": 2, "parts": [ "hdframe#vertical_2", "box", "roof" ] },
+      { "x": -2, "y": 3, "parts": [ "hdframe#vertical_2", "bed", "roof" ] },
+      { "x": -2, "y": 1, "parts": [ "hdframe#vertical_2", "box", "roof" ] },
+      { "x": -2, "y": 4, "parts": [ "hdframe#vertical", "board#vertical_right", "roof" ] },
+      { "x": -2, "y": 0, "parts": [ "hdframe#vertical_2", "bed", "roof" ] },
+      { "x": -2, "y": -1, "parts": [ "hdframe#vertical", "board#vertical_left", "roof" ] },
+      { "x": -1, "y": 2, "parts": [ "hdframe#horizontal", "door_internal", "roof" ] },
+      { "x": -1, "y": 1, "parts": [ "hdframe#horizontal", "board#horizontal_front", "roof" ] },
+      {
+        "x": -1,
+        "y": 3,
+        "parts": [ "hdframe#horizontal", "board#horizontal_front", "roof", "large_storage_battery" ]
+      },
+      {
+        "x": -1,
+        "y": 0,
+        "parts": [ "hdframe#horizontal", "board#horizontal_front", "roof", "large_storage_battery" ]
+      },
+      { "x": -1, "y": 4, "parts": [ "hdframe#vertical", "board#vertical_right", "roof" ] },
+      { "x": -1, "y": -1, "parts": [ "hdframe#vertical", "board#vertical_left", "roof" ] },
+      { "x": -3, "y": 2, "parts": [ "hdframe#horizontal", "board#horizontal_rear", "beeper" ] },
+      { "x": -3, "y": 3, "parts": [ "hdframe#horizontal", "board#horizontal_rear" ] },
+      { "x": -3, "y": 1, "parts": [ "hdframe#horizontal", "board#horizontal_rear" ] },
+      { "x": -3, "y": 0, "parts": [ "hdframe#horizontal", "board#horizontal_rear" ] },
+      { "x": -3, "y": 4, "parts": [ "hdframe#se", "board#se" ] },
+      { "x": -3, "y": -1, "parts": [ "hdframe#sw", "board#sw" ] },
+      { "x": 0, "y": 1, "parts": [ "hdframe#horizontal", "box", "roof" ] },
+      { "x": 0, "y": 3, "parts": [ "hdframe#vertical_2", "seat", "seatbelt", "roof" ] },
+      { "x": 0, "y": 0, "parts": [ "hdframe#vertical_2", "seat", "seatbelt", "roof" ] },
+      { "x": 0, "y": 0, "parts": [ "controls", "dashboard", "vehicle_alarm", "horn_big" ] },
+      { "x": 0, "y": 2, "parts": [ "hdframe#horizontal", "box", "roof" ] },
+      { "x": 0, "y": 4, "parts": [ "hdframe#vertical", "door#right" ] },
+      { "x": 0, "y": -1, "parts": [ "hdframe#vertical", "door#left" ] },
+      { "x": -4, "y": 2, "parts": [ "hdframe#vertical" ] },
+      { "x": -4, "y": 1, "parts": [ "hdframe#vertical" ] },
+      { "x": -4, "y": 3, "parts": [ "hdframe#vertical_2", "trunk" ] },
+      { "x": -4, "y": 0, "parts": [ "hdframe#vertical_2", "trunk" ] },
+      { "x": 1, "y": -1, "parts": [ "hdframe#vertical", "windshield#nw" ] },
+      { "x": 1, "y": 0, "parts": [ "hdframe#horizontal", "windshield#horizontal_front" ] },
+      { "x": 1, "y": 1, "parts": [ "hdframe#horizontal", "windshield#horizontal_front" ] },
+      { "x": 1, "y": 2, "parts": [ "hdframe#horizontal", "windshield#horizontal_front" ] },
+      { "x": 1, "y": 3, "parts": [ "hdframe#horizontal", "windshield#horizontal_front" ] },
+      { "x": 1, "y": 4, "parts": [ "hdframe#vertical", "windshield#ne" ] },
+      { "x": 1, "y": -2, "parts": [ "wing_mirror#left" ] },
+      { "x": 1, "y": 5, "parts": [ "wing_mirror#right" ] },
+      { "x": -5, "y": 2, "parts": [ "hdframe#cross" ] },
+      { "x": -5, "y": 1, "parts": [ "hdframe#cross" ] },
+      { "x": -5, "y": 3, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -5, "y": 0, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -5, "y": 4, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -5, "y": -1, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      {
+        "x": 2,
+        "y": 2,
+        "parts": [ "hdframe#vertical_2", "halfboard#vertical_2", "engine_electric_large", "reinforced_solar_panel" ]
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "parts": [ "hdframe#vertical_2", "halfboard#vertical_2", "engine_electric_large", "reinforced_solar_panel" ]
+      },
+      { "x": 2, "y": 3, "parts": [ "hdframe#horizontal", "halfboard#horizontal_front", "reinforced_solar_panel" ] },
+      { "x": 2, "y": 0, "parts": [ "hdframe#horizontal", "halfboard#horizontal_front", "reinforced_solar_panel" ] },
+      {
+        "x": 2,
+        "y": 4,
+        "parts": [ "hdframe#vertical", "halfboard#vertical_right", "wheel_mount_medium_steerable", "wheel_wide" ]
+      },
+      {
+        "x": 2,
+        "y": -1,
+        "parts": [ "hdframe#vertical", "halfboard#vertical_left", "wheel_mount_medium_steerable", "wheel_wide" ]
+      },
+      { "x": -6, "y": 2, "parts": [ "hdframe#cross" ] },
+      { "x": -6, "y": 1, "parts": [ "hdframe#cross" ] },
+      { "x": -6, "y": 3, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -6, "y": 0, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -6, "y": 4, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": -6, "y": -1, "parts": [ "hdframe#horizontal", "wheel_mount_medium", "wheel_wide" ] },
+      { "x": 3, "y": 2, "parts": [ "hdframe#cover", "halfboard#cover" ] },
+      { "x": 3, "y": 1, "parts": [ "hdframe#cover", "halfboard#cover" ] },
+      { "x": 3, "y": 3, "parts": [ "hdframe#horizontal_2", "halfboard#horizontal_front", "headlight" ] },
+      { "x": 3, "y": 0, "parts": [ "hdframe#horizontal_2", "halfboard#horizontal_front", "headlight" ] },
+      { "x": 3, "y": 4, "parts": [ "hdframe#ne", "halfboard#ne" ] },
+      { "x": 3, "y": -1, "parts": [ "hdframe#nw", "halfboard#nw" ] }
+    ],
+    "items": [
+      { "x": 0, "y": 0, "chance": 20, "items": [ "hat_ball" ] },
+      { "x": 0, "y": 0, "chance": 10, "items": [ "cig" ] },
+      { "x": 0, "y": 0, "chance": 5, "items": [ "choco_coffee_beans" ] },
+      { "x": 0, "y": 1, "chance": 5, "items": [ "coffee" ] },
+      { "x": -4, "y": 0, "chance": 12, "item_groups": [ "car_kit" ] },
+      { "x": -4, "y": 3, "chance": 10, "item_groups": [ "car_kit" ] }
+    ]
   }
 ]
