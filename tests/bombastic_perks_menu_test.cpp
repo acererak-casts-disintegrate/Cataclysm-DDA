@@ -36,7 +36,7 @@ effect_on_condition_EOC_on_kill_check_exp( "EOC_on_kill_check_exp" );
 
 static const itype_id itype_spear_wood( "spear_wood" );
 
-static const mod_id mod_magiclysm( "magiclysm" );
+static const mod_id MOD_INFORMATION_magiclysm( "magiclysm" );
 
 static const skill_id skill_stabbing( "stabbing" );
 static const skill_id skill_swimming( "swimming" );
@@ -113,7 +113,7 @@ int queued( const effect_on_condition_id &eoc )
 bool magiclysm_loaded()
 {
     const std::vector<mod_id> &mods = world_generator->active_world->active_mod_order;
-    return std::find( mods.begin(), mods.end(), mod_magiclysm ) != mods.end();
+    return std::find( mods.begin(), mods.end(), MOD_INFORMATION_magiclysm ) != mods.end();
 }
 
 void clean_up()

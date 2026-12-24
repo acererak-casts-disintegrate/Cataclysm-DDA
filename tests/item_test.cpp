@@ -100,6 +100,9 @@ static const itype_id itype_water( "water" );
 static const itype_id itype_win70( "win70" );
 static const itype_id itype_wrapper( "wrapper" );
 
+static const mod_id MOD_INFORMATION_dda( "dda" );
+static const mod_id MOD_INFORMATION_test_data( "test_data" );
+
 static const json_character_flag json_flag_DEAF( "DEAF" );
 
 TEST_CASE( "item_volume", "[item]" )
@@ -777,6 +780,14 @@ TEST_CASE( "water_affect_items_while_swimming_check", "[item][water][swimming]" 
 }
 
 
+// Whether a mod under test extends the item.  Its entry inherits the to-hit value, which does
+// not count as legacy, but the original still has it.
+static bool changed_by_mod( const itype &type )
+{
+    return !type.src.empty() && type.src.back().second != MOD_INFORMATION_dda &&
+           type.src.back().second != MOD_INFORMATION_test_data;
+}
+
 TEST_CASE( "item_new_to_hit_enforcement", "[item]" )
 {
     std::vector<const itype *> all_items = item_controller->all();
@@ -790,7 +801,7 @@ TEST_CASE( "item_new_to_hit_enforcement", "[item]" )
                 msg_enforce += msg_enforce.empty() ? string_format( "\n[\n  \"%s\"", type->get_id().str() ) :
                                string_format( ",\n  \"%s\"", type->get_id().str() );
             }
-        } else if( on_blacklist ) {
+        } else if( on_blacklist && !changed_by_mod( *type ) ) {
             msg_prune += msg_prune.empty() ? string_format( "\n[\n  \"%s\"", type->get_id().str() ) :
                          string_format( ",\n  \"%s\"", type->get_id().str() );
         }

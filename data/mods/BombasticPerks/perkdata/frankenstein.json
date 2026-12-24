@@ -33,7 +33,6 @@
     "weight": "200 kg",
     "price": "0 cent",
     "price_postapoc": "0 cent",
-    "to_hit": -3,
     "material": [ "flesh" ],
     "symbol": ";",
     "color": "white_magenta",
