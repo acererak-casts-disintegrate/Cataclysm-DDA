@@ -142,6 +142,7 @@ end)
 * Effective skill runs from 0, certain failure, to 40, certain success. The caps of the Concentration proficiencies apply after every modifier, so none can lift a psion past them.
 * It runs for each power whenever the game shows or rolls a failure chance, so keep it cheap.
 * A modifier that raises an error, or returns anything but a finite number or `nil`, is reported once and dropped until data reloads. No modifier counts in the one evaluation that failed.
+* A modifier registered or removed while the sum is being worked out counts from the next evaluation.
 
 `data/mods/MindOverMatter/lua/bombastic_perks.lua` registers the Clear-Minded Channeling perk this way. Mind Over Matter also publishes `mom.nether_attunement`, for interceptors and consequences of Nether Attunement (see `nether_attunement.lua` and `feedback_shunt.lua`).
 

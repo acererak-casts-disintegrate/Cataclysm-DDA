@@ -1,7 +1,6 @@
 #include <string>
 
 #include "avatar.h"
-#include "calendar.h"
 #include "cata_catch.h"
 #include "cata_lua.h"
 #include "cata_scope_helpers.h"
@@ -56,13 +55,28 @@ double modifier_sum()
     return sum;
 }
 
+bool try_load_modifiers( const std::string &code, std::string &err )
+{
+    return cata_lua::load_chunk_for_test( "test_mom_success", "success.lua",
+                                          "local success = cata.get_service('mom.success_modifiers')\n" + code, &err );
+}
+
 void load_modifiers( const std::string &code )
 {
     std::string err;
-    const bool loaded = cata_lua::load_chunk_for_test( "test_mom_success", "success.lua",
-                        "local success = cata.get_service('mom.success_modifiers')\n" + code, &err );
+    const bool loaded = try_load_modifiers( code, err );
     CAPTURE( err );
     REQUIRE( loaded );
+}
+
+// Runs in a destructor, so it must not throw as a REQUIRE would.
+void clean_up_modifiers()
+{
+    std::string err;
+    try_load_modifiers( "for _, id in ipairs{ 'test.a', 'test.b', 'test.c' } do\n"
+                        "    success.unregister(id)\n"
+                        "end\n", err );
+    clear_avatar();
 }
 
 // A psion whose effective skill for Blink sits well inside the 0 to 40 range.
@@ -88,12 +102,7 @@ TEST_CASE( "mom_success_modifier_registry_sums_every_mod", "[lua][mindovermatter
         return; // Mind Over Matter or Lua is not loaded
     }
     avatar &you = psion();
-    const on_out_of_scope cleanup( []() {
-        load_modifiers( "for _, id in ipairs{ 'test.a', 'test.b', 'test.c' } do\n"
-                        "    success.unregister(id)\n"
-                        "end\n" );
-        clear_avatar();
-    } );
+    const on_out_of_scope cleanup( clean_up_modifiers );
     REQUIRE( modifier_sum() == Approx( 0 ) );
     const double before = effective_skill();
     REQUIRE( before > 5 );
@@ -136,7 +145,28 @@ TEST_CASE( "mom_success_modifier_registry_sums_every_mod", "[lua][mindovermatter
     SECTION( "bad arguments are refused" ) {
         load_modifiers( "assert(not pcall(success.register, '', function() end))\n"
                         "assert(not pcall(success.register, 'test.a', 5))\n"
-                        "assert(not pcall(success.register, nil, function() end))\n" );
+                        "assert(not pcall(success.register, nil, function() end))\n"
+                        "assert(not pcall(success.unregister, ''))\n"
+                        "assert(not pcall(success.unregister, nil))\n" );
+    }
+    SECTION( "a modifier can change the registry while the sum is worked out" ) {
+        load_modifiers( "success.register('test.a', function()\n"
+                        "    success.unregister('test.a')\n"
+                        "    success.register('test.c', function() return 4 end)\n"
+                        "    return 1\n"
+                        "end)\n"
+                        "success.register('test.b', function() return 2 end)\n" );
+        CHECK( modifier_sum() == Approx( 3 ) );
+        CHECK( modifier_sum() == Approx( 6 ) );
+    }
+    SECTION( "the Concentration proficiency cap applies after every modifier" ) {
+        you.lose_proficiency( prof_concentration_master, true );
+        you.lose_proficiency( prof_concentration_intermediate, true );
+        you.lose_proficiency( prof_concentration_basic, true );
+        load_modifiers( "success.register('test.a', function() return 100 end)\n" );
+        const spell &blink = you.magic->get_spell( spell_teleport_blink );
+        CHECK( effective_skill() > 40 );
+        CHECK( blink.spell_fail( you ) == Approx( 0.16 ) ); // ( ( 24 - 40 ) / 40 ) ^ 2
     }
 }
 
@@ -147,30 +177,40 @@ TEST_CASE( "mom_success_modifier_that_fails_is_reported_once",
         return; // Mind Over Matter or Lua is not loaded
     }
     psion();
-    const on_out_of_scope cleanup( []() {
-        load_modifiers( "success.unregister('test.good')\n"
-                        "success.unregister('test.bad')\n" );
-        clear_avatar();
-    } );
+    const on_out_of_scope cleanup( clean_up_modifiers );
     const double before = effective_skill();
-    const std::string bad_body = GENERATE( as<std::string>(),
-                                           "error('no such thing')", "return 'six'", "return 0 / 0",
-                                           "return math.huge", "return true" );
+    const auto &[bad_body, reason] = GENERATE( table<std::string, std::string>( {
+        { "error('no such thing')", "no such thing" },
+        { "return '6'", "got string" },
+        { "return true", "got boolean" },
+        { "return 0 / 0", "got " },
+        { "return math.huge", "got inf" },
+        { "return -math.huge", "got -inf" },
+        {
+            "return setmetatable({}, { __tostring = function() error('unprintable') end })",
+            "got table"
+        }
+    } ) );
     CAPTURE( bad_body );
-    load_modifiers( "success.register('test.bad', function() " + bad_body + " end)\n"
-                    "success.register('test.good', function() return 2 end)\n" );
+    load_modifiers( "success.register('test.a', function() return 2 end)\n"
+                    "success.register('test.b', function() " + bad_body + " end)\n"
+                    "success.register('test.c', function() return 1 end)\n" );
 
-    const std::string report = capture_debugmsg_during( []() {
-        effective_skill();
+    // No modifier counts in the evaluation that fails, even one that ran first.
+    double during = 0;
+    const std::string report = capture_debugmsg_during( [&during]() {
+        during = effective_skill();
     } );
-    CHECK( report.find( "success modifier 'test.bad' failed and is now off" ) != std::string::npos );
+    CHECK( report.find( "success modifier 'test.b' failed and is now off" ) != std::string::npos );
+    CHECK( report.find( reason ) != std::string::npos );
+    CHECK( during == Approx( before ) );
 
     double after = 0;
     const std::string second_report = capture_debugmsg_during( [&after]() {
         after = effective_skill();
     } );
     CHECK( second_report.empty() );
-    CHECK( after == Approx( before + 2 ) );
+    CHECK( after == Approx( before + 3 ) );
 }
 
 // Runs with --mods=mindovermatter,bombastic_perks.

@@ -286,6 +286,15 @@ const char *const map_query_script = R"(
         local nearby = ctx:creatures(c, radius)
         return #nearby > 0 and open or -1
     end)
+
+    cata.register_handler("test.map.pain", function(ctx)
+        local u, other = ctx:u():pain(), ctx:npc():pain()
+        return {
+            u_pain = u,
+            npc_pain = other,
+            integers = math.type(u) == "integer" and math.type(other) == "integer",
+        }
+    end)
 )";
 
 } // namespace
@@ -490,6 +499,27 @@ TEST_CASE( "cata_lua_creature_queries", "[lua]" )
         CHECK( with_item.get_value( "attitude_error" ).str().find( "needs a creature talker" ) !=
                std::string::npos );
         CHECK( with_item.get_value( "u_hp" ).dbl() == Approx( 1.0 ) );
+    }
+
+    SECTION( "t:pain() is raw pain, and 0 for a talker that is not a creature" ) {
+        you.set_pain( 20 );
+        you.set_painkiller( 50 );
+        REQUIRE( you.get_perceived_pain() < 20 );
+        zombie.set_pain( 7 );
+        dialogue with_monster( get_talker_for( you ), get_talker_for( zombie ) );
+        REQUIRE( cata_lua::run_handler( "test.map.pain", with_monster, {}, &err ) );
+        CHECK( with_monster.get_value( "u_pain" ) == 20 );
+        CHECK( with_monster.get_value( "npc_pain" ) == 7 );
+        CHECK( with_monster.get_value( "integers" ) == 1 );
+
+        item rock( itype_rock );
+        you.wield( rock );
+        item_location wielded = you.get_wielded_item();
+        REQUIRE( wielded );
+        dialogue with_item( get_talker_for( you ), get_talker_for( wielded ) );
+        REQUIRE( cata_lua::run_handler( "test.map.pain", with_item, {}, &err ) );
+        CHECK( with_item.get_value( "npc_pain" ) == 0 );
+        CHECK( with_item.get_value( "integers" ) == 1 );
     }
 
     SECTION( "t:sees() follows the game's own sight" ) {
