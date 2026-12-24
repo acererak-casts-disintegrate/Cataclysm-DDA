@@ -139,6 +139,21 @@ jobs:
       run: |
         vcpkg integrate install --vcpkg-root '${{ runner.workspace }}\b\vcpkg'
 
+    - name: Download FreeType for vcpkg
+      # gitlab.freedesktop.org often refuses this file with HTTP 429, and vcpkg gives up after
+      # three tries in 30 seconds. vcpkg checks the hash of a file it finds here, and downloads
+      # its own when it wants another version, so a stale version or a failure does no harm.
+      if: ${{ steps.vcpkg-cache.outputs.cache-hit != 'true' }}
+      continue-on-error: true
+      env:
+        FREETYPE_TAG: VER-2-14-3
+      run: |
+        mkdir -p ../b/vcpkg/downloads
+        curl -fsSL --retry 15 --retry-delay 45 --retry-all-errors --retry-max-time 900 \
+          -o "../b/vcpkg/downloads/freetype-freetype-$FREETYPE_TAG.tar.gz" \
+          "https://gitlab.freedesktop.org/freetype/freetype/-/archive/$FREETYPE_TAG/freetype-$FREETYPE_TAG.tar.gz"
+      shell: bash
+
     - name: Download ccache
       uses: robinraju/release-downloader@v1.13
       with:
