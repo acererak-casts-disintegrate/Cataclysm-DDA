@@ -1100,6 +1100,15 @@ int talker_power_j( lua_State *L )
     } );
 }
 
+int talker_pain( lua_State *L )
+{
+    return lua_cpp_trampoline( L, []( lua_State * s ) {
+        lua_talker_ud *ud = check_talker( s, 1 );
+        lua_pushinteger( s, ud->const_t->pain_cur() );
+        return 1;
+    } );
+}
+
 // The character id of a character or NPC, as event fields give it; nil for a monster or any
 // other talker that is not a character.
 int talker_id( lua_State *L )
@@ -2490,6 +2499,7 @@ void register_metatables( lua_State *L )
         { "skill", talker_skill },
         { "spell_level", talker_spell_level },
         { "power_j", talker_power_j },
+        { "pain", talker_pain },
         { "id", talker_id },
         { "pos", talker_pos },
         { "kind", talker_kind },
