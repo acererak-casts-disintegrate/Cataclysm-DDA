@@ -82,7 +82,7 @@
   {
     "type": "vehicle_group",
     "id": "afs_lab_cars",
-    "vehicles": [ [ "bubble_car", 20 ] ]
+    "vehicles": [ [ "bubble_car", 10 ] ]
   },
   {
     "type": "vehicle_group",
