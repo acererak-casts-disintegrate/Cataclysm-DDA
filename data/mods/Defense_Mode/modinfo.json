@@ -8,6 +8,8 @@
     "maintainers": [ "MNG-cataclysm" ],
     "category": "total_conversion",
     "obsolete": true,
-    "dependencies": [ "dda" ]
+    "dependencies": [ "dda" ],
+    "lua_scripts": [ "lua/bombastic_perks.lua" ],
+    "lua_optional": true
   }
 ]

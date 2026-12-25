@@ -23366,9 +23366,6 @@ msgstr "You cannot forget anything at all, ever.  This grants you the ability to
 msgid "You always appreciated the size of this little fella named \"Dot Two Two Long Rifle\", but they laughed at you.  Not anymore!  You found that the size of a bullet that small is perfect to hit into little spots between armor or narrow places.  .22 weapons have additional armor penetration and quadrupled chance to hit a weakpoint."
 msgstr "You always appreciated the size of this little fella named \"Dot Two Two Long Rifle\", but they laughed at you.  Not anymore!  You found that the size of a bullet that small is perfect to hit into little spots between armour or narrow places.  .22 weapons have additional armour penetration and quadrupled chance to hit a weakpoint."
 
-msgid "Customize Settings"
-msgstr "Customise Settings"
-
 msgid "A full body multilayered suit of skeletal plate armor."
 msgstr "A full body multilayered suit of skeletal plate armour."
 
@@ -27042,12 +27039,6 @@ msgstr "A blocky item, like an old feature cellphone crossed with a radio.  A ma
 
 msgid "A blocky item, like an old feature cellphone crossed with a radio.  A matrix channeling array was sticking out of the side like an antenna, but it's now cracked and probably useless.  There is a small screen on the front, obviously burned out.  Parts of the plastic casing are warped as though the plastic had frozen and cracked."
 msgstr "A blocky item, like an old feature cellphone crossed with a radio.  A matrix channelling array was sticking out of the side like an antenna, but it's now cracked and probably useless.  There is a small screen on the front, obviously burned out.  Parts of the plastic casing are warped as though the plastic had frozen and cracked."
-
-msgid "Must have the Biokinetic Power Overcome Pain 5+, the Electrokinetic power Pain Suppression 6+ or the Telepathic power Mood Stabilization 8+."
-msgstr "Must have the Biokinetic Power Overcome Pain 5+, the Electrokinetic power Pain Suppression 6+ or the Telepathic power Mood Stabilisation 8+."
-
-msgid "Must have the Torrential Channeling trait."
-msgstr "Must have the Torrential Channelling trait."
 
 msgid "Clear-Minded Channeling"
 msgstr "Clear-Minded Channelling"

@@ -4,7 +4,7 @@ This fork embeds Lua 5.4 beside effect_on_conditions (EoCs). Lua is for logic th
 
 Builds compile Lua in with `CATA_LUA=1`, the default. A `CATA_LUA=0` build has no Lua at all.
 
-Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt, Gateway destinations, Slipstep and channeling success modifiers (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`, `slipstep.lua` of the map and creature queries), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
+Current users: Mind Over Matter's Nether Attunement consequences, Noetic Feedback Shunt, Gateway destinations, Slipstep and channeling success modifiers (`data/mods/MindOverMatter/lua/`; `gateway.lua` is the worked example of `ctx:menu`, `slipstep.lua` of the map and creature queries), Magiclysm's spell combinations (`data/mods/Magiclysm/lua/spell_combos.lua`), the Bombastic Perks menu (`data/mods/BombasticPerks/lua/`, nested menus and a service for other mods' perks) and Xedra Evolved's vampire feeding ledger (`data/mods/Xedra_Evolved/lua/feeding_ledger.lua`). They are working examples of everything below.
 
 * [Loading scripts](#loading-scripts)
 * [Calling Lua from JSON](#calling-lua-from-json)
@@ -152,6 +152,8 @@ end)
 
 `data/mods/MindOverMatter/lua/bombastic_perks.lua` registers the Clear-Minded Channeling perk this way. Mind Over Matter also publishes `mom.nether_attunement`, for interceptors and consequences of Nether Attunement (see `nether_attunement.lua` and `feedback_shunt.lua`).
 
+`bombastic.perks` (Bombastic Perks) adds perks and pages to the perk menu; see [Expanding Bombastic Perks With Mods](../data/mods/BombasticPerks/docs/expanding_with_mods.md).
+
 ## Menus
 
 `ctx:menu(spec)` opens the same list picker as the EoC effect `run_eoc_selector`, built from data instead of a fixed list of EoCs:
@@ -264,6 +266,8 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 `lang/update_pot.sh` extracts the literal arguments of `_()` and `n_gettext()` from every `.lua` file under `data/`, with any `-- ~` comment above as a translator note. Only string literals are extracted: `_(name)` translates at run time but never reaches the catalogue. Write non-ASCII characters as UTF-8 in the literal, not as `\u{...}` escapes, which xgettext 0.21 extracts wrongly. Source text is US English; the British English catalogue is built from it like any other text.
 
+Do not use `_` as a throwaway variable in a function that also translates: `for _, row in ipairs(rows)` hides the translation function inside the loop, and calling it there raises an error.
+
 ## Limits and errors
 
 * Memory: 32 MiB for all scripts together.
@@ -275,7 +279,7 @@ ctx:add_msg(string.format(n_gettext("%d combination known.", "%d combinations kn
 
 ## Testing
 
-Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/mom_gateway_lua_test.cpp`, `tests/mom_slipstep_lua_test.cpp`, `tests/mom_success_modifier_lua_test.cpp`). Patterns:
+Lua tests live in `tests/cata_lua_test.cpp`, `tests/cata_lua_map_query_test.cpp` and in each mod's own test file (`tests/magiclysm_spell_combo_test.cpp`, `tests/xedra_feeding_ledger_test.cpp`, `tests/bombastic_perks_menu_test.cpp`, `tests/mom_gateway_lua_test.cpp`, `tests/mom_slipstep_lua_test.cpp`, `tests/mom_success_modifier_lua_test.cpp`). Patterns:
 
 * `cata_lua::load_chunk_for_test(mod, chunk_name, code, &err)` loads a script as a test mod.
 * `cata_lua::run_handler(name, d, args, &err)` runs a handler; `eval_condition` and `eval_math` run queries.

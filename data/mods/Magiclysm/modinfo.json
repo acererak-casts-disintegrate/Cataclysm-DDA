@@ -8,7 +8,7 @@
     "description": "Cataclysm but with magic spells!",
     "category": "content",
     "dependencies": [ "dda" ],
-    "lua_scripts": [ "lua/spell_combos.lua" ],
+    "lua_scripts": [ "lua/spell_combos.lua", "lua/bombastic_perks.lua" ],
     "lua_optional": true
   },
   {

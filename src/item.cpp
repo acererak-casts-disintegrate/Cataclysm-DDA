@@ -5535,11 +5535,12 @@ void item::melee_combat_info( std::vector<iteminfo> &info, const iteminfo_query 
 {
     const std::string space = "  ";
 
-    std::map<damage_type_id, int> dmg_types;
+    // Listed in the order the types were loaded: bash, cut, stab and so on.
+    std::vector<std::pair<damage_type_id, int>> dmg_types;
     for( const damage_type &dt : damage_type::get_all() ) {
         int val = damage_melee( dt.id );
         if( val ) {
-            dmg_types.emplace( dt.id, val );
+            dmg_types.emplace_back( dt.id, val );
         }
     }
 
