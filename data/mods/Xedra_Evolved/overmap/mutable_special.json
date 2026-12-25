@@ -47,6 +47,7 @@
       "dead_end": { "overmap": "salamander_tunnel_end_south", "north": "tunnel_to_tunnel" },
       "ramp_down": { "overmap": "salamander_tunnel_end_south", "north": "tunnel_to_tunnel", "below": "tunnel_ramp" },
       "ramp_up": { "overmap": "salamander_tunnel_end_south", "north": "tunnel_to_tunnel", "above": "tunnel_ramp" },
+      "ramp_bottom": { "overmap": "salamander_tunnel_end_south", "above": "tunnel_ramp" },
       "finale": { "overmap": "salamander_finale_north", "south": "tunnel_to_tunnel" }
     },
     "root": "eruption_ground",
@@ -97,7 +98,12 @@
         { "overmap": "straight_tunnel", "weight": 100 },
         { "overmap": "corner", "weight": 100 },
         { "overmap": "tee", "weight": 10 },
-        { "overmap": "cross", "weight": 1 }
+        { "overmap": "cross", "weight": 1 },
+        {
+          "//": "For a ramp whose lower level is boxed in by another special, such as a mine, so ramp_up has no way out.",
+          "overmap": "ramp_bottom",
+          "weight": 1
+        }
       ]
     ]
   }
