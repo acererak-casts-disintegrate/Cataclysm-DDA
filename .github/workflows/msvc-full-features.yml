@@ -139,6 +139,20 @@ jobs:
       run: |
         vcpkg integrate install --vcpkg-root '${{ runner.workspace }}\b\vcpkg'
 
+    - name: Download FreeType for vcpkg
+      # vcpkg gets this file from gitlab.freedesktop.org, which often refuses it with HTTP 429.
+      # FreeType's GitHub mirror serves the same archive. vcpkg looks in this folder for a file
+      # named after the hash it expects, and downloads anything that is not there itself.
+      if: ${{ steps.vcpkg-cache.outputs.cache-hit != 'true' }}
+      continue-on-error: true
+      run: |
+        mkdir -p vcpkg-assets
+        curl -fsSL --retry 5 --retry-all-errors -o freetype.tar.gz \
+          https://github.com/freetype/freetype/archive/refs/tags/VER-2-14-3.tar.gz
+        mv freetype.tar.gz "vcpkg-assets/$(sha512sum freetype.tar.gz | cut -d ' ' -f 1)"
+        echo "X_VCPKG_ASSET_SOURCES=clear;x-azurl,file://$(cygpath -m "$PWD")/vcpkg-assets/" >> $GITHUB_ENV
+      shell: bash
+
     - name: Download ccache
       uses: robinraju/release-downloader@v1.13
       with:
