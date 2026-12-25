@@ -256,6 +256,7 @@ This fork is based on the 0.I stable release (0.I-1). It carries forward the cha
 * **Generic Guns casings.** Generic Guns' casings melt down with the matching brass classes and can be turned on a lathe or drawn on the press like the core casings. Steel-cased rounds become the matching generic ammunition, and the per-calibre and steel case recipes are hidden.
 * **Desert Region mesas beside overhanging structures.** Each mesa tile needs open sky for two levels above it, so a mesa growing beside a building with an overhang, such as Arcana's Floating Temple, left a gap in its edge and raised an "unresolved joins" error as the world generated. The tile under the overhang is now solid mesa at ground level, and mesas no longer start under one.
 * **Desert Region canyons over basements and tunnels.** Each canyon tile needs two empty levels below it, so a canyon that spread over another special's underground levels left a gap in its edge and raised an "unresolved joins" error as the world generated. Such a tile now stays level ground at the canyon's rim.
+* **Xedra Evolved salamander tunnels beside mines.** A ramp in the salamander tunnels could lead down to a tile boxed in by another structure, such as a mine, which raised an "unresolved joins" error as the world generated. The lower level is now a small dead-end chamber there.
 
 ## Builds, platforms and code
 
