@@ -83,6 +83,8 @@ struct menu_for_test {
     };
     std::string title;
     bool allow_cancel = true;
+    // 1-based entry the menu opens on; 0 for the default.
+    int selected = 0;
     std::vector<entry> entries;
 };
 // From this call until clear_menu_answers_for_test(), ctx:menu() shows nothing for the player
